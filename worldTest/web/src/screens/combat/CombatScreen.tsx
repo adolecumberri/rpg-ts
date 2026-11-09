@@ -98,6 +98,9 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
             spawnFloating(event.targetId, [], 'miss');
         } else if (event.effects && event.effects.length > 0) {
             for (const effect of event.effects) {
+                if (effect.barrierAbsorbed && effect.barrierAbsorbed > 0) {
+                    spawnFloating(effect.targetId, [{ element: 'barrier', amount: Math.round(effect.barrierAbsorbed) }]);
+                }
                 if (effect.heal > 0) {
                     spawnFloating(effect.targetId, [{ element: 'heal', amount: Math.round(effect.heal) }]);
                 }
@@ -106,6 +109,9 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
                 }
             }
         } else {
+            if (event.barrierAbsorbed && event.barrierAbsorbed > 0) {
+                spawnFloating(event.targetId, [{ element: 'barrier', amount: Math.round(event.barrierAbsorbed) }]);
+            }
             if (event.heal && event.heal > 0) {
                 spawnFloating(event.targetId, [{ element: 'heal', amount: Math.round(event.heal) }]);
             } else if (event.damage > 0) {

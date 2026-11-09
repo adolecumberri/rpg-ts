@@ -19,7 +19,7 @@ import type { CSSProperties } from 'react';
  *    shape the DamageComposer returns (total + component lines).
  */
 
-export type DamageKind = ElementId | 'heal';
+export type DamageKind = ElementId | 'heal' | 'barrier';
 
 export type DamagePart = {
     element: DamageKind;
@@ -58,12 +58,14 @@ const DAMAGE_COLORS: Record<DamageKind, string> = {
     arcane: '#7f8cff',
     true: '#e2e2e2',
     heal: '#66bb6a',
+    barrier: '#b9b3ad',
 };
 
 const HEAL_GLYPH = '✚';
+const BARRIER_GLYPH = '▣';
 
 const glyphOf = (kind: DamageKind): string | undefined =>
-    kind === 'heal' ? HEAL_GLYPH : DEFAULT_ELEMENTS.get(kind)?.icon;
+    kind === 'heal' ? HEAL_GLYPH : kind === 'barrier' ? BARRIER_GLYPH : DEFAULT_ELEMENTS.get(kind)?.icon;
 
 const colorOf = (kind: DamageKind): string => DAMAGE_COLORS[kind] ?? DAMAGE_COLORS.physical;
 

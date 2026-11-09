@@ -43,6 +43,8 @@ function FighterDetail({ stats }: { stats: BattleFighterStats }) {
             <span>{Math.round(stats.healingGiven)}</span>
             <span className="report-detail-label">heals received</span>
             <span>{Math.round(stats.healingReceived)}</span>
+            <span className="report-detail-label">barrier absorbed</span>
+            <span>{Math.round(stats.barrierAbsorbed)}</span>
             <span className="report-detail-label">kills</span>
             <span>{stats.kills}</span>
         </div>
