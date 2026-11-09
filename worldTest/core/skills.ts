@@ -127,6 +127,11 @@ export type SkillSpec = {
     // Dynamic damage: computed from the actor at resolution time
     // (e.g. 20 + 30% of attack). Replaces `damage` when present.
     damageFor?: (actor: Character) => DamageComponent[];
+    // This skill's physical damage is on-hit damage for lifesteal.
+    onHit?: boolean;
+    // "This skill deals +X% against barriers" applied to its damage
+    // components unless a component overrides it.
+    barrierMultiplier?: number;
     // Flat heal applied to every target.
     heal?: number;
     // Flat barrier granted to every target (before any barrier-gain

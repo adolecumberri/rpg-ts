@@ -22,6 +22,7 @@ export type BattleFighterStats = {
     damageReceived: DamageKindTotals;
     healingGiven: number;
     healingReceived: number;
+    barrierAbsorbed: number;
     kills: number;
 };
 
@@ -50,6 +51,7 @@ function emptyStats(): BattleFighterStats {
         damageReceived: emptyTotals(),
         healingGiven: 0,
         healingReceived: 0,
+        barrierAbsorbed: 0,
         kills: 0,
     };
 }
@@ -94,6 +96,11 @@ export class BattleTracker {
         this.of(actorId).kills += 1;
     }
 
+    recordBarrier(targetId: string, amount: number): void {
+        if (amount <= 0) return;
+        this.of(targetId).barrierAbsorbed += amount;
+    }
+
     statsOf(id: string): BattleFighterStats {
         return this.of(id);
     }
@@ -107,6 +114,7 @@ export class BattleTracker {
                 damageReceived: { ...stats.damageReceived },
                 healingGiven: stats.healingGiven,
                 healingReceived: stats.healingReceived,
+                barrierAbsorbed: stats.barrierAbsorbed,
                 kills: stats.kills,
             },
         }));
@@ -140,6 +148,15 @@ export function trackHybridEvent(tracker: BattleTracker, event: HybridAutoEvent)
             if (effect.heal > 0) {
                 tracker.recordHeal(event.actorId, effect.targetId, effect.heal);
             }
+            if (effect.barrierAbsorbed && effect.barrierAbsorbed > 0) {
+                tracker.recordBarrier(effect.targetId, effect.barrierAbsorbed);
+            }
+            if (effect.lifesteal && effect.lifesteal > 0) {
+                tracker.recordHeal(event.actorId, event.actorId, effect.lifesteal);
+            }
+            if (effect.absorption && effect.absorption > 0) {
+                tracker.recordHeal(effect.targetId, effect.targetId, effect.absorption);
+            }
         }
     } else {
         if (event.damage > 0) {
@@ -147,6 +164,15 @@ export function trackHybridEvent(tracker: BattleTracker, event: HybridAutoEvent)
         }
         if (event.heal && event.heal > 0) {
             tracker.recordHeal(event.actorId, event.targetId, event.heal);
+        }
+        if (event.barrierAbsorbed && event.barrierAbsorbed > 0) {
+            tracker.recordBarrier(event.targetId, event.barrierAbsorbed);
+        }
+        if (event.lifesteal && event.lifesteal > 0) {
+            tracker.recordHeal(event.actorId, event.actorId, event.lifesteal);
+        }
+        if (event.absorption && event.absorption > 0) {
+            tracker.recordHeal(event.targetId, event.targetId, event.absorption);
         }
     }
     if (event.reflect && event.reflect > 0) {

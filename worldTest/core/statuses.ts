@@ -38,7 +38,7 @@ export function regenStatus(): StatusDefinition {
     return {
         name: 'Regeneration',
         polarity: 'positive',
-        applyOn: 'turn_end',
+        applyOn: 'on_turn_start',
         duration: { type: 'TEMPORAL', value: 3 },
         turns: 3,
         usageFrequency: 'PER_ACTION',
@@ -47,6 +47,52 @@ export function regenStatus(): StatusDefinition {
             if (character.stats.hp <= 0) return;
             applyHeal(character, 8);
         },
+    };
+}
+
+/**
+ * Broken Barrier: newly granted barriers are 60% less effective. Existing
+ * pool value is untouched.
+ */
+export function brokenBarrierStatus(reduction = 60): StatusDefinition {
+    return {
+        name: 'Broken Barrier',
+        polarity: 'negative',
+        description: `New barriers are ${reduction}% less effective.`,
+        applyOn: 'on_turn',
+        duration: { type: 'TEMPORAL', value: 3 },
+        turns: 3,
+        usageFrequency: 'PER_ACTION',
+        triggersOnAdd: true,
+        statsAffected: [{
+            from: 'barrierGainReductionPercent',
+            to: 'barrierGainReductionPercent',
+            value: reduction,
+            typeOfModification: 'DEBUFF_FIXED',
+        }],
+    };
+}
+
+/**
+ * Herida grave: reduces all healing received. Latest application replaces
+ * the previous one; it is cleansable and does not touch barriers.
+ */
+export function heridaGraveStatus(reduction = 50): StatusDefinition {
+    return {
+        name: 'Herida grave',
+        polarity: 'negative',
+        description: `All healing received is reduced by ${reduction}%.`,
+        applyOn: 'on_turn_start',
+        duration: { type: 'TEMPORAL', value: 3 },
+        turns: 3,
+        usageFrequency: 'PER_ACTION',
+        triggersOnAdd: true,
+        statsAffected: [{
+            from: 'healingReductionPercent',
+            to: 'healingReductionPercent',
+            value: reduction,
+            typeOfModification: 'DEBUFF_FIXED',
+        }],
     };
 }
 

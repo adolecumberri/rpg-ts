@@ -20,7 +20,7 @@ export function attackComponentsOf(character: Character): DamageComponent[] {
     const equipped = equippedItemsOf(character);
 
     const components: DamageComponent[] = [
-        { kind: 'physical', element: 'physical', amount: baseAttack, label: 'Attack' },
+        { kind: 'physical', element: 'physical', amount: baseAttack, label: 'Attack', onHit: true },
     ];
 
     for (const item of equipped) {
@@ -34,6 +34,7 @@ export function attackComponentsOf(character: Character): DamageComponent[] {
                 // absorbs the bearer's whole magic stat.
                 amount: element.attackValue,
                 label: item.name,
+                onHit: true,
             });
         }
     }

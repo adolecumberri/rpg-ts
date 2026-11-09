@@ -9,6 +9,13 @@ export type DamageComponent = {
     kind?: DamageKind;
     // Set by the crit roll so breakdowns and logs can show it.
     crit?: boolean;
+    // "Weapon/skill +X% against barriers" only applies while the target
+    // has a barrier; components without a barrier multiplier pass through
+    // at 1×.
+    barrierMultiplier?: number;
+    // This component is on-hit damage and can feed lifesteal. Effect
+    // damage (impact bonuses, status ticks, counters) leaves it false.
+    onHit?: boolean;
 };
 
 export type DefenceLayer = {
@@ -23,11 +30,14 @@ export type DefenceLayer = {
 export type ComponentLine = {
     element: ElementId;
     label: string;
+    kind: DamageKind;
     damage: number;
     multiplier: number;
     reducedBy: number;
     final: number;
     crit?: boolean;
+    barrierMultiplier?: number;
+    onHit?: boolean;
 };
 
 export type DamageResult = {
@@ -115,11 +125,14 @@ export class DamageComposer {
                 breakdown.push({
                     element: component.element,
                     label: component.label,
+                    kind,
                     damage: component.amount,
                     multiplier: appliedMultiplier,
                     reducedBy,
                     final,
                     crit: component.crit,
+                    barrierMultiplier: component.barrierMultiplier,
+                    onHit: component.onHit,
                 });
             }
         }

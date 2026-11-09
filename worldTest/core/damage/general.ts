@@ -1,4 +1,5 @@
 import type { Character, IntervalDamage, IntervalDamageResolver, Item } from '../../../src';
+import type { VitalsDamageRecipe } from '../../../src/classes/Combat/Vitals';
 import { DamageComposer } from './composer';
 import type { ComponentLine, DamageComponent, KindMultiplier, ResolveOptions } from './composer';
 import { attackComponentsOf, defenceLayersOf } from './character';
@@ -24,6 +25,10 @@ export type GeneralAttackOutcome = {
     // The hit's assembled components (post impact phase, pre merge):
     // each instance reads separately (Attack, Sheen, Impact...).
     components?: DamageComponent[];
+    // Post-mitigation recipe for the damage application transaction. It
+    // carries provenance (onHit, barrierMultiplier) that the merged
+    // damage total cannot show.
+    recipe?: VitalsDamageRecipe;
 };
 
 /**
@@ -83,7 +88,8 @@ export function kindMultiplierFor(defender: Character): KindMultiplier {
 export function mergeComponents(components: DamageComponent[]): DamageComponent[] {
     const merged = new Map<string, DamageComponent>();
     for (const component of components) {
-        const key = `${component.kind ?? DAMAGE_TYPES.PHYSICAL}:${component.element}`;
+        const key = `${component.kind ?? DAMAGE_TYPES.PHYSICAL}:${component.element}` +
+            `:${component.barrierMultiplier ?? 1}:${component.onHit ? 1 : 0}`;
         const existing = merged.get(key);
         if (!existing) {
             merged.set(key, { ...component });
@@ -230,7 +236,7 @@ export function resolveGeneralAttack(
         rolled.components,
         defenceLayersOf(defender),
         kindMultiplierFor(defender),
-        options,
+        { ...options, breakdown: true },
     );
 
     // Reactive pieces the defender carries fire when it is attacked.
@@ -279,9 +285,23 @@ export function resolveGeneralAttack(
     damage = redirect.damage;
     if (redirect.coverNote) notes.push(redirect.coverNote);
 
+    // The recipe is the breakdown scaled to the final damage after
+    // reactions and cover. Its flags survive the merge, so lifesteal and
+    // barrier multipliers stay attached to the right component.
+    const scale = result.total > 0 ? damage / result.total : 0;
+    const recipe: VitalsDamageRecipe = {
+        components: result.breakdown.map((line) => ({
+            amount: line.final * scale,
+            kind: line.kind,
+            barrierMultiplier: line.barrierMultiplier,
+            onHit: line.onHit,
+        })),
+    };
+
     return {
         damage,
         counter,
+        recipe,
         breakdown: options.breakdown ? result.breakdown : undefined,
         note: notes.length > 0 ? notes.join(' ') : undefined,
         // The assembled hit (post impact phase, pre merge): the tests
@@ -308,6 +328,7 @@ export const generalAttackResolver: IntervalDamageResolver = (attacker, defender
     // The defender's counter-attack instance (Parry, Spike Shield).
     let reflect = 0;
     let reflectByKind: Partial<DamageKindTotals> | undefined;
+    let reflectRecipe: VitalsDamageRecipe | undefined;
     const notes: string[] = [];
     if (outcome.note) notes.push(outcome.note);
     if (outcome.counter) {
@@ -318,6 +339,7 @@ export const generalAttackResolver: IntervalDamageResolver = (attacker, defender
         });
         reflect = counter.damage;
         reflectByKind = kindTotalsOfBreakdown(counter.breakdown ?? []);
+        reflectRecipe = counter.recipe;
         if (counter.note) notes.push(counter.note);
     }
 
@@ -327,5 +349,7 @@ export const generalAttackResolver: IntervalDamageResolver = (attacker, defender
         note: notes.length > 0 ? notes.join(' ') : undefined,
         reflect,
         reflectByKind,
+        recipe: outcome.recipe ? { ...outcome.recipe, attacker } : undefined,
+        reflectRecipe,
     };
 };

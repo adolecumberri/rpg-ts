@@ -1,5 +1,6 @@
 import { Character } from '../Character';
-import { applyDamage, applyHeal, resetVitals, tickBarrier } from './Vitals';
+import { applyDamage, applyHeal, applyRegen, resetVitals, tickBarrier } from './Vitals';
+import type { VitalsDamageRecipe } from './Vitals';
 
 export type IntervalCombatSide = 'left' | 'right';
 
@@ -83,6 +84,11 @@ export type IntervalDamage = {
     byKind?: { physical?: number; magical?: number; true?: number };
     // The counter-attack's split by kind (the reflect).
     reflectByKind?: { physical?: number; magical?: number; true?: number };
+    // Post-mitigation recipe for the target hit. When present it carries
+    // on-hit/barrier provenance for the shared damage transaction.
+    recipe?: VitalsDamageRecipe;
+    // Recipe for the reflected counter-attack, when one was built.
+    reflectRecipe?: VitalsDamageRecipe;
 };
 
 export type IntervalDamageResolver = (
@@ -200,6 +206,10 @@ export class IntervalCombat {
                 // skips its action. No-op without such statuses.
                 const gated = this.hasOnTurnStatus(actor.character);
                 actor.character.statusManager.trigger('on_turn');
+                // Cleanup has run; apply the turn-start hooks and regen even
+                // when the fighter is stunned (a stun only skips the action).
+                actor.character.statusManager.trigger('on_turn_start');
+                applyRegen(actor.character);
                 if (gated) continue;
 
                 const defenders = side === 'left' ? alive(right) : alive(left);
@@ -301,10 +311,14 @@ export class IntervalCombat {
             resolved = { damage, byKind: { physical: damage } };
         }
 
-        applyDamage(defender, { components: [{ amount: resolved.damage, kind: 'physical' }] });
+        applyDamage(defender, resolved.recipe ?? {
+            components: [{ amount: resolved.damage, kind: 'physical', onHit: true }],
+        });
 
         if (resolved.reflect && resolved.reflect > 0) {
-            applyDamage(attacker, { components: [{ amount: resolved.reflect, kind: 'physical' }] });
+            applyDamage(attacker, resolved.reflectRecipe ?? {
+                components: [{ amount: resolved.reflect, kind: 'physical' }],
+            });
         }
 
         for (const character of [attacker, defender]) {

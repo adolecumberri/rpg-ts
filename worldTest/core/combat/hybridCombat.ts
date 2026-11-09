@@ -1,5 +1,5 @@
 import type { Character, IntervalDamageResolver, Item } from '../../../src';
-import { applyDamage, resetVitals, tickBarrier } from '../../../src/classes/Combat/Vitals';
+import { applyDamage, applyRegen, resetVitals, tickBarrier } from '../../../src/classes/Combat/Vitals';
 import { generalAttackResolver } from '../damage/general';
 import { intervalFromSpeed } from '../config/speed';
 import { MANA } from '../config/mana';
@@ -49,6 +49,9 @@ export type HybridTargetEffect = {
     heal: number;
     // Post-mitigation damage split by kind (trackers consume it).
     byKind?: Partial<DamageKindTotals>;
+    barrierAbsorbed?: number;
+    lifesteal?: number;
+    absorption?: number;
 };
 
 export type HybridAutoEvent = {
@@ -59,6 +62,9 @@ export type HybridAutoEvent = {
     damage: number;
     // Post-mitigation damage split by kind (trackers consume it).
     damageByKind?: Partial<DamageKindTotals>;
+    barrierAbsorbed?: number;
+    lifesteal?: number;
+    absorption?: number;
     // Counter-attack the defender answered with (basic attacks).
     reflect?: number;
     reflectByKind?: Partial<DamageKindTotals>;
@@ -452,6 +458,12 @@ export class HybridCombat {
         // Fainted fighters lose this action (their faint counts down).
         if (consumeFaintTurn(actor.character)) return null;
 
+        // Turn start after cleanup/faint: on_turn_start statuses and the
+        // regen stat. Regen also works while stunned, so it runs before
+        // the stun gate below.
+        actor.character.statusManager.trigger('on_turn_start');
+        applyRegen(actor.character);
+
         // Stunned fighters lose this action too (the stun is consumed).
         if (consumeStunTurn(actor.character)) return null;
 
@@ -546,14 +558,14 @@ export class HybridCombat {
     private performAttack(actor: HybridCombatant, target: HybridCombatant): HybridAutoEvent {
         const resolved = this.damageResolver(actor.character, target.character, this.random);
 
-        const hit = applyDamage(target.character, {
+        const hit = applyDamage(target.character, resolved.recipe ?? {
             attacker: actor.character,
             components: [{ amount: resolved.damage, kind: 'physical', onHit: true }],
         });
         target.character.stats.isAlive = target.character.stats.hp > 0 ? 1 : 0;
 
         if (resolved.reflect && resolved.reflect > 0) {
-            applyDamage(actor.character, {
+            applyDamage(actor.character, resolved.reflectRecipe ?? {
                 components: [{ amount: resolved.reflect, kind: 'physical' }],
             });
             actor.character.stats.isAlive = actor.character.stats.hp > 0 ? 1 : 0;
@@ -576,6 +588,9 @@ export class HybridCombat {
             targetId: target.character.id,
             damage: hit.hpDamage,
             damageByKind: resolved.byKind,
+            barrierAbsorbed: hit.barrierAbsorbed,
+            lifesteal: hit.lifestealApplied,
+            absorption: hit.absorptionApplied,
             reflect: resolved.reflect,
             reflectByKind: resolved.reflectByKind,
             targetHpAfter: target.character.stats.hp,
@@ -663,6 +678,9 @@ export class HybridCombat {
                 damage: effect.damage,
                 heal: effect.heal,
                 byKind: kindTotalsOfBreakdown(effect.breakdown ?? []),
+                barrierAbsorbed: effect.barrierAbsorbed,
+                lifesteal: effect.lifesteal,
+                absorption: effect.absorption,
             })),
             kills: kills.length > 0 ? kills : undefined,
             note: spec.name,

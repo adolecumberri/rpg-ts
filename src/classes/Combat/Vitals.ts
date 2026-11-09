@@ -85,7 +85,7 @@ export function barrierOf(character: Character): number {
  */
 export function grantBarrier(character: Character, baseAmount: number): number {
     if (!(baseAmount > 0)) return 0;
-    const reduction = Math.max(0, Math.min(100, statOf(character, 'barrierGainReductionPercent')));
+    const reduction = Math.min(100, Math.abs(statOf(character, 'barrierGainReductionPercent')));
     const granted = Math.round(baseAmount * (1 - reduction / 100));
     if (granted <= 0) return 0;
     character.vitals.barrier += granted;
@@ -127,7 +127,7 @@ export function applyHeal(character: Character, requested: number): VitalsHealRe
     if (!(requested > 0) || character.stats.hp <= 0) {
         return { requested, reduced: 0, applied: 0 };
     }
-    const reduction = Math.max(0, Math.min(100, statOf(character, 'healingReductionPercent')));
+    const reduction = Math.min(100, Math.abs(statOf(character, 'healingReductionPercent')));
     const afterReduction = requested * (1 - reduction / 100);
     const missing = Math.max(0, character.stats.totalHp - character.stats.hp);
     const applied = Math.max(0, Math.min(Math.round(afterReduction), Math.round(missing)));
@@ -140,6 +140,15 @@ export function applyHeal(character: Character, requested: number): VitalsHealRe
         reduced: Math.max(0, requested - afterReduction),
         applied,
     };
+}
+
+/** Apply the regen stat at turn start. */
+export function applyRegen(character: Character): VitalsHealRecord {
+    const percent = Math.max(0, statOf(character, 'regenPercent'));
+    if (percent <= 0 || character.stats.hp <= 0) {
+        return { requested: 0, reduced: 0, applied: 0 };
+    }
+    return applyHeal(character, character.stats.totalHp * percent / 100);
 }
 
 /**

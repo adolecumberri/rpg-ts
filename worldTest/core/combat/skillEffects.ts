@@ -22,6 +22,9 @@ export type SkillTargetEffect = {
     damage: number;
     heal: number;
     barrier?: number;
+    barrierAbsorbed?: number;
+    lifesteal?: number;
+    absorption?: number;
     statusOnTarget?: string;
     statusesOnTarget?: string[];
     dispelled?: string[];
@@ -67,22 +70,34 @@ export function resolveSkillEffect(
             const components = damageSpec.map((component) => ({
                 ...component,
                 kind: component.kind ?? kindOfElement(component.element),
+                onHit: component.onHit ?? spec.onHit,
+                barrierMultiplier: component.barrierMultiplier ?? spec.barrierMultiplier,
             }));
             const result = DamageComposer.resolveKinds(
                 components,
                 defenceLayersOf(target),
                 kindMultiplierFor(target),
-                { breakdown: options.breakdown },
+                { ...options, breakdown: true },
             );
             // A Cover on the target redirects its share to the coverer
             // (through the coverer's mitigation) and is consumed.
             const redirect = applyCoverRedirect(target, components, result.total, { breakdown: options.breakdown });
+            const scale = result.total > 0 ? redirect.damage / result.total : 0;
             const hit = applyDamage(target, {
-                components: [{ amount: redirect.damage, kind: 'physical' }],
+                attacker: actor,
+                components: result.breakdown.map((line) => ({
+                    amount: line.final * scale,
+                    kind: line.kind,
+                    barrierMultiplier: line.barrierMultiplier,
+                    onHit: line.onHit,
+                })),
             });
             target.stats.isAlive = target.stats.hp > 0 ? 1 : 0;
             effect.damage = hit.hpDamage;
-            effect.breakdown = result.breakdown;
+            effect.barrierAbsorbed = hit.barrierAbsorbed;
+            effect.lifesteal = hit.lifestealApplied;
+            effect.absorption = hit.absorptionApplied;
+            effect.breakdown = options.breakdown ? result.breakdown : undefined;
             totalDamage += hit.hpDamage;
         }
 
