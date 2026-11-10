@@ -270,8 +270,8 @@ describe('mission board', () => {
         session.startMission('board_mission', 'player');
 
         expect(session.missionIsActive('board_mission')).toBe(true);
-        expect(session.missionStepOf('board_mission')?.id).toBe('go');
-        expect(session.missionStepOf('caza_menor')).toBeUndefined();
+        expect(session.missions.runner('board_mission')?.current()?.id).toBe('go');
+        expect(session.missions.runner('caza_menor')?.current()).toBeUndefined();
         expect(session.hasFlag('east_field_unlocked')).toBe(false);
         expect(session.missions.runner('board_mission')?.acceptedBy()).toBe('player');
     });

@@ -138,7 +138,7 @@ describe('the sparring trail', () => {
         session.finishCombat('lost', { fightId: 'sparring_soldier', missionId: 'spar_with_soldier', placeId: 'camp' });
 
         expect(session.hasFlag(FLAGS.TRAINING_WON_SOLDIER)).toBe(false);
-        expect(session.missionIsComplete('spar_with_soldier')).toBe(true);
+        expect(session.missions.isCompleted('spar_with_soldier')).toBe(true);
         expect(session.pendingBattle()).toBeNull();
         // Losing the match is NOT failing the mission: the next spar
         // is already offered on the board.
@@ -153,7 +153,7 @@ describe('the sparring trail', () => {
         for (const match of sparring.slice(0, 3)) {
             winSpar(session, match.missionId, match.fightId);
             expect(session.hasFlag(match.flag)).toBe(true);
-            expect(session.missionIsComplete(match.missionId)).toBe(true);
+            expect(session.missions.isCompleted(match.missionId)).toBe(true);
         }
 
         // The fourth mission: sparring with the captain.
@@ -172,7 +172,7 @@ describe('the sparring trail', () => {
         winSpar(session, 'spar_with_captain', 'sparring_captain');
 
         expect(session.hasFlag(FLAGS.TRAINING_WON_CAPTAIN)).toBe(true);
-        expect(session.missionIsComplete('spar_with_captain')).toBe(true);
+        expect(session.missions.isCompleted('spar_with_captain')).toBe(true);
         expect(session.hasFlag(FLAGS.TRAINING_COMPLETED)).toBe(true);
         expect(session.hasFlag(FLAGS.MAP_UNLOCKED)).toBe(true);
         expect(session.hasFlag(FLAGS.EAST_FIELD_UNLOCKED)).toBe(true);
@@ -253,7 +253,7 @@ describe('caza menor', () => {
 
         session.applyStoryEffect({ kind: 'skipBattle', missionId: 'caza_menor' });
 
-        expect(session.missionIsComplete('caza_menor')).toBe(true);
+        expect(session.missions.isCompleted('caza_menor')).toBe(true);
         expect(session.hasFlag(FLAGS.CAZA_COMPLETED)).toBe(true);
         expect(session.pendingBattle()).toBeNull();
     });
@@ -288,7 +288,7 @@ describe('caza menor', () => {
             participants: [session.team.getCharacter('player')!, fallen],
         });
 
-        expect(session.missionIsComplete('caza_menor')).toBe(true);
+        expect(session.missions.isCompleted('caza_menor')).toBe(true);
         expect(session.hasFlag(FLAGS.CAZA_COMPLETED)).toBe(true);
         // The corpse stays behind in the east field.
         expect(session.corpsesAt('east_field').map((entry) => entry.character.id)).toContain('soldier_0');
@@ -320,7 +320,7 @@ describe('caza menor', () => {
 
         expect(result.message).toContain('Mission failed');
         expect(session.missionIsActive('caza_menor')).toBe(false);
-        expect(session.missionIsComplete('caza_menor')).toBe(false);
+        expect(session.missions.isCompleted('caza_menor')).toBe(false);
         // The failed hunt returns to the board (re-acceptable).
         expect(session.missions.newMissions('camp').map((mission) => mission.id)).toContain('caza_menor');
     });

@@ -206,9 +206,14 @@ export function PlacePage({
                             api.showToast('This mission is already completed.');
                             return;
                         }
-                        const runner = api.session.missions.start(action.missionId);
+                        const gate = api.session.missionAcceptGate(action.missionId);
+                        if (!gate.ok) {
+                            api.showToast(gate.reason ?? 'You cannot accept this mission.');
+                            return;
+                        }
+                        const started = api.session.startMission(action.missionId);
                         api.refresh();
-                        api.showToast(runner ? `${runner.title()} started.` : 'Unknown mission.');
+                        api.showToast(started ? 'Mission started.' : 'Could not start the mission.');
                     },
                 });
             } else if (action.kind === 'mission_board') {

@@ -280,7 +280,7 @@ describe('the battle chain through the session', () => {
         });
 
         // The mission is NOT over: the rally beat is queued.
-        expect(session.missionIsComplete('test_battle_chain')).toBe(false);
+        expect(session.missions.isCompleted('test_battle_chain')).toBe(false);
         expect(session.missionIsActive('test_battle_chain')).toBe(true);
         expect(session.pendingBattle()).toEqual({
             fightId: 'goblin_rally',
@@ -312,7 +312,7 @@ describe('the battle chain through the session', () => {
 
         winChainBattles(session);
 
-        expect(session.missionIsComplete('test_battle_chain')).toBe(true);
+        expect(session.missions.isCompleted('test_battle_chain')).toBe(true);
         expect(session.hasFlag('chain_done')).toBe(true);
         // The people that travelled with the mission returned home.
         expect(session.npcsAt('hay_field')).toEqual([]);

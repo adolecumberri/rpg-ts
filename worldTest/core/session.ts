@@ -38,7 +38,7 @@ import { Roster } from './roster';
 import { ROSTER } from './config/roster';
 import { addItemCapped, canAddItem } from './inventory';
 import { MissionManager } from './missions';
-import type { Mission, MissionRunner, MissionStep } from './missions';
+import type { Mission, MissionRunner } from './missions';
 import { ACT1 } from './config/act1';
 import { CHATS } from './config/chats';
 import { FIGHTS } from './config/fights';
@@ -438,7 +438,7 @@ export class WorldSession {
         let arrival = false;
         const arrivalEvent = this.currentPlace.arrival;
         if (arrivalEvent && this.missionIsActive(arrivalEvent.missionId)) {
-            const step = this.missionStepOf(arrivalEvent.missionId);
+            const step = this.missions.runner(arrivalEvent.missionId)?.current();
             const stepBattle = step?.kind === 'wait_battle' ? step.battle : undefined;
             if (stepBattle && stepBattle.fightId === arrivalEvent.fightId) {
                 const chat = CHATS[arrivalEvent.chatId];
@@ -826,17 +826,9 @@ export class WorldSession {
     // ------------------------------------------------------------------
     // Precise game-state queries: content asks exactly where the game is.
     // ------------------------------------------------------------------
-    missionStepOf(missionId: string): MissionStep | undefined {
-        return this.missions.runner(missionId)?.current();
-    }
-
     missionIsActive(missionId: string): boolean {
         const runner = this.missions.runner(missionId);
         return Boolean(runner && !runner.isComplete() && !runner.isFailed());
-    }
-
-    missionIsComplete(missionId: string): boolean {
-        return this.missions.isCompleted(missionId);
     }
 
     hasFlag(flag: string): boolean {
