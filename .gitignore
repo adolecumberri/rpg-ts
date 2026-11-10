@@ -80,3 +80,6 @@ typings/
 /dist
 
 characterDescription.txt
+.desloppify/
+.claude/
+scorecard.png
