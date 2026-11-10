@@ -1,4 +1,5 @@
 import { SkillTree } from './skillTree';
+import { FLAGS } from '../constants/flags';
 import {
     ItemCondition,
     LevelCondition,
@@ -47,7 +48,7 @@ export function createHeroTree(): SkillTree {
                 { stat: 'attack', value: 5 },
                 { stat: 'totalHp', value: 10 },
             ],
-            conditions: [new QuestFlagCondition('east_field_unlocked')],
+            conditions: [new QuestFlagCondition(FLAGS.EAST_FIELD_UNLOCKED)],
         },
     ]);
 }
