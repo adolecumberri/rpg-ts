@@ -1,6 +1,7 @@
 import { Character } from '../Character';
 import { applyDamage, applyHeal, applyRegen, resetVitals, tickBarrier } from './Vitals';
 import type { VitalsDamageRecipe } from './Vitals';
+import { positionTauntVariation } from '../../constants/team.constants';
 
 export type IntervalCombatSide = 'left' | 'right';
 
@@ -359,7 +360,7 @@ export class IntervalCombat {
     private tauntOf(character: Character): number {
         const value = character.getStat('taunt');
         const base = Number.isFinite(value) && value > 0 ? value : 1;
-        return base;
+        return base * positionTauntVariation(character.position);
     }
 
     /**

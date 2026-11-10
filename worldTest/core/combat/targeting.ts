@@ -1,4 +1,5 @@
 import type { Character } from '../../../src';
+import { positionTauntVariation } from '../../../src';
 
 // ---------------------------------------------------------------------------
 // Weighted target picking for auto battles. The library's IntervalCombat
@@ -17,7 +18,7 @@ import type { Character } from '../../../src';
 export function tauntOf(character: Character): number {
     const value = character.getStat('taunt');
     const base = Number.isFinite(value) && value > 0 ? value : 1;
-    return base;
+    return base * positionTauntVariation(character.position);
 }
 
 /**
