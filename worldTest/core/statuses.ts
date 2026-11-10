@@ -282,8 +282,8 @@ export function fastDrawStatus(): StatusDefinition {
 }
 
 /**
- * Perception (archers): +20 evasion and +3% crit chance for 5 turns.
- * The crit bonus is 3 points of the percent stat, not 3% of it.
+ * Perception (archers). The crit bonus adds points to the percent stat,
+ * not a relative percentage of it.
  */
 export function perceptionStatus(): StatusDefinition {
     return {
@@ -297,7 +297,7 @@ export function perceptionStatus(): StatusDefinition {
         triggersOnAdd: true,
         statsAffected: [
             { from: 'evasion', to: 'evasion', value: 20, typeOfModification: 'BUFF_FIXED' },
-            { from: 'critChance', to: 'critChance', value: 10, typeOfModification: 'BUFF_FIXED' },
+            { from: 'critChance', to: 'critChance', value: 3, typeOfModification: 'BUFF_FIXED' },
         ],
     };
 }
@@ -400,8 +400,9 @@ export function captainDisciplineStatus(defenceAmount = 20, magicDefenceAmount =
 }
 
 /**
- * Foot Shot (archers): the target limps and opens its guard: speed
- * -80% and defence -30% for `turns` turns (2 by default).
+ * Foot Shot (archers): the target limps and opens its guard. The stored
+ * duration is one tick longer than the displayed turns because the
+ * status also ticks on the action that applies it.
  */
 export function footShotStatus(turns = 3, speedAmount = 80, defenceAmount = 30): StatusDefinition {
     return {
