@@ -1,5 +1,4 @@
 import { REGIONS } from './regions';
-import { countryOfRegion } from './countries';
 import type { RegionId } from './ids';
 
 // The native logical resolution of the map art. Every coordinate in
@@ -12,11 +11,6 @@ export type MaskData = {
     // regionIds[index - 1] is the region id.
     indexData: Uint8Array;
     regionIds: string[];
-    // Per-pixel COUNTRY index + 1, DERIVED from the region index (each
-    // country is the union of its regions in the region mask — no
-    // country mask needed). countryIds[index - 1] is the country id.
-    countryIndexData: Uint8Array;
-    countryIds: string[];
 };
 
 /** A mask load failure with a stable type for UI retry handling. */
@@ -65,8 +59,8 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 
 /**
  * Loads the region mask into an offscreen canvas once and flattens it
- * into per-pixel region AND country indexes (O(1) hit tests). Call
- * once; the component shares the cached promise.
+ * into a per-pixel region index (O(1) hit tests). Call once; the
+ * component shares the cached promise.
  */
 export async function loadMaskData(src: string): Promise<MaskData> {
     try {
@@ -92,34 +86,15 @@ async function loadMaskDataUnchecked(src: string): Promise<MaskData> {
     });
     const regionIds: string[] = ['', ...colors.map((color) => color.id)];
 
-    // countryIds[i] = the country of regionIds[i] (index 0 = none), and
-    // the country index for a region index.
-    const countryIds: string[] = [''];
-    const regionCountry: number[] = [0];
-    const usedCountries: string[] = [];
-    for (let index = 1; index < regionIds.length; index++) {
-        const countryId = countryOfRegion(regionIds[index]);
-        let countryIndex = usedCountries.indexOf(countryId ?? '') + 1;
-        if (countryIndex === 0 && countryId) {
-            usedCountries.push(countryId);
-            countryIndex = usedCountries.length;
-            countryIds.push(countryId);
-        }
-        regionCountry.push(countryIndex);
-    }
-
     const total = MAP_WIDTH * MAP_HEIGHT;
     const indexData = new Uint8Array(total);
-    const countryIndexData = new Uint8Array(total);
     const source = imageData.data;
     for (let pixel = 0; pixel < total; pixel++) {
         const offset = pixel * 4;
         if (source[offset + 3] === 0) continue;
-        const regionIndex = nearestRegionIndex(source[offset], source[offset + 1], source[offset + 2], colors);
-        indexData[pixel] = regionIndex;
-        countryIndexData[pixel] = regionIndex === 0 ? 0 : regionCountry[regionIndex];
+        indexData[pixel] = nearestRegionIndex(source[offset], source[offset + 1], source[offset + 2], colors);
     }
-    return { indexData, regionIds, countryIndexData, countryIds };
+    return { indexData, regionIds };
 }
 
 /** The region under a logical coordinate (O(1) index read). */
@@ -130,6 +105,3 @@ export function regionAt(mask: MaskData, x: number, y: number): RegionId | null 
     const index = mask.indexData[yi * MAP_WIDTH + xi];
     return index === 0 ? null : mask.regionIds[index] as RegionId;
 }
-
-/** The country under a logical coordinate (O(1), derived index). */
-
