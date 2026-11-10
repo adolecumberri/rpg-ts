@@ -3,6 +3,7 @@ import type { Character } from './Character';
 import { isEquippableCategory, Item } from './items/Item';
 
 export type InventorySlot = {
+    // Instance id for display/selection; the slots map is keyed by item.id.
     id: string;
     item: Item;
     // Copies currently in the bag (not equipped).
@@ -110,10 +111,10 @@ export class Inventory {
     }
 
     useItem(
-        inventorySlotId: string,
+        itemId: string,
         target: Character,
     ): boolean {
-        const slot = this.slots.get(inventorySlotId);
+        const slot = this.slots.get(itemId);
         if (!slot) {
             return false;
         }
