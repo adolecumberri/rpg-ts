@@ -56,14 +56,6 @@ export const FIGHTS: Record<string, FightDefinition> = {
     },
 
     // ------------------------------------------------------------------
-    // Act 1 · "Training to be worth it": three sparring matches and the
-    // captain. The opponents are the camp's own people (a soldier, a
-    // mage and an archer of the Order). Losing carries no penalty (the
-    // mission advances anyway); each WIN leaves its flag in the story
-    // memory. Sparring is non-lethal: the camp fighters recover after
-    // the match.
-    // ------------------------------------------------------------------
-    // ------------------------------------------------------------------
     // Act 1 · the Sparring: the starting squad (the recruit + the two
     // teammates) fights an Order soldier, archer and mage together.
     // Losing carries no penalty; a WIN leaves the class flags in the
