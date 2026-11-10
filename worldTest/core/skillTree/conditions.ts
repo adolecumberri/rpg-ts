@@ -103,6 +103,6 @@ export class QuestFlagCondition implements UnlockCondition {
     }
 
     isMet(context: UnlockContext): boolean {
-        return context.session.unlocked.has(this.flag);
+        return context.session.isFlagUnlocked(this.flag);
     }
 }

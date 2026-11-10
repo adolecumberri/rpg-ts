@@ -180,7 +180,7 @@ export class WorldSession {
             },
             () => this.calendar.totalDays(),
             () => this.calendar.monthIndex(),
-            (flag) => this.flags.has(flag),
+            (flag) => this.isFlagUnlocked(flag),
         );
         for (const mission of createInitialMissions()) {
             this.missions.register(mission);
@@ -378,16 +378,13 @@ export class WorldSession {
         // A flag opens a place whether it lives in the legacy travel set
         // or in the story memory (mission rewards and story events write
         // the registry; dev tools and old saves write the set).
-        const flagOpen = (flag: string): boolean =>
-            this.unlocked.has(flag) || this.flags.has(flag);
-
-        if (target.hiddenUntilFlag && !flagOpen(target.hiddenUntilFlag)) {
+        if (target.hiddenUntilFlag && !this.isFlagUnlocked(target.hiddenUntilFlag)) {
             return { ok: false, reason: 'You cannot travel there.' };
         }
         if (this.storyHidden.has(to)) {
             return { ok: false, reason: 'You cannot travel there.' };
         }
-        if (target.lockedByFlag && !flagOpen(target.lockedByFlag)) {
+        if (target.lockedByFlag && !this.isFlagUnlocked(target.lockedByFlag)) {
             return { ok: false, reason: target.lockedMessage ?? 'The way is closed.' };
         }
         if (target.lockedByMission && !this.missionIsActive(target.lockedByMission)) {
@@ -400,7 +397,7 @@ export class WorldSession {
             if (!connection) {
                 return { ok: false, reason: 'You must cross at a border location.' };
             }
-            if (connection.requiredFlag && !flagOpen(connection.requiredFlag)) {
+            if (connection.requiredFlag && !this.isFlagUnlocked(connection.requiredFlag)) {
                 return { ok: false, reason: connection.lockedMessage ?? 'The way is closed.' };
             }
             if (connection.requiredMissionId &&
@@ -473,10 +470,8 @@ export class WorldSession {
      * border connection from the current place.
      */
     travelTargets(): TravelTarget[] {
-        const flagOpen = (flag: string): boolean =>
-            this.unlocked.has(flag) || this.flags.has(flag);
         return PLACES.map((place) => {
-            const hidden = (place.hiddenUntilFlag && !flagOpen(place.hiddenUntilFlag)) ||
+            const hidden = (place.hiddenUntilFlag && !this.isFlagUnlocked(place.hiddenUntilFlag)) ||
                 this.storyHidden.has(place.id);
             if (hidden) {
                 return {
@@ -521,7 +516,7 @@ export class WorldSession {
         if (!mission) return { ok: false, reason: 'Unknown mission.' };
         // Story-gated missions: the board hides them until the flags
         // exist; the gate refuses direct starts too.
-        if (mission.requiredFlags && !mission.requiredFlags.every((flag) => this.flags.has(flag))) {
+        if (mission.requiredFlags && !mission.requiredFlags.every((flag) => this.isFlagUnlocked(flag))) {
             return { ok: false, reason: 'The story does not offer this yet.' };
         }
         // Seasonal missions only open during their season.
@@ -838,6 +833,11 @@ export class WorldSession {
 
     hasFlag(flag: string): boolean {
         return this.flags.has(flag);
+    }
+
+    /** A story flag is unlocked if either the legacy set or the registry has it. */
+    isFlagUnlocked(flag: string): boolean {
+        return this.unlocked.has(flag) || this.flags.has(flag);
     }
 
     rest(): void {
