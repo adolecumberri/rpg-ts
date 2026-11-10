@@ -571,7 +571,7 @@ export class WorldSession {
      */
     private activateMission(missionId: string, characterId: string): boolean {
         const mission = this.missions.mission(missionId);
-        const runner = this.missions.start(missionId, characterId);
+        const runner = this.missions.startUnchecked(missionId, characterId);
         if (!runner || !mission) return false;
 
         for (const move of mission.npcMoves ?? []) {

@@ -167,7 +167,7 @@ describe('mission board', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.missions.register(boardMission());
         session.missions.register(seasonalMission('spring_seasonal', [0, 1, 2]));
-        session.missions.start('board_mission');
+        session.missions.startUnchecked('board_mission');
 
         expect(session.missions.availableMissions('camp').map((mission) => mission.id)).toEqual([
             'spring_seasonal',
@@ -199,7 +199,7 @@ describe('mission board', () => {
     it('walks a travel mission to completion', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.missions.register(boardMission());
-        const runner = session.missions.start('board_mission')!;
+        const runner = session.missions.startUnchecked('board_mission')!;
         expect(runner.acceptedBy()).toBe('player');
 
         // The first step is the travel to the camp.
@@ -219,8 +219,8 @@ describe('mission board', () => {
         session.missions.register(multiMission('m_a', 'farm'));
         session.missions.register(multiMission('m_b', 'farm'));
 
-        session.missions.start('m_a');
-        session.missions.start('m_b');
+        session.missions.startUnchecked('m_a');
+        session.missions.startUnchecked('m_b');
 
         expect(session.missions.activeMissions()).toHaveLength(2);
         expect(session.activeMissionsAt('farm').map((mission) => mission.missionId)).toEqual(['m_a', 'm_b']);
@@ -230,7 +230,7 @@ describe('mission board', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.missions.register(taskMission());
 
-        const runner = session.missions.start('wood_run')!;
+        const runner = session.missions.startUnchecked('wood_run')!;
         expect(runner.current()?.kind).toBe('task');
         expect(session.activeMissionsAt('farm').map((mission) => mission.missionId)).toEqual(['wood_run']);
 
@@ -244,7 +244,7 @@ describe('mission board', () => {
     it('does not complete a task mission from a different task', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.missions.register(taskMission());
-        const runner = session.missions.start('wood_run')!;
+        const runner = session.missions.startUnchecked('wood_run')!;
 
         const result = session.doTask({ id: 'other_task', itemId: 'hay', quantity: 1 });
         expect(result.ok).toBe(true);
@@ -257,7 +257,7 @@ describe('mission board', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.unlocked.add(FLAGS.HAY_FIELD_UNLOCKED);
         session.missions.register(lockedRouteMission());
-        const runner = session.missions.start('locked_route')!;
+        const runner = session.missions.startUnchecked('locked_route')!;
 
         expect(session.travel('farm').ok).toBe(false); // not in the route
         expect(session.travel('hay_field').ok).toBe(true);

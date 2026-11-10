@@ -230,7 +230,7 @@ describe('mission manager', () => {
     it('round-trips mission progress through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.missions.register(beastMission());
-        const runner = session.missions.start('beast_hunt')!;
+        const runner = session.missions.startUnchecked('beast_hunt')!;
         runner.advanceDialogue();
         runner.advanceDialogue();
         runner.reportArrival('forest');
@@ -252,7 +252,7 @@ describe('mission manager', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.addCharacter(buildHero());
         session.missions.register(beastMission());
-        const runner = session.missions.start('beast_hunt')!;
+        const runner = session.missions.startUnchecked('beast_hunt')!;
         runner.advanceDialogue();
         runner.advanceDialogue();
         runner.reportArrival('forest');

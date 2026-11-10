@@ -82,7 +82,8 @@ export class MissionManager {
      * character accepted it and the deadline when the mission declares
      * daysAvailable. Restarting clears a previous failure.
      */
-    start(missionId: string, acceptedBy: string = 'player'): MissionRunner | undefined {
+    /** Starts a mission without gates. Only WorldSession should call this. */
+    startUnchecked(missionId: string, acceptedBy: string = 'player'): MissionRunner | undefined {
         const mission = this.missions.get(missionId);
         if (!mission) return undefined;
 
