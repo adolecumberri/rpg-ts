@@ -21,12 +21,11 @@ export interface StatusDurationTemporal {
     value?: number;
 }
 
-// TODO: pending to check
 export type StatusActivationFunction = (arg: {
     from: number,
     to: number,
     value: number,
-    modificationType: ModificationTypes, // TODO: reconsider
+    modificationType: ModificationTypes,
 }) => ({
     finalValue: number,
     initialValue: number;
@@ -56,7 +55,6 @@ export interface StatusDefinition {
     duration: StatusDuration;
     usageFrequency: StatusUsageFrequency;
     statsAffected: AffectedStatDescriptor[];
-    // triggers?: CombatTrigger[]; //TODO: create trigger base actions
     triggersOnAdd?: boolean;
     onAdd?: (character: Character) => void;
     onRemove?: (character: Character) => void;
@@ -86,8 +84,8 @@ export class StatusInstance {
     timesUsed: number = 0;
 
     constructor(config: StatusInstanceConstructor) {
-        // Cada instancia se queda con una copia propia de la definición,
-        // para que la duración no se comparta entre instancias.
+        // Each instance keeps its own definition copy so duration ticks
+        // do not leak between instances.
         this.definition = { ...config.definition };
         this.id = config.id ?? uniqueID();
         this.timesTriggered = config.timesTriggered ?? 0;
@@ -98,29 +96,20 @@ export class StatusInstance {
         }
     }
 
-    // Cada instancia de status tiene su propia fuente de modificadores,
-    // para no pisarse con otros statuses y poder limpiarse al expirar.
+    // Each status owns its modifier source so it can be removed cleanly.
     getModifierSourceId(): string {
         return `status:${this.id}`;
     }
 
-    /*
-    */
     triggerInstances(stats: Stats): void {
         this.timesTriggered++;
 
-        // Si no se puede activar, solo reducimos duración si es temporal y salimos
         if (!this.canActivate() && this.definition.duration.type === STATUS_DURATIONS.TEMPORAL) {
             const temporalValue = (this.definition.duration as StatusDurationTemporal).value ?? 0;
             (this.definition.duration as StatusDurationTemporal).value = temporalValue - 1;
             return;
-        };
+        }
 
-        // aqui abajo se asume que:
-        // es activable
-        // puede ser temporal o permanente.
-
-        // stat Affected es AffectedStatDescriptor
         for (const statAffectedDescriptor of this.definition.statsAffected) {
             if (stats[statAffectedDescriptor.from as keyof Stats] === undefined ||
                 stats[statAffectedDescriptor.to as keyof Stats] === undefined) {
@@ -138,11 +127,6 @@ export class StatusInstance {
                 modificationType: statAffectedDescriptor.typeOfModification,
             });
 
-            // if the desc.type is percentage and "from" is diferent from "To", the variation after calculation
-            // is fixed, no a percentage anymore.
-
-
-            // Aplica el cambio en la fuente propia del status.
             // Percentages keep their raw value: the stat calculation
             // already scales by /100, so storing the pre-converted
             // variation here would apply the percentage twice.
@@ -156,7 +140,7 @@ export class StatusInstance {
             );
         }
 
-        // Reducir duración temporal si aplica
+        // Temporal statuses lose one tick after each trigger.
         if (this.definition.duration.type === STATUS_DURATIONS.TEMPORAL) {
             this.definition.duration.value = (this.definition.duration.value ?? 0) - 1;
         }
@@ -164,18 +148,16 @@ export class StatusInstance {
     }
 
 
-    /** devuelve true si se puede activar según duration/usage rules */
+    /** Whether the status can trigger under its duration/usage rules. */
     canActivate(): boolean {
         const { type } = this.definition.duration;
 
-        // Temporal
         if (type === STATUS_DURATIONS.TEMPORAL) {
-            // Si es de uso único, solo activar si timesUsed === 0
+            // A one-shot status triggers only once.
             if (this.definition.usageFrequency === 'ONCE' && this.hasBeenUsed()) {
                 return false;
             }
 
-            // asumo que usageFrequency es PER_ACTION
             return ((this.definition.duration as StatusDurationTemporal).value ?? 0) > 0;
         } else if (type === STATUS_DURATIONS.PERMANENT) {
             if (this.definition.usageFrequency === 'PER_ACTION') return true;
@@ -198,7 +180,8 @@ export class StatusInstance {
         if (type === STATUS_DURATIONS.TEMPORAL) {
             const value = this.definition.duration.value ?? 0;
 
-            // Expirado si la duración llega a 0 o si es ONCE y ya se usó
+            // Expired when the duration reaches zero, or when a one-shot
+            // status has already been used.
             if (this.definition.usageFrequency === 'ONCE') {
                 return this.hasBeenUsed() && value === 0;
             }
