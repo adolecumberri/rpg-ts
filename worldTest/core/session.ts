@@ -119,10 +119,7 @@ export class WorldSession {
     private encounterTracker = new EncounterTracker();
     private spawnedSpecials = new Set<string>();
     private npcs: Map<string, NPC[]>;
-    private skillTrees: Map<string, SkillTree> = new Map([
-        ['hero', createHeroTree()],
-        ['companion', createCompanionTree()],
-    ]);
+    private skillTrees: Map<string, SkillTree> = new Map();
     // The player's known skills: the skill ids any team or roster member
     // has learned (job level-ups and already-trained recruits). Persisted;
     // the job pages reveal names from it, combat ignores it.
@@ -1431,7 +1428,15 @@ export class WorldSession {
     }
 
     skillTreeOf(characterId: string): SkillTree | undefined {
-        return this.skillTrees.get(characterId);
+        const existing = this.skillTrees.get(characterId);
+        if (existing) return existing;
+        const character = this.characterOrRoster(characterId);
+        if (!character) return undefined;
+        const tree = characterId === 'hero' || character.id === 'player' ?
+            createHeroTree() :
+            createCompanionTree();
+        this.skillTrees.set(characterId, tree);
+        return tree;
     }
 
     // Default skills plus the base ones of the character plus the skills
@@ -1479,7 +1484,7 @@ export class WorldSession {
     }
 
     unlockNode(characterId: string, nodeId: string): { ok: boolean; message: string } {
-        const character = this.team.getCharacter(characterId);
+        const character = this.characterOrRoster(characterId);
         const tree = this.skillTreeOf(characterId);
         if (!character || !tree) {
             return { ok: false, message: 'No skill tree for this character.' };
