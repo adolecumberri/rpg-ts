@@ -29,7 +29,7 @@ export interface Statistics {
     barrierGainReductionPercent?: number;
 }
 
-// just an string taht represent an stat in the Stat object.
+// A key of the Statistics record.
 export type AnyStat = keyof Statistics
 
 export class Stats<T extends Statistics = Statistics> implements Statistics {
@@ -45,7 +45,8 @@ export class Stats<T extends Statistics = Statistics> implements Statistics {
     private modifierSources: Map<string, StatsModifier> = new Map();
 
     get statsModifier(): StatsModifier {
-        return this.getModifierSource('status'); // TODO: this¿¿???
+        // Legacy alias for the shared status modifier source.
+        return this.getModifierSource('status');
     }
 
     set statsModifier(value: StatsModifier) {
@@ -53,18 +54,14 @@ export class Stats<T extends Statistics = Statistics> implements Statistics {
     }
 
     constructor(params: Partial<T> = {} as Partial<T>) {
-        if (!params) params = {};
-
         const {
             totalHp = DEFAULT_STATS.totalHp,
             hp = DEFAULT_STATS.hp,
-            ...restData
         } = params;
 
-        const procesedProps = Object.assign({ ...DEFAULT_STATS },
+        const processedProps = Object.assign({ ...DEFAULT_STATS },
             {
                 ...params,
-                ...restData,
                 ...lifeCheckHelper({
                     hp,
                     totalHp,
@@ -73,7 +70,7 @@ export class Stats<T extends Statistics = Statistics> implements Statistics {
             },
         );
 
-        Object.assign(this, procesedProps);
+        Object.assign(this, processedProps);
         this.modifierSources.set('status', new StatsModifier());
     }
 
@@ -134,13 +131,8 @@ export class Stats<T extends Statistics = Statistics> implements Statistics {
         return Math.round(value * 100) / 100;
     }
 
-    // create a general get that every time that the user tries to access a value runs
-    // the life check helper to update the isAlive and totalHp values.
+    // Returns the stat with all modifier sources applied.
     get(prop: keyof Statistics) {
         return this.calculateStatValue(prop);
     }
-}
-
-export function createStats<T extends Statistics = Statistics>(params: Partial<T> = {} as Partial<T>): Stats<T> & T {
-    return new Stats<T>(params) as Stats<T> & T;
 }
