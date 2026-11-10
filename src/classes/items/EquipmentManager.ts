@@ -10,19 +10,23 @@ export type EquipmentSlot =
 export class EquipmentManager {
     private slots: Partial<Record<EquipmentSlot, Item>> = {};
 
-    equip(item: Item, target: Character) {
+    private slotFor(item: Item): EquipmentSlot {
         if (!isEquippableCategory(item.category)) {
             throw new Error(
                 `${item.name} cannot be equipped`,
             );
         }
         const slot = item.definition.slot;
-
         if (!slot) {
             throw new Error(
                 `${item.name} has no equipment slot`,
             );
         }
+        return slot;
+    }
+
+    equip(item: Item, target: Character) {
+        const slot = this.slotFor(item);
 
         if (this.slots[slot]) {
             throw new Error(
@@ -35,20 +39,7 @@ export class EquipmentManager {
     }
 
     equipOrReplace(item: Item, target: Character) {
-        if (!isEquippableCategory(item.category)) {
-            throw new Error(
-                `${item.name} cannot be equipped`,
-            );
-        }
-
-        const slot = item.definition.slot;
-
-        if (!slot) {
-            throw new Error(
-                `${item.name} has no equipment slot`,
-            );
-        }
-
+        const slot = this.slotFor(item);
         const oldItem = this.slots[slot];
 
         if (oldItem) {
