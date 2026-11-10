@@ -1,6 +1,6 @@
 // Fixed values of the story fights: reusable battle definitions built
 // with the character generator, plus outcome hooks that receive the
-// mission that triggered them (on_flee -> mission.fail()).
+// mission that triggered them (onLose handles the failed attempt).
 import type { Character } from '../../../src';
 import type { MissionRunner } from '../missions';
 import { characterGenerator } from '../generators/characterGenerator';

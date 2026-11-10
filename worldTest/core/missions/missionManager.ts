@@ -114,19 +114,6 @@ export class MissionManager {
     }
 
     /**
-     * Fails an accepted mission: fleeing or losing its battle. The
-     * failure is terminal for the current attempt, but the mission
-     * itself returns to the available board, so the runner is dropped.
-     */
-    fail(missionId: string): boolean {
-        const runner = this.runners.get(missionId);
-        if (!runner || runner.isComplete() || runner.isFailed()) return false;
-        runner.fail();
-        this.runners.delete(missionId);
-        return true;
-    }
-
-    /**
      * A failed mission returns to the available board: the failed
      * runner is dropped, exactly like a cancelled mission. Called by
      * the session once it has handled the failure (people moved back,
