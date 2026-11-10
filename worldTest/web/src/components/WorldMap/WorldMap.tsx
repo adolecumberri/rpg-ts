@@ -122,9 +122,17 @@ let maskCache: Promise<MaskData> | null = null;
 
 function cachedMask(): Promise<MaskData> {
     if (!maskCache) {
-        maskCache = loadMaskData(regionMaskSrc);
+        maskCache = loadMaskData(regionMaskSrc).catch((error) => {
+            maskCache = null;
+            throw error;
+        });
     }
     return maskCache;
+}
+
+/** Drop the cached mask so a retry can load it again. */
+function clearMaskCache(): void {
+    maskCache = null;
 }
 
 // Band art drawn once into offscreen canvases: the reveal pass clips
@@ -507,6 +515,8 @@ export function WorldMap({
     undiscovered = 'ignore',
 }: WorldMapProps) {
     const [mask, setMask] = useState<MaskData | null>(null);
+    const [maskError, setMaskError] = useState<string | null>(null);
+    const [maskAttempt, setMaskAttempt] = useState(0);
     const [camera, setCamera] = useState<Camera>(DEFAULT_CAMERA);
     const [viewportSize, setViewportSize] = useState({ w: 0, h: 0 });
     // Bumped after the per-band revealed canvases are (re)built, so the
@@ -548,13 +558,18 @@ export function WorldMap({
     // Load (or reuse the cached) mask once.
     useEffect(() => {
         let alive = true;
+        setMaskError(null);
         cachedMask().then((data) => {
             if (alive) setMask(data);
+        }).catch((error: unknown) => {
+            if (!alive) return;
+            setMask(null);
+            setMaskError(error instanceof Error ? error.message : 'Could not load the map mask.');
         });
         return () => {
             alive = false;
         };
-    }, []);
+    }, [maskAttempt]);
 
     // Track the viewport size (resizing recomputes the transform).
     useEffect(() => {
@@ -1153,6 +1168,35 @@ export function WorldMap({
                 onPointerCancel={handleUp}
                 onPointerLeave={handleLeave}
             >
+                {maskError ? (
+                    <div
+                        role="alert"
+                        style={{
+                            position: 'absolute',
+                            zIndex: 500,
+                            inset: 'auto 8px 8px auto',
+                            maxWidth: 240,
+                            padding: 8,
+                            background: 'var(--panel, #2a1a12)',
+                            border: '2px solid var(--danger, #b33)',
+                            color: 'var(--ink, #f4e6d0)',
+                            fontSize: 11,
+                        }}
+                    >
+                        <div>{maskError}</div>
+                        <button
+                            type="button"
+                            className="pixel-btn"
+                            style={{ marginTop: 6 }}
+                            onClick={() => {
+                                clearMaskCache();
+                                setMaskAttempt((value) => value + 1);
+                            }}
+                        >
+                            Retry
+                        </button>
+                    </div>
+                ) : null}
                 <div className="worldmap-world" style={worldStyle}>
                     <img
                         className="worldmap-layer worldmap-layer--nubes"

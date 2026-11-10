@@ -19,6 +19,14 @@ export type MaskData = {
     countryIds: string[];
 };
 
+/** A mask load failure with a stable type for UI retry handling. */
+export class MaskLoadError extends Error {
+    constructor(message: string, readonly cause?: unknown) {
+        super(message);
+        this.name = 'MaskLoadError';
+    }
+}
+
 function hexToRgb(hex: string): [number, number, number] {
     const value = parseInt(hex.replace('#', ''), 16);
     return [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff];
@@ -61,6 +69,14 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
  * once; the component shares the cached promise.
  */
 export async function loadMaskData(src: string): Promise<MaskData> {
+    try {
+        return await loadMaskDataUnchecked(src);
+    } catch (error) {
+        throw new MaskLoadError(`Could not load the map mask: ${src}`, error);
+    }
+}
+
+async function loadMaskDataUnchecked(src: string): Promise<MaskData> {
     const image = await loadImage(src);
     const canvas = document.createElement('canvas');
     canvas.width = MAP_WIDTH;
