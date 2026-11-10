@@ -1,4 +1,4 @@
-export * from './classes/Character';
+﻿export * from './classes/Character';
 export * from './classes/Combat';
 export * from './classes/Combat/IntervalCombat';
 export * from './classes/Combat/Vitals';
@@ -10,4 +10,3 @@ export * from './classes/StatsModifier';
 export * from './classes/Team';
 export * from './classes/items/Item';
 export * from './constants/team.constants';
-export * from './world';
