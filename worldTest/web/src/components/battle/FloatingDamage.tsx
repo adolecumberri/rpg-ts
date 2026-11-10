@@ -1,6 +1,7 @@
 import { DEFAULT_ELEMENTS } from '@core';
 import type { ElementId } from '@core';
-import type { CSSProperties } from 'react';
+import { useRef, useState } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 
 /**
  * Floating damage numbers. The parent owns the instances and passes
@@ -149,4 +150,71 @@ export function FloatingDamageLayer({
             ))}
         </div>
     );
+}
+
+/** Project a resolved hit's per-kind damage into floating parts. */
+export function partsOfDamage(
+    amount: number,
+    byKind?: Partial<Record<'physical' | 'magical' | 'true', number>>,
+): DamagePart[] {
+    const parts: DamagePart[] = [];
+    if (byKind?.physical) parts.push({ element: 'physical', amount: Math.round(byKind.physical) });
+    if (byKind?.magical) parts.push({ element: 'arcane', amount: Math.round(byKind.magical) });
+    if (byKind?.true) parts.push({ element: 'true', amount: Math.round(byKind.true) });
+    if (parts.length === 0) parts.push({ element: 'physical', amount: Math.round(amount) });
+    return parts;
+}
+
+/**
+ * Owns the floating-hit list and the two placement paths every battle
+ * screen needs: over a unit card, or at explicit page coordinates for
+ * the dev benches. Screens keep only their event projection.
+ */
+export function useFloatingHits(pageRef: RefObject<HTMLElement | null>) {
+    const [hits, setHits] = useState<FloatingHit[]>([]);
+    const idRef = useRef(0);
+
+    const removeHit = (id: number): void => {
+        setHits((previous) => previous.filter((hit) => hit.id !== id));
+    };
+
+    const clearHits = (): void => setHits([]);
+
+    const spawnAt = (
+        x: number,
+        y: number,
+        parts: DamagePart[],
+        text?: 'evade' | 'miss',
+        crit = false,
+    ): void => {
+        setHits((previous) => [...previous, {
+            id: ++idRef.current,
+            parts,
+            text,
+            crit,
+            x,
+            y,
+        }].slice(-40));
+    };
+
+    const spawnOver = (
+        targetId: string,
+        parts: DamagePart[],
+        text?: 'evade' | 'miss',
+    ): void => {
+        const page = pageRef.current;
+        if (!page) return;
+        const cell = document.querySelector(`[data-unit-id="${targetId}"]`);
+        if (!cell) return;
+        const rect = cell.getBoundingClientRect();
+        const pageRect = page.getBoundingClientRect();
+        spawnAt(
+            rect.left - pageRect.left + rect.width / 2,
+            rect.top - pageRect.top + 8,
+            parts,
+            text,
+        );
+    };
+
+    return { hits, removeHit, clearHits, spawnAt, spawnOver };
 }

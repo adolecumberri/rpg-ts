@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { DEFAULT_ELEMENTS } from '@core';
 import { BattleCard } from '../../components/battle/BattleCard';
-import { FloatingDamageLayer } from '../../components/battle/FloatingDamage';
-import type { DamageKind, DamagePart, FloatingHit } from '../../components/battle/FloatingDamage';
+import { FloatingDamageLayer, useFloatingHits } from '../../components/battle/FloatingDamage';
+import type { DamageKind, DamagePart } from '../../components/battle/FloatingDamage';
 
 // The picker list: every engine element (in registry order) plus heal.
 const KIND_OPTIONS: Array<{ id: DamageKind; name: string; icon: string }> = [
@@ -20,16 +20,18 @@ const KIND_OPTIONS: Array<{ id: DamageKind; name: string; icon: string }> = [
  * see how the object renders each case.
  */
 export function DamagesScreen() {
-    const [hits, setHits] = useState<FloatingHit[]>([]);
     const [selected, setSelected] = useState<DamageKind>('physical');
     const [value, setValue] = useState(10);
     const [crit, setCrit] = useState(false);
     const [parts, setParts] = useState<DamagePart[]>([{ element: 'physical', amount: 10 }]);
 
     const pageRef = useRef<HTMLDivElement | null>(null);
-    const hitIdRef = useRef(0);
-
-    const removeHit = (id: number) => setHits((prev) => prev.filter((hit) => hit.id !== id));
+    const {
+        hits,
+        removeHit,
+        clearHits,
+        spawnAt,
+    } = useFloatingHits(pageRef);
 
     const clampValue = (raw: string): number => {
         const parsed = parseInt(raw, 10);
@@ -49,19 +51,7 @@ export function DamagesScreen() {
         const rect = cell.getBoundingClientRect();
         const x = rect.left - pageRect.left + rect.width / 2 + Math.round(Math.random() * 48 - 24);
         const y = rect.top - pageRect.top + Math.round(Math.random() * 24 - 8);
-        const hit: FloatingHit = {
-            id: ++hitIdRef.current,
-            crit,
-            x,
-            y,
-        };
-        if (parts.length === 1) {
-            hit.amount = parts[0].amount;
-            hit.kind = parts[0].element;
-        } else {
-            hit.parts = parts.map((part) => ({ ...part }));
-        }
-        setHits((prev) => [...prev, hit].slice(-40));
+        spawnAt(x, y, parts.map((part) => ({ ...part })), undefined, crit);
     };
 
     const burst = () => {
@@ -170,7 +160,7 @@ export function DamagesScreen() {
                     >
                         Burst ×5
                     </button>
-                    <button type="button" className="pixel-btn" onClick={() => setHits([])}>
+                    <button type="button" className="pixel-btn" onClick={clearHits}>
                         Clear
                     </button>
                 </div>

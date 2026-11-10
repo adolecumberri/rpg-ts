@@ -11,8 +11,7 @@ import type {
 import { useGame } from '../../game/GameContext';
 import { Battlefield } from '../../components/battle/Battlefield';
 import { JrpgArena } from '../../components/battle/JrpgArena';
-import { FloatingDamageLayer } from '../../components/battle/FloatingDamage';
-import type { DamagePart, FloatingHit } from '../../components/battle/FloatingDamage';
+import { FloatingDamageLayer, partsOfDamage, useFloatingHits } from '../../components/battle/FloatingDamage';
 import { TargetBar } from '../../components/chrome/TargetBar';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { selectionRulesOf } from '../../game/targeting';
@@ -41,45 +40,23 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
     const [version, setVersion] = useState(0);
     const [prompt, setPrompt] = useState<HybridManualEvent | null>(null);
     const [selected, setSelected] = useState<string[]>([]);
-    const [hits, setHits] = useState<FloatingHit[]>([]);
     const [log, setLog] = useState<string>('');
     const [inspectedId, setInspectedId] = useState<string | null>(null);
     // The fighter acting right now (manual prompts and auto turns).
     const [currentActorId, setCurrentActorId] = useState<string | null>(null);
 
     const pageRef = useRef<HTMLDivElement | null>(null);
-    const hitIdRef = useRef(0);
     const trackerRef = useRef(new BattleTracker());
     const killsRef = useRef<{ enemyId: string; killerId: string }[]>([]);
     const setupRef = useRef<HybridSetup | null>(null);
     const settledRef = useRef(false);
 
     // ---- floating numbers ---------------------------------------------
-    const removeHit = (id: number) => setHits((prev) => prev.filter((hit) => hit.id !== id));
-
-    const spawnFloating = (targetId: string, parts: DamagePart[], text?: 'evade' | 'miss') => {
-        const page = pageRef.current;
-        if (!page) return;
-        const cell = document.querySelector(`[data-unit-id="${targetId}"]`);
-        if (!cell) return;
-        const rect = cell.getBoundingClientRect();
-        setHits((prev) => [...prev, {
-            id: ++hitIdRef.current,
-            parts,
-            text,
-            x: rect.left - page.getBoundingClientRect().left + rect.width / 2,
-            y: rect.top - page.getBoundingClientRect().top + 8,
-        }].slice(-40));
-    };
-
-    const partsOf = (amount: number, byKind: HybridAutoEvent['damageByKind']): DamagePart[] => {
-        const parts: DamagePart[] = [];
-        if (byKind?.physical) parts.push({ element: 'physical', amount: Math.round(byKind.physical) });
-        if (byKind?.magical) parts.push({ element: 'arcane', amount: Math.round(byKind.magical) });
-        if (byKind?.true) parts.push({ element: 'true', amount: Math.round(byKind.true) });
-        if (parts.length === 0) parts.push({ element: 'physical', amount: Math.round(amount) });
-        return parts;
-    };
+    const {
+        hits,
+        removeHit,
+        spawnOver: spawnFloating,
+    } = useFloatingHits(pageRef);
 
     // ---- event projection ---------------------------------------------
     const handleAutoEvent = (event: HybridAutoEvent) => {
@@ -105,7 +82,7 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
                     spawnFloating(effect.targetId, [{ element: 'heal', amount: Math.round(effect.heal) }]);
                 }
                 if (effect.damage > 0) {
-                    spawnFloating(effect.targetId, partsOf(effect.damage, effect.byKind));
+                    spawnFloating(effect.targetId, partsOfDamage(effect.damage, effect.byKind));
                 }
             }
         } else {
@@ -115,10 +92,10 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
             if (event.heal && event.heal > 0) {
                 spawnFloating(event.targetId, [{ element: 'heal', amount: Math.round(event.heal) }]);
             } else if (event.damage > 0) {
-                spawnFloating(event.targetId, partsOf(event.damage, event.damageByKind));
+                spawnFloating(event.targetId, partsOfDamage(event.damage, event.damageByKind));
             }
             if (event.reflect && event.reflect > 0) {
-                spawnFloating(event.actorId, partsOf(event.reflect, event.reflectByKind));
+                spawnFloating(event.actorId, partsOfDamage(event.reflect, event.reflectByKind));
             }
         }
     };

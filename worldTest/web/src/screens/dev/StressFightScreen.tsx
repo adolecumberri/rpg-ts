@@ -18,8 +18,7 @@ import { Battlefield } from '../../components/battle/Battlefield';
 import type { BattleUnit } from '../../components/battle/Battlefield';
 import { battleUnitOf } from '../../game/battleUnits';
 import { BattleReportPanel } from '../../components/battle/BattleReportPanel';
-import { FloatingDamageLayer } from '../../components/battle/FloatingDamage';
-import type { DamagePart, FloatingHit } from '../../components/battle/FloatingDamage';
+import { FloatingDamageLayer, partsOfDamage, useFloatingHits } from '../../components/battle/FloatingDamage';
 import type { SpriteRole } from '../../assets/sprites';
 
 const TICK_MS = 120;
@@ -107,7 +106,6 @@ export function StressFightScreen() {
     });
     const [running, setRunning] = useState(false);
     const [winner, setWinner] = useState<'left' | 'right' | 'draw' | null>(null);
-    const [hits, setHits] = useState<FloatingHit[]>([]);
     const [report, setReport] = useState<BattleReport | null>(null);
     const [showReport, setShowReport] = useState(false);
 
@@ -118,30 +116,12 @@ export function StressFightScreen() {
         right: [],
     });
     const pageRef = useRef<HTMLDivElement | null>(null);
-    const hitIdRef = useRef(0);
-
-    const removeHit = (id: number) => setHits((prev) => prev.filter((hit) => hit.id !== id));
-
-    // Floats one entry over a card (a damage composite, a heal or a
-    // text-only EVADE/MISS).
-    const spawnFloating = (
-        targetId: string,
-        parts: DamagePart[],
-        text?: 'evade' | 'miss',
-    ) => {
-        const page = pageRef.current;
-        if (!page) return;
-        const cell = document.querySelector(`[data-unit-id="${targetId}"]`);
-        if (!cell) return;
-        const rect = cell.getBoundingClientRect();
-        setHits((prev) => [...prev, {
-            id: ++hitIdRef.current,
-            parts,
-            text,
-            x: rect.left - page.getBoundingClientRect().left + rect.width / 2,
-            y: rect.top - page.getBoundingClientRect().top + 8,
-        }].slice(-40));
-    };
+    const {
+        hits,
+        removeHit,
+        clearHits,
+        spawnOver: spawnFloating,
+    } = useFloatingHits(pageRef);
 
     // Projects one resolved engine event into the UI: hp numbers come
     // from the live characters, the floats from the event's data. The
@@ -155,20 +135,7 @@ export function StressFightScreen() {
         } else if (event.heal && event.heal > 0) {
             spawnFloating(event.targetId, [{ element: 'heal', amount: Math.round(event.heal) }]);
         } else if (event.damage > 0) {
-            const parts: DamagePart[] = [];
-            if (event.damageByKind?.physical) {
-                parts.push({ element: 'physical', amount: Math.round(event.damageByKind.physical) });
-            }
-            if (event.damageByKind?.magical) {
-                parts.push({ element: 'arcane', amount: Math.round(event.damageByKind.magical) });
-            }
-            if (event.damageByKind?.true) {
-                parts.push({ element: 'true', amount: Math.round(event.damageByKind.true) });
-            }
-            if (parts.length === 0) {
-                parts.push({ element: 'physical', amount: Math.round(event.damage) });
-            }
-            spawnFloating(event.targetId, parts);
+            spawnFloating(event.targetId, partsOfDamage(event.damage, event.damageByKind));
         }
     };
 
@@ -201,7 +168,7 @@ export function StressFightScreen() {
     const reset = () => {
         setRunning(false);
         setWinner(null);
-        setHits([]);
+        clearHits();
         setReport(null);
         setShowReport(false);
         buildBattle();
