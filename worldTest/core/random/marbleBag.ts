@@ -110,14 +110,18 @@ export class MarbleBag<T> {
 
     /**
      * Draws one outcome. A nested bag resolves its own draw, so the
-     * caller always receives a leaf outcome. Returns undefined only for
-     * an empty bag (or an exhausted bag with refill disabled).
+     * caller always receives a leaf outcome. Returns undefined for an
+     * empty bag, an exhausted bag with refill disabled, or a nested chain
+     * that yielded nothing after `maxDepth` attempts.
      */
     draw(): T | undefined {
         return this.drawAtDepth(0);
     }
 
-    /** Draws several outcomes; stops when the bag cannot produce one. */
+    /**
+     * Draws several outcomes; stops when the bag cannot produce one (any
+     * of the undefined cases documented on `draw`).
+     */
     drawMany(count: number): T[] {
         const results: T[] = [];
         for (let index = 0; index < count; index++) {
