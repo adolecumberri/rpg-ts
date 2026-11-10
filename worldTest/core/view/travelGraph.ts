@@ -40,7 +40,7 @@ const connectionLocked = (
 export function buildTravelGraph(
     places: Place[],
     unlocked: Set<string>,
-    missionUnlocked: (missionId: string) => boolean = () => true,
+    missionUnlocked: (missionId: string) => boolean = () => false,
 ): TravelGraph {
     const nodes: TravelGraphNode[] = places.map((place) => ({
         id: place.id,

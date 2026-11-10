@@ -38,7 +38,7 @@ export class MissionManager {
         flagSink?: (flags: string[]) => void,
         dayOfStory: () => number = () => 0,
         monthOfStory: () => number = () => 0,
-        hasFlag: (flag: string) => boolean = () => true,
+        hasFlag: (flag: string) => boolean = () => false,
     ) {
         this.random = random;
         this.flagSink = flagSink;
