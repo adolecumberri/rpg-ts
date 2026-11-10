@@ -11,7 +11,7 @@ const KIND_OPTIONS: Array<{ id: DamageKind; name: string; icon: string }> = [
         name: element.name,
         icon: element.icon,
     })),
-    { id: 'heal', name: 'Heal', icon: 'âœš' },
+    { id: 'heal', name: 'Heal', icon: '✚' },
 ];
 
 /**
@@ -77,7 +77,7 @@ export function DamagesScreen() {
     const summary = parts.length > 0 ?
         parts.map((part) => {
             const icon = part.element === 'heal' ?
-                'âœš' :
+                '✚' :
                 DEFAULT_ELEMENTS.get(part.element)?.icon ?? '';
             return `${icon} ${part.amount}`;
         }).join(' + ') :
@@ -120,7 +120,7 @@ export function DamagesScreen() {
                         style={{ height: 'var(--s8)' }}
                         onClick={() => setCrit((flag) => !flag)}
                     >
-                        ðŸ’¥ Crit {crit ? 'on' : 'off'}
+                        💥 Crit {crit ? 'on' : 'off'}
                     </button>
                     <button
                         type="button"
@@ -136,7 +136,7 @@ export function DamagesScreen() {
                     {parts.map((part, index) => (
                         <span key={`part_${index}`} className="pixel-chip pixel-inset">
                             {part.element === 'heal' ?
-                                'âœš' :
+                                '✚' :
                                 DEFAULT_ELEMENTS.get(part.element)?.icon ?? ''} {part.amount}
                             <button
                                 type="button"
@@ -145,7 +145,7 @@ export function DamagesScreen() {
                                 aria-label="Remove part"
                                 onClick={() => removePart(index)}
                             >
-                                âœ•
+                                ✖
                             </button>
                         </span>
                     ))}
@@ -159,7 +159,7 @@ export function DamagesScreen() {
                         style={parts.length === 0 ? { opacity: 0.5 } : undefined}
                         onClick={spawn}
                     >
-                        â–¶ Spawn
+                        ▶ Spawn
                     </button>
                     <button
                         type="button"
@@ -168,7 +168,7 @@ export function DamagesScreen() {
                         style={parts.length === 0 ? { opacity: 0.5 } : undefined}
                         onClick={burst}
                     >
-                        Burst Ã—5
+                        Burst ×5
                     </button>
                     <button type="button" className="pixel-btn" onClick={() => setHits([])}>
                         Clear
@@ -176,7 +176,7 @@ export function DamagesScreen() {
                 </div>
 
                 <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                    Current: {summary}{crit ? ' Â· crit ðŸ’¥' : ''}
+                    Current: {summary}{crit ? ' · crit 💥' : ''}
                 </div>
             </div>
 
@@ -185,7 +185,7 @@ export function DamagesScreen() {
                     hp={1000}
                     maxHp={1000}
                     level={1}
-                    icon="ðŸŽ¯"
+                    icon="🎯"
                     dataId="damages-dummy"
                 />
             </div>
