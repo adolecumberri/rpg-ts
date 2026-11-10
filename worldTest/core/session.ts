@@ -370,10 +370,10 @@ export class WorldSession {
      * border connection from the current place, with its own locks.
      * Shared by travel() and the map's travelTargets().
      */
-    private travelGate(to: string): { ok: boolean; message?: string } {
+    private travelGate(to: string): { ok: boolean; reason?: string } {
         const target = PLACES_BY_ID[to];
         if (!target) {
-            return { ok: false, message: 'You cannot travel there.' };
+            return { ok: false, reason: 'You cannot travel there.' };
         }
         // A flag opens a place whether it lives in the legacy travel set
         // or in the story memory (mission rewards and story events write
@@ -382,39 +382,39 @@ export class WorldSession {
             this.unlocked.has(flag) || this.flags.has(flag);
 
         if (target.hiddenUntilFlag && !flagOpen(target.hiddenUntilFlag)) {
-            return { ok: false, message: 'You cannot travel there.' };
+            return { ok: false, reason: 'You cannot travel there.' };
         }
         if (this.storyHidden.has(to)) {
-            return { ok: false, message: 'You cannot travel there.' };
+            return { ok: false, reason: 'You cannot travel there.' };
         }
         if (target.lockedByFlag && !flagOpen(target.lockedByFlag)) {
-            return { ok: false, message: target.lockedMessage ?? 'The way is closed.' };
+            return { ok: false, reason: target.lockedMessage ?? 'The way is closed.' };
         }
         if (target.lockedByMission && !this.missionIsActive(target.lockedByMission)) {
-            return { ok: false, message: target.lockedMessage ?? 'A mission is needed to go there.' };
+            return { ok: false, reason: target.lockedMessage ?? 'A mission is needed to go there.' };
         }
         // Same region: any open place is a direct destination (no road
         // needed). Crossing regions needs a border connection.
         if (target.regionId !== this.currentPlace.regionId) {
             const connection = this.currentPlace.connections.find((c) => c.to === to);
             if (!connection) {
-                return { ok: false, message: 'You must cross at a border location.' };
+                return { ok: false, reason: 'You must cross at a border location.' };
             }
             if (connection.requiredFlag && !flagOpen(connection.requiredFlag)) {
-                return { ok: false, message: connection.lockedMessage ?? 'The way is closed.' };
+                return { ok: false, reason: connection.lockedMessage ?? 'The way is closed.' };
             }
             if (connection.requiredMissionId &&
                 !this.missionIsActive(connection.requiredMissionId)) {
-                return { ok: false, message: connection.lockedMessage ?? 'A mission is needed to go there.' };
+                return { ok: false, reason: connection.lockedMessage ?? 'A mission is needed to go there.' };
             }
         }
         if (!this.missions.travelAllowedTo(to)) {
-            return { ok: false, message: 'Your mission does not lead there.' };
+            return { ok: false, reason: 'Your mission does not lead there.' };
         }
         return { ok: true };
     }
 
-    travel(to: string): { ok: boolean; message?: string; arrival?: boolean } {
+    travel(to: string): { ok: boolean; reason?: string; note?: string; arrival?: boolean } {
         const gate = this.travelGate(to);
         if (!gate.ok) {
             return gate;
@@ -456,7 +456,7 @@ export class WorldSession {
 
         return {
             ok: true,
-            message: [
+            note: [
                 ...(expired.length > 0 ? [`Mission expired: ${expired.join(', ')}`] : []),
                 ...(titles.length > 0 ? [`Mission complete: ${titles.join(', ')}`] : []),
                 ...deathNews,
@@ -494,7 +494,7 @@ export class WorldSession {
                 regionId: place.regionId,
                 hidden: false,
                 allowed: gate.ok,
-                reason: gate.message,
+                reason: gate.reason,
             };
         });
     }

@@ -50,10 +50,10 @@ export function WorldMapScreen({
     const go = () => {
         if (!shown || !shownReachable) return;
         // The engine answers for every id: unknown/locked places come
-        // back with ok: false and a message.
+        // back with ok: false and a reason.
         const result = api.session.travel(shown.placeId);
         api.refresh();
-        api.showToast(result.message ?? 'You travel there.');
+        api.showToast(result.reason ?? result.note ?? 'You travel there.');
         if (place) setPlace(null);
     };
 
