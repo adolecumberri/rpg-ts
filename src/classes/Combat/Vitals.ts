@@ -1,4 +1,5 @@
 import type { Character } from '../Character';
+import type { Statistics } from '../Stats';
 
 /**
  * Battle-scoped life state that is not a Character stat: the barrier pool
@@ -68,8 +69,8 @@ const ZERO_DAMAGE_RECORD: VitalsDamageRecord = {
     barrierAfter: 0,
 };
 
-function statOf(character: Character, stat: string): number {
-    return character.getStat(stat as never) ?? 0;
+function statOf(character: Character, stat: keyof Statistics): number {
+    return character.getStat(stat);
 }
 
 /** The current barrier amount. */
