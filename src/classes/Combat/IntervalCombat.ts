@@ -239,11 +239,17 @@ export class IntervalCombat {
                 }
 
                 const targets = action ? action.targets : actor.hits ?? 1;
-                for (const target of this.pickTargets(defenders, targets, config)) {
+                for (const target of this.pickTargets(
+                    defenders,
+                    targets,
+                    config.randomTarget,
+                    config.random,
+                )) {
                     const resolved = this.resolveHit(
                         actor.character,
                         target.character,
-                        config,
+                        config.random,
+                        config.damageResolver,
                         action?.damageResolver,
                         action?.note,
                     );
@@ -297,15 +303,16 @@ export class IntervalCombat {
     private resolveHit(
         attacker: Character,
         defender: Character,
-        config: ResolvedOptions,
+        random: () => number,
+        damageResolver: IntervalDamageResolver | undefined,
         overrideResolver?: IntervalDamageResolver,
         actionNote?: string,
     ): IntervalDamage {
         let resolved: IntervalDamage;
         if (overrideResolver) {
-            resolved = overrideResolver(attacker, defender, config.random);
-        } else if (config.damageResolver) {
-            resolved = config.damageResolver(attacker, defender, config.random);
+            resolved = overrideResolver(attacker, defender, random);
+        } else if (damageResolver) {
+            resolved = damageResolver(attacker, defender, random);
         } else {
             const damage = this.resolveAttack(attacker, defender);
             resolved = { damage, byKind: { physical: damage } };
@@ -367,14 +374,15 @@ export class IntervalCombat {
     private pickTargets(
         defenders: IntervalCombatant[],
         count: number,
-        config: ResolvedOptions,
+        randomTarget: boolean,
+        random: () => number,
     ): IntervalCombatant[] {
         const pool = [...defenders];
         const picked: IntervalCombatant[] = [];
         const amount = Math.min(Math.max(1, count), pool.length);
 
         for (let index = 0; index < amount; index++) {
-            if (!config.randomTarget || pool.length === 1) {
+            if (!randomTarget || pool.length === 1) {
                 picked.push(pool[index]);
                 continue;
             }
@@ -382,7 +390,7 @@ export class IntervalCombat {
                 (sum, combatant) => sum + this.tauntOf(combatant.character),
                 0,
             );
-            let roll = config.random() * totalTaunt;
+            let roll = random() * totalTaunt;
             let chosenIndex = pool.length - 1;
             for (let candidate = 0; candidate < pool.length; candidate++) {
                 roll -= this.tauntOf(pool[candidate].character);
