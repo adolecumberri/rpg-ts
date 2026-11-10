@@ -1,7 +1,7 @@
-import { Character } from '../src/classes/Character';
-import { Combat } from '../src/classes/Combat';
-import { Stats } from '../src/classes/Stats';
-import { Team } from '../src/classes/Team';
+import { Character } from '../src';
+import { Combat } from '../src';
+import { Stats } from '../src';
+import { Team } from '../src';
 
 describe('Combat automatic battles', () => {
     it('resolves automatic character vs character combat', () => {

@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { DEFAULT_ITEM_TABLE } from '../worldTest/core/items';
 import { bleedingStatus } from '../worldTest/core/statuses';
 import { addReaction } from '../worldTest/core/damage/reactions';

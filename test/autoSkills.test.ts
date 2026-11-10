@@ -1,6 +1,6 @@
 import { Character, IntervalCombat, Stats } from '../src';
 import type { IntervalCombatant } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { HybridCombat } from '../worldTest/core/combat/hybridCombat';
 import { evaluateCondition, validateCondition } from '../worldTest/core/combat/conditions';
 import type { AutoCondition, ConditionContext } from '../worldTest/core/combat/conditions';
@@ -10,7 +10,7 @@ import { resolveSkillEffect } from '../worldTest/core/combat/skillEffects';
 import { specOf } from '../worldTest/core/skills';
 import type { SkillSpec } from '../worldTest/core/skills';
 import { bleedingStatus, weakenStatus } from '../worldTest/core/statuses';
-import type { StatusDefinition } from '../src/classes/StatusInstance';
+import type { StatusDefinition } from '../src';
 
 function character(id: string, stats: Partial<import('../src').Statistics>): Character {
     return new Character({ id, name: id, stats: new Stats(stats) });

@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { StatusInstance, type StatusDurationTemporal } from '../src/classes/StatusInstance';
+import { StatusInstance, type StatusDurationTemporal } from '../src';
 import { regenStatus } from '../worldTest/core/statuses';
 
 describe('regeneration instances per character', () => {

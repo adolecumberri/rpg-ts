@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { Item } from '../src/classes/items/Item';
+import { Item } from '../src';
 import { DamageComposer } from '../worldTest/core/damage/composer';
 import { attackComponentsOf, resolveBasicAttack } from '../worldTest/core/damage/character';
 import { setAffinity } from '../worldTest/core/damage/affinities';

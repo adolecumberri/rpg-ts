@@ -1,5 +1,5 @@
 import { Character, Item, Team } from '../src';
-import type { ItemDefinition } from '../src/classes/items/Item';
+import type { ItemDefinition } from '../src';
 import { INVENTORY } from '../worldTest/core/config/inventory';
 import {
     addItemCapped,

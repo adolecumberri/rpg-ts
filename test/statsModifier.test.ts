@@ -1,4 +1,4 @@
-import { StatsModifier } from '../src/classes/StatsModifier';
+import { StatsModifier } from '../src';
 import { MODIFICATION_TYPES } from '../src/constants/stats.constants';
 
 describe('StatsModifier', () => {

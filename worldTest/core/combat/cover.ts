@@ -1,6 +1,6 @@
 import type { Character } from '../../../src';
-import { applyDamage } from '../../../src/classes/Combat/Vitals';
-import { StatusInstance } from '../../../src/classes/StatusInstance';
+import { applyDamage } from '../../../src';
+import { StatusInstance } from '../../../src';
 import { coveredStatus } from '../statuses';
 
 // ---------------------------------------------------------------------------

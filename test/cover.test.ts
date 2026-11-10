@@ -1,6 +1,6 @@
 import { Character, Stats } from '../src';
 import type { Statistics } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { applyCover, consumeCover, coverOf } from '../worldTest/core/combat/cover';
 import { resolveGeneralAttack } from '../worldTest/core/damage/general';
 import { resolveBasicAttack } from '../worldTest/core/damage/character';

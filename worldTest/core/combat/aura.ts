@@ -1,6 +1,6 @@
 import type { Character } from '../../../src';
-import { StatusInstance } from '../../../src/classes/StatusInstance';
-import type { StatusDefinition } from '../../../src/classes/StatusInstance';
+import { StatusInstance } from '../../../src';
+import type { StatusDefinition } from '../../../src';
 
 // ---------------------------------------------------------------------------
 // Team auras: a status the HOLDER carries that grants fixed bonuses to

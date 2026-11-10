@@ -1,5 +1,5 @@
 import { Character, Team } from '../src';
-import { Item } from '../src/classes/items/Item';
+import { Item } from '../src';
 import { buyItem, sellItem } from '../worldTest/core/shop';
 import { equipToCharacter, unequipFromCharacter } from '../worldTest/core/inventory';
 import type { ShopEntry } from '../worldTest/core/types';

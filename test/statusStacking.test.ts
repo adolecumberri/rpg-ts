@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { burnStatus, poisonStatus } from '../worldTest/core/statuses';
 
 // Refresh model: re-applying a status with the same name resets its

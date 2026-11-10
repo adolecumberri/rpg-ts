@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { attackUpStatus, burnStatus, poisonStatus, regenStatus } from '../worldTest/core/statuses';
 
 describe('status trigger timing', () => {

@@ -1,6 +1,6 @@
-import { Character } from '../src/classes/Character';
-import { Stats } from '../src/classes/Stats';
-import { StatsModifier } from '../src/classes/StatsModifier';
+import { Character } from '../src';
+import { Stats } from '../src';
+import { StatsModifier } from '../src';
 import { MODIFICATION_TYPES } from '../src/constants/stats.constants';
 
 describe('Character', () => {

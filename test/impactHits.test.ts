@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { resolveGeneralAttack } from '../worldTest/core/damage/general';
 import type { GeneralAttackOutcome } from '../worldTest/core/damage/general';
 import { phantomStrikeStatus, sheenReadyStatus } from '../worldTest/core/statuses';

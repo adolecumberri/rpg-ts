@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { burnStatus } from '../worldTest/core/statuses';
 import { WorldSession } from '../worldTest/core/session';
 import { buildHero } from '../worldTest/core/config/characters';

@@ -1,7 +1,7 @@
 import { Item } from '../../src';
 import type { Character, Inventory, InventorySlot, Team } from '../../src';
-import type { EquipmentSlot } from '../../src/classes/items/EquipmentManager';
-import { isEquippableCategory } from '../../src/classes/items/Item';
+import type { EquipmentSlot } from '../../src';
+import { isEquippableCategory } from '../../src';
 import { INVENTORY } from './config/inventory';
 import { canEquipItem } from './equipment/loadout';
 

@@ -1,5 +1,5 @@
 import type { Character } from '../../../src';
-import { applyDamage, applyHeal, grantBarrier } from '../../../src/classes/Combat/Vitals';
+import { applyDamage, applyHeal, grantBarrier } from '../../../src';
 import type { SkillSpec } from '../skills';
 import { DamageComposer } from '../damage/composer';
 import type { ComponentLine } from '../damage/composer';

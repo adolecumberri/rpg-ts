@@ -1,6 +1,6 @@
-import { Character } from '../src/classes/Character';
-import { Inventory } from '../src/classes/Inventory';
-import { Item } from '../src/classes/items/Item';
+import { Character } from '../src';
+import { Inventory } from '../src';
+import { Item } from '../src';
 
 function makeSword(): Item {
     return new Item({

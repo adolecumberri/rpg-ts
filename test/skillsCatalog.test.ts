@@ -1,6 +1,6 @@
 import { Character, IntervalCombat, Stats } from '../src';
 import type { Statistics } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import {
     allSkillSpecs,
     assignReactiveSkills,

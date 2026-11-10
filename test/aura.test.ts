@@ -1,6 +1,6 @@
 import { Character, Stats } from '../src';
 import type { Statistics } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { auraEffectNameOf, syncAuras } from '../worldTest/core/combat/aura';
 import { clearStatuses, revolutionaryAuraStatus } from '../worldTest/core/statuses';
 import { hasStatusNamed } from '../worldTest/core/skills';

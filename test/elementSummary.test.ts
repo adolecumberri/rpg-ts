@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { Item } from '../src/classes/items/Item';
+import { Item } from '../src';
 import { characterElementsSummary } from '../worldTest/core/view/elementSummary';
 import { setAffinity } from '../worldTest/core/damage/affinities';
 

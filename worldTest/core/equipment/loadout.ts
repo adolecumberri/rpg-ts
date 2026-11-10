@@ -1,6 +1,6 @@
 import type { Character, Item, Team } from '../../../src';
 import { Item as ItemClass } from '../../../src';
-import type { EquipmentSlot } from '../../../src/classes/items/EquipmentManager';
+import type { EquipmentSlot } from '../../../src';
 import { WEAPON_TYPES } from '../constants/weaponTypes';
 import { LOADOUT_SLOTS } from '../constants/loadoutSlots';
 import { heldJobOf } from '../constants/jobs';

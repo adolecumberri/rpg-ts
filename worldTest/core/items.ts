@@ -1,5 +1,5 @@
 import type { Item } from '../../src';
-import type { ItemCategory } from '../../src/classes/items/Item';
+import type { ItemCategory } from '../../src';
 import { ItemTable } from './loot/itemTable';
 import type { ItemTableEntry } from './loot/itemTable';
 import { Items } from './constants/items';

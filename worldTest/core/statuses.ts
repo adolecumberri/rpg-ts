@@ -1,7 +1,7 @@
 import type { Character } from '../../src';
-import { applyDamage, applyHeal } from '../../src/classes/Combat/Vitals';
-import { StatusInstance } from '../../src/classes/StatusInstance';
-import type { StatusDefinition } from '../../src/classes/StatusInstance';
+import { applyDamage, applyHeal } from '../../src';
+import { StatusInstance } from '../../src';
+import type { StatusDefinition } from '../../src';
 import type { ImpactHitContext } from './damage/impact';
 
 export function burnStatus(): StatusDefinition {

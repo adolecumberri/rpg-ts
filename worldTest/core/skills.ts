@@ -1,5 +1,5 @@
 import type { Character } from '../../src';
-import type { StatusDefinition } from '../../src/classes/StatusInstance';
+import type { StatusDefinition } from '../../src';
 import {
     hasteStatus,
     rageStatus,

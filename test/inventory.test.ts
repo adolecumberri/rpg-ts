@@ -1,5 +1,5 @@
-import { Character } from '../src/classes/Character';
-import { Item } from '../src/classes/items/Item';
+import { Character } from '../src';
+import { Item } from '../src';
 import { MODIFICATION_TYPES } from '../src/constants/stats.constants';
 
 describe('Inventory + Item stat layering', () => {

@@ -1,6 +1,6 @@
 import { Character, Stats } from '../src';
 import type { Statistics } from '../src';
-import { Item } from '../src/classes/items/Item';
+import { Item } from '../src';
 import { attackComponentsOf } from '../worldTest/core/damage/character';
 import { generalAttackResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
 import { resolveIntervalStressDemo } from '../worldTest/core/config/intervalStressTest';

@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { Item } from '../src/classes/items/Item';
+import { Item } from '../src';
 import { DEFAULT_ELEMENTS, ElementRegistry } from '../worldTest/core/damage/elements';
 import { DamageComposer } from '../worldTest/core/damage/composer';
 import type { DamageComponent, DefenceLayer } from '../worldTest/core/damage/composer';

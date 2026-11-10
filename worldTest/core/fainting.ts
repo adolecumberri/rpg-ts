@@ -8,7 +8,7 @@
 // ---------------------------------------------------------------------------
 
 import type { Character } from '../../src';
-import { StatusInstance } from '../../src/classes/StatusInstance';
+import { StatusInstance } from '../../src';
 import { corpseCarryingStatus } from './statuses';
 
 export const FAINT = {

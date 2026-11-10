@@ -1,5 +1,5 @@
 import type { Character } from '../../../src';
-import { applyDamage } from '../../../src/classes/Combat/Vitals';
+import { applyDamage } from '../../../src';
 import { DEFAULT_ELEMENTS } from './elements';
 import type { DamageComponent, DamageResult, DefenceLayer, ResolveOptions } from './composer';
 import type { ElementId } from './elements';

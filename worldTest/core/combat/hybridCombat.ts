@@ -1,5 +1,5 @@
 import type { Character, IntervalDamageResolver, Item } from '../../../src';
-import { applyDamage, applyRegen, resetVitals, tickBarrier } from '../../../src/classes/Combat/Vitals';
+import { applyDamage, applyRegen, resetVitals, tickBarrier } from '../../../src';
 import { generalAttackResolver } from '../damage/general';
 import { intervalFromSpeed } from '../config/speed';
 import { MANA } from '../config/mana';

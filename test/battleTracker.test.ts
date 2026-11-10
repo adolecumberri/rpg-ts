@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { IntervalCombat } from '../src/classes/Combat/IntervalCombat';
+import { IntervalCombat } from '../src';
 import {
     BattleTracker,
     trackHybridEvent,

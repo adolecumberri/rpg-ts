@@ -1,7 +1,7 @@
 import { Item } from '../../../src';
 import type { Character } from '../../../src';
-import type { ItemCategory, ItemEffect, ItemElement } from '../../../src/classes/items/Item';
-import type { EquipmentSlot } from '../../../src/classes/items/EquipmentManager';
+import type { ItemCategory, ItemEffect, ItemElement } from '../../../src';
+import type { EquipmentSlot } from '../../../src';
 import type { ItemAttackContext, ItemHitContext } from '../damage/general';
 import type { DamageComponent } from '../damage/composer';
 import type { ImpactProc } from '../damage/impact';

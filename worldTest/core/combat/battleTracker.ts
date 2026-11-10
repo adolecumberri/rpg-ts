@@ -1,4 +1,4 @@
-import type { IntervalActionRecord } from '../../../src/classes/Combat/IntervalCombat';
+import type { IntervalActionRecord } from '../../../src';
 import type { HybridAutoEvent } from './hybridCombat';
 import type { ComponentLine } from '../damage/composer';
 import { kindOfElement } from '../config/damage';

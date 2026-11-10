@@ -1,5 +1,5 @@
 import type { Character, IntervalDamage, IntervalDamageResolver, Item } from '../../../src';
-import type { VitalsDamageRecipe } from '../../../src/classes/Combat/Vitals';
+import type { VitalsDamageRecipe } from '../../../src';
 import { DamageComposer } from './composer';
 import type { ComponentLine, DamageComponent, KindMultiplier, ResolveOptions } from './composer';
 import { attackComponentsOf, defenceLayersOf } from './character';

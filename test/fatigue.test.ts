@@ -1,5 +1,5 @@
 import { Character, Stats } from '../src';
-import { StatusInstance } from '../src/classes/StatusInstance';
+import { StatusInstance } from '../src';
 import { HybridCombat } from '../worldTest/core/combat/hybridCombat';
 import { WorldSession } from '../worldTest/core/session';
 import {

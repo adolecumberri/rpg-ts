@@ -1,6 +1,6 @@
 import { Character, Item, Stats, Team } from '../../src';
 import type { InventorySlot } from '../../src';
-import type { EquipmentSlot } from '../../src/classes/items/EquipmentManager';
+import type { EquipmentSlot } from '../../src';
 import { PLACES, PLACES_BY_ID, buildNpcsFromPlaces, createInitialMissions, createInitialWorld } from './world';
 import { buyItem, sellItem } from './shop';
 import { equipToCharacter, unequipFromCharacter, useItemOn } from './inventory';

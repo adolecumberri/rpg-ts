@@ -1,6 +1,6 @@
 import type { Character } from '../../../src';
-import type { AffectedStatDescriptor, StatusDefinition } from '../../../src/classes/StatusInstance';
-import { StatusInstance } from '../../../src/classes/StatusInstance';
+import type { AffectedStatDescriptor, StatusDefinition } from '../../../src';
+import { StatusInstance } from '../../../src';
 import { faintStatus } from '../statuses';
 
 // ---------------------------------------------------------------------------
