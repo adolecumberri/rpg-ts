@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Character, InventorySlot, Item } from '@rpg';
 import {
     applyEnhancement,
-    canEquipItem,
+    equipRefusal,
     enhanceableSkillsOf,
     equipFromInventory,
     equippedItemsOf,
@@ -584,7 +584,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                         emptyText={EQUIP_MESSAGES['no-copies']}
                         rows={pickerSlots.map((slot) => {
                             const allowed = selected ?
-                                canEquipItem(selected, slot.item) :
+                                equipRefusal(selected, slot.item) :
                                 { ok: false, message: '' };
                             const inUse = slot.totalQuantity - slot.quantity;
                             const isPreview = previewItem !== null && previewItem.id === slot.item.id;

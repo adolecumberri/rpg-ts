@@ -3,7 +3,7 @@ import type { Character, Inventory, InventorySlot, Team } from '../../src';
 import type { EquipmentSlot } from '../../src';
 import { isEquippableCategory } from '../../src';
 import { INVENTORY } from './config/inventory';
-import { canEquipItem } from './equipment/loadout';
+import { equipRefusal } from './equipment/loadout';
 
 /**
  * Equips a copy of the item to the character, keeping the stack in the
@@ -18,7 +18,7 @@ export function equipToCharacter(inventory: Inventory, character: Character, ite
     const instance = new Item(slot.item.definition);
     // Same rule the picker and the loadout enforce: job allowlist plus
     // mastery proficiency. The legacy manager must not bypass it.
-    if (!canEquipItem(character, instance).ok) return false;
+    if (!equipRefusal(character, instance).ok) return false;
     const slotName = instance.definition.slot;
     if (!slotName) {
         return false;

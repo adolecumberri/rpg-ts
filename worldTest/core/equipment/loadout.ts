@@ -193,7 +193,7 @@ export type UnequipResult = {
 };
 
 /** Whether the character may wear the item at all (policy checks). */
-export function canEquipItem(character: Character, item: Item): EquipResult {
+export function equipRefusal(character: Character, item: Item): EquipResult {
     const kind = item.definition.loadoutSlot;
     if (!kind) {
         return {
@@ -252,8 +252,8 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
             replaced: [],
         };
     }
-    const allowed = canEquipItem(character, item);
-    if (!allowed.ok) return allowed;
+    const refusal = equipRefusal(character, item);
+    if (!refusal.ok) return refusal;
 
     const definition = slotDefinitionOf(kind);
     const holes = loadoutOf(character).holes;
