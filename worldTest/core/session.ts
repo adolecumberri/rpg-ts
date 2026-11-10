@@ -831,6 +831,11 @@ export class WorldSession {
         return Boolean(runner && !runner.isComplete() && !runner.isFailed());
     }
 
+    /** Resolve a party member or a camp-roster character by id. */
+    private characterOrRoster(id: string): Character | undefined {
+        return this.team.getCharacter(id) ?? this.roster.character(id);
+    }
+
     hasFlag(flag: string): boolean {
         return this.flags.has(flag);
     }
@@ -961,7 +966,7 @@ export class WorldSession {
         if (!entry || entry.carriedBy || entry.placeId !== this.currentPlaceId) {
             return { ok: false, message: 'That corpse is not here.' };
         }
-        const carrier = this.team.getCharacter(carrierId) ?? this.roster.character(carrierId);
+        const carrier = this.characterOrRoster(carrierId);
         const fallen = this.roster.character(characterId);
         if (!carrier || !fallen) {
             return { ok: false, message: 'Unknown character.' };
@@ -1039,7 +1044,7 @@ export class WorldSession {
         fallen.stats.hp = fallen.stats.totalHp;
         fallen.stats.isAlive = 1;
         if (entry.carriedBy) {
-            const carrier = this.team.getCharacter(entry.carriedBy) ?? this.roster.character(entry.carriedBy);
+            const carrier = this.characterOrRoster(entry.carriedBy);
             if (carrier) clearCarryStatus(carrier);
         }
         this.faints.revive(characterId);
@@ -1079,7 +1084,7 @@ export class WorldSession {
             }
             const carrierId = carriedBefore.get(id);
             if (carrierId) {
-                const carrier = this.team.getCharacter(carrierId) ?? this.roster.character(carrierId);
+                const carrier = this.characterOrRoster(carrierId);
                 if (carrier) clearCarryStatus(carrier);
             }
             news.push(`${name} was left behind too long and died.`);
@@ -1210,13 +1215,13 @@ export class WorldSession {
 
     equipTo(itemId: string, characterId: string): boolean {
         // Team members and camp-roster characters can both be dressed.
-        const character = this.team.getCharacter(characterId) ?? this.roster.character(characterId);
+        const character = this.characterOrRoster(characterId);
         if (!character) return false;
         return equipToCharacter(this.team.inventory, character, itemId);
     }
 
     unequipFrom(characterId: string, slot: EquipmentSlot): boolean {
-        const character = this.team.getCharacter(characterId) ?? this.roster.character(characterId);
+        const character = this.characterOrRoster(characterId);
         if (!character) return false;
         return unequipFromCharacter(this.team.inventory, character, slot);
     }
@@ -1228,7 +1233,7 @@ export class WorldSession {
      * Skills follow the job automatically (they derive from jobOf).
      */
     setJob(characterId: string, jobId: string): { ok: boolean; message: string } {
-        const character = this.team.getCharacter(characterId) ?? this.roster.character(characterId);
+        const character = this.characterOrRoster(characterId);
         const job = jobById(jobId);
         if (!character || !job) {
             return { ok: false, message: 'Unknown character or job.' };
@@ -1292,7 +1297,7 @@ export class WorldSession {
      * content can create characters with any job.
      */
     changeJob(characterId: string, jobId: string): { ok: boolean; message: string } {
-        const character = this.team.getCharacter(characterId) ?? this.roster.character(characterId);
+        const character = this.characterOrRoster(characterId);
         const job = jobById(jobId);
         if (!character || !job) {
             return { ok: false, message: 'Unknown character or job.' };
@@ -1322,7 +1327,7 @@ export class WorldSession {
         characterId: string,
         jobId: string | null,
     ): { ok: boolean; message: string } {
-        const character = this.team.getCharacter(characterId) ?? this.roster.character(characterId);
+        const character = this.characterOrRoster(characterId);
         if (!character) {
             return { ok: false, message: 'Unknown character.' };
         }
@@ -1357,7 +1362,7 @@ export class WorldSession {
         slotIndex: number,
         skillId: string | null,
     ): { ok: boolean; message: string } {
-        const character = this.team.getCharacter(characterId) ?? this.roster.character(characterId);
+        const character = this.characterOrRoster(characterId);
         if (!character) {
             return { ok: false, message: 'Unknown character.' };
         }
@@ -1397,7 +1402,7 @@ export class WorldSession {
      * it shows in the player's bag.
      */
     private grantWeapon(characterId: string, itemId: string): void {
-        const character = this.team.getCharacter(characterId) ?? this.roster.character(characterId);
+        const character = this.characterOrRoster(characterId);
         if (!character) return;
         for (const item of equippedItemsOf(character)) {
             if (item.id === itemId) return;
@@ -1420,7 +1425,7 @@ export class WorldSession {
     }
 
     useOn(slot: InventorySlot, characterId: string): boolean {
-        const character = this.team.getCharacter(characterId);
+        const character = this.characterOrRoster(characterId);
         if (!character) return false;
         return useItemOn(this.team.inventory, slot, character);
     }

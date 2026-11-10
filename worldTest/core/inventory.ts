@@ -46,7 +46,7 @@ export function unequipFromCharacter(inventory: Inventory, character: Character,
 }
 
 export function useItemOn(inventory: Inventory, slot: InventorySlot, character: Character): boolean {
-    return inventory.useItem(slot.id, character);
+    return inventory.useItem(slot.item.id, character);
 }
 
 // ---------------------------------------------------------------------------
