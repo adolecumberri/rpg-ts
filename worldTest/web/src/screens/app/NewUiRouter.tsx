@@ -94,17 +94,33 @@ type PageId = typeof PAGES[number]['id'] | 'inventory';
 /** A dev-only screen, loaded on demand (null in production). */
 function DevScreen({ id, onBack }: { id: DevPageId; onBack?: () => void }) {
     const [Screen, setScreen] = useState<ComponentType<{ onBack?:() => void }> | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [attempt, setAttempt] = useState(0);
     useEffect(() => {
         const load = DEV_LOADERS[id];
         if (!load) return;
         let alive = true;
+        setError(null);
         load().then((module) => {
             if (alive) setScreen(() => module.default);
+        }).catch((cause: unknown) => {
+            if (!alive) return;
+            setError(cause instanceof Error ? cause.message : 'Could not load the dev screen.');
         });
         return () => {
             alive = false;
         };
-    }, [id]);
+    }, [id, attempt]);
+    if (error) {
+        return (
+            <div className="pixel-font" style={{ padding: 'var(--s4)' }}>
+                <div>Could not load this dev screen: {error}</div>
+                <button type="button" className="pixel-btn" onClick={() => setAttempt((value) => value + 1)}>
+                    Retry
+                </button>
+            </div>
+        );
+    }
     return Screen ? <Screen onBack={onBack} /> : null;
 }
 
