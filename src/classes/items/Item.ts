@@ -1,5 +1,5 @@
 import { ModificationTypes } from '../../constants/stats.constants';
-import { uniqueID } from '../../helpers/common.helpers';
+import { uniqueId } from '../../helpers/common.helpers';
 import type { Character } from '../Character';
 import { AnyStat } from '../Stats';
 import { EquipmentSlot } from './EquipmentManager';
@@ -80,7 +80,7 @@ export class Item {
 
     constructor(definition: ItemDefinition) {
         this.definition = definition;
-        this.id = String(definition.id ?? uniqueID());
+        this.id = String(definition.id ?? uniqueId());
         this.name = definition.name;
         this.description = definition.description;
         this.category = definition.category ?? 'equipment';

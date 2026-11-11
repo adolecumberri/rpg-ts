@@ -1,4 +1,4 @@
-import { uniqueID } from '../helpers/common.helpers';
+import { uniqueId } from '../helpers/common.helpers';
 import { CombatBehavior } from '../classes/CombatBehavior';
 import { Statistics, Stats } from '../classes/Stats';
 import { Inventory } from './Inventory';
@@ -43,7 +43,7 @@ export class Character {
     position: TeamPosition;
 
     constructor(params: Partial<CharacterConstructor> = {}) {
-        this.id = params.id || uniqueID();
+        this.id = params.id || uniqueId();
         this.name = params.name || this.id;
         this.stats = params.stats || new Stats();
         this.combat = params.combat || new CombatBehavior();

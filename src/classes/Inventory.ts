@@ -1,4 +1,4 @@
-import { uniqueID } from '../helpers/common.helpers';
+import { uniqueId } from '../helpers/common.helpers';
 import type { Character } from './Character';
 import { isEquippableCategory, Item } from './items/Item';
 
@@ -35,7 +35,7 @@ export class Inventory {
         }
 
         this.slots.set(item.id, {
-            id: isEquippableCategory(item.category) ? uniqueID() : item.id,
+            id: isEquippableCategory(item.category) ? uniqueId() : item.id,
             item,
             quantity,
             totalQuantity: quantity,

@@ -1,6 +1,6 @@
 import { MODIFICATION_TYPES, ModificationTypes } from '../constants/stats.constants';
 import { ACTION_HANDLER, STATUS_DURATIONS, STATUS_USAGE_FREQUENCY } from '../constants/status.constants';
-import { uniqueID } from '../helpers/common.helpers';
+import { uniqueId } from '../helpers/common.helpers';
 import { EventMoment } from '../types/generalEvents.types';
 import { Character } from './Character';
 import { AnyStat, Stats } from './Stats';
@@ -78,7 +78,7 @@ export interface StatusDefinition {
 
 
 export class StatusInstance {
-    id: string = uniqueID();
+    id: string = uniqueId();
     definition: StatusDefinition;
     timesTriggered: number = 0;
     timesUsed: number = 0;
@@ -87,7 +87,7 @@ export class StatusInstance {
         // Each instance keeps its own definition copy so duration ticks
         // do not leak between instances.
         this.definition = { ...config.definition };
-        this.id = config.id ?? uniqueID();
+        this.id = config.id ?? uniqueId();
         this.timesTriggered = config.timesTriggered ?? 0;
         this.timesUsed = config.timesUsed ?? 0;
 
