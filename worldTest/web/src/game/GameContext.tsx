@@ -1,19 +1,10 @@
 import { createContext, useContext, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import type { InventorySlot, Team } from '@rpg';
 import { WorldSession } from '@core';
-import type { NPC, Place, SaveData, ShopEntry } from '@core';
+import type { NPC, Place, ShopEntry } from '@core';
 import { TOAST_MS } from '../constants/toast';
-
-const SAVE_KEY = 'rpg-ts-save-v1';
-
-function loadSave(): SaveData | null {
-    try {
-        const raw = window.localStorage.getItem(SAVE_KEY);
-        return raw ? (JSON.parse(raw) as SaveData) : null;
-    } catch {
-        return null;
-    }
-}
+import { backupSave, readSave, SAVE_KEY } from './saveStorage';
+import { reportError } from './reportError';
 
 export type Route =
     | { name: 'place' }
@@ -69,27 +60,29 @@ const GameContext = createContext<GameApi | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
     const sessionRef = useRef<WorldSession>();
+    const startupNotice = useRef<string | null>(null);
     if (!sessionRef.current) {
         let session: WorldSession;
         let freshGame = false;
-        try {
-            const saved = loadSave();
-            if (saved) {
-                session = WorldSession.fromSave(saved);
-            } else {
+        const saved = readSave();
+        if (saved.ok) {
+            try {
+                session = WorldSession.fromSave(saved.data);
+            } catch (error) {
+                reportError('load startup save', error);
+                backupSave();
+                startupNotice.current = 'Could not restore the save; starting a new game (a backup was kept).';
                 session = new WorldSession();
                 freshGame = true;
             }
-        } catch {
-            // A save referencing removed content (old worlds, wiped item
-            // catalogs) cannot be restored: start fresh.
+        } else {
+            if (saved.reason !== 'No save found.') {
+                reportError('read startup save', saved.reason);
+                backupSave();
+                startupNotice.current = `${saved.reason} Starting a new game (a backup was kept).`;
+            }
             session = new WorldSession();
             freshGame = true;
-            try {
-                window.localStorage.removeItem(SAVE_KEY);
-            } catch {
-                // storage unavailable: nothing to clean
-            }
         }
         sessionRef.current = session;
 
@@ -103,7 +96,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const session = sessionRef.current;
 
     const [routes, setRoutes] = useState<Route[]>([{ name: 'place' }]);
-    const [toast, setToast] = useState<string | null>(null);
+    const [toast, setToast] = useState<string | null>(startupNotice.current);
     const [version, bump] = useReducer((x: number) => x + 1, 0);
     const toastTimer = useRef<number | undefined>(undefined);
 
@@ -125,24 +118,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
         try {
             window.localStorage.setItem(SAVE_KEY, JSON.stringify(session.exportSave()));
             showToast('Game saved.');
-        } catch {
+        } catch (error) {
+            reportError('save game', error);
             showToast('Could not save.');
         }
     };
 
     const load = () => {
+        const saved = readSave();
+        if (!saved.ok) {
+            if (saved.reason !== 'No save found.') reportError('read save', saved.reason);
+            showToast(saved.reason);
+            return;
+        }
         try {
-            const saved = loadSave();
-            if (!saved) {
-                showToast('No save found.');
-                return;
-            }
-            sessionRef.current = WorldSession.fromSave(saved);
+            sessionRef.current = WorldSession.fromSave(saved.data);
             setRoutes([{ name: 'place' }]);
             bump();
             showToast('Game loaded.');
-        } catch {
-            showToast('Save could not be loaded.');
+        } catch (error) {
+            reportError('load save', error);
+            backupSave();
+            showToast('Save could not be loaded; the raw save was kept as a backup.');
         }
     };
 
@@ -150,8 +147,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const reset = () => {
         try {
             window.localStorage.removeItem(SAVE_KEY);
-        } catch {
-            // storage unavailable: nothing to wipe
+        } catch (error) {
+            reportError('reset save', error);
         }
         sessionRef.current = new WorldSession();
         sessionRef.current.beginStory();

@@ -16,6 +16,7 @@ import { REGION_IDS } from '../../components/WorldMap/ids';
 import type { RegionId } from '../../components/WorldMap/ids';
 import { COUNTRY_BY_ID, countryOfRegion } from '../../components/WorldMap/countries';
 import { FLAGS } from '@core';
+import { reportError } from '../../game/reportError';
 
 /**
  * The main UI router: a clean-room shell for the pixel-art design. It
@@ -105,6 +106,7 @@ function DevScreen({ id, onBack }: { id: DevPageId; onBack?: () => void }) {
             if (alive) setScreen(() => module.default);
         }).catch((cause: unknown) => {
             if (!alive) return;
+            reportError('load dev screen', cause);
             setError(cause instanceof Error ? cause.message : 'Could not load the dev screen.');
         });
         return () => {
@@ -128,11 +130,15 @@ function DevScreen({ id, onBack }: { id: DevPageId; onBack?: () => void }) {
  * The shell's error boundary: a page crash shows the error instead of
  * blanking the whole canvas (and it reveals the bug on screen).
  */
-class PageBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+class PageBoundary extends Component<{ children: ReactNode; onReset?: () => void }, { error: Error | null }> {
     state = { error: null as Error | null };
 
     static getDerivedStateFromError(error: Error): { error: Error } {
         return { error };
+    }
+
+    componentDidCatch(error: Error): void {
+        reportError('page boundary', error);
     }
 
     render() {
@@ -143,6 +149,14 @@ class PageBoundary extends Component<{ children: ReactNode }, { error: Error | n
                     style={{ padding: 'var(--s4)', color: 'var(--danger-soft)' }}
                 >
                     <div>Something broke: {String(this.state.error.message ?? this.state.error)}</div>
+                    {this.props.onReset ? (
+                        <button type="button" className="pixel-btn" onClick={() => {
+                            this.setState({ error: null });
+                            this.props.onReset?.();
+                        }}>
+                            Back to the place screen
+                        </button>
+                    ) : null}
                 </div>
             );
         }
@@ -323,7 +337,7 @@ export function NewUiRouter() {
             </div>
 
             <div className="newui-body">
-                <PageBoundary>
+                <PageBoundary key={page} onReset={() => setPage('place')}>
                     {combat ? (
                         <CombatScreen battle={combat} onEnd={() => setCombat(null)} />
                     ) : (

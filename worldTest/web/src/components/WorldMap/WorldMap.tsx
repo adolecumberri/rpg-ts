@@ -9,6 +9,7 @@ import { MAP_PLACES, MARKER_SPRITE } from './mapPlaces';
 import type { MapPlace } from './mapPlaces';
 import type { RegionId } from './ids';
 import { MAP_WIDTH, MAP_HEIGHT, loadImage, loadMaskData, regionAt } from './mask';
+import { reportError } from '../../game/reportError';
 import type { MaskData } from './mask';
 import './WorldMap.css';
 
@@ -767,7 +768,8 @@ export function WorldMap({
         }
 
         // Run the async tints in order over the cleared canvas.
-        work.reduce((chain, task) => chain.then(() => task), Promise.resolve()).catch(() => { });
+        work.reduce((chain, task) => chain.then(() => task), Promise.resolve())
+            .catch((error) => reportError('render map tints', error));
         return () => {
             alive = false;
         };
