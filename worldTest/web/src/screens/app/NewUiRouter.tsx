@@ -358,6 +358,7 @@ export function NewUiRouter() {
                                         setReturnToParty(true);
                                         setPage('inventory');
                                     }}
+                                    onBattle={setCombat}
                                     panel={placePanel}
                                     onPanelChange={setPlacePanel}
                                     discovered={discovered}

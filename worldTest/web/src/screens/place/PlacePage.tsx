@@ -7,6 +7,7 @@ import { TeamCard } from '../../components/character/TeamCard';
 import { placeImageOf } from '../../assets/places';
 import { ACTION_ICONS } from '../../assets/actionIcons';
 import { WorldMapScreen } from '../map/WorldMapScreen';
+import type { PendingBattle } from '../../components/dialogue/MessageBox';
 import type { RegionId } from '../../components/WorldMap/ids';
 
 /**
@@ -18,6 +19,7 @@ export function PlacePage({
     onOpenTeam,
     onOpenMissions,
     onOpenInventory,
+    onBattle,
     panel,
     onPanelChange,
     discovered,
@@ -28,6 +30,9 @@ export function PlacePage({
     // Opens the informative inventory page (the party submenu's
     // Inventory option) instead of the team page.
     onOpenInventory?: () => void;
+    // Starts a queued battle when the beat has no dialogue lines to
+    // consume first (message-box-less fights).
+    onBattle?: (battle: PendingBattle) => void;
     // The active options panel: the place actions or the party submenu.
     // Controlled by the router so a Back from Inventory/Squad/Misiones
     // can return to the party submenu instead of the place menu.
@@ -101,6 +106,12 @@ export function PlacePage({
             onClick: () => {
                 api.session.startMissionBattle(entry.missionId);
                 api.refresh();
+                // No dialogue lines to drain the queue: consume the battle
+                // here so "Start the fight" actually starts it.
+                if (!api.session.messages.peek()) {
+                    const battle = api.session.consumePendingBattle();
+                    if (battle) onBattle?.(battle);
+                }
             },
         });
     }
