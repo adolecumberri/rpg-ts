@@ -30,7 +30,7 @@ import { grantJobXp, heldJobsOf, masteryAllowsWeapon, ownedJobSkills, secondaryJ
 import { jobUnlockState } from './jobs/unlock';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import { equipInto, equippedItemsOf, firstFreeHole, migrateLegacyEquipment, unequipHole } from './equipment/loadout';
-import type { CharacterLoadout } from './equipment/loadout';
+import type { CharacterLoadout, EquipResult } from './equipment/loadout';
 import { SkillTree } from './skillTree/skillTree';
 import { createCompanionTree, createHeroTree } from './skillTree/trees';
 import { LEVEL_CAP } from './config/growth';
@@ -1209,10 +1209,17 @@ export class WorldSession {
         return sellItem(this.team, slot);
     }
 
-    equipTo(itemId: string, characterId: string): boolean {
+    equipTo(itemId: string, characterId: string): EquipResult {
         // Team members and camp-roster characters can both be dressed.
         const character = this.characterOrRoster(characterId);
-        if (!character) return false;
+        if (!character) {
+            return {
+                ok: false,
+                code: 'no-copies',
+                message: 'That character is not in the party.',
+                replaced: [],
+            };
+        }
         return equipToCharacter(this.team.inventory, character, itemId);
     }
 

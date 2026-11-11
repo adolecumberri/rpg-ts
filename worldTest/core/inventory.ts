@@ -4,24 +4,37 @@ import type { EquipmentSlot } from '../../src';
 import { isEquippableCategory } from '../../src';
 import { INVENTORY } from './config/inventory';
 import { equipRefusal } from './equipment/loadout';
+import type { EquipResult } from './equipment/loadout';
 
 /**
  * Equips a copy of the item to the character, keeping the stack in the
- * inventory. Returns the item that was replaced (if any) to the bag.
+ * inventory. Returns the result code the UI translates; a replaced item
+ * goes back to the bag.
  */
-export function equipToCharacter(inventory: Inventory, character: Character, itemId: string): boolean {
+export function equipToCharacter(inventory: Inventory, character: Character, itemId: string): EquipResult {
     const slot = inventory.getItemSlotByItemId(itemId);
     if (!slot || !isEquippableCategory(slot.item.category) || slot.quantity <= 0) {
-        return false;
+        return {
+            ok: false,
+            code: 'no-copies',
+            message: 'Nothing available to equip.',
+            replaced: [],
+        };
     }
 
     const instance = new Item(slot.item.definition);
     // Same rule the picker and the loadout enforce: job allowlist plus
     // mastery proficiency. The legacy manager must not bypass it.
-    if (!equipRefusal(character, instance).ok) return false;
+    const refusal = equipRefusal(character, instance);
+    if (!refusal.ok) return refusal;
     const slotName = instance.definition.slot;
     if (!slotName) {
-        return false;
+        return {
+            ok: false,
+            code: 'unknown-slot',
+            message: 'This item has no equipment slot.',
+            replaced: [],
+        };
     }
 
     const old = character.equipment.get(slotName);
@@ -31,7 +44,7 @@ export function equipToCharacter(inventory: Inventory, character: Character, ite
     }
 
     inventory.consumeAvailable(itemId, 1);
-    return true;
+    return { ok: true, code: 'ok', message: '', replaced: old ? [old] : [] };
 }
 
 export function unequipFromCharacter(inventory: Inventory, character: Character, slot: EquipmentSlot): boolean {

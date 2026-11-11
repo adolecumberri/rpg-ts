@@ -58,8 +58,6 @@ type GameApi = {
     rest: () => void;
     buy: (shopId: string | undefined, entry: ShopEntry) => void;
     sell: (slot: InventorySlot) => void;
-    equipTo: (itemId: string, characterId: string) => void;
-    useOn: (slot: InventorySlot, characterId: string) => void;
     changeJob: (characterId: string, jobId: string) => void;
     setSecondaryJob: (characterId: string, jobId: string | null) => void;
     setPassiveSlot: (characterId: string, slotIndex: number, skillId: string | null) => void;
@@ -183,21 +181,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
         showToast(ok ? `Sold ${slot.item.name}.` : 'No available copies to sell.');
     };
 
-    const equipTo = (itemId: string, characterId: string) => {
-        const character = session.team.getCharacter(characterId);
-        const item = session.team.inventory.getItemSlotByItemId(itemId)?.item;
-        const ok = session.equipTo(itemId, characterId);
-        bump();
-        showToast(ok && character && item ? `Equipped ${item.name} on ${character.name}.` : 'Nothing available to equip.');
-    };
-
-    const useOn = (slot: InventorySlot, characterId: string) => {
-        const character = session.team.getCharacter(characterId);
-        const ok = session.useOn(slot, characterId);
-        bump();
-        showToast(ok && character ? `${character.name} used ${slot.item.name}.` : 'Could not use that item.');
-    };
-
     const changeJob = (characterId: string, jobId: string) => {
         const result = session.changeJob(characterId, jobId);
         bump();
@@ -234,8 +217,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
             rest,
             buy,
             sell,
-            equipTo,
-            useOn,
             changeJob,
             setSecondaryJob,
             setPassiveSlot,
