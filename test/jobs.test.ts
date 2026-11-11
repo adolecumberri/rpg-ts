@@ -5,7 +5,7 @@ import {
     SOLDIER_JOB,
     heldJobOf,
     jobOfCharacter,
-} from '../worldTest/core/constants/jobs';
+} from '../worldTest/core/jobs';
 import { WorldSession } from '../worldTest/core/session';
 import { DEFAULT_ITEM_TABLE } from '../worldTest/core/items';
 import { resolveGeneralAttack } from '../worldTest/core/damage/general';

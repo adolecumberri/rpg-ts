@@ -24,7 +24,7 @@ import {
     jobOfCharacter,
     removeJobBonuses,
     wireCharacterGrowth,
-} from './constants/jobs';
+} from './jobs';
 import { FaintRegistry, applyCarryStatus, clearCarryStatus } from './fainting';
 import { grantJobXp, heldJobsOf, masteryAllowsWeapon, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
 import { jobUnlockState } from './jobs/unlock';

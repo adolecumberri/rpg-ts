@@ -6,7 +6,7 @@ import { DEFAULT_ITEM_TABLE } from './items';
 import { FLAGS } from './constants/flags';
 import { Missions } from './constants/missions';
 import { farmerNameFor } from './names';
-import { applyJobBonuses, jobOfCharacter } from './constants/jobs';
+import { applyJobBonuses, jobOfCharacter } from './jobs';
 import { characterGenerator } from './generators/characterGenerator';
 import { DEFAULT_BASE, applyGrowthProfile } from './config/growth';
 import { equipInto, migrateLegacyEquipment } from './equipment/loadout';

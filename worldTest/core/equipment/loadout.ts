@@ -3,7 +3,7 @@ import { Item as ItemClass } from '../../../src';
 import type { EquipmentSlot } from '../../../src';
 import { WEAPON_TYPES } from '../constants/weaponTypes';
 import { LOADOUT_SLOTS } from '../constants/loadoutSlots';
-import { heldJobOf } from '../constants/jobs';
+import { heldJobOf } from '../jobs';
 import type { WeaponType } from '../jobs/Job';
 import { masteryAllowsWeapon } from '../jobs/progression';
 

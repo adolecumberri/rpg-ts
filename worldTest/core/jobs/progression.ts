@@ -1,7 +1,7 @@
 import type { Character } from '../../../src';
 import type { SkillSpec } from '../skills';
 import { definitionOf, resolveSkill, specOf } from '../skills';
-import { heldJobOf, jobById } from '../constants/jobs';
+import { heldJobOf, jobById } from '../jobs';
 import type { Job, JobProgressState, JobSkillPlan } from './Job';
 
 // ---------------------------------------------------------------------------

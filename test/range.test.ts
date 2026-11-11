@@ -6,7 +6,7 @@ import {
     reachableTargets,
     rowEntriesOf,
 } from '../worldTest/core/combat/range';
-import { jobOfCharacter } from '../worldTest/core/constants/jobs';
+import { jobOfCharacter } from '../worldTest/core/jobs';
 import { equippedItemsOf } from '../worldTest/core/equipment/loadout';
 import { DEFAULT_ITEM_TABLE } from '../worldTest/core/items';
 

@@ -5,7 +5,7 @@ import type { CreatureDefinition } from '../constants/creatures';
 import type { Job } from '../jobs/Job';
 import type { StatBlock } from '../config/growth';
 import { DEFAULT_BASE, statBlockAtLevel } from '../config/growth';
-import { applyJobBonuses, wireCharacterGrowth } from '../constants/jobs';
+import { applyJobBonuses, wireCharacterGrowth } from '../jobs';
 import { equipInto, firstFreeHole } from '../equipment/loadout';
 import { XP } from '../xp/xpConfig';
 

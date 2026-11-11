@@ -15,4 +15,3 @@ export * from './shops';
 export * from './act1';
 export * from './acts';
 export * from './mana';
-export * from '../constants/jobs';

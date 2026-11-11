@@ -19,7 +19,7 @@ import {
     growthProfileOf,
     removeJobBonuses,
     wireCharacterGrowth,
-} from '../worldTest/core/constants/jobs';
+} from '../worldTest/core/jobs';
 import { characterGenerator } from '../worldTest/core/generators/characterGenerator';
 import { growthRowsOf } from '../worldTest/core/view/growthSummary';
 

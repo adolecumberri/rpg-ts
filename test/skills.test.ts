@@ -1,5 +1,5 @@
 import { Skills, CHARACTER_SKILLS, DEFAULT_SKILLS, specOf } from '../worldTest/core/skills';
-import { ALL_JOBS } from '../worldTest/core/constants/jobs';
+import { ALL_JOBS } from '../worldTest/core/jobs';
 
 describe('the skill dictionary', () => {
     it('keys every skill by its own id', () => {
