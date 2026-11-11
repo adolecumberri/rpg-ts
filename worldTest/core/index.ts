@@ -14,6 +14,7 @@ export * from './skillTree';
 export * from './view';
 export * from './xp';
 export * from './config';
+export * from './constants/flags';
 export * from './constants/items';
 export * from './constants/creatures';
 export * from './constants/missions';

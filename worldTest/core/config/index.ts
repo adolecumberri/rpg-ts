@@ -9,7 +9,6 @@ export * from './inventory';
 export * from './chats';
 export * from './fights';
 export * from './calendar';
-export * from './flags';
 export * from './conditions';
 export * from './shops';
 export * from './act1';

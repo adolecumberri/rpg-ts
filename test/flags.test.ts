@@ -1,6 +1,6 @@
 import { WorldSession } from '../worldTest/core/session';
 import { FlagRegistry } from '../worldTest/core/flags';
-import { FLAGS } from '../worldTest/core/config/flags';
+import { FLAGS } from '../worldTest/core/constants/flags';
 import type { Mission } from '../worldTest/core/missions/mission';
 
 // A minimal mission whose reward step takes one flag.

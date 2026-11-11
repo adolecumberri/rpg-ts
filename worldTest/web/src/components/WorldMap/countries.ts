@@ -1,5 +1,5 @@
 import type { IconId } from '../chrome/Icon';
-import { COUNTRY_ENABLED } from './flags';
+import { COUNTRY_ENABLED } from './mapFeatureFlags';
 import { COUNTRY_IDS } from './ids';
 import type { CountryId } from './ids';
 import { REGIONS } from './regions';
