@@ -423,7 +423,7 @@ export class HybridCombat {
      * The battle's winner once a side is wiped: 'left', 'right' or
      * 'draw'. Null while both sides still stand.
      */
-    isOver(): HybridSide | 'draw' | null {
+    winnerOrNull(): HybridSide | 'draw' | null {
         return this.winner();
     }
 

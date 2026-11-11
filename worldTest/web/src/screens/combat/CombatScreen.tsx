@@ -172,7 +172,7 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
         const combat = setupRef.current?.combat;
         if (!combat || settledRef.current) return;
 
-        const winner = combat.isOver();
+        const winner = combat.winnerOrNull();
         if (winner) {
             settle(winner === 'left' ? 'won' : 'lost');
             return;

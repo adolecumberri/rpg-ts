@@ -21,7 +21,7 @@ describe('the step API (one action at a time)', () => {
             { character: goblin, interval: 1, side: 'right' },
         ], { random: () => 1 });
 
-        expect(combat.isOver()).toBeNull();
+        expect(combat.winnerOrNull()).toBeNull();
 
         // The player's step pauses for a manual answer.
         const prompt = combat.resolveAction('player');
@@ -32,19 +32,19 @@ describe('the step API (one action at a time)', () => {
         expect(hit?.kind).toBe('auto');
         expect(hit?.targetId).toBe('goblin');
         expect(combat.hasPendingManual()).toBe(false);
-        expect(combat.isOver()).toBeNull(); // 30 - 10: the goblin survives
+        expect(combat.winnerOrNull()).toBeNull(); // 30 - 10: the goblin survives
 
         // The goblin's step resolves its automatic action alone.
         const counter = combat.resolveAction('goblin');
         expect(counter?.kind).toBe('auto');
         expect(counter?.actorId).toBe('goblin');
-        expect(combat.isOver()).toBeNull();
+        expect(combat.winnerOrNull()).toBeNull();
 
         // Dead fighters are skipped and the winner is exposed.
         goblin.stats.hp = 0;
         goblin.stats.isAlive = 0;
         expect(combat.resolveAction('goblin')).toBeNull();
-        expect(combat.isOver()).toBe('left');
+        expect(combat.winnerOrNull()).toBe('left');
     });
 
     it('regenerates mana at the start of each of the fighter\'s own steps', () => {
