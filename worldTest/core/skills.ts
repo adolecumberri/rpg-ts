@@ -943,9 +943,6 @@ export function definitionOf(skillId: string): SkillDefinition | undefined {
 // resolve through the aliases so old content keeps working).
 export const Skills = RAW_SKILLS;
 
-// The typed skill id: every id reference in content (job kits, kits
-// maps, the defaults) is one of these, derived from the dictionary.
-// no magic strings survive, and a typo fails the build.
 // The typed skill id: every id reference in content (kits, defaults) is one
 // of these, derived from the dictionary; legacy rank ids resolve through
 // LEGACY_SKILL_ALIASES but are not part of the typed content surface.
@@ -1014,10 +1011,9 @@ export function battleSkillSpecs(character: Character, base: SkillSpec[]): Skill
 }
 
 export function specOf(skillId: string, level?: number): SkillSpec | undefined {
-    const alias = LEGACY_SKILL_ALIASES[skillId];
     const definition = definitionOf(skillId);
-    if (definition) return resolveSkill(definition, alias?.level ?? level ?? 1);
-    return (Skills as Record<string, SkillSpec>)[skillId];
+    if (!definition) return undefined;
+    return resolveSkill(definition, LEGACY_SKILL_ALIASES[skillId]?.level ?? level ?? 1);
 }
 
 /**
