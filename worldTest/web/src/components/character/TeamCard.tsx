@@ -1,7 +1,6 @@
-import type { Character, Item } from '@rpg';
-import { heldJobOf, jobLevelOf, loadoutOf, pendingJobPicks } from '@core';
-import { portraitIdOf, portraitUrl } from '../../constants/portraits';
-import { Icon } from '../chrome';
+import type { Character } from '@rpg';
+import { heldJobOf, jobLevelOf, pendingJobPicks } from '@core';
+import { TeamGear, TeamPortrait } from './TeamCharacterParts';
 
 /**
  * One squad card: the character's portrait (the story picture, framed like
@@ -24,12 +23,6 @@ export function TeamCard({
     const pending = pendingJobPicks(character) > 0;
     const experience = character.experience;
 
-    const loadout = loadoutOf(character);
-    const lines: Array<{ key: string; icon: string; item?: Item }> = loadout.holes.map((item, index) => ({
-        key: `hole_${index}`,
-        icon: item?.definition.icon ?? 'default',
-        item,
-    }));
     return (
         <button
             type="button"
@@ -37,10 +30,7 @@ export function TeamCard({
             onClick={onClick}
         >
             {pending ? <span className="team-card-badge" title="Level up available">↑</span> : null}
-            <div className="team-data-portrait-wrap">
-                <span className="team-data-portrait-name">{character.name}</span>
-                <img className="team-card-portrait" src={portraitUrl(portraitIdOf(character))} alt={character.name} />
-            </div>
+            <TeamPortrait character={character} imgClassName="team-card-portrait" />
             <div className="team-data-identity">
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <span className="team-data-lv" >Lv. {experience.level}</span>
@@ -49,17 +39,8 @@ export function TeamCard({
 
                 <span style={{ color: 'var(--muted)', marginBottom: 'var(--s2)' }}>
                     <div style={{ position: 'absolute' }}>
-                        {/* <Icon id="default" size={4} /> */}
                         {jobLine}
                     </div>
-                    {/* <StatBar
-                        // value={experience.currentXp}
-                        value={jobXpInLevelOf(character)}
-                        max={100}
-                        type="xp"
-                        width={100}
-                        height={8}
-                    /> */}
 
                 </span>
 
@@ -87,11 +68,7 @@ export function TeamCard({
 
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {lines.map((line) => (
-
-                    <Icon id={line.icon} size={4} />
-
-                ))}
+                <TeamGear character={character} />
             </div>
         </button>
     );
