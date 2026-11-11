@@ -195,6 +195,9 @@ export const PLACES_BY_ID: Record<string, Place> = PLACES.reduce((acc: Record<st
  * Builds the live npcs of every place from their stored definitions,
  * and collects the characters that join the player's roster.
  */
+/** Content ids of every npc that starts in a place, for save diffs. */
+export const PLACE_NPC_IDS: string[] = PLACES.flatMap((place) => place.npcs.map((npc) => npc.id));
+
 export function buildNpcsFromPlaces(places: Place[]): {
     npcs: Map<string, NPC[]>;
     rosterCharacters: Character[];

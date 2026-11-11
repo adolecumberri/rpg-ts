@@ -1,7 +1,7 @@
 import { Character, Item, Stats, Team } from '../../src';
 import type { InventorySlot } from '../../src';
 import type { EquipmentSlot } from '../../src';
-import { PLACES, PLACES_BY_ID, buildNpcsFromPlaces, createInitialMissions, createInitialWorld } from './world';
+import { PLACES, PLACES_BY_ID, PLACE_NPC_IDS, buildNpcsFromPlaces, createInitialMissions, createInitialWorld } from './world';
 import { buyItem, sellItem } from './shop';
 import { equipToCharacter, unequipFromCharacter, applyItemOnCharacter } from './inventory';
 import { grantCombatXp } from './xp/xpSystem';
@@ -1915,10 +1915,8 @@ export class WorldSession {
 
         // World npcs that are no longer around (recruited/defeated).
         const removedNpcs: string[] = [];
-        for (const [_placeId, list] of buildNpcsFromPlaces(PLACES).npcs) {
-            for (const npc of list) {
-                if (!this.findNpc(npc.id)) removedNpcs.push(npc.id);
-            }
+        for (const npcId of PLACE_NPC_IDS) {
+            if (!this.findNpc(npcId)) removedNpcs.push(npcId);
         }
 
         const teamIds = new Set(this.team.getAll().map((character) => character.id));

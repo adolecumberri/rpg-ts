@@ -153,6 +153,10 @@ function cachedReveal(src: string): Promise<HTMLCanvasElement> {
             // no resampling keeps it pixel perfect.
             ctx.drawImage(image, 0, 0);
             return canvas;
+        }).catch((error) => {
+            // Never cache a rejected load: a retry must be able to try again.
+            revealCaches.delete(src);
+            throw error;
         });
         revealCaches.set(src, cached);
     }
