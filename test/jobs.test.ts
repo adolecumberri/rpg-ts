@@ -114,7 +114,7 @@ describe('job assignment', () => {
         const session = new WorldSession({ random: () => 0.5 });
         const soldier = session.roster.character('soldier_0')!;
 
-        const result = session.setJob('soldier_0', 'archer');
+        const result = session.assignJob('soldier_0', 'archer');
         expect(result.ok).toBe(true);
         // 6 base + 3 job - 3 job + 2 job (the base never rebases).
         expect(soldier.stats.attack).toBe(8);
@@ -126,7 +126,7 @@ describe('job assignment', () => {
         expect(session.availableSkillIds(soldier)).toEqual(['fast_draw', 'weak_point', 'perception']);
 
         // Swapping back restores the original numbers.
-        session.setJob('soldier_0', 'soldier');
+        session.assignJob('soldier_0', 'soldier');
         expect(soldier.stats.attack).toBe(9);
         expect(soldier.stats.defence).toBe(10);
         expect(soldier.getStat('speed')).toBe(2);
@@ -149,7 +149,7 @@ describe('job assignment', () => {
         session.setActiveParty(['player', 'soldier_0']); // adopts the worn sword
 
         // The soldier cannot keep the sword as an archer.
-        const result = session.setJob('soldier_0', 'archer');
+        const result = session.assignJob('soldier_0', 'archer');
         expect(result.ok).toBe(true);
         expect(result.message).toContain('Unequipped: Sword');
         expect(session.roster.character('soldier_0')!.equipment.get('weapon')).toBeUndefined();
@@ -163,7 +163,7 @@ describe('job assignment', () => {
         // Non-weapon slots stay untouched.
         session.team.inventory.addItem(DEFAULT_ITEM_TABLE.createItem('sack'), 1);
         session.equipTo('sack', 'soldier_0');
-        session.setJob('soldier_0', 'soldier');
+        session.assignJob('soldier_0', 'soldier');
         expect(session.roster.character('soldier_0')!.equipment.get('bag')?.id).toBe('sack');
     });
 
@@ -175,13 +175,13 @@ describe('job assignment', () => {
         expect(player.stats.attack).toBeCloseTo(12.12, 2);
         expect(player.stats.defence).toBeCloseTo(12.5, 2); // 8 + 4×0.624 + 2
 
-        expect(session.setJob('player', 'archer').ok).toBe(true);
+        expect(session.assignJob('player', 'archer').ok).toBe(true);
         expect(heldJobOf(player)).toBe(ARCHER_JOB);
         expect(player.stats.attack).toBeCloseTo(11.12, 2); // 12.12 - 3 + 2
         expect(player.getStat('speed')).toBeCloseTo(5.15, 2); // 3.15 + job 2
 
         // And on to the adventurer, which carries no bonuses.
-        expect(session.setJob('player', 'adventurer').ok).toBe(true);
+        expect(session.assignJob('player', 'adventurer').ok).toBe(true);
         expect(player.stats.attack).toBeCloseTo(9.12, 2);
         expect(player.stats.defence).toBeCloseTo(10.5, 2);
         expect(player.getStat('speed')).toBeCloseTo(3.15, 2); // bonus removed
@@ -189,8 +189,8 @@ describe('job assignment', () => {
 
     it('persists the held job and its stats through a save', () => {
         const session = new WorldSession({ random: () => 0.5 });
-        session.setJob('soldier_0', 'archer');
-        session.setJob('archer_0', 'healer');
+        session.assignJob('soldier_0', 'archer');
+        session.assignJob('archer_0', 'healer');
         const saved = session.exportSave();
         const restored = WorldSession.fromSave(saved);
 
@@ -208,7 +208,7 @@ describe('job assignment', () => {
         expect(swappedArcher.equipment.get('weapon')).toBeUndefined(); // bow stripped
 
         // Swapping again after the load keeps the math consistent.
-        restored.setJob('soldier_0', 'soldier');
+        restored.assignJob('soldier_0', 'soldier');
         expect(swappedSoldier.stats.attack).toBe(9);
         expect(swappedSoldier.stats.defence).toBe(10);
         expect(swappedSoldier.getStat('speed')).toBe(2);

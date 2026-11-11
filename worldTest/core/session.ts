@@ -259,7 +259,7 @@ export class WorldSession {
             // The branch choice: the recruit re-jobs (bonuses applied,
             // gear the new job cannot wield returns to the inventory)
             // and receives their class weapon.
-            this.setJob(effect.characterId, effect.jobId);
+            this.assignJob(effect.characterId, effect.jobId);
             if (effect.weaponItemId) this.grantWeapon(effect.characterId, effect.weaponItemId);
             return;
         case 'addToTeam': {
@@ -1241,7 +1241,7 @@ export class WorldSession {
      * the new job cannot wield is unequipped back into the inventory.
      * SKILL_SPECS follow the job automatically (they derive from jobOf).
      */
-    setJob(characterId: string, jobId: string): { ok: boolean; message: string } {
+    assignJob(characterId: string, jobId: string): { ok: boolean; message: string } {
         const character = this.characterOrRoster(characterId);
         const job = jobById(jobId);
         if (!character || !job) {
@@ -1323,7 +1323,7 @@ export class WorldSession {
         if (!state.ok) {
             return { ok: false, message: state.reason };
         }
-        return this.setJob(characterId, jobId);
+        return this.assignJob(characterId, jobId);
     }
 
     /**

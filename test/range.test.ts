@@ -137,7 +137,7 @@ describe('auto formation rows', () => {
         expect(soldier.position).toBe('front'); // the sword
 
         // Equipping and unequipping never touch the row.
-        session.setJob('soldier_0', 'archer'); // strips the sword
+        session.assignJob('soldier_0', 'archer'); // strips the sword
         expect(soldier.position).toBe('front');
         session.team.inventory.addItem(DEFAULT_ITEM_TABLE.createItem('bow'), 1);
         session.equipTo('bow', 'soldier_0');
