@@ -295,7 +295,7 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
                 index !== holeIndex && entry?.definition.loadoutSlot === kind);
             if (existing !== -1) {
                 const old = holes[existing] as Item;
-                old.unEquip(character);
+                old.unequip(character);
                 holes[existing] = undefined;
                 replaced.push(old);
             }
@@ -321,7 +321,7 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
         for (let index = 0; index < holes.length; index++) {
             const entry = holes[index];
             if (entry && entry.definition.loadoutSlot === 'offhand') {
-                entry.unEquip(character);
+                entry.unequip(character);
                 holes[index] = undefined;
                 replaced.push(entry);
             }
@@ -329,7 +329,7 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
     }
 
     if (current) {
-        current.unEquip(character);
+        current.unequip(character);
         replaced.push(current);
     }
     holes[holeIndex] = item;
@@ -349,7 +349,7 @@ export function unequipHole(character: Character, holeIndex: number): UnequipRes
             removed: [],
         };
     }
-    item.unEquip(character);
+    item.unequip(character);
     holes[holeIndex] = undefined;
     return { ok: true, code: 'ok', message: `${item.name} unequipped.`, removed: [item] };
 }
@@ -407,7 +407,7 @@ export function migrateLegacyEquipment(character: Character): void {
         const item = slots[slot];
         if (!item || !item.definition.loadoutSlot) continue;
         // The legacy manager and the loadout share one modifier source
-        // per item id: unEquip first so the loadout equip re-adds it,
+        // per item id: unequip first so the loadout equip re-adds it,
         // instead of a later legacy unequip wiping the loadout's stat
         // bonus. A refused item goes back to the legacy manager.
         character.equipment.unequip(slot, character);

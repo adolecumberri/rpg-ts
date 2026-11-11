@@ -51,7 +51,7 @@ export class Inventory {
     }
 
     // Items that have at least one available copy (used by the sell UI).
-    getAllNotEquipedItems(): InventorySlot[] {
+    getAllNotEquippedItems(): InventorySlot[] {
         return Array.from(this.slots.values()).filter(
             (slot) => slot.quantity > 0,
         );
@@ -157,7 +157,7 @@ export class Inventory {
         return true;
     }
 
-    unEquipItem(itemId: string): boolean {
+    unequipItem(itemId: string): boolean {
         const owner = this.requireOwner();
         const slot = this.slots.get(itemId);
         if (!slot) {
@@ -170,7 +170,7 @@ export class Inventory {
             return false;
         }
 
-        instance.unEquip(owner);
+        instance.unequip(owner);
         slot.quantity += 1;
         return true;
     }

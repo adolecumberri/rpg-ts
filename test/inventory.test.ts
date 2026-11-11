@@ -43,7 +43,7 @@ describe('Inventory + Item stat layering', () => {
         character.inventory.equipItem(ring.id);
         expect(character.stats.get('attack')).toBe(110);
 
-        character.inventory.unEquipItem(ring.id);
+        character.inventory.unequipItem(ring.id);
         expect(character.stats.get('attack')).toBe(100);
     });
 });

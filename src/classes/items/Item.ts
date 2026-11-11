@@ -38,7 +38,7 @@ export interface ItemDefinition {
     elements?: ItemElement[];
 
     onEquip?: (self: Item, target: Character) => void;
-    onUnEquip?: (self: Item, target: Character) => void;
+    onUnequip?: (self: Item, target: Character) => void;
 
     onUse?: (
         self: Item,
@@ -73,7 +73,7 @@ export class Item {
     description?: string;
     category: ItemCategory;
     ownerId?: string;
-    equiped: boolean;
+    equipped: boolean;
 
     buyValue: number;
     sellValue: number;
@@ -84,7 +84,7 @@ export class Item {
         this.name = definition.name;
         this.description = definition.description;
         this.category = definition.category ?? 'equipment';
-        this.equiped = false;
+        this.equipped = false;
         this.buyValue = definition.buyValue ?? 0;
         this.sellValue = definition.sellValue ?? 0;
     }
@@ -100,17 +100,17 @@ export class Item {
             source.setModifier(effect.stat, effect.typeOfModification, effect.value);
         }
 
-        this.equiped = true;
+        this.equipped = true;
         this.ownerId = target.id;
 
         this.definition.onEquip?.(this, target);
     }
 
-    unEquip(target: Character): void {
+    unequip(target: Character): void {
         target.stats.removeModifierSource(this.getModifierSourceId());
-        this.definition.onUnEquip?.(this, target);
+        this.definition.onUnequip?.(this, target);
 
-        this.equiped = false;
+        this.equipped = false;
         this.ownerId = undefined;
     }
 }

@@ -30,7 +30,7 @@ export class EquipmentManager {
         const oldItem = this.slots[slot];
 
         if (oldItem) {
-            oldItem.unEquip(target);
+            oldItem.unequip(target);
         }
 
         item.equip(target);
@@ -40,7 +40,7 @@ export class EquipmentManager {
     unequip(slot: EquipmentSlot, target: Character) {
         const item = this.slots[slot];
         if (item) {
-            item.unEquip(target);
+            item.unequip(target);
         }
         delete this.slots[slot];
     }

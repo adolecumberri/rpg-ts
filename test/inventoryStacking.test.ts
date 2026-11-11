@@ -42,7 +42,7 @@ describe('Inventory stacking (owned vs available)', () => {
         inventory.addItem(makeSword());
         inventory.equipItem('sword');
 
-        expect(inventory.unEquipItem('sword')).toBe(true);
+        expect(inventory.unequipItem('sword')).toBe(true);
 
         const slot = inventory.getItemSlotByItemId('sword')!;
         expect(slot.quantity).toBe(1);

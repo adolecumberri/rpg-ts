@@ -40,7 +40,7 @@ export type ItemTableEntry = {
     // with; unknown ids fall back to the default icon.
     icon?: string;
     onEquip?: (self: Item, target: Character) => void;
-    onUnEquip?: (self: Item, target: Character) => void;
+    onUnequip?: (self: Item, target: Character) => void;
     // Bags add inventory slots to the party capacity.
     bagSlots?: number;
     // Impact pipeline: damage added once per impact hit the bearer's

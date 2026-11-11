@@ -261,7 +261,7 @@ export const Items = {
         onEquip: (_self, target) => {
             assignReactiveSkill(target, 'spike_shield');
         },
-        onUnEquip: (_self, target) => {
+        onUnequip: (_self, target) => {
             removeReactiveSkill(target, 'spike_shield');
         },
         skills: [
