@@ -27,6 +27,17 @@ export interface Statistics {
     regenPercent?: number;
     healingReductionPercent?: number;
     barrierGainReductionPercent?: number;
+    // Enhanced combat stats: seeded by DEFAULT_STATS so getStat never
+    // resolves them to NaN, even outside the game layer.
+    magicDefence?: number;
+    critChance?: number;
+    critMultiplier?: number;
+    speed?: number;
+    magic?: number;
+    rangeOf?: 'short' | 'long' | 'all';
+    evasion?: number;
+    mana?: number;
+    totalMana?: number;
 }
 
 // A key of the Statistics record.

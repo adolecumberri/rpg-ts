@@ -17,6 +17,19 @@ const DEFAULT_STATS = {
     regenPercent: 0,
     healingReductionPercent: 0,
     barrierGainReductionPercent: 0,
+    // Enhanced combat stats used by the game layer. They live here so
+    // every Stats instance is fully seeded by the library itself.
+    magicDefence: 0,
+    critChance: 10,
+    critMultiplier: 2,
+    speed: 5,
+    magic: 0,
+    rangeOf: 'short' as const,
+    evasion: 0,
+    // Mana starts empty outside fights; the battle engines fill it at
+    // fight start and drain it back to zero afterwards.
+    mana: 0,
+    totalMana: 30,
 };
 
 type ModificationTypes = 'BUFF_FIXED' | 'BUFF_PERCENTAGE' | 'DEBUFF_FIXED' | 'DEBUFF_PERCENTAGE';

@@ -1,4 +1,3 @@
-import { DEFAULT_STATS } from '../../../src';
 import type { Character } from '../../../src';
 import type {
     DamageComponent,
@@ -8,7 +7,6 @@ import type {
     ReactionHandler,
 } from '../damage/contracts';
 import type { GrowthProfile } from './growth';
-import { MANA } from './mana';
 
 // ---------------------------------------------------------------------------
 // Interface enhancement (type level only).
@@ -141,24 +139,8 @@ declare module '@rpg' {
     }
 }
 
-// Merging above only widens the types; the values must exist at runtime
-// too. Seeding DEFAULT_STATS gives every character created through the
-// library sane values for the enhanced stats, so `getStat` never
-// resolves to NaN.
-Object.assign(DEFAULT_STATS, {
-    magicDefence: 0,
-    critChance: 10,
-    critMultiplier: 2,
-    speed: 5,
-    magic: 0,
-    rangeOf: 'short',
-    evasion: 0,
-    // Mana starts EMPTY outside fights: the battle engines fill it at
-    // fight start (MANA.startOfBattle) and it drains back to zero after.
-    mana: 0,
-    totalMana: MANA.total,
-});
-
+// The library now ships the enhanced stat defaults, so this module only
+// widens the TypeScript interfaces below.
 // ---------------------------------------------------------------------------
 // Status enhancement (type level only): a status may grant skills while
 // it is active. The skill lists of the battles derive the granted
