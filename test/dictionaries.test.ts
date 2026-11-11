@@ -5,7 +5,7 @@ import { EQUIPMENT_SLOTS } from '../worldTest/core/constants/equipmentSlots';
 import { LOADOUT_SLOTS } from '../worldTest/core/constants/loadoutSlots';
 import { WEAPON_TYPES } from '../worldTest/core/constants/weaponTypes';
 import { RANGES } from '../worldTest/core/constants/ranges';
-import { FLAGS } from '../worldTest/core/constants/flags';
+import { FLAGS } from '../worldTest/core/constants/storyFlags';
 import { Missions } from '../worldTest/core/constants/missions';
 import { PLACES } from '../worldTest/core/world';
 import type { ItemTableEntry } from '../worldTest/core/loot/itemTable';

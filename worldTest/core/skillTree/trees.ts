@@ -1,5 +1,5 @@
 import { SkillTree } from './skillTree';
-import { FLAGS } from '../constants/flags';
+import { FLAGS } from '../constants/storyFlags';
 import {
     ItemCondition,
     LevelCondition,

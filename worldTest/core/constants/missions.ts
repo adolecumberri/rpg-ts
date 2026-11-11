@@ -1,5 +1,5 @@
 import type { Mission } from '../missions';
-import { FLAGS } from './flags';
+import { FLAGS } from './storyFlags';
 
 // ---------------------------------------------------------------------------
 // The global mission dictionary: EVERY mission that exists in the app is

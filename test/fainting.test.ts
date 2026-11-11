@@ -1,6 +1,6 @@
 import { WorldSession } from '../worldTest/core/session';
 import { FAINT } from '../worldTest/core/fainting';
-import { FLAGS } from '../worldTest/core/constants/flags';
+import { FLAGS } from '../worldTest/core/constants/storyFlags';
 import { clearStatuses } from '../worldTest/core/statuses';
 import { hasStatusNamed } from '../worldTest/core/skills';
 

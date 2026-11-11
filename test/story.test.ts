@@ -8,7 +8,7 @@ import type {
 import { WorldSession } from '../worldTest/core/session';
 import { CHATS } from '../worldTest/core/config/chats';
 import type { DialogueLine } from '../worldTest/core/dialogue';
-import { FLAGS } from '../worldTest/core/constants/flags';
+import { FLAGS } from '../worldTest/core/constants/storyFlags';
 
 // ---------------------------------------------------------------------------
 // The story event system: conditions, the one-shot engine, and the

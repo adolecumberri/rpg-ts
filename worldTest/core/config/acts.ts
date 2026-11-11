@@ -1,5 +1,5 @@
 import type { ActDefinition } from '../story';
-import { FLAGS } from '../constants/flags';
+import { FLAGS } from '../constants/storyFlags';
 
 // ---------------------------------------------------------------------------
 // The act catalog: the story's spine, pure data. The session's story

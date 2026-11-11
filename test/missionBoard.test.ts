@@ -2,7 +2,7 @@ import { WorldSession } from '../worldTest/core/session';
 import type { Mission } from '../worldTest/core/missions/mission';
 import { MissionManager } from '../worldTest/core/missions/missionManager';
 import { CALENDAR } from '../worldTest/core/config/calendar';
-import { FLAGS } from '../worldTest/core/constants/flags';
+import { FLAGS } from '../worldTest/core/constants/storyFlags';
 
 function multiMission(id: string, placeId: string): Mission {
     return {

@@ -1,5 +1,5 @@
 import type { IconId } from '../chrome/Icon';
-import { COUNTRY_ENABLED } from './mapFeatureFlags';
+import { COUNTRY_ENABLED } from './countryEnabled';
 import { COUNTRY_IDS, REGION_IDS } from './ids';
 import type { CountryId, RegionId } from './ids';
 import fergelOesteImg from '../../../../assets/maps/icons/fergel_oeste.webp';

@@ -1,6 +1,6 @@
 import { WorldSession } from '../worldTest/core/session';
 import { CHATS } from '../worldTest/core/config/chats';
-import { FLAGS } from '../worldTest/core/constants/flags';
+import { FLAGS } from '../worldTest/core/constants/storyFlags';
 import { FIGHTS } from '../worldTest/core/config/fights';
 import { equippedItemsOf } from '../worldTest/core/equipment/loadout';
 

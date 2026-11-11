@@ -1,6 +1,6 @@
 import { Job } from '../../jobs/Job';
 import { WEAPON_TYPES } from '../weaponTypes';
-import { FLAGS } from '../flags';
+import { FLAGS } from '../storyFlags';
 
 // The Pirate: a knife fighter that disrupts enemy gear and sails with a
 // crew. First pass: four skills, none enhancable yet (maxLevel 1), no

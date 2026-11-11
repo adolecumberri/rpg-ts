@@ -1,7 +1,7 @@
 import { GameCalendar } from '../worldTest/core/calendar';
 import { CALENDAR } from '../worldTest/core/config/calendar';
 import { WorldSession } from '../worldTest/core/session';
-import { FLAGS } from '../worldTest/core/constants/flags';
+import { FLAGS } from '../worldTest/core/constants/storyFlags';
 
 describe('game calendar', () => {
     it('starts at day 1 of Verdarzo (month 0, primavera)', () => {

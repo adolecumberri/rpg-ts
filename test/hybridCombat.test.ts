@@ -3,7 +3,7 @@ import { StatusInstance } from '../src';
 import { WorldSession } from '../worldTest/core/session';
 import { FIGHTS } from '../worldTest/core/config/fights';
 import type { FightDefinition } from '../worldTest/core/config/fights';
-import { FLAGS } from '../worldTest/core/constants/flags';
+import { FLAGS } from '../worldTest/core/constants/storyFlags';
 import { characterGenerator } from '../worldTest/core/generators/characterGenerator';
 import { Creatures } from '../worldTest/core/constants/creatures';
 import type { Mission } from '../worldTest/core/missions/mission';

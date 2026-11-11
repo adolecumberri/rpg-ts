@@ -2,7 +2,7 @@
 // story engine pushes them through its pushChat effect, and arrival
 // events queue them with their battles.
 import type { DialogueLine } from '../dialogue';
-import { FLAGS } from '../constants/flags';
+import { FLAGS } from '../constants/storyFlags';
 import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB } from '../constants/jobs';
 
 export type ChatDefinition = {

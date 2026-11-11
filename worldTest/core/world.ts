@@ -3,7 +3,7 @@ import type { NPC, NPCDefinition, Place } from './types';
 import type { Mission } from './missions';
 import { ACT1 } from './config/act1';
 import { DEFAULT_ITEM_TABLE } from './items';
-import { FLAGS } from './constants/flags';
+import { FLAGS } from './constants/storyFlags';
 import { Missions } from './constants/missions';
 import { farmerNameFor } from './names';
 import { applyJobBonuses, jobOfCharacter } from './jobs';

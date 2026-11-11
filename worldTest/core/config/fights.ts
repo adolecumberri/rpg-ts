@@ -4,7 +4,7 @@
 import { characterGenerator } from '../generators/characterGenerator';
 import { Creatures } from '../constants/creatures';
 import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB } from '../constants/jobs';
-import { FLAGS } from '../constants/flags';
+import { FLAGS } from '../constants/storyFlags';
 
 export type { FightDefinition, FightMission } from '../combat/fightTypes';
 import type { FightDefinition } from '../combat/fightTypes';
