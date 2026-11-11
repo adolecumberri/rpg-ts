@@ -38,7 +38,7 @@ import { Roster } from './roster';
 import { ROSTER } from './config/roster';
 import { addItemCapped, canAddItem } from './inventory';
 import { MissionManager } from './missions';
-import type { Mission, MissionRunner } from './missions';
+import type { Mission, MissionRunner, MissionStep } from './missions';
 import { ACT1 } from './config/act1';
 import { CHATS } from './config/chats';
 import { FIGHTS } from './config/fights';
@@ -579,23 +579,35 @@ export class WorldSession {
         // (the farm fight starts on arrival).
         const first = runner.current();
         if (first && first.kind === 'dialogue') {
-            if (first.lines && first.lines.length > 0) {
-                this.pushStoryLines(first.lines);
-            }
-            while (runner.current() === first && runner.dialogueLine()) {
-                runner.advanceDialogue();
-            }
-            if (first.battle) {
-                this.pendingBattleRef = {
-                    fightId: first.battle.fightId,
-                    placeId: first.battle.placeId,
-                    missionId,
-                };
-            }
+            this.queueDialogueBeat(runner, first);
         }
         // A first wait_battle step is NOT queued here: its place offers
         // the "start the mission" option (startMissionBattle) instead.
         return true;
+    }
+
+    /**
+     * One dialogue beat: push its lines through the story message box,
+     * advance the runner past them, and queue its battle behind them.
+     */
+    private queueDialogueBeat(
+        runner: MissionRunner,
+        beat: Extract<MissionStep, { kind: 'dialogue' }>,
+        pushLines: (lines: DialogueLine[]) => void = (lines) => this.pushStoryLines(lines),
+    ): void {
+        if (beat.lines && beat.lines.length > 0) {
+            pushLines(beat.lines);
+        }
+        while (runner.current() === beat && runner.dialogueLine()) {
+            runner.advanceDialogue();
+        }
+        if (beat.battle) {
+            this.pendingBattleRef = {
+                fightId: beat.battle.fightId,
+                placeId: beat.battle.placeId,
+                missionId: runner.missionId(),
+            };
+        }
     }
 
     /**
@@ -661,19 +673,7 @@ export class WorldSession {
         if (!beat) return;
 
         if (beat.kind === 'dialogue') {
-            if (beat.lines && beat.lines.length > 0) {
-                this.pushStoryLines(beat.lines);
-            }
-            while (runner.current() === beat && runner.dialogueLine()) {
-                runner.advanceDialogue();
-            }
-            if (beat.battle) {
-                this.pendingBattleRef = {
-                    fightId: beat.battle.fightId,
-                    placeId: beat.battle.placeId,
-                    missionId: runner.missionId(),
-                };
-            }
+            this.queueDialogueBeat(runner, beat);
             return;
         }
 
@@ -2276,17 +2276,7 @@ export class WorldSession {
         for (const runner of session.missions.activeMissions()) {
             const step = runner.current();
             if (!step || step.kind !== 'dialogue' || !step.battle) continue;
-            if (step.lines && step.lines.length > 0) {
-                session.messages.push(step.lines);
-            }
-            while (runner.current() === step && runner.dialogueLine()) {
-                runner.advanceDialogue();
-            }
-            session.pendingBattleRef = {
-                fightId: step.battle.fightId,
-                placeId: step.battle.placeId,
-                missionId: runner.missionId(),
-            };
+            session.queueDialogueBeat(runner, step, (lines) => session.messages.push(lines));
         }
 
         // Missions generate people (unitSpawns): re-apply them for
