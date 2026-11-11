@@ -1,6 +1,7 @@
 import type { Character } from '../../../src';
 import { StatusInstance } from '../../../src';
 import type { StatusDefinition } from '../../../src';
+import { hasStatusNamed } from '../statuses';
 
 // ---------------------------------------------------------------------------
 // Team auras: a status the HOLDER carries that grants fixed bonuses to
@@ -41,13 +42,6 @@ export function auraEffectStatus(
         statsAffected,
         auraSource: auraName,
     };
-}
-
-function hasStatusNamed(character: Character, name: string): boolean {
-    for (const status of character.statusManager.statuses.values()) {
-        if (status.definition.name === name) return true;
-    }
-    return false;
 }
 
 /**

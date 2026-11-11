@@ -20,6 +20,7 @@ import {
     knifeMasteryStatus,
     scorbutoStatus,
 } from './statuses';
+import { hasStatusNamed } from './statuses';
 import { FATIGUE } from './combat/fatigue';
 import { statusModifierSummary } from './statuses';
 import type { DamageComponent, ImpactProc, ReactionHandler } from './damage/contracts';
@@ -974,14 +975,6 @@ export function skillIdsOf(character: Character): string[] {
     // content map. Job skills come from the job ladder instead
     // (ownedJobSkills), never from here.
     return character.skillIds ?? CHARACTER_SKILLS[character.id] ?? [];
-}
-
-/** Whether the character carries a status with the given name. */
-export function hasStatusNamed(character: Character, name: string): boolean {
-    for (const status of character.statusManager.statuses.values()) {
-        if (status.definition.name === name) return true;
-    }
-    return false;
 }
 
 /**

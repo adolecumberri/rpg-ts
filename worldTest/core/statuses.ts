@@ -794,3 +794,11 @@ export function scorbutoStatus(turns = 3): StatusDefinition {
         ],
     };
 }
+
+/** Whether the character carries a status with the given name. */
+export function hasStatusNamed(character: Character, name: string): boolean {
+    for (const status of character.statusManager.statuses.values()) {
+        if (status.definition.name === name) return true;
+    }
+    return false;
+}
