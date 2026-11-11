@@ -2,7 +2,7 @@ import { Character, Stats } from '../src';
 import type { Statistics } from '../src';
 import { Item } from '../src';
 import { attackComponentsOf } from '../worldTest/core/damage/basicAttack';
-import { generalAttackResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
+import { intervalDamageResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
 import { resolveIntervalStressDemo } from '../worldTest/core/config/intervalStressTest';
 
 const noCrit = () => 1; // roll = 100: never below any chance
@@ -117,7 +117,7 @@ describe('damage kinds', () => {
         const attacker = character('a', { attack: 10, critChance: 100, critMultiplier: 2 });
         const defender = character('d', { hp: 50, totalHp: 50, defence: 0 });
 
-        const resolved = generalAttackResolver(attacker, defender, alwaysCrit);
+        const resolved = intervalDamageResolver(attacker, defender, alwaysCrit);
 
         expect(resolved.damage).toBe(20);
         expect(resolved.note).toBe('crit ×2');

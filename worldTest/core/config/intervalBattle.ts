@@ -1,7 +1,7 @@
 import { Character, IntervalCombat, Stats } from '../../../src';
 import type { IntervalCombatant, IntervalCombatOptions, IntervalCombatResult } from '../../../src';
 import { grantCombatXp } from '../xp/xpSystem';
-import { generalAttackResolver } from '../damage/general';
+import { intervalDamageResolver } from '../damage/general';
 import { intervalFromSpeed } from './speed';
 
 type IntervalBattleSession = {
@@ -90,7 +90,7 @@ export function resolveIntervalDemo(
     options: IntervalCombatOptions = {},
 ): IntervalCombatResult {
     const { left, right } = buildIntervalCombatants(session);
-    return new IntervalCombat().resolve(left, right, { ...options, damageResolver: generalAttackResolver });
+    return new IntervalCombat().resolve(left, right, { ...options, damageResolver: intervalDamageResolver });
 }
 
 /**

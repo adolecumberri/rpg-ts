@@ -303,7 +303,7 @@ export function resolveGeneralAttack(
  * `reflect` seam the engines already apply. Every basic attack tires
  * the attacker (+5 fatigue, penalties at thresholds, faint at 100).
  */
-export const generalAttackResolver: IntervalDamageResolver = (attacker, defender, random): IntervalDamage => {
+export const intervalDamageResolver: IntervalDamageResolver = (attacker, defender, random): IntervalDamage => {
     const outcome = resolveGeneralAttack(attacker, defender, random, { breakdown: true });
     gainFatigue(attacker, FATIGUE.gainPerAttack);
     // The Gate ramps only when the bearer actually attacks.
@@ -337,3 +337,6 @@ export const generalAttackResolver: IntervalDamageResolver = (attacker, defender
         reflectRecipe,
     };
 };
+
+/** @deprecated Use intervalDamageResolver. */
+export const generalAttackResolver = intervalDamageResolver;

@@ -6,7 +6,7 @@ import {
     trackIntervalRecord,
 } from '../worldTest/core/combat/battleTracker';
 import { HybridCombat } from '../worldTest/core/combat/hybridCombat';
-import { generalAttackResolver } from '../worldTest/core/damage/general';
+import { intervalDamageResolver } from '../worldTest/core/damage/general';
 import { assignReactiveSkills } from '../worldTest/core/skills';
 import { WorldSession } from '../worldTest/core/session';
 import { DEFAULT_ITEM_TABLE } from '../worldTest/core/items';
@@ -25,7 +25,7 @@ describe('the battle tracker', () => {
             randomTarget: false,
             maxTicks: 10,
             random: () => 1, // no crits
-            damageResolver: generalAttackResolver,
+            damageResolver: intervalDamageResolver,
             onAction: (record) => trackIntervalRecord(tracker, record),
         }).resolve(
             [{ character: attacker, interval: 1 }],
@@ -45,7 +45,7 @@ describe('the battle tracker', () => {
         const attacker = fighter('attacker', { attack: 10, hp: 100, totalHp: 100, defence: 0 });
         attacker.equipment.equipOrReplace(DEFAULT_ITEM_TABLE.createItem('guinsoo_rageblade'), attacker);
 
-        const hit = generalAttackResolver(attacker, fighter('dummy', { hp: 100, totalHp: 100 }), () => 1);
+        const hit = intervalDamageResolver(attacker, fighter('dummy', { hp: 100, totalHp: 100 }), () => 1);
 
         expect(hit.byKind).toEqual({ physical: 16, magical: 6 });
     });
@@ -82,7 +82,7 @@ describe('the battle tracker', () => {
         const defender = fighter('defender', { hp: 1000, totalHp: 1000, defence: 0 });
         assignReactiveSkills(defender, ['spike_shield']);
 
-        const hit = generalAttackResolver(attacker, defender, () => 1);
+        const hit = intervalDamageResolver(attacker, defender, () => 1);
         expect(hit.reflect).toBe(10); // 10 + 0 defence
         expect(hit.reflectByKind).toEqual({ physical: 10 });
 

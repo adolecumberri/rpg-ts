@@ -1,6 +1,6 @@
 import type { Character, IntervalDamageResolver, Item } from '../../../src';
 import { applyDamage, applyRegen, resetVitals, tickBarrier } from '../../../src';
-import { generalAttackResolver } from '../damage/general';
+import { intervalDamageResolver } from '../damage/general';
 import { intervalFromSpeed } from '../config/speed';
 import { MANA } from '../config/mana';
 import { planAutoAction } from './autoSkills';
@@ -154,7 +154,7 @@ export class HybridCombat {
         this.combatants = combatants;
         this.maxTicks = options.maxTicks ?? 1000;
         this.random = options.random ?? Math.random;
-        this.damageResolver = options.damageResolver ?? generalAttackResolver;
+        this.damageResolver = options.damageResolver ?? intervalDamageResolver;
         this.onAction = options.onAction;
         // Passive skills apply their battle-start effects AFTER the
         // combatants are assigned, so team-aware passives (Crew) can see

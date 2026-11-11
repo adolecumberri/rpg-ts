@@ -12,7 +12,7 @@ import {
     specOf,
 } from '../worldTest/core/skills';
 import { hasteStatus, rageStatus, gateOpenedStatus, berserkStatus } from '../worldTest/core/statuses';
-import { generalAttackResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
+import { intervalDamageResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
 import { addReaction, reactionsOf } from '../worldTest/core/damage/reactions';
 import type { ReactionContext } from '../worldTest/core/damage/reactions';
 import { HybridCombat } from '../worldTest/core/combat/hybridCombat';
@@ -123,7 +123,7 @@ describe('reactive skills', () => {
             maxTicks: 2,
             randomTarget: false,
             random: () => 1, // no crits; the 100% parry still triggers
-            damageResolver: generalAttackResolver,
+            damageResolver: intervalDamageResolver,
         })
             .resolve(
                 [{ character: attacker, interval: 1 }],

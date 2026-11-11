@@ -8,7 +8,7 @@ import {
     gainFatigue,
     restoreFatigue,
 } from '../worldTest/core/combat/fatigue';
-import { generalAttackResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
+import { intervalDamageResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
 import { resolveSkillEffect } from '../worldTest/core/combat/skillEffects';
 import { DEFAULT_SKILLS, specOf } from '../worldTest/core/skills';
 import { faintStatus, statusTooltip } from '../worldTest/core/statuses';
@@ -37,7 +37,7 @@ describe('the fatigue system switched off (default)', () => {
         const attacker = character('attacker', { attack: 20, hp: 100, totalHp: 100 });
         const defender = character('defender', { hp: 100, totalHp: 100, defence: 0 });
 
-        generalAttackResolver(attacker, defender, () => 0.5);
+        intervalDamageResolver(attacker, defender, () => 0.5);
 
         expect(attacker.stats.fatigue).toBe(0);
         expect(attacker.getStat('attack')).toBe(20);
@@ -65,7 +65,7 @@ describe('fatigue stat', () => {
         const attacker = character('attacker', { attack: 10, hp: 100, totalHp: 100 });
         const defender = character('defender', { hp: 100, totalHp: 100, defence: 0 });
 
-        const outcome = generalAttackResolver(attacker, defender, () => 0.9);
+        const outcome = intervalDamageResolver(attacker, defender, () => 0.9);
         expect(outcome.damage).toBe(10);
         expect(attacker.stats.fatigue).toBe(FATIGUE.gainPerAttack);
     });

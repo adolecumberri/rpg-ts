@@ -2,7 +2,7 @@
 import { Character, IntervalCombat, Stats } from '../../../src';
 import type { IntervalCombatOptions, IntervalCombatResult } from '../../../src';
 import type { IntervalBattleEntry } from './intervalBattle';
-import { generalAttackResolver } from '../damage/general';
+import { intervalDamageResolver } from '../damage/general';
 import { intervalFromSpeed } from './speed';
 
 // TEMPORARY QA config: dummy battles of growing size to preview the
@@ -158,6 +158,6 @@ export function resolveIntervalStressDemo(
     return new IntervalCombat().resolve(left, right, {
         maxTicks: STRESS_MAX_TICKS[size],
         ...options,
-        damageResolver: generalAttackResolver,
+        damageResolver: intervalDamageResolver,
     });
 }
