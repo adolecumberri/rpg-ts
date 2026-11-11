@@ -25,6 +25,26 @@ You can also use Yarn to add RPG-TS to your project:
 
 For detailed usage and further examples, please check the [documentation](https://github.com/adolecumberri/rpg-ts).
 
+## Repository layout
+
+This repository is both the published library and the game that consumes it:
+
+- `src/` — the published `rpg-ts` library (`@rpg`).
+- `worldTest/core/` — the game core: content, saves, missions, jobs and combat (`@core`).
+- `worldTest/web/` — the React/Vite app that renders the game.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the dependency rules.
+
+## Development commands
+
+```bash
+npm run lint          # lint library, game core and web app
+npm run typecheck     # typecheck game core and web app
+npm test              # jest suite
+npm run build         # library build
+cd worldTest/web && npm run dev   # run the game UI
+```
+
 ## How To Patch
 
 As learned in the job, the version will follow the convetion of MAYOR.MINOR.PATCH
