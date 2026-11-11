@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "noEmit": true,
+    "baseUrl": "../..",
+    "paths": {
+      "@rpg": ["src/index.ts"],
+      "@rpg/*": ["src/*"],
+      "@core": ["worldTest/core/index.ts"],
+      "@core/*": ["worldTest/core/*"]
+    },
+    "types": ["jest"]
+  },
+  "include": ["./**/*.ts"],
+  "exclude": ["node_modules"]
+}
