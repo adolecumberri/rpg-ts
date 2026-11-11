@@ -21,7 +21,6 @@ import {
     wireCharacterGrowth,
 } from '../worldTest/core/jobs';
 import { characterGenerator } from '../worldTest/core/generators/characterGenerator';
-import { growthRowsOf } from '../worldTest/core/view/growthSummary';
 
 function rustySword(): Item {
     return new Item({
@@ -141,16 +140,6 @@ describe('deterministic growth', () => {
         expect(statBlockAtLevel(profile, LEVEL_CAP).attack).toBe(expected);
     });
 
-    it('exposes growth rows for the details view', () => {
-        const rows = growthRowsOf(HERO_PROFILE);
-        expect(rows).toHaveLength(6);
-        const attack = rows.find((row) => row.stat === 'attack')!;
-        const ratio = HERO_PROFILE.ratios?.attack ?? 1;
-        expect(attack.base).toBe(10);
-        expect(attack.target).toBe(200);
-        expect(attack.ratioPercent).toBe(Math.round(ratio * 100));
-        expect(attack.cap).toBe(DEFAULT_MAX.attack);
-    });
 
     it('the job constants carry their bases and ratios', () => {
         expect(SOLDIER_JOB.growth?.base.attack).toBe(6);

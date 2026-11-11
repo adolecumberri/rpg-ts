@@ -11,7 +11,6 @@ export * from './random/marbleBag';
 export * from './encounters';
 export * from './damage';
 export * from './skillTree';
-export * from './view';
 export * from './xp';
 export * from './config';
 export * from './constants/flags';
