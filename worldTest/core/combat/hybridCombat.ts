@@ -16,8 +16,7 @@ import { battleSkillSpecs } from '../skills';
 import type { SkillSpec } from '../skills';
 import { hasPassive, specForSkill } from '../jobs/progression';
 import type { ComponentLine } from '../damage/composer';
-import type { WorldSession } from '../session';
-import type { FightDefinition } from '../config/fights';
+import type { FightDefinition } from './fightTypes';
 import type { DamageKindTotals } from './battleTracker';
 import { kindTotalsOfBreakdown } from './battleTracker';
 
@@ -100,6 +99,16 @@ export type HybridEndEvent = {
 };
 
 export type HybridEvent = HybridAutoEvent | HybridManualEvent | HybridEndEvent;
+
+type HybridBuildSession = {
+    availableSkillIds(character: Character): string[];
+    team: {
+        getCharacter(id: string): Character | undefined;
+        getAll(): Character[];
+    };
+    roster: { character(id: string): Character | undefined };
+    findNpc(id: string): { character: Character } | undefined;
+};
 
 export type HybridCombatOptions = {
     maxTicks?: number;
@@ -702,7 +711,7 @@ export type HybridSetup = {
 /** The SkillSpecs a character knows (own skills plus job-ladder skills at
  *  their current level). Passives are included: the engine applies their
  *  battle-start statuses and the menus filter them out. */
-function skillSpecsOf(session: WorldSession, character: Character): SkillSpec[] {
+function skillSpecsOf(session: HybridBuildSession, character: Character): SkillSpec[] {
     const specs: SkillSpec[] = [];
     for (const id of session.availableSkillIds(character)) {
         const spec = specForSkill(character, id);
@@ -719,7 +728,7 @@ function skillSpecsOf(session: WorldSession, character: Character): SkillSpec[] 
  * and their own party stays out of the battle.
  */
 export function buildHybridCombat(
-    session: WorldSession,
+    session: HybridBuildSession,
     fight: FightDefinition,
     options: HybridCombatOptions = {},
 ): HybridSetup {

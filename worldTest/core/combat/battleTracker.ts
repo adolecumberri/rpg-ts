@@ -1,20 +1,31 @@
 import type { IntervalActionRecord } from '../../../src';
-import type { HybridAutoEvent } from './hybridCombat';
-import type { ComponentLine } from '../damage/composer';
-import { kindOfElement } from '../config/damage';
+import type { DamageKindTotals } from '../damage/kinds';
 
-// ---------------------------------------------------------------------------
-// The battle tracker: a battle-scoped ledger of what each fighter did.
-// Attach it to an engine through its optional observer (IntervalCombat's
-// onAction / HybridCombat's onAction) or feed it manually from the
-// turn-based flow; afterwards `report()` answers "who dealt/received
-// what" per damage kind, healing and kills.
-// ---------------------------------------------------------------------------
+export type { DamageKindTotals } from '../damage/kinds';
+export { kindTotalsOfBreakdown } from '../damage/kinds';
 
-export type DamageKindTotals = {
-    physical: number;
-    magical: number;
-    true: number;
+// Structural event view: the tracker does not need the combat class.
+type TrackableEvent = {
+    actorId: string;
+    targetId: string;
+    damage: number;
+    damageByKind?: Partial<DamageKindTotals>;
+    reflect?: number;
+    reflectByKind?: Partial<DamageKindTotals>;
+    heal?: number;
+    effects?: Array<{
+        targetId: string;
+        damage: number;
+        heal: number;
+        byKind?: Partial<DamageKindTotals>;
+        barrierAbsorbed?: number;
+        lifesteal?: number;
+        absorption?: number;
+    }>;
+    barrierAbsorbed?: number;
+    lifesteal?: number;
+    absorption?: number;
+    kills?: { targetId: string; killerId: string }[];
 };
 
 export type BattleFighterStats = {
@@ -30,16 +41,6 @@ export type BattleReport = Array<{
     id: string;
     stats: BattleFighterStats;
 }>;
-
-/** Sums a resolved breakdown's final damage per kind. */
-export function kindTotalsOfBreakdown(lines: ComponentLine[]): Partial<DamageKindTotals> {
-    const totals: Partial<DamageKindTotals> = {};
-    for (const line of lines) {
-        const kind = kindOfElement(line.element);
-        totals[kind] = (totals[kind] ?? 0) + line.final;
-    }
-    return totals;
-}
 
 function emptyTotals(): DamageKindTotals {
     return { physical: 0, magical: 0, true: 0 };
@@ -139,7 +140,7 @@ export function trackIntervalRecord(tracker: BattleTracker, record: IntervalActi
 }
 
 /** Feeds one hybrid engine event into the tracker. */
-export function trackHybridEvent(tracker: BattleTracker, event: HybridAutoEvent): void {
+export function trackHybridEvent(tracker: BattleTracker, event: TrackableEvent): void {
     if (event.effects && event.effects.length > 0) {
         for (const effect of event.effects) {
             if (effect.damage > 0) {

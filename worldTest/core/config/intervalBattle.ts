@@ -1,9 +1,16 @@
 import { Character, IntervalCombat, Stats } from '../../../src';
 import type { IntervalCombatant, IntervalCombatOptions, IntervalCombatResult } from '../../../src';
 import { grantCombatXp } from '../xp/xpSystem';
-import type { WorldSession } from '../session';
 import { generalAttackResolver } from '../damage/general';
 import { intervalFromSpeed } from './speed';
+
+type IntervalBattleSession = {
+    team: {
+        getCharacter(id: string): Character | undefined;
+        getAlive(): Character[];
+    };
+};
+
 
 export type { IntervalCombatant, IntervalCombatOptions, IntervalCombatResult } from '../../../src';
 
@@ -34,7 +41,7 @@ export const INTERVAL_BATTLE = {
  * the real party so the simulation never mutates the session state.
  */
 export function buildIntervalCombatants(
-    session: WorldSession,
+    session: IntervalBattleSession,
 ): { left: IntervalBattleEntry[]; right: IntervalBattleEntry[] } {
     const left: IntervalBattleEntry[] = [];
     for (const entry of INTERVAL_BATTLE.allies) {
@@ -79,7 +86,7 @@ export function buildIntervalCombatants(
 }
 
 export function resolveIntervalDemo(
-    session: WorldSession,
+    session: IntervalBattleSession,
     options: IntervalCombatOptions = {},
 ): IntervalCombatResult {
     const { left, right } = buildIntervalCombatants(session);
@@ -91,7 +98,7 @@ export function resolveIntervalDemo(
  * killer gets the kill XP (or 1 when 5+ levels above the creature)
  * and every other alive ally gets the assist XP.
  */
-export function grantIntervalKillXp(session: WorldSession, killerId: string): { message: string } {
+export function grantIntervalKillXp(session: IntervalBattleSession, killerId: string): { message: string } {
     const killer = session.team.getCharacter(killerId);
     if (!killer) return { message: '' };
 

@@ -1,6 +1,6 @@
 import { Character, Stats } from '../src';
 import { resolveGeneralAttack } from '../worldTest/core/damage/general';
-import { resolveBasicAttack } from '../worldTest/core/damage/character';
+import { resolveBasicAttack } from '../worldTest/core/damage/basicAttack';
 import { assignReactiveSkills } from '../worldTest/core/skills';
 
 function fighter(id: string, stats: Partial<import('../src').Statistics>): Character {

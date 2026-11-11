@@ -3,7 +3,7 @@ import { Item } from '../src';
 import { DEFAULT_ELEMENTS, ElementRegistry } from '../worldTest/core/damage/elements';
 import { DamageComposer } from '../worldTest/core/damage/composer';
 import type { DamageComponent, DefenceLayer } from '../worldTest/core/damage/composer';
-import { attackComponentsOf, defenceLayersOf, resolveBasicAttack } from '../worldTest/core/damage/character';
+import { attackComponentsOf, defenceLayersOf, resolveBasicAttack } from '../worldTest/core/damage/basicAttack';
 
 describe('element registry', () => {
     it('registers and retrieves elements', () => {

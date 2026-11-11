@@ -1,5 +1,5 @@
 import type { Character } from '../../../src';
-import { attackComponentsOf, defenceLayersOf } from '../damage/character';
+import { attackComponentsOf, defenceLayersOf } from '../damage/layers';
 import type { ElementId } from '../damage/elements';
 import type { DamageKind } from '../config/damage';
 

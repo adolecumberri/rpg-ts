@@ -1,4 +1,4 @@
-import type { UnlockCondition, UnlockContext } from './conditions';
+import type { UnlockCondition, UnlockContext } from './types';
 
 export type StatBonus = {
     stat: 'attack' | 'defence' | 'totalHp';

@@ -2,11 +2,11 @@ import type { Character, IntervalDamage, IntervalDamageResolver, Item } from '..
 import type { VitalsDamageRecipe } from '../../../src';
 import { DamageComposer } from './composer';
 import type { ComponentLine, DamageComponent, KindMultiplier, ResolveOptions } from './composer';
-import { attackComponentsOf, defenceLayersOf } from './character';
+import { attackComponentsOf, defenceLayersOf } from './layers';
 import { resolveImpactHits } from './impact';
 import { reactionsOf } from './reactions';
-import { kindTotalsOfBreakdown } from '../combat/battleTracker';
-import type { DamageKindTotals } from '../combat/battleTracker';
+import { kindTotalsOfBreakdown } from './kinds';
+import type { DamageKindTotals } from './kinds';
 import { DAMAGE_TYPES, MITIGATION } from '../config/damage';
 import { FATIGUE, gainFatigue } from '../combat/fatigue';
 import { rampGatePower } from '../combat/ramp';

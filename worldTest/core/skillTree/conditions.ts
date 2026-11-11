@@ -1,19 +1,6 @@
-import type { Character } from '../../../src';
-import type { WorldSession } from '../session';
-import type { SkillTree } from './skillTree';
+import type { UnlockCondition, UnlockContext } from './types';
 
-export type UnlockContext = {
-    character: Character;
-    session: WorldSession;
-    tree: SkillTree;
-};
-
-export interface UnlockCondition {
-    readonly id: string;
-    // Human-readable description shown in the UI.
-    describe(): string;
-    isMet(context: UnlockContext): boolean;
-}
+export type { UnlockCondition, UnlockContext } from './types';
 
 export class LevelCondition implements UnlockCondition {
     readonly id = 'level';

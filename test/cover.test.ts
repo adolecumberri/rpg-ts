@@ -3,7 +3,7 @@ import type { Statistics } from '../src';
 import { StatusInstance } from '../src';
 import { applyCover, consumeCover, coverOf } from '../worldTest/core/combat/cover';
 import { resolveGeneralAttack } from '../worldTest/core/damage/general';
-import { resolveBasicAttack } from '../worldTest/core/damage/character';
+import { resolveBasicAttack } from '../worldTest/core/damage/basicAttack';
 import { resolveSkillEffect } from '../worldTest/core/combat/skillEffects';
 import { specOf } from '../worldTest/core/skills';
 import { bleedingStatus } from '../worldTest/core/statuses';
