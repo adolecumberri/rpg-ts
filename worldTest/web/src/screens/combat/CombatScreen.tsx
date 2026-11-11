@@ -11,7 +11,7 @@ import type {
 import { useGame } from '../../game/GameContext';
 import { Battlefield } from '../../components/battle/Battlefield';
 import { JrpgArena } from '../../components/battle/JrpgArena';
-import { FloatingDamageLayer, partsOfDamage, useFloatingHits } from '../../components/battle/FloatingDamage';
+import { FloatingDamageLayer, floatingHitsFor, useFloatingHits } from '../../components/battle/FloatingDamage';
 import { TargetBar } from '../../components/chrome/TargetBar';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { selectionRulesOf } from '../../game/targeting';
@@ -69,34 +69,8 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
             killsRef.current.push({ enemyId: event.targetId, killerId: event.actorId });
         }
 
-        if (event.note === 'evaded') {
-            spawnFloating(event.targetId, [], 'evade');
-        } else if (event.note === 'missed') {
-            spawnFloating(event.targetId, [], 'miss');
-        } else if (event.effects && event.effects.length > 0) {
-            for (const effect of event.effects) {
-                if (effect.barrierAbsorbed && effect.barrierAbsorbed > 0) {
-                    spawnFloating(effect.targetId, [{ element: 'barrier', amount: Math.round(effect.barrierAbsorbed) }]);
-                }
-                if (effect.heal > 0) {
-                    spawnFloating(effect.targetId, [{ element: 'heal', amount: Math.round(effect.heal) }]);
-                }
-                if (effect.damage > 0) {
-                    spawnFloating(effect.targetId, partsOfDamage(effect.damage, effect.byKind));
-                }
-            }
-        } else {
-            if (event.barrierAbsorbed && event.barrierAbsorbed > 0) {
-                spawnFloating(event.targetId, [{ element: 'barrier', amount: Math.round(event.barrierAbsorbed) }]);
-            }
-            if (event.heal && event.heal > 0) {
-                spawnFloating(event.targetId, [{ element: 'heal', amount: Math.round(event.heal) }]);
-            } else if (event.damage > 0) {
-                spawnFloating(event.targetId, partsOfDamage(event.damage, event.damageByKind));
-            }
-            if (event.reflect && event.reflect > 0) {
-                spawnFloating(event.actorId, partsOfDamage(event.reflect, event.reflectByKind));
-            }
+        for (const projection of floatingHitsFor(event)) {
+            spawnFloating(projection.targetId, projection.parts, projection.text);
         }
     };
 

@@ -1,5 +1,5 @@
 import { DEFAULT_ELEMENTS } from '@core';
-import type { ElementId } from '@core';
+import type { ElementId, HybridAutoEvent } from '@core';
 import { useRef, useState } from 'react';
 import type { CSSProperties, RefObject } from 'react';
 
@@ -150,6 +150,73 @@ export function FloatingDamageLayer({
             ))}
         </div>
     );
+}
+
+/** One projected floating number for the event handler to place. */
+export type FloatingProjection = {
+    targetId: string;
+    parts: DamagePart[];
+    text?: 'evade' | 'miss';
+};
+
+/**
+ * Project one resolved engine event into the floating numbers every
+ * battle screen shows. Kept next to the spawn path so the three screens
+ * cannot drift on what a hit means.
+ */
+export function floatingHitsFor(event: HybridAutoEvent): FloatingProjection[] {
+    if (event.note === 'evaded') return [{ targetId: event.targetId, parts: [], text: 'evade' }];
+    if (event.note === 'missed') return [{ targetId: event.targetId, parts: [], text: 'miss' }];
+
+    const projections: FloatingProjection[] = [];
+    if (event.effects && event.effects.length > 0) {
+        for (const effect of event.effects) {
+            if (effect.barrierAbsorbed && effect.barrierAbsorbed > 0) {
+                projections.push({
+                    targetId: effect.targetId,
+                    parts: [{ element: 'barrier', amount: Math.round(effect.barrierAbsorbed) }],
+                });
+            }
+            if (effect.heal > 0) {
+                projections.push({
+                    targetId: effect.targetId,
+                    parts: [{ element: 'heal', amount: Math.round(effect.heal) }],
+                });
+            }
+            if (effect.damage > 0) {
+                projections.push({
+                    targetId: effect.targetId,
+                    parts: partsOfDamage(effect.damage, effect.byKind),
+                });
+            }
+        }
+        return projections;
+    }
+
+    if (event.barrierAbsorbed && event.barrierAbsorbed > 0) {
+        projections.push({
+            targetId: event.targetId,
+            parts: [{ element: 'barrier', amount: Math.round(event.barrierAbsorbed) }],
+        });
+    }
+    if (event.heal && event.heal > 0) {
+        projections.push({
+            targetId: event.targetId,
+            parts: [{ element: 'heal', amount: Math.round(event.heal) }],
+        });
+    } else if (event.damage > 0) {
+        projections.push({
+            targetId: event.targetId,
+            parts: partsOfDamage(event.damage, event.damageByKind),
+        });
+    }
+    if (event.reflect && event.reflect > 0) {
+        projections.push({
+            targetId: event.actorId,
+            parts: partsOfDamage(event.reflect, event.reflectByKind),
+        });
+    }
+    return projections;
 }
 
 /** Project a resolved hit's per-kind damage into floating parts. */

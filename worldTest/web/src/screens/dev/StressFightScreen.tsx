@@ -18,7 +18,7 @@ import { Battlefield } from '../../components/battle/Battlefield';
 import type { BattleUnit } from '../../components/battle/Battlefield';
 import { battleUnitOf } from '../../game/battleUnits';
 import { BattleReportPanel } from '../../components/battle/BattleReportPanel';
-import { FloatingDamageLayer, partsOfDamage, useFloatingHits } from '../../components/battle/FloatingDamage';
+import { FloatingDamageLayer, floatingHitsFor, useFloatingHits } from '../../components/battle/FloatingDamage';
 import type { SpriteRole } from '../../assets/sprites';
 
 const TICK_MS = 120;
@@ -128,14 +128,8 @@ export function StressFightScreen() {
     // same event feeds the battle tracker for the post-battle report.
     const handleAction = (event: HybridAutoEvent) => {
         if (trackerRef.current) trackHybridEvent(trackerRef.current, event);
-        if (event.note === 'evaded') {
-            spawnFloating(event.targetId, [], 'evade');
-        } else if (event.note === 'missed') {
-            spawnFloating(event.targetId, [], 'miss');
-        } else if (event.heal && event.heal > 0) {
-            spawnFloating(event.targetId, [{ element: 'heal', amount: Math.round(event.heal) }]);
-        } else if (event.damage > 0) {
-            spawnFloating(event.targetId, partsOfDamage(event.damage, event.damageByKind));
+        for (const projection of floatingHitsFor(event)) {
+            spawnFloating(projection.targetId, projection.parts, projection.text);
         }
     };
 
