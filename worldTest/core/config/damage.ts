@@ -1,9 +1,12 @@
 import { DEFAULT_STATS } from '../../../src';
 import type { Character } from '../../../src';
-import type { ItemAttackContext, ItemHitContext } from '../damage/general';
-import type { DamageComponent } from '../damage/composer';
-import type { ReactionHandler } from '../damage/reactions';
-import type { ImpactProc } from '../damage/impact';
+import type {
+    DamageComponent,
+    ImpactProc,
+    ItemAttackContext,
+    ItemHitContext,
+    ReactionHandler,
+} from '../damage/contracts';
 import type { GrowthProfile } from './growth';
 import { MANA } from './mana';
 

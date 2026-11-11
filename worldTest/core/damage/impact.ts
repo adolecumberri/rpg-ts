@@ -1,6 +1,7 @@
 import type { Character } from '../../../src';
 import { DAMAGE_TYPES, MAGICAL_ELEMENTS, PHYSICAL_ELEMENTS } from '../config/damage';
-import type { DamageComponent } from './composer';
+import type { ImpactHitContext, ImpactProc } from './contracts';
+export type { ImpactHitContext, ImpactProc } from './contracts';
 import { equippedItemsOf } from '../equipment/loadout';
 import { skillIdsOf } from '../skills';
 import { ownedJobSkills, secondaryJobSkillsOf, specForSkill } from '../jobs/progression';
@@ -14,28 +15,6 @@ import { ownedJobSkills, secondaryJobSkillsOf, specForSkill } from '../jobs/prog
 // Bullets). Procs may raise the impact count, which re-enters the loop.
 // ---------------------------------------------------------------------------
 
-export type ImpactHitContext = {
-    attacker: Character;
-    defender: Character;
-    // Impact hits still to apply (statuses and procs may raise it).
-    impactHits: number;
-    // The hit's components being assembled (hooks append here).
-    components: DamageComponent[];
-    random: () => number;
-};
-
-export type ImpactProc = {
-    id: string;
-    // 'hit': counted once per attack action of the bearer; 'impact':
-    // counted once per impact hit applied.
-    moment: 'hit' | 'impact';
-    // The trigger fires when the counter is a multiple of this.
-    every: number;
-    // Count per (attacker, defender) pair instead of per attacker
-    // (Silver Bullets: the third hit against the SAME enemy).
-    perTarget?: boolean;
-    onTrigger: (ctx: ImpactHitContext) => void;
-};
 
 // Per-attacker counters (WeakMap, so characters never leak between tests).
 const counters = new WeakMap<Character, Map<string, number>>();

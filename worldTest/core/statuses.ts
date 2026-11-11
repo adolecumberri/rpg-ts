@@ -2,7 +2,7 @@ import type { Character } from '../../src';
 import { applyDamage, applyHeal } from '../../src';
 import { StatusInstance } from '../../src';
 import type { StatusDefinition } from '../../src';
-import type { ImpactHitContext } from './damage/impact';
+import type { ImpactHitContext } from './damage/contracts';
 
 export function burnStatus(): StatusDefinition {
     return {

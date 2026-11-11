@@ -22,11 +22,9 @@ import {
 } from './statuses';
 import { FATIGUE } from './combat/fatigue';
 import { statusModifierSummary } from './statuses';
-import type { DamageComponent } from './damage/composer';
+import type { DamageComponent, ImpactProc, ReactionHandler } from './damage/contracts';
 import type { ConditionInput } from './combat/conditions';
-import type { ImpactProc } from './damage/impact';
 import { addReaction, removeReaction } from './damage/reactions';
-import type { ReactionHandler } from './damage/reactions';
 
 export type SkillTargeting = 'ENEMY' | 'ALLY' | 'ALL_ENEMIES' | 'ALL_ALLIES' | 'SELF' | 'ANY';
 

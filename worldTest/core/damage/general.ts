@@ -1,4 +1,4 @@
-import type { Character, IntervalDamage, IntervalDamageResolver, Item } from '../../../src';
+import type { Character, IntervalDamage, IntervalDamageResolver } from '../../../src';
 import type { VitalsDamageRecipe } from '../../../src';
 import { DamageComposer } from './composer';
 import type { ComponentLine, DamageComponent, KindMultiplier, ResolveOptions } from './composer';
@@ -36,24 +36,8 @@ export type GeneralAttackOutcome = {
  * inspect the attacker's or defender's stats and return the (possibly
  * modified) damage component list.
  */
-export type ItemAttackContext = {
-    attacker: Character;
-    defender: Character;
-    item: Item;
-    components: DamageComponent[];
-};
+export type { ItemAttackContext, ItemHitContext } from './contracts';
 
-/**
- * Context passed to an equipped item's onHit hook: the hit landed with
- * real damage (reactions already resolved), so statuses like Bleeding
- * may be applied to the defender.
- */
-export type ItemHitContext = {
-    attacker: Character;
-    defender: Character;
-    item: Item;
-    damage: number;
-};
 
 /**
  * Multiplicative mitigation a defender applies to each damage kind:
