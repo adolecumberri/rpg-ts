@@ -1,6 +1,6 @@
 import { Stats } from '../src';
 import { StatsModifier } from '../src';
-import { MODIFICATION_TYPES } from '../src/constants/stats.constants';
+import { MODIFICATION_TYPES } from '../src';
 
 describe('Stats', () => {
     describe('construction', () => {

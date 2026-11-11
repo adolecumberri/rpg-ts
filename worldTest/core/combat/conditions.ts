@@ -1,5 +1,5 @@
 import type { Character } from '../../../src';
-import { DEFAULT_STATS } from '../../../src/constants/stats.constants';
+import { DEFAULT_STATS } from '../../../src';
 
 // ---------------------------------------------------------------------------
 // The condition system of the auto battle: skills carry conditions that

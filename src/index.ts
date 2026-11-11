@@ -13,5 +13,7 @@ export * from './classes/StatusManager';
 export * from './classes/Team';
 export * from './classes/items/EquipmentManager';
 export * from './classes/items/Item';
+export * from './constants/combat.constants';
 export * from './constants/stats.constants';
 export * from './constants/team.constants';
+export * from './types/generalEvents.types';

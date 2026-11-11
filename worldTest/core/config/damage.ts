@@ -1,4 +1,4 @@
-import { DEFAULT_STATS } from '../../../src/constants/stats.constants';
+import { DEFAULT_STATS } from '../../../src';
 import type { Character } from '../../../src';
 import type { ItemAttackContext, ItemHitContext } from '../damage/general';
 import type { DamageComponent } from '../damage/composer';

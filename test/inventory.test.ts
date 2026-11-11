@@ -1,6 +1,6 @@
 import { Character } from '../src';
 import { Item } from '../src';
-import { MODIFICATION_TYPES } from '../src/constants/stats.constants';
+import { MODIFICATION_TYPES } from '../src';
 
 describe('Inventory + Item stat layering', () => {
     it('stacks status modifiers and item modifiers together', () => {

@@ -1,7 +1,7 @@
 import { Character } from '../src';
 import { Stats } from '../src';
 import { StatsModifier } from '../src';
-import { MODIFICATION_TYPES } from '../src/constants/stats.constants';
+import { MODIFICATION_TYPES } from '../src';
 
 describe('Character', () => {
     describe('construction', () => {

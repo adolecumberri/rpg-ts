@@ -1,5 +1,5 @@
 import { StatsModifier } from '../src';
-import { MODIFICATION_TYPES } from '../src/constants/stats.constants';
+import { MODIFICATION_TYPES } from '../src';
 
 describe('StatsModifier', () => {
     describe('setModifier / getStatModifier', () => {
