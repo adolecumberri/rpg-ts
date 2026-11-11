@@ -13,6 +13,7 @@ import {
     specOf,
 } from '@core';
 import type { HybridCombatant, HybridEvent, Job, SkillSpec } from '@core';
+import { restCharacters } from '@core/combat/rest';
 import './RogueliteScreen.css';
 
 // The reward items are item-table entries; the dev flow only reads their
@@ -242,10 +243,7 @@ export function RogueliteScreen() {
 
     const nextWave = () => {
         // The heroes patch up between waves (roguelite rest heal).
-        for (const hero of heroes) {
-            hero.stats.hp = hero.stats.totalHp;
-            hero.stats.mana = 0;
-        }
+        restCharacters(heroes);
         setHeroes([...heroes]);
         const next = wave + 1;
         setWave(next);

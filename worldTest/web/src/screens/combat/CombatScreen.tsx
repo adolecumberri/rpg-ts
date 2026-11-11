@@ -109,14 +109,6 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
             participants: setup.allies,
             tracker: trackerRef.current,
         });
-        // The party rests after every fight (any outcome): hp returns to
-        // full and mana drains back to zero — the next fight's start
-        // refills it to MANA.startOfBattle.
-        for (const member of session.team.getAll()) {
-            member.stats.hp = member.stats.totalHp;
-            member.stats.isAlive = 1;
-            member.stats.mana = 0;
-        }
         setLog(outcome.message);
         // The modal takes over; Continue hands control back to the
         // router (the mission beat queue and the story engine already

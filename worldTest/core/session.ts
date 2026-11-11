@@ -16,6 +16,7 @@ import { EncounterTracker } from './encounters/encounterTracker';
 import { SPECIAL_ENCOUNTERS, buildSpecialNpc } from './encounters/specialEncounter';
 import { defaultSkillIds, definitionOf, skillIdsOf } from './skills';
 import { clearStatuses } from './statuses';
+import { restCharacters } from './combat/rest';
 import {
     applyGrowthLevels,
     applyJobBonuses,
@@ -844,6 +845,11 @@ export class WorldSession {
         }
     }
 
+    /** The post-battle rule: full hp, mana drained for the next fight. */
+    restAfterBattle(): void {
+        restCharacters(this.team.getAll());
+    }
+
     /**
      * Testing shortcut: levels every party member up by `levels`
      * (clamped to the growth level cap), applying their job growth and
@@ -1627,6 +1633,7 @@ export class WorldSession {
             // queue its next beat like any other outcome.
             this.queueNextBeat(fightMission);
             this.evaluateStory();
+            this.restAfterBattle();
             return {
                 message: failedMissionTitles.length > 0 ?
                     `You fled the battle. Mission failed: ${failedMissionTitles.join(', ')}${leftBehind}` :
@@ -1660,6 +1667,7 @@ export class WorldSession {
             // beat queue follows every outcome.
             this.queueNextBeat(fightMission);
             this.evaluateStory();
+            this.restAfterBattle();
             return {
                 message: failedMissionTitles.length > 0 ?
                     `Your party was defeated. You wake up in Central Town. Mission failed: ${failedMissionTitles.join(', ')}` :
@@ -1871,6 +1879,7 @@ export class WorldSession {
         }
 
         this.evaluateStory();
+        this.restAfterBattle();
 
         return {
             message,
