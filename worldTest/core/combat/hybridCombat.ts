@@ -542,7 +542,6 @@ export class HybridCombat {
         // the shield requirement (the UI disables it; this keeps the
         // engine honest regardless).
         if (!canAffordSkill(spec, actor.character)) return null;
-        this.pendingManual = null;
         let picked: string[] = [];
         if (targetIds !== undefined) {
             const ids = Array.isArray(targetIds) ? targetIds : [targetIds];
@@ -561,6 +560,7 @@ export class HybridCombat {
                 this.random,
             );
         }
+        this.pendingManual = null;
         return this.performSkill(actor, spec, picked);
     }
 
