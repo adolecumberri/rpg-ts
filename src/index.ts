@@ -1,5 +1,5 @@
 export * from './classes/Character';
-export * from './classes/Combat';
+export * from './classes/legacyCombat';
 export * from './classes/Combat/IntervalCombat';
 export * from './classes/Combat/Vitals';
 export * from './classes/CombatBehavior';
