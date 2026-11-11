@@ -201,7 +201,7 @@ export function PlacePage({
                     label: action.label,
                     icon: action.icon ?? { symbol: 'agriculture', color: 'var(--accent)' },
                     onClick: () => {
-                        const result = api.session.doTask(action);
+                        const result = api.session.completeTask(action);
                         api.refresh();
                         api.showToast(result.message);
                     },

@@ -101,13 +101,13 @@ describe('act 1 world', () => {
         // sack's 5).
         expect(session.team.inventory.getAllItems()).toHaveLength(0);
 
-        expect(session.doTask({ itemId: 'wood', quantity: 1 }).ok).toBe(true);
-        expect(session.doTask({ itemId: 'hay', quantity: 1 }).ok).toBe(true);
+        expect(session.completeTask({ itemId: 'wood', quantity: 1 }).ok).toBe(true);
+        expect(session.completeTask({ itemId: 'hay', quantity: 1 }).ok).toBe(true);
         expect(session.team.inventory.getItemSlotByItemId('wood')?.totalQuantity).toBe(1);
 
         // Stacking always fits: wood and hay grow inside their slots.
-        expect(session.doTask({ itemId: 'wood', quantity: 1 }).ok).toBe(true);
-        expect(session.doTask({ itemId: 'hay', quantity: 1 }).ok).toBe(true);
+        expect(session.completeTask({ itemId: 'wood', quantity: 1 }).ok).toBe(true);
+        expect(session.completeTask({ itemId: 'hay', quantity: 1 }).ok).toBe(true);
         expect(session.team.inventory.getAllItems()).toHaveLength(2);
 
         // Fill the remaining 8 slots with brand-new item types.
@@ -117,13 +117,13 @@ describe('act 1 world', () => {
                 name: `Filler ${index}`,
                 category: 'utility',
             });
-            expect(session.doTask({ itemId: `filler_${index}`, quantity: 1 }).ok).toBe(true);
+            expect(session.completeTask({ itemId: `filler_${index}`, quantity: 1 }).ok).toBe(true);
         }
         expect(session.team.inventory.getAllItems()).toHaveLength(10);
 
         // A brand-new item type at full capacity is refused.
         session.itemTable.register({ id: 'stone', name: 'Stone', category: 'utility' });
-        expect(session.doTask({ itemId: 'stone', quantity: 1 }).ok).toBe(false);
+        expect(session.completeTask({ itemId: 'stone', quantity: 1 }).ok).toBe(false);
     });
 
     it('registers the current missions and their places', () => {

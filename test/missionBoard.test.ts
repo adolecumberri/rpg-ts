@@ -234,7 +234,7 @@ describe('mission board', () => {
         expect(runner.current()?.kind).toBe('task');
         expect(session.activeMissionsAt('farm').map((mission) => mission.missionId)).toEqual(['wood_run']);
 
-        const result = session.doTask({ id: 'test_task', itemId: 'wood', quantity: 1 });
+        const result = session.completeTask({ id: 'test_task', itemId: 'wood', quantity: 1 });
         expect(result.ok).toBe(true);
         expect(result.message).toBe('You gathered 1 Wood. Mission complete: Wood Run');
         expect(runner.isComplete()).toBe(true);
@@ -246,7 +246,7 @@ describe('mission board', () => {
         session.missions.register(taskMission());
         const runner = session.missions.startUnchecked('wood_run')!;
 
-        const result = session.doTask({ id: 'other_task', itemId: 'hay', quantity: 1 });
+        const result = session.completeTask({ id: 'other_task', itemId: 'hay', quantity: 1 });
         expect(result.ok).toBe(true);
         expect(result.message).toBe('You gathered 1 Hay.'); // no mission text
         expect(runner.isComplete()).toBe(false);

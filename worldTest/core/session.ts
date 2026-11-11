@@ -1137,7 +1137,7 @@ export class WorldSession {
      * the shared inventory when capacity allows, and reports the task
      * to missions so matching steps complete.
      */
-    doTask(task: { id?: string; itemId: string; quantity: number }): { ok: boolean; message: string } {
+    completeTask(task: { id?: string; itemId: string; quantity: number }): { ok: boolean; message: string } {
         if (!this.itemTable.has(task.itemId)) {
             return { ok: false, message: 'Unknown task reward.' };
         }
