@@ -733,7 +733,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                                 Lv.{jobLevelOf(selected, jobTarget.id)}
                             </div>
                             <div className="job-skills">
-                                <div className="job-skills-title">Skills</div>
+                                <div className="job-skills-title">SKILL_SPECS</div>
                                 {jobSkillRows(selected, jobTarget, (id) => api.session.knowsSkill(id)).map((row) => (
                                     <div
                                         className={`job-skill-row${row.known ? '' : ' job-skill-row--unknown'}`}

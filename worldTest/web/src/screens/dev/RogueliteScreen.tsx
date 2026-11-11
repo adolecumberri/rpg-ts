@@ -4,7 +4,7 @@ import {
     ARCHER_JOB,
     HEALER_JOB,
     HybridCombat,
-    Items,
+    ITEMS,
     SOLDIER_JOB,
     characterGenerator,
     heldJobOf,
@@ -25,9 +25,9 @@ type RewardItem = {
 };
 
 const itemOf = (id: string): RewardItem | undefined =>
-    (Items as unknown as Record<string, RewardItem>)[id];
+    (ITEMS as unknown as Record<string, RewardItem>)[id];
 
-const handOf = (id: string) => Items[id as keyof typeof Items];
+const handOf = (id: string) => ITEMS[id as keyof typeof ITEMS];
 
 
 // ---------------------------------------------------------------------------

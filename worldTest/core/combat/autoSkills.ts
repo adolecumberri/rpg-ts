@@ -109,7 +109,7 @@ export function pickSkillTargets(
 /**
  * Plans the next action of an automatic fighter.
  *
- * Skills are considered in catalog order with an independent roll each:
+ * SKILL_SPECS are considered in catalog order with an independent roll each:
  * the first one whose conditions pass, cooldown is ready and chance
  * roll succeeds wins. Locked cooldowns consume one action each time
  * they are checked, so cooldownActions N means "unavailable for the

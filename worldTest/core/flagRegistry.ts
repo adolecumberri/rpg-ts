@@ -1,4 +1,4 @@
-// The story memory: a set of flags the session owns. Missions write
+// The story memory: a set of flags the session owns. MISSIONS write
 // into it when their reward steps complete; world events (a character
 // dying or surviving, a decision) can write into it too. Content asks
 // it "did X happen?" with the FLAGS constants.

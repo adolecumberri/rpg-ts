@@ -1,4 +1,4 @@
-import { CATEGORY_SECTIONS, Items } from '@core';
+import { CATEGORY_SECTIONS, ITEMS } from '@core';
 import type { ItemTableEntry } from '@core';
 import { Icon } from '../../components/chrome/Icon';
 import type { IconId } from '../../components/chrome/Icon';
@@ -44,7 +44,7 @@ function statLine(entry: ItemTableEntry): string {
 }
 
 export function ItemsScreen() {
-    const entries = Object.values(Items) as ItemTableEntry[];
+    const entries = Object.values(ITEMS) as ItemTableEntry[];
     const sections = CATEGORY_ORDER
         .map((category) => ({
             category,

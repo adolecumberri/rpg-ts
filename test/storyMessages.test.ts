@@ -2,8 +2,8 @@ import { WorldSession } from '../worldTest/core/session';
 import { MessageQueue } from '../worldTest/core/messages';
 import { FIGHTS } from '../worldTest/core/config/fights';
 import { characterGenerator } from '../worldTest/core/generators/characterGenerator';
-import { Creatures } from '../worldTest/core/constants/creatures';
-import { Items } from '../worldTest/core/constants/items';
+import { CREATURES } from '../worldTest/core/constants/creatures';
+import { ITEMS } from '../worldTest/core/constants/items';
 import { DEFAULT_GROWTH_RATE, DEFAULT_MAX, LEVEL_CAP } from '../worldTest/core/config/growth';
 
 describe('global message queue', () => {
@@ -33,7 +33,7 @@ describe('global message queue', () => {
 
 describe('character generator', () => {
     it('builds a goblin from its creature constant, scaling stats by level', () => {
-        const level1 = characterGenerator({ creature: Creatures.goblin, level: 1, id: 'goblin_a' });
+        const level1 = characterGenerator({ creature: CREATURES.goblin, level: 1, id: 'goblin_a' });
         expect(level1.name).toBe('Goblin');
         expect(level1.stats.hp).toBe(10);
         expect(level1.stats.attack).toBe(2);
@@ -41,14 +41,14 @@ describe('character generator', () => {
 
         const hpGain = DEFAULT_MAX.hp * DEFAULT_GROWTH_RATE / LEVEL_CAP * 0.5;
         const attackGain = DEFAULT_MAX.attack * DEFAULT_GROWTH_RATE / LEVEL_CAP * 0.8;
-        const level3 = characterGenerator({ creature: Creatures.goblin, level: 3, id: 'goblin_b' });
+        const level3 = characterGenerator({ creature: CREATURES.goblin, level: 3, id: 'goblin_b' });
         expect(level3.stats.hp).toBe(Math.round((10 + 2 * hpGain) * 100) / 100);
         expect(level3.stats.attack).toBe(Math.round((2 + 2 * attackGain) * 100) / 100);
     });
 
     it('accepts stat overrides and custom names', () => {
         const boss = characterGenerator({
-            creature: Creatures.goblin,
+            creature: CREATURES.goblin,
             level: 1,
             id: 'boss',
             name: 'Goblin Boss',
@@ -86,7 +86,7 @@ describe('character kits', () => {
     it('goblins carry their sticks and the recruits carry their class kits', () => {
         const session = new WorldSession({ random: () => 0.5 });
 
-        const goblin = characterGenerator({ creature: Creatures.goblin, level: 1, id: 'goblin_gear', hand: Items.stick });
+        const goblin = characterGenerator({ creature: CREATURES.goblin, level: 1, id: 'goblin_gear', hand: ITEMS.stick });
         expect(goblin.equipment.get('weapon')?.id).toBe('stick');
         expect(goblin.stats.attack).toBe(2); // raw constant unchanged
         expect(goblin.getStat('attack')).toBe(3); // +1 from the stick

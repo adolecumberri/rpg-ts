@@ -12,12 +12,12 @@ import { XP } from '../xp/xpConfig';
 /**
  * The character generator: builds a Character from a config object —
  * a creature constant, a job or a raw growth definition, a level, the
- * equipment references (Items constants) and explicit skills. The
+ * equipment references (ITEMS constants) and explicit skills. The
  * stats are a pure function of the base, the ratios and the level;
  * item and job bonuses stack on top.
  *
- *   characterGenerator({ creature: Creatures.goblin, level: 1, hand: Items.stick })
- *   characterGenerator({ job: SOLDIER_JOB, level: 3, hand: Items.sword })
+ *   characterGenerator({ creature: CREATURES.goblin, level: 1, hand: ITEMS.stick })
+ *   characterGenerator({ job: SOLDIER_JOB, level: 3, hand: ITEMS.sword })
  */
 
 export type CharacterGeneratorConfig = {
@@ -32,7 +32,7 @@ export type CharacterGeneratorConfig = {
     // Ids must be unique inside a battle; fights pass explicit ids.
     id?: string;
     name?: string;
-    // Equipment references, resolved through the Items constants.
+    // Equipment references, resolved through the ITEMS constants.
     hand?: ItemRef;
     offhand?: ItemRef;
     armor?: ItemRef;
@@ -121,7 +121,7 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
         equip(accessory);
     }
 
-    // Skills: the explicit kit travels with the character (no global
+    // SKILL_SPECS: the explicit kit travels with the character (no global
     // map mutation); skillIdsOf reads it first.
     if (config.skills && config.skills.length > 0) {
         character.skillIds = [...config.skills];

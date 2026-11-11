@@ -12,13 +12,13 @@ import { RANGES } from './ranges';
 // declared here, once, with its id, stats and interactions. The runtime
 // table (DEFAULT_ITEM_TABLE) registers FROM these constants, and the
 // character generator receives the constant object itself
-// (Items.stick), so the reference and the definition are the same
+// (ITEMS.stick), so the reference and the definition are the same
 // source — there is no second list to drift.
 // ---------------------------------------------------------------------------
 
 export type ItemRef = ItemTableEntry;
 
-export const Items = {
+export const ITEMS = {
 
     farmer_outfit: {
         id: 'farmer_outfit',

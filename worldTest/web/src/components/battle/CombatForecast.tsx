@@ -84,7 +84,7 @@ export function previewAttack(attacker: Character, defender: Character): Forecas
  * The HIT gauge (arrow, %, damage/heal readout) renders only for
  * damage and heal skills. Status-only skills still return a forecast
  * — its defined-ness drives the confirmation page — but the view
- * displays nothing for it. Skills with neither damage, healing nor
+ * displays nothing for it. SKILL_SPECS with neither damage, healing nor
  * status changes return undefined: there is nothing to confirm.
  */
 export function previewSkillAttack(
@@ -118,7 +118,7 @@ export function previewSkillAttack(
 
 // The status changes a skill applies as readout lines: the stat
 // modifiers of every status it applies (on self, on the target or
-// several at once), each with its duration. Skills without modifiers
+// several at once), each with its duration. SKILL_SPECS without modifiers
 // yield nothing.
 function skillStatusEffects(spec: SkillSpec): string[] {
     const statuses = [

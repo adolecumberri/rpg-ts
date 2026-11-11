@@ -1,5 +1,5 @@
 // The damage-kind effect defaults: the physical slash and the magical
-// blast, played over the target while the action resolves. Skills
+// blast, played over the target while the action resolves. SKILL_SPECS
 // stretch these with their custom time (SkillSpec.animationMs) and may
 // later bring their own sheets.
 import type { SkillSpec } from '@core';

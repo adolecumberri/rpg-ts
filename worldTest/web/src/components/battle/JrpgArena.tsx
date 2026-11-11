@@ -371,7 +371,7 @@ export function JrpgArena({
     // The enemies the actor may attack (the manual prompt's targets).
     targets: { id: string; label: string }[];
     // Extra options appended to the default command tray (Attack +
-    // Skills) — the dev battle page enriches the tray through these.
+    // SKILL_SPECS) — the dev battle page enriches the tray through these.
     extraOptions?: OptionSpec[];
     // One-shot battle effects played over a target (the physical slash
     // or the magical blast); the arena positions them at the target's
@@ -391,7 +391,7 @@ export function JrpgArena({
     onSkill: (skillId: string, targetIds?: string | string[]) => void;
     onFlee: () => void;
 }) {
-    // The battle flows: commands -> (Skills list | target pick) ->
+    // The battle flows: commands -> (SKILL_SPECS list | target pick) ->
     // commit. `attacking` marks the target pick, `skillsOpen` the
     // skill list, and `pendingSkillId` the skill waiting for a target.
     const [attacking, setAttacking] = useState(false);
@@ -860,7 +860,7 @@ export function JrpgArena({
             {/* ---- the bottom panel: commands, skills or targets ---- */}
             {activeId && skillsOpen ? (
                 // The character's skill list: every skill the prompt
-                // offers, with its cost and stat-change tooltip. Skills
+                // offers, with its cost and stat-change tooltip. SKILL_SPECS
                 // the fighter cannot pay stay visible but disabled.
                 <OptionsBar
                     size="lg"
@@ -955,7 +955,7 @@ export function JrpgArena({
                         },
                         {
                             id: 'skill',
-                            label: 'Skills',
+                            label: 'SKILL_SPECS',
                             icon: { symbol: 'auto_awesome', color: '#fff' },
                             accent: '#3b82f6',
                             sub: skills.length > 0 ? `${skills.length} skill${skills.length > 1 ? 's' : ''}` : '—',

@@ -7,7 +7,7 @@ import type { DamageComponent } from '../damage/composer';
 import type { ImpactProc } from '../damage/impact';
 
 /**
- * Data-driven item definition. Items are created from these entries
+ * Data-driven item definition. ITEMS are created from these entries
  * instead of hardcoded factories, so the table can be extended
  * (loot, shops, quests...) without writing code.
  */

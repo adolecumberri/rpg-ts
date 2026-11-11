@@ -11,7 +11,7 @@ import type { Character } from '../../../src';
 // A leveling character gains 60% of that value spread over the levels
 // (ratio 1 ≈ 60% of DEFAULT_MAX at the cap). Every job and every
 // creature only alters the growth through its per-stat ratios
-// (soldiers gain more hp/attack per level, less magic...). Items stack
+// (soldiers gain more hp/attack per level, less magic...). ITEMS stack
 // on top through their own modifier sources, so they are never capped
 // by this system.
 //

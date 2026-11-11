@@ -8,7 +8,7 @@ import { equippedItemsOf } from '../equipment/loadout';
 // center, back); a character's row comes from its position in the team
 // order (2 per row). Attack reach decides which ENEMY rows a fighter can
 // hit: 'short' reaches the closest filled row, 'long' that row plus the
-// next filled one, 'all' every row. Skills/spells default to 'all'.
+// next filled one, 'all' every row. SKILL_SPECS/spells default to 'all'.
 // ---------------------------------------------------------------------------
 
 export type RowPosition = 'front' | 'center' | 'back';

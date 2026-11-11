@@ -2,7 +2,7 @@ import type { Item } from '../../src';
 import type { ItemCategory } from '../../src';
 import { ItemTable } from './loot/itemTable';
 import type { ItemTableEntry } from './loot/itemTable';
-import { Items } from './constants/items';
+import { ITEMS } from './constants/items';
 
 // ---------------------------------------------------------------------------
 // Category presentation (shop / inventory sections)
@@ -13,7 +13,7 @@ export const CATEGORY_SECTIONS: Partial<Record<ItemCategory, string>> = {
     magic_weapon: 'Magic Weapons',
     armor: 'Armor',
     consumable: 'Consumables',
-    quest: 'Quest Items',
+    quest: 'Quest ITEMS',
     key: 'Keys',
     utility: 'Utility',
     equipment: 'Equipment',
@@ -52,12 +52,12 @@ export function groupItemsBySection<T extends { item: Item }>(entries: T[]): { t
 // ---------------------------------------------------------------------------
 // The global item table: the runtime dictionary every system resolves
 // items through (inventory, loot, shops, saves, the character
-// generator). Its single source is the Items constant dictionary in
+// generator). Its single source is the ITEMS constant dictionary in
 // constants/items.ts — every entry is registered from there, so the
 // references and the definitions can never drift.
 // ---------------------------------------------------------------------------
 export const DEFAULT_ITEM_TABLE = new ItemTable();
 
-for (const entry of Object.values(Items) as ItemTableEntry[]) {
+for (const entry of Object.values(ITEMS) as ItemTableEntry[]) {
     DEFAULT_ITEM_TABLE.register(entry);
 }

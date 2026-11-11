@@ -89,7 +89,7 @@ export type CombatEndResult = {
     xpRows?: { name: string; gained: number; levels: number }[];
     // Names whose job leveled into an enhancement pick.
     jobLevelUps?: string[];
-    // Items the fight granted (loot plus mission rewards), by name.
+    // ITEMS the fight granted (loot plus mission rewards), by name.
     itemsGained?: { name: string; quantity: number }[];
     // Gold the fight granted (npc reward plus mission rewards).
     goldGained?: number;
@@ -129,7 +129,7 @@ export class WorldSession {
     unlocked: Set<string> = new Set();
     // The story calendar: one day per travel, one day per mission.
     readonly calendar = new GameCalendar();
-    // The story memory: flags that answer "did X happen?". Missions
+    // The story memory: flags that answer "did X happen?". MISSIONS
     // write here when their reward steps complete; world events can
     // write here too. Persisted with the save.
     readonly flags = new FlagRegistry();
@@ -1239,7 +1239,7 @@ export class WorldSession {
      * Swaps the character's job: the old job's stat bonuses are removed,
      * the new job's are applied straight to the stats, and every item
      * the new job cannot wield is unequipped back into the inventory.
-     * Skills follow the job automatically (they derive from jobOf).
+     * SKILL_SPECS follow the job automatically (they derive from jobOf).
      */
     setJob(characterId: string, jobId: string): { ok: boolean; message: string } {
         const character = this.characterOrRoster(characterId);
@@ -1614,7 +1614,7 @@ export class WorldSession {
 
         if (result === 'fled') {
             // Running away: no rewards, no punishment, the fought npc
-            // recovers so the rematch is fair. Missions see the outcome.
+            // recovers so the rematch is fair. MISSIONS see the outcome.
             if (context.npc) {
                 context.npc.character.stats.hp = context.npc.character.stats.totalHp;
                 context.npc.character.stats.isAlive = 1;
@@ -1682,7 +1682,7 @@ export class WorldSession {
 
         const completedMissions = this.missions.reportBattle('won');
 
-        // Missions finished by the victory: the people that travelled
+        // MISSIONS finished by the victory: the people that travelled
         // with them go back home.
         for (const missionId of completedMissions) {
             this.revertMissionMoves(missionId);
@@ -2214,7 +2214,7 @@ export class WorldSession {
             }
         }
 
-        // Missions move people around (npcMoves): honor the saved
+        // MISSIONS move people around (npcMoves): honor the saved
         // placements so a travel-with-mission npc stays where it was.
         for (const saved of data.npcs) {
             if (!session.npcs.has(saved.placeId)) continue; // place is gone
@@ -2288,7 +2288,7 @@ export class WorldSession {
             session.queueDialogueBeat(runner, step, (lines) => session.messages.push(lines));
         }
 
-        // Missions generate people (unitSpawns): re-apply them for
+        // MISSIONS generate people (unitSpawns): re-apply them for
         // active missions, so a save/load never loses the generated
         // units (their ids make the re-apply idempotent).
         session.ensureMissionUnits();

@@ -4,7 +4,7 @@ import type { Mission } from './missions';
 import { ACT1 } from './config/act1';
 import { DEFAULT_ITEM_TABLE } from './items';
 import { FLAGS } from './constants/storyFlags';
-import { Missions } from './constants/missions';
+import { MISSIONS } from './constants/missions';
 import { farmerNameFor } from './names';
 import { applyJobBonuses, jobOfCharacter } from './jobs';
 import { characterGenerator } from './generators/characterGenerator';
@@ -307,5 +307,5 @@ export function createInitialWorld(): InitialWorld {
  * story missions are offered on the camp board.
  */
 export function createInitialMissions(): Mission[] {
-    return Object.values(Missions);
+    return Object.values(MISSIONS);
 }

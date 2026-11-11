@@ -5,7 +5,7 @@ import {
     BattleTracker,
     HEALER_JOB,
     HybridCombat,
-    Items,
+    ITEMS,
     SOLDIER_JOB,
     characterGenerator,
     intervalFromSpeed,
@@ -43,7 +43,7 @@ function buildArmy(prefix: string): ArmyEntry[] {
             role: 'warrior' as SpriteRole,
             row: 'front' as const,
             evasion: 0,
-            hand: Items.sword,
+            hand: ITEMS.sword,
             // Silver Bullets: every 3rd hit against the same enemy
             // deals 10% of its max hp as true damage.
             skills: ['silver_bolts'],
@@ -53,14 +53,14 @@ function buildArmy(prefix: string): ArmyEntry[] {
             role: 'archer' as SpriteRole,
             row: 'back' as const,
             evasion: 25,
-            hand: Items.bow,
+            hand: ITEMS.bow,
         },
         {
             job: HEALER_JOB,
             role: 'mage' as SpriteRole,
             row: 'center' as const,
             evasion: 10,
-            hand: Items.staff,
+            hand: ITEMS.staff,
         },
     ];
     const army: ArmyEntry[] = [];

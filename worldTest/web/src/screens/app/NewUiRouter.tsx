@@ -38,7 +38,7 @@ type MenuEntry = {
 const MAIN_PAGES = [
     { id: 'place', label: 'Place', symbol: 'castle', caption: '' },
     { id: 'team', label: 'Team', symbol: 'groups', caption: 'Active Squad & Equipment' },
-    { id: 'missions', label: 'Missions', symbol: 'assignment', caption: 'The mission board' },
+    { id: 'missions', label: 'MISSIONS', symbol: 'assignment', caption: 'The mission board' },
     { id: 'worldmap', label: 'World Map', symbol: 'map', caption: 'Regions & Exploration' },
 ] as const;
 
@@ -54,7 +54,7 @@ const DEV_PAGES = [
     { id: 'jrpg', label: 'JRPG Battle', symbol: 'stadia_controller', caption: 'Arena layout · team sizes' },
     { id: 'damages', label: 'Damages', symbol: 'bolt', caption: 'Damage Numbers Demo' },
     { id: 'dialogs', label: 'Dialogs', symbol: 'forum', caption: 'Dialog editor & player' },
-    { id: 'items', label: 'Items', symbol: 'inventory_2', caption: 'Every item in the game' },
+    { id: 'items', label: 'ITEMS', symbol: 'inventory_2', caption: 'Every item in the game' },
     { id: 'flags', label: 'Flags', symbol: 'flag', caption: 'Toggle every story flag' },
     { id: 'rogue', label: 'Roguelite', symbol: 'casino', caption: 'Team · waves · weapon rewards' },
     { id: 'jobs', label: 'Jobs', symbol: 'work', caption: 'Growth · bonuses · skill ladders' },
@@ -250,7 +250,7 @@ export function NewUiRouter() {
         // The map is locked until the captain is bested (the sparring
         // finale opens it).
         if (id === 'worldmap' && !api.session.hasFlag(FLAGS.MAP_UNLOCKED)) return;
-        // The main menu Missions entry always opens the board view.
+        // The main menu MISSIONS entry always opens the board view.
         if (id === 'missions') {
             setMissionsTab('new');
             setMissionsOwned(false);

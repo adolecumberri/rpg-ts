@@ -17,7 +17,7 @@ import './JrpgBattleScreen.css';
  * Placement is count-driven (see game/formation.ts); the dev controls
  * only change how many fighters each side has. The controls ENRICH the
  * arena's own command tray: they arrive as `extraOptions`, appended next
- * to the tray's Attack/Skills cells (the battle bar is never duplicated).
+ * to the tray's Attack/SKILL_SPECS cells (the battle bar is never duplicated).
  */
 
 // The squad classes: soldiers, archers and healers. Job position plays no
@@ -101,7 +101,7 @@ export function JrpgBattleScreen() {
                     onSkill={() => undefined}
                     onFlee={() => undefined}
                     // The dev controls join the arena's own command tray
-                    // (4 cells + Attack/Skills = one full lg page).
+                    // (4 cells + Attack/SKILL_SPECS = one full lg page).
                     extraOptions={[
                         {
                             id: 'allies',

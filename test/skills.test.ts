@@ -1,9 +1,9 @@
-import { Skills, CHARACTER_SKILLS, DEFAULT_SKILLS, specOf } from '../worldTest/core/skills';
+import { SKILL_SPECS, CHARACTER_SKILLS, DEFAULT_SKILLS, specOf } from '../worldTest/core/skills';
 import { ALL_JOBS } from '../worldTest/core/jobs';
 
 describe('the skill dictionary', () => {
     it('keys every skill by its own id', () => {
-        for (const [key, spec] of Object.entries(Skills)) {
+        for (const [key, spec] of Object.entries(SKILL_SPECS)) {
             expect(key).toBe(spec.id);
             expect(specOf(key)).toBe(spec);
         }

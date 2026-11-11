@@ -180,7 +180,7 @@ export type EquipResult = {
     ok: boolean;
     code: EquipOutcome;
     message: string;
-    // Items the new equipment replaced (return them to the bag).
+    // ITEMS the new equipment replaced (return them to the bag).
     replaced: Item[];
 };
 
@@ -188,7 +188,7 @@ export type UnequipResult = {
     ok: boolean;
     code: EquipOutcome;
     message: string;
-    // Items that left the loadout (return them to the bag).
+    // ITEMS that left the loadout (return them to the bag).
     removed: Item[];
 };
 
@@ -395,7 +395,7 @@ export function unequipToInventory(team: Team, character: Character, holeIndex: 
 
 /**
  * Moves loadout-compatible legacy equipment into the five-hole
- * loadout and drops it from the legacy manager. Items the loadout
+ * loadout and drops it from the legacy manager. ITEMS the loadout
  * cannot hold (the bag, untyped weapons) stay in the legacy manager,
  * where combat still counts them. Used to self-heal saves and worlds
  * made before the loadout existed, so the new UI shows the gear the

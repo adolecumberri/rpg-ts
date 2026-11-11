@@ -5,8 +5,8 @@ import type { GrowthProfile, StatBlock } from '../config/growth';
 // ratios. Without them, the default growth applies (60% of the
 // generic maximums). Unlike jobs — whose level-1 values are their
 // statBonuses over the common base — a creature's base is the whole
-// story. Content references creatures ONLY through the Creatures
-// constant (Creatures.goblin).
+// story. Content references creatures ONLY through the CREATURES
+// constant (CREATURES.goblin).
 
 export type CreatureDefinition = {
     id: string;
@@ -18,7 +18,7 @@ export type CreatureDefinition = {
     affinities?: Partial<Record<string, number>>;
 };
 
-export const Creatures = {
+export const CREATURES = {
     goblin: {
         id: 'goblin',
         name: 'Goblin',

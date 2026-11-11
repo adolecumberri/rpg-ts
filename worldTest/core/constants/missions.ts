@@ -11,7 +11,7 @@ import { FLAGS } from './storyFlags';
 // of the year).
 // ---------------------------------------------------------------------------
 
-export const Missions = {
+export const MISSIONS = {
     // ------------------------------------------------------------------
     // Act 1 story: the sparring trail and the east field hunt.
     // ------------------------------------------------------------------

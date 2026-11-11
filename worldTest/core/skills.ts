@@ -941,14 +941,14 @@ export function definitionOf(skillId: string): SkillDefinition | undefined {
 
 // The public dictionary: every spec (including the legacy rank ids, which
 // resolve through the aliases so old content keeps working).
-export const Skills = RAW_SKILLS;
+export const SKILL_SPECS = RAW_SKILLS;
 
 // The typed skill id: every id reference in content (kits, defaults) is one
 // of these, derived from the dictionary; legacy rank ids resolve through
 // LEGACY_SKILL_ALIASES but are not part of the typed content surface.
-export type SkillId = keyof typeof Skills;
+export type SkillId = keyof typeof SKILL_SPECS;
 
-// Skills every character knows by default (the fatigue management kit).
+// SKILL_SPECS every character knows by default (the fatigue management kit).
 export const DEFAULT_SKILLS: SkillId[] = ['rest'];
 
 /**
@@ -1020,7 +1020,7 @@ export function specOf(skillId: string, level?: number): SkillSpec | undefined {
  * The compact effect summary of a skill for UI tooltips: only the stat
  * changes of the statuses it applies ('evasion +20 · critChance +3%'),
  * plus how many turns each status lasts, with no skill name or status
- * titles (the cell label already shows the name). Skills without stat
+ * titles (the cell label already shows the name). SKILL_SPECS without stat
  * changes fall back to the description.
  */
 export function skillEffectSummary(spec: SkillSpec): string {
@@ -1048,7 +1048,7 @@ export function skillEffectSummary(spec: SkillSpec): string {
  * catalog view consumes this.
  */
 export function allSkillSpecs(): SkillSpec[] {
-    return Object.values(Skills);
+    return Object.values(SKILL_SPECS);
 }
 
 // ---------------------------------------------------------------------------

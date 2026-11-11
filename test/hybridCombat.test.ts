@@ -5,7 +5,7 @@ import { FIGHTS } from '../worldTest/core/config/fights';
 import type { FightDefinition } from '../worldTest/core/config/fights';
 import { FLAGS } from '../worldTest/core/constants/storyFlags';
 import { characterGenerator } from '../worldTest/core/generators/characterGenerator';
-import { Creatures } from '../worldTest/core/constants/creatures';
+import { CREATURES } from '../worldTest/core/constants/creatures';
 import type { Mission } from '../worldTest/core/missions/mission';
 import { bleedingStatus } from '../worldTest/core/statuses';
 import { XP } from '../worldTest/core/xp/xpConfig';
@@ -20,7 +20,7 @@ function character(id: string, stats: Partial<import('../src').Statistics>): Cha
 }
 
 function goblin(id: string): Character {
-    return characterGenerator({ creature: Creatures.goblin, level: 1, id });
+    return characterGenerator({ creature: CREATURES.goblin, level: 1, id });
 }
 
 // The boss fixture: the farm's lord son left the world content, but the

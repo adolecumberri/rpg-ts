@@ -2,7 +2,7 @@
 // with the character generator, plus outcome hooks that receive the
 // mission that triggered them (onLose handles the failed attempt).
 import { characterGenerator } from '../generators/characterGenerator';
-import { Creatures } from '../constants/creatures';
+import { CREATURES } from '../constants/creatures';
 import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB } from '../constants/jobs';
 import { FLAGS } from '../constants/storyFlags';
 
@@ -17,7 +17,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
         mode: 'turn',
         placeId: 'farm',
         enemies: () => [
-            characterGenerator({ creature: Creatures.dummy, level: 1, id: 'training_dummy' }),
+            characterGenerator({ creature: CREATURES.dummy, level: 1, id: 'training_dummy' }),
         ],
     },
 
@@ -100,9 +100,9 @@ export const FIGHTS: Record<string, FightDefinition> = {
         mode: 'hybrid',
         placeId: 'east_field',
         enemies: () => [
-            characterGenerator({ creature: Creatures.cow, level: 1, id: 'cow_a' }),
-            characterGenerator({ creature: Creatures.cow, level: 2, id: 'cow_b' }),
-            characterGenerator({ creature: Creatures.cow, level: 2, id: 'cow_c' }),
+            characterGenerator({ creature: CREATURES.cow, level: 1, id: 'cow_a' }),
+            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_b' }),
+            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_c' }),
         ],
     },
     boar_four: {
@@ -110,10 +110,10 @@ export const FIGHTS: Record<string, FightDefinition> = {
         mode: 'hybrid',
         placeId: 'east_field',
         enemies: () => [
-            characterGenerator({ creature: Creatures.cow, level: 2, id: 'cow_d' }),
-            characterGenerator({ creature: Creatures.cow, level: 2, id: 'cow_e' }),
-            characterGenerator({ creature: Creatures.cow, level: 3, id: 'cow_f' }),
-            characterGenerator({ creature: Creatures.cow, level: 3, id: 'cow_g' }),
+            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_d' }),
+            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_e' }),
+            characterGenerator({ creature: CREATURES.cow, level: 3, id: 'cow_f' }),
+            characterGenerator({ creature: CREATURES.cow, level: 3, id: 'cow_g' }),
         ],
     },
     spectral_boar: {
@@ -121,7 +121,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
         mode: 'hybrid',
         placeId: 'east_field',
         enemies: () => [
-            characterGenerator({ creature: Creatures.spectral_boar, level: 2, id: 'spectral_boar' }),
+            characterGenerator({ creature: CREATURES.spectral_boar, level: 2, id: 'spectral_boar' }),
         ],
         // The hunt is NOT winnable: engaging and losing fails the
         // mission (fleeing is the victory the step waits for).

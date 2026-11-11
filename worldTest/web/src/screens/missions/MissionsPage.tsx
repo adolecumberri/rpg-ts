@@ -108,7 +108,7 @@ export function MissionsPage({
         } else {
             const details = mission.details;
             const owned = api.session.missions.runner(selectedId) !== undefined;
-            // Missions that do not meet their conditions (the Otras
+            // MISSIONS that do not meet their conditions (the Otras
             // ones, out of season) cannot be accepted: the button is
             // disabled with the gate's reason.
             const acceptGate = owned ? undefined : api.session.missionAcceptGate(selectedId);

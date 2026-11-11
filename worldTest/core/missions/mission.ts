@@ -4,7 +4,7 @@ import { Hunt } from '../events/hunt';
 import type { HuntResult } from '../events/hunt';
 import type { NPCStats } from '../types';
 
-// How a battle can end. Missions wait for these outcomes ('died' is
+// How a battle can end. MISSIONS wait for these outcomes ('died' is
 // reserved for the future hardcore mode; 'lost' covers it for now).
 export type BattleOutcome = 'won' | 'lost' | 'fled' | 'died';
 
@@ -81,7 +81,7 @@ export type MissionDetails = {
     // The full description (the page wraps it to at most 8 rows of 50
     // characters).
     description: string;
-    // Items the player must provide (the accept gate's list).
+    // ITEMS the player must provide (the accept gate's list).
     requiredItems?: { itemId: string; quantity: number }[];
     // The reward granted on completion: items plus gold.
     rewards?: { itemId: string; quantity: number }[];

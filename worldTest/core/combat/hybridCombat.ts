@@ -37,7 +37,7 @@ export type HybridCombatant = {
     side: HybridSide;
     // Manual fighters pause the engine and wait for resolveManual.
     manual?: boolean;
-    // Skills the fighter may use automatically (the player's manual
+    // SKILL_SPECS the fighter may use automatically (the player's manual
     // actions stay basic attacks for now).
     skills?: SkillSpec[];
 };
@@ -88,7 +88,7 @@ export type HybridManualEvent = {
     actorId: string;
     // Enemy ids the player may target right now.
     targets: string[];
-    // Skills the player may cast instead of a basic attack.
+    // SKILL_SPECS the player may cast instead of a basic attack.
     skills?: string[];
 };
 

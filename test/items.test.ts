@@ -1,13 +1,13 @@
 import { Character, Stats } from '../src';
 import { DEFAULT_ITEM_TABLE } from '../worldTest/core/items';
-import { Items } from '../worldTest/core/constants/items';
+import { ITEMS } from '../worldTest/core/constants/items';
 import type { ItemTableEntry } from '../worldTest/core/loot/itemTable';
 import { resolveGeneralAttack } from '../worldTest/core/damage/general';
 import { reactionsOf } from '../worldTest/core/damage/reactions';
 
 describe('the item dictionary', () => {
     it('registers every constant in the global table from the same source', () => {
-        const entries = Object.entries(Items) as Array<[string, ItemTableEntry]>;
+        const entries = Object.entries(ITEMS) as Array<[string, ItemTableEntry]>;
         for (const [key, entry] of entries) {
             expect(DEFAULT_ITEM_TABLE.has(entry.id)).toBe(true);
             expect(DEFAULT_ITEM_TABLE.get(entry.id)?.name).toBe(entry.name);
@@ -17,7 +17,7 @@ describe('the item dictionary', () => {
     });
 
     it('resolves a reference into a live item with its effects', () => {
-        const stick = DEFAULT_ITEM_TABLE.createItem(Items.stick.id);
+        const stick = DEFAULT_ITEM_TABLE.createItem(ITEMS.stick.id);
         expect(stick.name).toBe('Stick');
         expect(stick.definition.effects).toEqual([
             { stat: 'attack', typeOfModification: 'BUFF_FIXED', value: 1 },
