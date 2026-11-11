@@ -25,19 +25,6 @@ export class EquipmentManager {
         return slot;
     }
 
-    equip(item: Item, target: Character) {
-        const slot = this.slotFor(item);
-
-        if (this.slots[slot]) {
-            throw new Error(
-                `${slot} slot is already occupied by ${this.slots[slot]?.name}`,
-            );
-        }
-
-        item.equip(target);
-        this.slots[slot] = item;
-    }
-
     equipOrReplace(item: Item, target: Character) {
         const slot = this.slotFor(item);
         const oldItem = this.slots[slot];
@@ -70,9 +57,5 @@ export class EquipmentManager {
         return Object
             .values(this.slots)
             .filter(Boolean) as Item[];
-    }
-
-    canSlotBeEquipped(slot: EquipmentSlot) {
-        return !this.slots[slot];
     }
 }
