@@ -1,4 +1,5 @@
-import { CATEGORY_SECTIONS, ITEMS } from '@core';
+import { ITEMS } from '@core';
+import { CATEGORY_SECTIONS } from '../../game/itemSections';
 import type { ItemTableEntry } from '@core';
 import { Icon } from '../../components/chrome/Icon';
 import type { IconId } from '../../components/chrome/Icon';
