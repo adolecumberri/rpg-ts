@@ -1,6 +1,6 @@
 import { Character, Experience } from '../../../src';
-// Loads the enhanced-stat augmentation and seeds DEFAULT_STATS with the
-// new stat defaults (magicDefence, critChance, critMultiplier, speed).
+// Type-only augmentation import: the enhanced Statistics shape, not a
+// runtime default mutation (the defaults live in the library).
 import './damage';
 import { XP } from '../xp/xpConfig';
 import { characterGenerator } from '../generators/characterGenerator';
