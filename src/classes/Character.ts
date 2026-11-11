@@ -1,5 +1,4 @@
 import { uniqueId } from '../helpers/common.helpers';
-import { CombatBehavior } from '../classes/CombatBehavior';
 import { Statistics, Stats } from '../classes/Stats';
 import { Inventory } from './Inventory';
 import { Experience } from './Experience';
@@ -13,7 +12,6 @@ import type { CombatVitals } from './Combat/Vitals';
 type CharacterConstructor = {
     id?: string;
     name?: string;
-    combat?: CombatBehavior;
     stats?: Stats;
     inventory?: Inventory;
     experience?: Experience;
@@ -30,7 +28,6 @@ export class Character {
     id: string;
     name: string;
     stats: Stats;
-    combat: CombatBehavior;
     equipment: EquipmentManager;
     inventory: Inventory;
     experience: Experience;
@@ -46,7 +43,6 @@ export class Character {
         this.id = params.id || uniqueId();
         this.name = params.name || this.id;
         this.stats = params.stats || new Stats();
-        this.combat = params.combat || new CombatBehavior();
         this.experience = params.experience || new Experience();
         this.eventEmitter = params.eventEmitter || new EventEmitter();
         this.equipment = params.equipment ?? new EquipmentManager();

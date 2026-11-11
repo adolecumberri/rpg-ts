@@ -1,7 +1,6 @@
 export * from './classes/Character';
 export * from './classes/Combat/IntervalCombat';
 export * from './classes/Combat/Vitals';
-export * from './classes/CombatBehavior';
 export * from './classes/EventEmitter';
 export * from './classes/Experience';
 export * from './classes/Inventory';
@@ -12,7 +11,6 @@ export * from './classes/StatusManager';
 export * from './classes/Team';
 export * from './classes/items/EquipmentManager';
 export * from './classes/items/Item';
-export * from './constants/combat.constants';
 export * from './constants/stats.constants';
 export * from './constants/team.constants';
 export * from './types/generalEvents.types';
