@@ -2,7 +2,7 @@ import { MODIFICATION_TYPES, ModificationTypes } from '../constants/stats.consta
 import { ACTION_HANDLER, STATUS_DURATIONS, STATUS_USAGE_FREQUENCY } from '../constants/status.constants';
 import { uniqueId } from '../helpers/common.helpers';
 import { EventMoment } from '../types/generalEvents.types';
-import { Character } from './Character';
+import type { Character } from './Character';
 import { AnyStat, Stats } from './Stats';
 
 export type StatusInstanceConstructor = {
@@ -11,6 +11,14 @@ export type StatusInstanceConstructor = {
     timesUsed?: number;
     timesTriggered?: number;
 }
+
+export const DEFAULT_STATUS_OBJECT: StatusDefinition = {
+    duration: { type: STATUS_DURATIONS.TEMPORAL, value: 1 },
+    applyOn: 'before_attack',
+    usageFrequency: STATUS_USAGE_FREQUENCY.ONCE,
+    statsAffected: [],
+    name: 'default_status',
+};
 
 export interface StatusDurationPermanent {
     type: typeof STATUS_DURATIONS.PERMANENT;

@@ -1,5 +1,5 @@
 import { EventMoment } from '../types/generalEvents.types';
-import { Character } from './Character';
+import type { Character } from './Character';
 import { StatusInstance } from './StatusInstance';
 
 

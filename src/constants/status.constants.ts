@@ -1,4 +1,3 @@
-import { StatusDefinition } from '../classes/StatusInstance';
 import { MODIFICATION_TYPES, ModificationTypes } from './stats.constants';
 
 // Duración de los estados
@@ -12,14 +11,6 @@ export const STATUS_USAGE_FREQUENCY = {
     ONCE: 'ONCE',
     PER_ACTION: 'PER_ACTION',
 } as const;
-
-export const DEFAULT_STATUS_OBJECT: StatusDefinition = {
-    duration: { type: STATUS_DURATIONS.TEMPORAL, value: 1 },
-    applyOn: 'before_attack',
-    usageFrequency: STATUS_USAGE_FREQUENCY.ONCE,
-    statsAffected: [],
-    name: 'default_status',
-};
 
 export type StatusActivationFunction = (arg: {
     from: number,

@@ -1,5 +1,5 @@
 import { DEFAULT_STAT_MODIFIERS, MODIFICATION_TYPES, ModificationTypes } from '../constants/stats.constants';
-import { AnyStat } from './Stats';
+import type { AnyStat } from './Stats';
 
 export type ModifiersRecord = Partial<Record<AnyStat, Record<ModificationTypes, number>>>;
 

@@ -1,5 +1,5 @@
-import { ATTACK_TYPE, DEFAULT_COMBAT_BEHAVIOR_CONFIG, DEFENCE_TYPE } from '../constants/combat.constants';
-import { Character } from './Character';
+import { ATTACK_TYPE, DEFENCE_TYPE } from '../constants/combat.constants';
+import type { Character } from './Character';
 import { Stats } from './Stats';
 
 
@@ -36,6 +36,30 @@ export type CombatBehaviorConstructor = {
     defence: DefenceFunction,
     defenceCalculation: DefenceCalculation,
 }
+
+const DEFAULT_DAMAGE_CALCULATION: DamageCalculation = (stats: Stats) => stats.attack;
+
+const DEFAULT_ATTACK_FUNCTION: AttackFunction = (character) => ({
+    type: ATTACK_TYPE.NORMAL,
+    value: DEFAULT_DAMAGE_CALCULATION(character.stats),
+});
+
+const DEFAULT_DEFENCE_CALCULATION: DefenceCalculation = (incoming: number, stats: Stats) => {
+    const defence = stats.defence;
+    return Math.max(0, incoming - defence);
+};
+
+const DEFAULT_DEFENCE_FUNCTION: DefenceFunction = (character, attack) => ({
+    type: DEFENCE_TYPE.NORMAL,
+    value: DEFAULT_DEFENCE_CALCULATION(attack.value, character.stats),
+});
+
+export const DEFAULT_COMBAT_BEHAVIOR_CONFIG: CombatBehaviorConstructor = {
+    attack: DEFAULT_ATTACK_FUNCTION,
+    damageCalculation: DEFAULT_DAMAGE_CALCULATION,
+    defence: DEFAULT_DEFENCE_FUNCTION,
+    defenceCalculation: DEFAULT_DEFENCE_CALCULATION,
+};
 
 export class CombatBehavior {
     attack: AttackFunction;

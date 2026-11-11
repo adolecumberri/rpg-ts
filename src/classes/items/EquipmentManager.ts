@@ -1,4 +1,4 @@
-import { Character } from '../Character';
+import type { Character } from '../Character';
 import { isEquippableCategory, Item } from './Item';
 
 export type EquipmentSlot =

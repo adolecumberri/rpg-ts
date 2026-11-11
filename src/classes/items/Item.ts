@@ -2,7 +2,7 @@ import { ModificationTypes } from '../../constants/stats.constants';
 import { uniqueId } from '../../helpers/common.helpers';
 import type { Character } from '../Character';
 import { AnyStat } from '../Stats';
-import { EquipmentSlot } from './EquipmentManager';
+import type { EquipmentSlot } from './EquipmentManager';
 
 export interface ItemEffect {
     stat: AnyStat;
