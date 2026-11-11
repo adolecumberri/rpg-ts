@@ -67,7 +67,7 @@ const TOTAL_STATS: Record<string, string> = {
     mana: 'totalMana',
 };
 
-export function totalStatOf(stat: string): string | undefined {
+export function totalStatNameOf(stat: string): string | undefined {
     return TOTAL_STATS[stat];
 }
 
@@ -105,7 +105,7 @@ export function validateCondition(condition: AutoCondition): string | null {
     if (!(condition.stat! in DEFAULT_STATS)) {
         return `Unknown stat '${condition.stat}' in condition.`;
     }
-    if (condition.valueType === 'percent' && !totalStatOf(condition.stat!)) {
+    if (condition.valueType === 'percent' && !totalStatNameOf(condition.stat!)) {
         return `Percent condition on '${condition.stat}' has no known total stat.`;
     }
     return null;
@@ -163,7 +163,7 @@ function conditionValue(character: Character, condition: AutoCondition): number 
         const value = character.getStat(condition.stat as keyof typeof DEFAULT_STATS);
         return Number.isFinite(value) ? value : 0;
     }
-    const totalStat = totalStatOf(condition.stat!);
+    const totalStat = totalStatNameOf(condition.stat!);
     if (!totalStat) return 0; // rejected by validateCondition
     const total = character.getStat(totalStat as keyof typeof DEFAULT_STATS);
     const current = character.getStat(condition.stat as keyof typeof DEFAULT_STATS);
