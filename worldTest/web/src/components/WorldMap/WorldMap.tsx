@@ -664,16 +664,22 @@ export function WorldMap({
         const bands: Band[] = ['regions', 'details'];
         let pending = bands.length;
         const built: Partial<Record<Band, HTMLCanvasElement>> = {};
+        const settle = (band: Band, artCanvas?: HTMLCanvasElement) => {
+            if (!alive) return;
+            if (artCanvas) built[band] = artCanvas;
+            pending -= 1;
+            if (pending === 0) {
+                revealedRef.current = built;
+                setRevealVersion((version) => version + 1);
+            }
+        };
         for (const band of bands) {
-            build(band).then((artCanvas) => {
-                if (!alive) return;
-                built[band] = artCanvas;
-                pending -= 1;
-                if (pending === 0) {
-                    revealedRef.current = built;
-                    setRevealVersion((version) => version + 1);
-                }
-            });
+            build(band)
+                .then((artCanvas) => settle(band, artCanvas))
+                .catch((error) => {
+                    reportError(`build map band ${band}`, error);
+                    settle(band);
+                });
         }
         return () => {
             alive = false;
