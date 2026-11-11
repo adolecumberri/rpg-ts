@@ -1,7 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Character } from '@rpg';
-import { heldJobOf, passiveSkillIdsOf, specOf, skillEffectSummary, canAffordSkill, skillCostLabel, skillUnavailableReason, intervalFromSpeed } from '@core';
+import {
+    heldJobOf,
+    passiveSkillIdsOf,
+    specOf,
+    skillEffectSummary,
+    canAffordSkill,
+    skillCostLabel,
+    skillUnavailableReason,
+    intervalFromSpeed,
+} from '@core';
 import type { SkillSpec } from '@core';
 import { SPRITES, spriteRoleOf } from '../../assets/sprites';
 import type { SpriteAnimation, SpriteSet } from '../../assets/sprites';
@@ -92,7 +101,6 @@ function ArenaEntity({
     // Forwarded to the status chips: the arena owns the tooltip overlay.
     onTip?: (tip: { text: string; anchor: Element } | null) => void;
 }) {
-
     const hp = Math.round(character.stats.hp);
     const maxHp = Math.round(character.stats.totalHp);
     const barrier = Math.round(character.vitals.barrier);

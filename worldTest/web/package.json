@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-        "lint": "eslint src --ext .ts,.tsx",
+    "lint": "cd ../.. && eslint worldTest/web/src --ext .ts,.tsx",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host"
   },

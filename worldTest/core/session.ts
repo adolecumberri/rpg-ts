@@ -3,7 +3,7 @@ import type { InventorySlot } from '../../src';
 import type { EquipmentSlot } from '../../src';
 import { PLACES, PLACES_BY_ID, buildNpcsFromPlaces, createInitialMissions, createInitialWorld } from './world';
 import { buyItem, sellItem } from './shop';
-import { equipToCharacter, unequipFromCharacter, useItemOn } from './inventory';
+import { equipToCharacter, unequipFromCharacter, applyItemOnCharacter } from './inventory';
 import { grantCombatXp } from './xp/xpSystem';
 import { SAVE_VERSION } from './save/saveData';
 import type { SaveData, SavedCharacter, SavedNpc } from './save/saveData';
@@ -930,7 +930,6 @@ export class WorldSession {
     }
 
 
-
     // -----------------------------------------------------------------------
     // Fainting: fallen teammates become corpses at the battle place.
     // -----------------------------------------------------------------------
@@ -1424,7 +1423,7 @@ export class WorldSession {
     useOn(slot: InventorySlot, characterId: string): boolean {
         const character = this.characterOrRoster(characterId);
         if (!character) return false;
-        return useItemOn(this.team.inventory, slot, character);
+        return applyItemOnCharacter(this.team.inventory, slot, character);
     }
 
     skillTreeOf(characterId: string): SkillTree | undefined {

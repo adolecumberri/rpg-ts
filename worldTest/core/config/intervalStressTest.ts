@@ -1,3 +1,4 @@
+/* eslint-disable max-len -- tabular stress-test fixture */
 import { Character, IntervalCombat, Stats } from '../../../src';
 import type { IntervalCombatOptions, IntervalCombatResult } from '../../../src';
 import type { IntervalBattleEntry } from './intervalBattle';

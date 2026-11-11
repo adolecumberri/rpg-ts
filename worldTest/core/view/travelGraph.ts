@@ -29,8 +29,8 @@ const connectionLocked = (
     unlocked: Set<string>,
     missionUnlocked: (missionId: string) => boolean,
 ): boolean =>
-    Boolean(connection.requiredFlag && !unlocked.has(connection.requiredFlag))
-    || Boolean(connection.requiredMissionId && !missionUnlocked(connection.requiredMissionId));
+    Boolean(connection.requiredFlag && !unlocked.has(connection.requiredFlag)) ||
+    Boolean(connection.requiredMissionId && !missionUnlocked(connection.requiredMissionId));
 
 /**
  * Builds the travel graph from the places schema. Bidirectional

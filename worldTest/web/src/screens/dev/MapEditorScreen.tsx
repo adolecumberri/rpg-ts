@@ -608,25 +608,49 @@ export function MapEditorScreen() {
                 <div className="map-editor-modal">
                     <div className="pixel-caption">Pick a tool to work on the map.</div>
                     <div className="map-editor-toolbar">
-                        <button type="button" className={`pixel-btn${mode === 'idle' ? ' pixel-btn--primary' : ''}`} onClick={() => selectMode('idle')}>
+                        <button
+                            type="button"
+                            className={`pixel-btn${mode === 'idle' ? ' pixel-btn--primary' : ''}`}
+                            onClick={() => selectMode('idle')}
+                        >
                             Inspect
                         </button>
-                        <button type="button" className={`pixel-btn${mode === 'add' ? ' pixel-btn--primary' : ''}`} onClick={() => selectMode('add')}>
+                        <button
+                            type="button"
+                            className={`pixel-btn${mode === 'add' ? ' pixel-btn--primary' : ''}`}
+                            onClick={() => selectMode('add')}
+                        >
                             Add point
                         </button>
-                        <button type="button" className={`pixel-btn${mode === 'delete' ? ' pixel-btn--danger' : ''}`} onClick={() => selectMode('delete')}>
+                        <button
+                            type="button"
+                            className={`pixel-btn${mode === 'delete' ? ' pixel-btn--danger' : ''}`}
+                            onClick={() => selectMode('delete')}
+                        >
                             Delete point
                         </button>
-                        <button type="button" className={`pixel-btn${mode === 'route' ? ' pixel-btn--primary' : ''}`} onClick={() => selectMode('route')}>
+                        <button
+                            type="button"
+                            className={`pixel-btn${mode === 'route' ? ' pixel-btn--primary' : ''}`}
+                            onClick={() => selectMode('route')}
+                        >
                             Route
                         </button>
                     </div>
                     <div className="map-editor-toolbar">
-                        <button type="button" className="pixel-btn" onClick={() => setZoom((value) => clamp(value / 1.25, MIN_ZOOM, MAX_ZOOM))}>
+                        <button
+                            type="button"
+                            className="pixel-btn"
+                            onClick={() => setZoom((value) => clamp(value / 1.25, MIN_ZOOM, MAX_ZOOM))}
+                        >
                             −
                         </button>
                         <span className="map-editor-zoom">{Math.round(zoom * 100)}%</span>
-                        <button type="button" className="pixel-btn" onClick={() => setZoom((value) => clamp(value * 1.25, MIN_ZOOM, MAX_ZOOM))}>
+                        <button
+                            type="button"
+                            className="pixel-btn"
+                            onClick={() => setZoom((value) => clamp(value * 1.25, MIN_ZOOM, MAX_ZOOM))}
+                        >
                             +
                         </button>
                         <button type="button" className="pixel-btn" onClick={() => centerOn('camp')}>
@@ -691,7 +715,9 @@ export function MapEditorScreen() {
                         <button type="button" className="pixel-btn pixel-btn--primary" onClick={exportData}>
                             Download JSON
                         </button>
-                        <button type="button" className="pixel-btn" onClick={() => { void copyData(); }}>
+                        <button type="button" className="pixel-btn" onClick={() => {
+                            void copyData();
+                        }}>
                             Copy JSON
                         </button>
                         <button type="button" className="pixel-btn" onClick={clearRoutes}>

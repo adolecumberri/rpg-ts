@@ -43,17 +43,17 @@ function preferTargets(
 ): string[] {
     const score = (character: Character): number => {
         switch (prefer) {
-            case 'lowest_hp':
-                return character.getStat('hp');
-            case 'highest_attack':
-                return -character.getStat('attack');
-            case 'most_negative_statuses': {
-                let negatives = 0;
-                for (const status of character.statusManager.statuses.values()) {
-                    if (status.definition.polarity === 'negative') negatives++;
-                }
-                return -negatives;
+        case 'lowest_hp':
+            return character.getStat('hp');
+        case 'highest_attack':
+            return -character.getStat('attack');
+        case 'most_negative_statuses': {
+            let negatives = 0;
+            for (const status of character.statusManager.statuses.values()) {
+                if (status.definition.polarity === 'negative') negatives++;
             }
+            return -negatives;
+        }
         }
     };
 
@@ -77,32 +77,32 @@ export function pickSkillTargets(
     const side = policy?.target?.side;
 
     switch (spec.targeting) {
-        case 'SELF':
-            return actor.stats.hp > 0 ? [actor.id] : [];
-        case 'ENEMY': {
-            const count = Math.max(1, spec.numberOfTargets ?? 1);
-            if (prefer && side === 'enemy') {
-                return preferTargets(enemies, prefer, count);
-            }
-            // Taunt-weighted, sampled without replacement.
-            return pickWeightedTargets(enemies, count, random).map((character) => character.id);
+    case 'SELF':
+        return actor.stats.hp > 0 ? [actor.id] : [];
+    case 'ENEMY': {
+        const count = Math.max(1, spec.numberOfTargets ?? 1);
+        if (prefer && side === 'enemy') {
+            return preferTargets(enemies, prefer, count);
         }
-        case 'ALL_ENEMIES':
-            return enemies.map((character) => character.id);
-        case 'ALL_ALLIES':
-            return allies.map((character) => character.id);
-        case 'ALLY': {
-            const count = Math.max(1, spec.numberOfTargets ?? 1);
-            return preferTargets(allies, prefer ?? 'lowest_hp', count);
-        }
-        case 'ANY':
-            // Freely picked targets (Dispel, Cure, First Aid): the
-            // policy's target preference decides, or nothing (manual
-            // use only).
-            if (!policy?.target) return [];
-            return preferTargets(policy.target.side === 'ally' ? allies : enemies, prefer!, Math.max(1, spec.numberOfTargets ?? 1));
-        default:
-            return [];
+        // Taunt-weighted, sampled without replacement.
+        return pickWeightedTargets(enemies, count, random).map((character) => character.id);
+    }
+    case 'ALL_ENEMIES':
+        return enemies.map((character) => character.id);
+    case 'ALL_ALLIES':
+        return allies.map((character) => character.id);
+    case 'ALLY': {
+        const count = Math.max(1, spec.numberOfTargets ?? 1);
+        return preferTargets(allies, prefer ?? 'lowest_hp', count);
+    }
+    case 'ANY':
+        // Freely picked targets (Dispel, Cure, First Aid): the
+        // policy's target preference decides, or nothing (manual
+        // use only).
+        if (!policy?.target) return [];
+        return preferTargets(policy.target.side === 'ally' ? allies : enemies, prefer!, Math.max(1, spec.numberOfTargets ?? 1));
+    default:
+        return [];
     }
 }
 

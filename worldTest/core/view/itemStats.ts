@@ -53,9 +53,9 @@ export function itemStatsSummary(item: Item): ItemStatLine[] {
             });
         } else if (element.attackValue) {
             const kind = kindOfElement(element.element);
-            const text = element.element === 'true'
-                ? `deals ${element.attackValue} true damage`
-                : `+${element.attackValue} ${element.element} attack${KIND_SUFFIX[kind] ?? ''}`;
+            const text = element.element === 'true' ?
+                `deals ${element.attackValue} true damage` :
+                `+${element.attackValue} ${element.element} attack${KIND_SUFFIX[kind] ?? ''}`;
             lines.push({ icon, text });
         }
         if (element.resistanceValue) {

@@ -83,12 +83,12 @@ export function validateCondition(condition: AutoCondition): string | null {
     }
 
     if (hasStatus) {
-        if (condition.hasStatus!.polarity !== undefined
-            && ['positive', 'negative'].indexOf(condition.hasStatus!.polarity) === -1) {
+        if (condition.hasStatus!.polarity !== undefined &&
+            ['positive', 'negative'].indexOf(condition.hasStatus!.polarity) === -1) {
             return `Unknown status polarity: ${condition.hasStatus!.polarity}.`;
         }
         if ((condition.match ?? 'any') !== 'any' && condition.match !== 'all') {
-            return `Status conditions only support 'any' and 'all'.`;
+            return 'Status conditions only support \'any\' and \'all\'.';
         }
         return null;
     }
@@ -100,7 +100,7 @@ export function validateCondition(condition: AutoCondition): string | null {
         return `Unknown valueType: ${condition.valueType}.`;
     }
     if (condition.value === undefined || !Number.isFinite(condition.value)) {
-        return `Condition value must be a number.`;
+        return 'Condition value must be a number.';
     }
     if (!(condition.stat! in DEFAULT_STATS)) {
         return `Unknown stat '${condition.stat}' in condition.`;
@@ -119,9 +119,9 @@ export function evaluateCondition(condition: AutoCondition, context: ConditionCo
     const error = validateCondition(condition);
     if (error) throw new Error(error);
 
-    const members = condition.subject === 'self'
-        ? [context.actor]
-        : condition.subject === 'ally' ? context.allies : context.enemies;
+    const members = condition.subject === 'self' ?
+        [context.actor] :
+        condition.subject === 'ally' ? context.allies : context.enemies;
     const alive = members.filter((character) => character.stats.hp > 0);
     if (alive.length === 0) return false;
 
@@ -145,14 +145,14 @@ export function evaluateCondition(condition: AutoCondition, context: ConditionCo
         condition.compare === 'over' ? value > condition.value! : value < condition.value!;
 
     switch (condition.match ?? 'any') {
-        case 'all':
-            return values.every(passes);
-        case 'lowest':
-            return passes(Math.min(...values));
-        case 'highest':
-            return passes(Math.max(...values));
-        default:
-            return values.some(passes);
+    case 'all':
+        return values.every(passes);
+    case 'lowest':
+        return passes(Math.min(...values));
+    case 'highest':
+        return passes(Math.max(...values));
+    default:
+        return values.some(passes);
     }
 }
 
@@ -176,9 +176,9 @@ export function describeCondition(condition: AutoCondition): string {
     const match = condition.subject === 'self' ? '' : `${condition.match ?? 'any'} `;
     if (condition.hasStatus) {
         const predicate = condition.hasStatus;
-        const label = predicate.name
-            ? `'${predicate.name}'`
-            : `${predicate.polarity ?? ''} status${predicate.polarity ? 'es' : ''}`.trim();
+        const label = predicate.name ?
+            `'${predicate.name}'` :
+            `${predicate.polarity ?? ''} status${predicate.polarity ? 'es' : ''}`.trim();
         return `${match}${subject} ${condition.negate ? 'without' : 'with'} ${label}`;
     }
     return `${match}${subject} ${condition.stat} ${condition.compare} ${condition.value}${condition.valueType === 'percent' ? '%' : ''}`;

@@ -85,9 +85,8 @@ export function TeamCard({
                 </div>
 
 
-
             </div>
-            <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {lines.map((line) => (
 
                     <Icon id={line.icon} size={4} />

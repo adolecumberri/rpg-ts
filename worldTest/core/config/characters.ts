@@ -74,13 +74,13 @@ export function buildEmber(): Character {
 // growth functions and other behaviors that cannot be serialized).
 export function buildCharacterById(id: string): Character | undefined {
     switch (id) {
-        case 'hero':
-            return buildHero();
-        case 'companion':
-            return buildCompanion();
-        case 'ember':
-            return buildEmber();
-        default:
-            return undefined;
+    case 'hero':
+        return buildHero();
+    case 'companion':
+        return buildCompanion();
+    case 'ember':
+        return buildEmber();
+    default:
+        return undefined;
     }
 }

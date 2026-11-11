@@ -31,18 +31,18 @@ function requirementTextOf(
     jobTitleOf: (jobId: string) => string,
 ): string {
     switch (requirement.kind) {
-        case 'jobLevel':
-            return `${jobTitleOf(requirement.jobId)} Lv.${requirement.level}`;
-        case 'jobMastered':
-            return `Master ${jobTitleOf(requirement.jobId)}`;
-        case 'orderLadder': {
-            const ladder = ORDER_JOB_LADDER
-                .map((levels) => levels.map((level) => `Lv.${level}`).join(' + '))
-                .join(', then ');
-            return `${ladder} in any job`;
-        }
-        default:
-            return '';
+    case 'jobLevel':
+        return `${jobTitleOf(requirement.jobId)} Lv.${requirement.level}`;
+    case 'jobMastered':
+        return `Master ${jobTitleOf(requirement.jobId)}`;
+    case 'orderLadder': {
+        const ladder = ORDER_JOB_LADDER
+            .map((levels) => levels.map((level) => `Lv.${level}`).join(' + '))
+            .join(', then ');
+        return `${ladder} in any job`;
+    }
+    default:
+        return '';
     }
 }
 

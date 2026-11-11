@@ -91,8 +91,8 @@ export type JobUnlock = {
 // The base trio's ladder (Soldier, Archer and Mage share these
 // constants): index = jobs already held before taking the new one.
 export const ORDER_JOB_LADDER: number[][] = [
-    [3],      // taking job #2: one held job at Lv.3
-    [5, 3],   // taking job #3: held jobs at Lv.5 and Lv.3
+    [3], // taking job #2: one held job at Lv.3
+    [5, 3], // taking job #3: held jobs at Lv.5 and Lv.3
 ];
 
 export class Job {

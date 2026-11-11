@@ -381,7 +381,8 @@ const RAW_SKILLS = {
     shield_bash: {
         id: 'shield_bash',
         name: 'Shield Bash',
-        description: '40% of your attack as blunt physical damage, the target is stunned for 1 turn, and you gain a 25 barrier. Needs a shield.',
+        description: '40% of your attack as blunt physical damage, the target is stunned for 1 turn, ' +
+            'and you gain a 25 barrier. Needs a shield.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         damageFor: (actor) => [{

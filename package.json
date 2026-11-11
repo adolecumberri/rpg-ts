@@ -10,8 +10,8 @@
     "dist"
   ],
   "scripts": {
-    "lint": "eslint src --ext .ts",
-    "lint:fix": "eslint src --fix --ext .ts",
+    "lint": "eslint src worldTest/core worldTest/web/src --ext .ts,.tsx",
+    "lint:fix": "eslint src worldTest/core worldTest/web/src --fix --ext .ts,.tsx",
     "test": "jest --coverage",
     "test:watch": "jest --watch",
     "format": "prettier --write \"**/*.{ts,js,json,md}\"",

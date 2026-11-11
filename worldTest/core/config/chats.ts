@@ -98,7 +98,7 @@ export const CHATS: Record<string, ChatDefinition> = {
         lines: [
             {
                 speaker: 'Captain Rodrigo', text: 'A wise call. The Order does not waste recruits on ghosts. ' +
-                    'Back to camp — the hunt is over.'
+                    'Back to camp — the hunt is over.',
             },
         ],
     },

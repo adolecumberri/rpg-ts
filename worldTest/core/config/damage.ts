@@ -48,6 +48,7 @@ declare module '@rpg' {
     // consumers use the enhanced Statistics instead of casting. The
     // runtime values always exist: DEFAULT_STATS is seeded below and the
     // Stats constructor copies them onto every instance.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- mirrors Stats<T>
     interface Stats<T extends Statistics = Statistics> {
         magicDefence?: number;
         critChance?: number;

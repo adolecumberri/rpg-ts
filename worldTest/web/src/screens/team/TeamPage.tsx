@@ -54,16 +54,16 @@ const JOB_COMPARE_STATS: {
     prefix?: string;
     suffix?: string;
 }[] = [
-        { key: 'hp', label: 'HP', icon: 'default' },
-        { key: 'totalHp', label: 'Max HP', icon: 'default' },
-        ...STAT_CATALOG.map((entry) => ({
-            key: entry.key,
-            label: entry.label,
-            icon: entry.icon,
-            prefix: entry.prefix,
-            suffix: entry.suffix,
-        })),
-    ];
+    { key: 'hp', label: 'HP', icon: 'default' },
+    { key: 'totalHp', label: 'Max HP', icon: 'default' },
+    ...STAT_CATALOG.map((entry) => ({
+        key: entry.key,
+        label: entry.label,
+        icon: entry.icon,
+        prefix: entry.prefix,
+        suffix: entry.suffix,
+    })),
+];
 
 /** One row of the job comparison: the value under the held job, the
  *  change the target job brings and the value under the target job. */
@@ -677,7 +677,15 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                             >
 
                                 {!isCurrent && !state.ok ? (
-                                    <div style={{ width: "var(--s34)", height: "var(--s5)", position: "absolute", top: "50%", backgroundColor: "#eaeaea" }}>
+                                    <div
+                                        style={{
+                                            width: 'var(--s34)',
+                                            height: 'var(--s5)',
+                                            position: 'absolute',
+                                            top: '50%',
+                                            backgroundColor: '#eaeaea',
+                                        }}
+                                    >
                                         <span className="job-pick-req">{state.requirementText}</span>
                                     </div>
                                 ) : null}
@@ -685,17 +693,15 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                                 <span className="job-pick-name">
                                     <span className="job-pick-level">Lv.{level}</span> {job.title}{mastered ? ' ★' : ''}
                                 </span>
-                                <div style={{ display: "flex", width: 'var(--s24)', }}>
+                                <div style={{ display: 'flex', width: 'var(--s24)' }}>
 
                                     <img
                                         className="job-pick-portrait"
                                         src={portraitUrlOfJob(job.id)}
                                         alt={job.title}
                                     />
-                                    <div style={{ width: 'var(--s16)', }}>
+                                    <div style={{ width: 'var(--s16)' }}>
                                         {isCurrent ? <span className="job-pick-current">Current</span> : null}
-
-
 
 
                                     </div>
@@ -770,7 +776,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                             <span
                                 className={`job-compare-delta${row.delta > 0 ? ' job-compare-delta--up' :
                                     row.delta < 0 ? ' job-compare-delta--down' : ''
-                                    }`}
+                                }`}
                             >
                                 {row.delta > 0 ? '+' : ''}{row.delta}
                             </span>
