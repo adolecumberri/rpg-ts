@@ -180,7 +180,6 @@ export class HybridCombat {
         }
         // Team auras and crew bonuses apply from the first action on.
         this.syncAllAuras();
-        this.syncCrew();
     }
 
     /** Applies/removes aura effects on both sides (cheap, idempotent). */
@@ -190,11 +189,6 @@ export class HybridCombat {
         this.syncCrew();
     }
 
-    /**
-     * Crew: every living ally whose held job matches a crew passive's
-     * jobId carries a "Crew X" status with X = living members of that job.
-     * The status is rebuilt when X changes (a Pirate died, a side changed).
-     */
     /**
      * Crew aura: every living teammate carrying the Crew passive in any of
      * the four passive places (held job ladder, second job ladder, passive
