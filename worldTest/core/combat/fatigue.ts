@@ -155,13 +155,11 @@ export function syncFatigue(character: Character): boolean {
 
 /**
  * Consumes one action attempt of a fainted character: triggers the
- * on_turn moment (the faint duration counts down) and reports whether
- * the character is still fainted, in which case the caller must skip
- * its action. Checking BEFORE the trigger makes a 2-turn faint skip
- * exactly two of the character's own actions.
+ * Reports whether a fainted character must skip its action. The engine
+ * owns the single on_turn trigger (it fires once at the start of the
+ * action); this helper is a pure read so a faint is not counted down
+ * twice.
  */
 export function consumeFaintTurn(character: Character): boolean {
-    const fainted = character.statusManager.hasStatus(FAINT_ID);
-    character.statusManager.trigger('on_turn');
-    return fainted;
+    return character.statusManager.hasStatus(FAINT_ID);
 }

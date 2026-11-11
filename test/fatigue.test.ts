@@ -8,7 +8,7 @@ import {
     gainFatigue,
     restoreFatigue,
 } from '../worldTest/core/combat/fatigue';
-import { generalAttackResolver, kindMultiplierFor, resolveGeneralAttack } from '../worldTest/core/damage/general';
+import { generalAttackResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
 import { resolveSkillEffect } from '../worldTest/core/combat/skillEffects';
 import { DEFAULT_SKILLS, specOf } from '../worldTest/core/skills';
 import { faintStatus, statusTooltip } from '../worldTest/core/statuses';
@@ -138,9 +138,13 @@ describe('fatigue penalties', () => {
         fighter.statusManager.addStatusInstance(
             new StatusInstance({ definition: faintStatus(), id: 'faint' }),
         );
-        expect(consumeFaintTurn(fighter)).toBe(true); // turn 1 lost
-        expect(consumeFaintTurn(fighter)).toBe(true); // turn 2 lost
-        expect(consumeFaintTurn(fighter)).toBe(false); // awake again
+        const engineTurn = () => {
+            fighter.statusManager.trigger('on_turn');
+            return consumeFaintTurn(fighter);
+        };
+        expect(engineTurn()).toBe(true); // turn 1 lost
+        expect(engineTurn()).toBe(true); // turn 2 lost
+        expect(engineTurn()).toBe(false); // awake again
         expect(fighter.statusManager.hasStatus('faint')).toBe(false);
     });
 
