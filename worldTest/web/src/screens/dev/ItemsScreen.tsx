@@ -1,9 +1,9 @@
 import { ITEMS } from '@core';
-import { CATEGORY_SECTIONS } from '../../game/itemSections';
+import { CATEGORY_SECTIONS } from '../../ui/itemSections';
 import type { ItemTableEntry } from '@core';
 import { Icon } from '../../components/chrome/Icon';
 import type { IconId } from '../../components/chrome/Icon';
-import { highlightDefinition } from '../../game/definitionText';
+import { highlightDefinition } from '../../ui/definitionText';
 
 /**
  * The items dev page: every item of the global dictionary

@@ -26,9 +26,9 @@ import {
     SOLDIER_JOB,
 } from '@core';
 import type { EquipmentSection, Job, SkillSpec } from '@core';
-import { useGame } from '../../game/GameContext';
-import { EQUIP_MESSAGES, messageOf } from '../../game/equipmentMessages';
-import { statsOfItems } from '../../game/equipmentStats';
+import { useGame } from '../../ui/GameContext';
+import { EQUIP_MESSAGES, messageOf } from '../../ui/equipmentMessages';
+import { statsOfItems } from '../../ui/equipmentStats';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { TeamCard } from '../../components/character/TeamCard';
 import { TeamData } from '../../components/character/TeamData';
@@ -38,8 +38,8 @@ import { Modal } from '../../components/chrome/Modal';
 import { StatsColumn } from '../../components/character/StatsColumn';
 import { ALL_SECTIONS, EquipPicker, SECTION_META } from '../../components/character/EquipPicker';
 import { portraitUrlOfJob } from '../../constants/portraits';
-import { STAT_CATALOG } from '../../game/statCatalog';
-import type { StatKey } from '../../game/statCatalog';
+import { STAT_CATALOG } from '../../ui/statCatalog';
+import type { StatKey } from '../../ui/statCatalog';
 import type { IconId } from '../../components/chrome/Icon';
 
 // The jobs the Oficio flow offers (archer, soldier, mage).

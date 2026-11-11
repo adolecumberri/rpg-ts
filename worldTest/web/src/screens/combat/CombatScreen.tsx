@@ -8,18 +8,18 @@ import type {
     HybridManualEvent,
     HybridSetup,
 } from '@core';
-import { useGame } from '../../game/GameContext';
+import { useGame } from '../../ui/GameContext';
 import { Battlefield } from '../../components/battle/Battlefield';
 import { JrpgArena } from '../../components/battle/JrpgArena';
 import { FloatingDamageLayer, floatingHitsFor, useFloatingHits } from '../../components/battle/FloatingDamage';
 import { TargetBar } from '../../components/chrome/TargetBar';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
-import { selectionRulesOf } from '../../game/targeting';
+import { selectionRulesOf } from '../../ui/targeting';
 import { SPRITES, spriteRoleOf, animationMsOf } from '../../assets/sprites';
 import { ANIMATION_TIMING } from '../../assets/animationTiming';
 import { effectAnimationFor } from '../../assets/effects';
 import type { BattleEffect } from '../../assets/effects';
-import { battleUnitOf } from '../../game/battleUnits';
+import { battleUnitOf } from '../../ui/battleUnits';
 import type { PendingBattle } from '../../components/dialogue/MessageBox';
 
 /**

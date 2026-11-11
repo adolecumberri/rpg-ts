@@ -1,5 +1,5 @@
 import type { DialogueChoice, MessageLine } from '@core';
-import { useGame } from '../../game/GameContext';
+import { useGame } from '../../ui/GameContext';
 import { PORTRAIT_URLS } from '../../constants/portraits';
 import { OptionsBar } from '../chrome/OptionsBar';
 

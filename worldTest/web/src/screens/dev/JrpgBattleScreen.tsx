@@ -3,7 +3,7 @@ import type { Character } from '@rpg';
 import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB, characterGenerator } from '@core';
 import type { Job } from '@core';
 import { JrpgArena } from '../../components/battle/JrpgArena';
-import { formationFor } from '../../game/formation';
+import { formationFor } from '../../ui/formation';
 import './JrpgBattleScreen.css';
 
 /**

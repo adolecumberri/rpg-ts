@@ -9,7 +9,7 @@ import { MAP_PLACES, MARKER_SPRITE } from './mapPlaces';
 import type { MapPlace } from './mapPlaces';
 import type { RegionId } from './ids';
 import { MAP_WIDTH, MAP_HEIGHT, loadImage, loadMaskData, regionAt } from './mask';
-import { reportError } from '../../game/reportError';
+import { reportError } from '../../ui/reportError';
 import type { MaskData } from './mask';
 import './WorldMap.css';
 

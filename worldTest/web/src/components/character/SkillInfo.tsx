@@ -1,7 +1,7 @@
 import type { SkillSpec } from '@core';
 import { skillCostLabel, skillEffectSummary } from '@core';
 import { Icon } from '../chrome/Icon';
-import { highlightDefinition } from '../../game/definitionText';
+import { highlightDefinition } from '../../ui/definitionText';
 import './SkillInfo.css';
 
 /**

@@ -1,6 +1,6 @@
 import { Component, useEffect, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
-import { useGame } from '../../game/GameContext';
+import { useGame } from '../../ui/GameContext';
 import { PlacePage } from '../place/PlacePage';
 import { TeamPage } from '../team/TeamPage';
 import { WorldMapScreen } from '../map/WorldMapScreen';
@@ -16,7 +16,7 @@ import { REGION_IDS } from '../../components/WorldMap/ids';
 import type { RegionId } from '../../components/WorldMap/ids';
 import { COUNTRY_BY_ID, countryOfRegion } from '../../components/WorldMap/countries';
 import { FLAGS } from '@core';
-import { reportError } from '../../game/reportError';
+import { reportError } from '../../ui/reportError';
 
 /**
  * The main UI router: a clean-room shell for the pixel-art design. It

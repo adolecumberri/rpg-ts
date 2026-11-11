@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Item } from '@rpg';
 import { sectionOfItem } from '@core';
-import { useGame } from '../../game/GameContext';
-import { statsOfItems } from '../../game/equipmentStats';
+import { useGame } from '../../ui/GameContext';
+import { statsOfItems } from '../../ui/equipmentStats';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { Icon } from '../../components/chrome/Icon';
 import { StatsColumn } from '../../components/character/StatsColumn';

@@ -1,6 +1,6 @@
 import { ALL_JOBS, DEFAULT_GROWTH_RATE, resolveGrowth, specOf } from '@core';
 import type { Job, StatKey } from '@core';
-import { STAT_CATALOG } from '../../game/statCatalog';
+import { STAT_CATALOG } from '../../ui/statCatalog';
 import './JobsScreen.css';
 
 // ---------------------------------------------------------------------------

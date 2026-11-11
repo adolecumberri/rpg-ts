@@ -2,8 +2,8 @@ import { ActionBar } from './ActionBar';
 import type { ActionBarCell, ActionBarSize } from './ActionBar';
 import { CombatForecastCard } from '../battle/CombatForecast';
 import type { ForecastCombatant } from '../battle/CombatForecast';
-import { isValidSelection } from '../../game/targeting';
-import type { SelectionRules } from '../../game/targeting';
+import { isValidSelection } from '../../ui/targeting';
+import type { SelectionRules } from '../../ui/targeting';
 
 /** A pickable target: character or enemy (a cell with reach info). */
 export type TargetSpec = Pick<ActionBarCell, 'id' | 'label' | 'icon'> & {

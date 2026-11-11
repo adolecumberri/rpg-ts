@@ -1,6 +1,6 @@
 import { ROWS, reachableRows } from '@core';
 import { BattleCard } from './BattleCard';
-import type { BattleUnit } from '../../game/battleUnits';
+import type { BattleUnit } from '../../ui/battleUnits';
 
 // The unit snapshot type lives in game/battleUnits (built by
 // battleUnitOf); re-exported here so battlefield consumers keep their

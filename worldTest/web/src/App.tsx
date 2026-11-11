@@ -1,5 +1,5 @@
-﻿import { GameProvider } from './game/GameContext';
-import { useUiScale } from './game/uiScale';
+﻿import { GameProvider } from './ui/GameContext';
+import { useUiScale } from './ui/uiScale';
 import { NewUiRouter } from './screens/app/NewUiRouter';
 import type { ReactNode } from 'react';
 

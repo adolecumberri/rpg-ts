@@ -6,7 +6,7 @@ import { TargetBar } from '../../components/chrome/TargetBar';
 import type { TargetSpec } from '../../components/chrome/TargetBar';
 import { Battlefield } from '../../components/battle/Battlefield';
 import type { ActionBarSize } from '../../components/chrome/ActionBar';
-import { selectionRulesOf, toggleTarget } from '../../game/targeting';
+import { selectionRulesOf, toggleTarget } from '../../ui/targeting';
 import { auditActionButtons } from './buttonAudit';
 import type { ButtonSizeReport } from './buttonAudit';
 

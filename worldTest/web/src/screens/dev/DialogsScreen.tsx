@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { CHATS, createInitialMissions } from '@core';
 import type { MessageLine } from '@core';
-import { useGame } from '../../game/GameContext';
+import { useGame } from '../../ui/GameContext';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { MessageLineView } from '../../components/dialogue/MessageBox';
 

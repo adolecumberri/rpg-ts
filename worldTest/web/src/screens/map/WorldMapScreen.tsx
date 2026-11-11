@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PLACES_BY_ID } from '@core';
-import { useGame } from '../../game/GameContext';
+import { useGame } from '../../ui/GameContext';
 import { WorldMap } from '../../components/WorldMap/WorldMap';
 import type { RegionId } from '../../components/WorldMap/ids';
 import { REGIONS } from '../../components/WorldMap/regions';

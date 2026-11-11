@@ -1,5 +1,5 @@
 import { FLAGS } from '@core';
-import { useGame } from '../../game/GameContext';
+import { useGame } from '../../ui/GameContext';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 
 /**

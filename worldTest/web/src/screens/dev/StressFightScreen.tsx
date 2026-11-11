@@ -16,7 +16,7 @@ import {
 import type { BattleReport, HybridAutoEvent, HybridEvent, SkillSpec } from '@core';
 import { Battlefield } from '../../components/battle/Battlefield';
 import type { BattleUnit } from '../../components/battle/Battlefield';
-import { battleUnitOf } from '../../game/battleUnits';
+import { battleUnitOf } from '../../ui/battleUnits';
 import { BattleReportPanel } from '../../components/battle/BattleReportPanel';
 import { FloatingDamageLayer, floatingHitsFor, useFloatingHits } from '../../components/battle/FloatingDamage';
 import type { SpriteRole } from '../../assets/sprites';

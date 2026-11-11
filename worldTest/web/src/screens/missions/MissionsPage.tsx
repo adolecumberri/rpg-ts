@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PLACES_BY_ID, seasonNameForMonth } from '@core';
 import type { Mission, MissionRunner } from '@core';
-import { useGame } from '../../game/GameContext';
+import { useGame } from '../../ui/GameContext';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { MissionTable } from '../../components/missions/MissionTable';
 import type { MissionTableRow } from '../../components/missions/MissionTable';

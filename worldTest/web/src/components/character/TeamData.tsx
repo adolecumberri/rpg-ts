@@ -4,7 +4,7 @@ import { TeamGear, TeamPortrait } from './TeamCharacterParts';
 import { StatBar } from '../chrome/StatBar';
 import { StatsColumn } from './StatsColumn';
 import type { StatRow } from './StatsColumn';
-import { STAT_CATALOG } from '../../game/statCatalog';
+import { STAT_CATALOG } from '../../ui/statCatalog';
 
 /**
  * The selected character's data panel: the name overlaid on a
