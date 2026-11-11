@@ -101,6 +101,9 @@ declare module '@rpg' {
         // was built from (set by the character generator). Content and
         // dev tools use it to reference the generic characters.
         speciesId?: string;
+        // Elemental multipliers for this character (2 = weak, 0.5 =
+        // resistant), stamped from the creature definition at generation.
+        affinities?: Partial<Record<string, number>>;
         // worldTest extension: the Job the character currently holds
         // (its stat bonuses and skill kit). Undefined = the default job
         // derived from the character id.

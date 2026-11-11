@@ -2,7 +2,6 @@ import { Character, Stats } from '../src';
 import { Item } from '../src';
 import { DamageComposer } from '../worldTest/core/damage/composer';
 import { attackComponentsOf, resolveBasicAttack } from '../worldTest/core/damage/basicAttack';
-import { setAffinity } from '../worldTest/core/damage/affinities';
 
 describe('elemental multipliers', () => {
     it('halves fire damage against a 2x-resistant defender (0.5)', () => {
@@ -59,10 +58,10 @@ describe('elemental multipliers', () => {
         }), ember);
 
         const golem = new Character({ id: 'fire_golem', stats: new Stats({ hp: 100, totalHp: 100, defence: 0 }) });
-        setAffinity('fire_golem', 'fire', 0.5);
+        golem.affinities = { fire: 0.5 };
 
         const wraith = new Character({ id: 'ice_wraith', stats: new Stats({ hp: 100, totalHp: 100, defence: 0 }) });
-        setAffinity('ice_wraith', 'fire', 2);
+        wraith.affinities = { fire: 2 };
 
         const vsGolem = resolveBasicAttack(ember, golem);
         // physical 9 (defence 0) + fire 12 * 0.5 affinity (no magicDefence here)

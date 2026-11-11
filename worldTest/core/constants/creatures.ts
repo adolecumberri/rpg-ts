@@ -14,6 +14,8 @@ export type CreatureDefinition = {
     icon: string;
     base: StatBlock;
     growth?: GrowthProfile;
+    // Elemental multipliers carried by every character of this species.
+    affinities?: Partial<Record<string, number>>;
 };
 
 export const Creatures = {

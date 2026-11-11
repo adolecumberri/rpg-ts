@@ -2,7 +2,6 @@ import type { Character } from '../../../src';
 import { DEFAULT_ELEMENTS } from './elements';
 import type { DamageComponent, DefenceLayer } from './composer';
 import type { ElementId } from './elements';
-import { CHARACTER_AFFINITIES } from './affinities';
 import { kindOfElement } from '../config/damage';
 import { equippedItemsOf } from '../equipment/loadout';
 
@@ -67,7 +66,7 @@ export function defenceLayersOf(character: Character): DefenceLayer[] {
     }
 
     // Elemental affinities act as damage multipliers (2 = weak, 0.5 = resistant).
-    const affinities = CHARACTER_AFFINITIES.get(character.id) ?? {};
+    const affinities = character.affinities ?? {};
     for (const [element, multiplier] of Object.entries(affinities)) {
         if (multiplier === undefined) continue;
         const id = element as ElementId;

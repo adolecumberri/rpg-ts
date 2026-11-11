@@ -87,6 +87,7 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     wireCharacterGrowth(character);
     if (config.creature) {
         character.speciesId = config.creature.id;
+        if (config.creature.affinities) character.affinities = { ...config.creature.affinities };
     }
     // The picture override: stamped once at creation, never re-derived.
     if (config.portrait) {
