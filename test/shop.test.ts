@@ -11,6 +11,7 @@ function swordEntry(): ShopEntry {
             name: 'Rusty Sword',
             category: 'weapon',
             slot: 'weapon',
+            loadoutSlot: 'weapon',
             buyValue: 50,
             sellValue: 25,
             effects: [{ stat: 'attack', typeOfModification: 'BUFF_FIXED', value: 2 }],

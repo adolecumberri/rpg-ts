@@ -1,5 +1,5 @@
 import type { ItemTableEntry } from '../loot/itemTable';
-import { applyStatus, phantomStrikeStatus } from '../statuses';
+import { applyStatus, bleedingStatus, phantomStrikeStatus } from '../statuses';
 import { assignReactiveSkill, removeReactiveSkill } from '../skills';
 import { CATEGORIES } from './categories';
 import { EQUIPMENT_SLOTS } from './equipmentSlots';
@@ -63,6 +63,20 @@ export const ITEMS = {
         buyValue: 18,
         sellValue: 9,
     },
+    sickle: {
+        id: 'sickle',
+        name: 'Sickle',
+        category: CATEGORIES.weapon,
+        slot: EQUIPMENT_SLOTS.weapon,
+        icon: 'espada',
+        description: 'A farmer\'s sickle. +4 attack; hits cause Bleeding.',
+        effects: [{ stat: 'attack', typeOfModification: 'BUFF_FIXED', value: 4 }],
+        rangeOf: RANGES.short,
+        onHit: (context) => {
+            applyStatus(context.defender, bleedingStatus());
+        },
+    },
+
     sword: {
         id: 'sword',
         name: 'Sword',
