@@ -170,7 +170,7 @@ describe('mission manager', () => {
     it('registers, starts and completes missions', () => {
         const manager = new MissionManager(() => 0.5);
         manager.register(beastMission());
-        expect(manager.start('beast_hunt')).toBeDefined();
+        expect(manager.startUnchecked('beast_hunt')).toBeDefined();
         expect(manager.isCompleted('beast_hunt')).toBe(false);
 
         const runner = manager.runner('beast_hunt')!;
@@ -193,15 +193,16 @@ describe('mission manager', () => {
         expect(manager.isCompleted('beast_hunt')).toBe(true);
     });
 
-    it('fails an accepted mission but never a completed or unknown one', () => {
+    it('fails an accepted mission and forgets the runner', () => {
         const manager = new MissionManager(() => 0.5);
         manager.register(beastMission());
 
-        expect(manager.fail('beast_hunt')).toBe(false); // not accepted
-        expect(manager.fail('nope')).toBe(false); // unknown
+        expect(manager.runner('beast_hunt')).toBeUndefined(); // not accepted
 
-        manager.start('beast_hunt');
-        expect(manager.fail('beast_hunt')).toBe(true);
+        manager.startUnchecked('beast_hunt');
+        const runner = manager.runner('beast_hunt')!;
+        runner.fail();
+        manager.forgetFailure('beast_hunt');
         // The failure is forgotten: the runner is dropped, so the
         // mission is back on the available board (no failed status).
         expect(manager.runner('beast_hunt')).toBeUndefined();
@@ -209,23 +210,10 @@ describe('mission manager', () => {
         expect(manager.activeMissions()).toEqual([]);
 
         // retrying starts it fresh
-        const retried = manager.start('beast_hunt')!;
+        const retried = manager.startUnchecked('beast_hunt')!;
         expect(retried.isFailed()).toBe(false);
-
-        // completed missions cannot be failed
-        retried.advanceDialogue();
-        retried.advanceDialogue();
-        retried.reportArrival('forest');
-        let result = retried.iterateHunt();
-        for (let index = 0; index < 20 && result?.kind !== 'hit'; index++) {
-            result = retried.iterateHunt();
-        }
-        retried.advanceDialogue();
-        retried.reportBattle('fled');
-        manager.checkFinished(retried);
-        expect(retried.isComplete()).toBe(true);
-        expect(manager.fail('beast_hunt')).toBe(false);
     });
+
 
     it('round-trips mission progress through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });

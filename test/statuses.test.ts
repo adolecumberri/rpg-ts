@@ -18,16 +18,16 @@ describe('status trigger timing', () => {
         character.statusManager.trigger('after_turn'); // wrong moment: nothing happens
         expect(character.stats.hp).toBe(50);
 
-        character.statusManager.trigger('turn_end'); // tick 1
+        character.statusManager.trigger('on_turn_start'); // tick 1
         expect(character.stats.hp).toBe(58);
 
-        character.statusManager.trigger('turn_end'); // tick 2
+        character.statusManager.trigger('on_turn_start'); // tick 2
         expect(character.stats.hp).toBe(66);
 
-        character.statusManager.trigger('turn_end'); // tick 3 (expires after)
+        character.statusManager.trigger('on_turn_start'); // tick 3 (expires after)
         expect(character.stats.hp).toBe(74);
 
-        character.statusManager.trigger('turn_end'); // expired: no more healing
+        character.statusManager.trigger('on_turn_start'); // expired: no more healing
         expect(character.stats.hp).toBe(74);
         expect(character.statusManager.statuses.size).toBe(0);
     });

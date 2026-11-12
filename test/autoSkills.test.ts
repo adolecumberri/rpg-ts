@@ -44,7 +44,7 @@ function condition(overrides: ConditionOverrides): AutoCondition {
     };
     if (overrides.hasStatus) {
         const { stat: _stat, compare: _compare, value: _value, valueType: _valueType, ...status } = overrides;
-        return { ...base, subject: 'self', match: 'any', ...status } as AutoCondition;
+        return { subject: 'self', match: 'any', ...status } as AutoCondition;
     }
     return { ...base, ...overrides } as AutoCondition;
 }

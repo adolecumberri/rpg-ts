@@ -53,6 +53,20 @@ export class Stats<T extends Statistics = Statistics> implements Statistics {
     declare taunt: number;
     declare fatigue: number;
     declare accuracy: number;
+    declare lifestealPercent: number;
+    declare absorptionPercent: number;
+    declare regenPercent: number;
+    declare healingReductionPercent: number;
+    declare barrierGainReductionPercent: number;
+    declare magicDefence: number;
+    declare critChance: number;
+    declare critMultiplier: number;
+    declare speed: number;
+    declare magic: number;
+    declare rangeOf: 'short' | 'long' | 'all';
+    declare evasion: number;
+    declare mana: number;
+    declare totalMana: number;
     private modifierSources: Map<string, StatsModifier> = new Map();
 
     get statsModifier(): StatsModifier {

@@ -7,6 +7,7 @@ function weapon(id: string, attack: number): Item {
         name: id,
         category: 'weapon',
         slot: 'weapon',
+        loadoutSlot: 'weapon',
         effects: [{ stat: 'attack', typeOfModification: 'BUFF_FIXED', value: attack }],
     });
 }

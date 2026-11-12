@@ -140,7 +140,7 @@ describe('auto formation rows', () => {
         session.assignJob('soldier_0', 'archer'); // strips the sword
         expect(soldier.position).toBe('front');
         session.team.inventory.addItem(DEFAULT_ITEM_TABLE.createItem('bow'), 1);
-        session.equipTo('bow', 'soldier_0');
+        session.equipByHole('soldier_0', 'bow', 0);
         expect(soldier.position).toBe('front'); // no auto-swap
 
         // Taking him out and adding him back places him by his reach.
@@ -155,7 +155,7 @@ describe('auto formation rows', () => {
         const archer = session.roster.character('archer_0')!;
         expect(archer.position).toBe('back');
 
-        session.setPosition('archer_0', 'front'); // manual override
+        session.team.setPosition('archer_0', 'front'); // manual override
         expect(archer.position).toBe('front');
 
         // Re-setting the party without re-adding him keeps the manual row.

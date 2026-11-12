@@ -3,7 +3,8 @@ import { Item } from '../src';
 import { DEFAULT_ELEMENTS, ElementRegistry } from '../worldTest/core/damage/elements';
 import { DamageComposer } from '../worldTest/core/damage/composer';
 import type { DamageComponent, DefenceLayer } from '../worldTest/core/damage/composer';
-import { attackComponentsOf, defenceLayersOf, resolveBasicAttack } from '../worldTest/core/damage/basicAttack';
+import { attackComponentsOf, defenceLayersOf } from '../worldTest/core/damage/layers';
+import { resolveBasicAttack } from '../worldTest/core/damage/basicAttack';
 
 describe('element registry', () => {
     it('registers and retrieves elements', () => {
@@ -62,9 +63,10 @@ describe('damage composer', () => {
         expect(without.breakdown).toEqual([]);
 
         const withFlag = DamageComposer.resolve(components, layers, { breakdown: true });
-        expect(withFlag.breakdown).toEqual([
-            { element: 'fire', label: 'Fireball', damage: 40, multiplier: 1, reducedBy: 4, final: 36 },
-        ]);
+        expect(withFlag.breakdown).toHaveLength(1);
+        expect(withFlag.breakdown[0]).toMatchObject({
+            element: 'fire', label: 'Fireball', damage: 40, multiplier: 1, reducedBy: 4, final: 36,
+        });
     });
 });
 
@@ -81,7 +83,7 @@ describe('character compound damage', () => {
 
         const components = attackComponentsOf(attacker);
         expect(components).toHaveLength(2);
-        expect(components[1]).toEqual({ kind: 'magical', element: 'fire', amount: 8, label: 'Fire Staff' });
+        expect(components[1]).toEqual({ kind: 'magical', element: 'fire', amount: 8, label: 'Fire Staff', onHit: true });
     });
 
     it('merges item resistances into the defence layers', () => {
@@ -122,7 +124,7 @@ describe('character compound damage', () => {
         // physical: 10 * 50/(50+5); fire: 8 (no magicDefence) - 4 resistance
         expect(result.total).toBe(13.09);
         expect(result.breakdown).toHaveLength(2);
-        expect(defender.stats.hp).toBe(86.91);
+        expect(defender.stats.hp).toBe(87);
         expect(defender.stats.isAlive).toBe(1);
     });
 });

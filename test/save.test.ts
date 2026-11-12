@@ -23,13 +23,13 @@ describe('save system', () => {
             effects: [{ stat: 'attack', typeOfModification: 'BUFF_FIXED', value: 2 }],
         }));
 
-        session.equipTo('test_sword', 'hero');
+        session.equipByHole('hero', 'test_sword', 0);
         hero.experience.gain(100); // level 2
         session.unlockNode('hero', 'warcry');
         session.unlocked.add('east_field_unlocked');
         session.team.gold += 25;
         session.currentPlaceId = 'hay_field'; // direct assignment
-        session.setPosition('hero', 'back');
+        session.team.setPosition('hero', 'back');
 
         const restored = WorldSession.fromSave(session.exportSave());
 

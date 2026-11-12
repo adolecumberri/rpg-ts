@@ -1,7 +1,8 @@
 import { Character, Stats } from '../src';
 import { Item } from '../src';
 import { DamageComposer } from '../worldTest/core/damage/composer';
-import { attackComponentsOf, resolveBasicAttack } from '../worldTest/core/damage/basicAttack';
+import { attackComponentsOf } from '../worldTest/core/damage/layers';
+import { resolveBasicAttack } from '../worldTest/core/damage/basicAttack';
 
 describe('elemental multipliers', () => {
     it('halves fire damage against a 2x-resistant defender (0.5)', () => {

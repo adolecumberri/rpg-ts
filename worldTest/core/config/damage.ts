@@ -12,57 +12,11 @@ import type { RangeOf } from '../constants/ranges';
 // ---------------------------------------------------------------------------
 // Interface enhancement (type level only).
 //
-// The library's Stats shape is an interface, so worldTest widens it
-// through declaration merging instead of touching the library. The
-// members are optional so the library's `Stats` class still satisfies
-// the merged interface in every program that compiles it as source
-// (this monorepo compiles the library sources directly).
+// The library now owns the Statistics fields and their defaults; this
+// module only widens item and character definitions with the game-layer
+// behavior hooks.
 // ---------------------------------------------------------------------------
 declare module '@rpg' {
-    interface Statistics {
-        // Reduces magical damage the same way defence reduces physical.
-        magicDefence?: number;
-        // Percent chance (0-100) of a physical hit becoming a crit.
-        critChance?: number;
-        // Crits multiply the physical hit by this value (2 = double).
-        critMultiplier?: number;
-        // Turn order in turn-based combat and, through intervalFromSpeed,
-        // attack frequency in the interval battle. Higher acts first.
-        speed?: number;
-        // Spell power: added to every magical damage component of the
-        // bearer's basic attacks (the mage job raises it).
-        magic?: number;
-        // Attack reach. 'short' hits only the closest filled enemy row,
-        // 'long' that row plus the next, 'all' every row.
-        rangeOf?: RangeOf;
-        // Percent chance (0-100) of dodging an incoming attack. Even a
-        // perfectly aimed hit (skills: 100% accuracy) can be evaded.
-        evasion?: number;
-        // Current mana (spell fuel; skills will spend it). Fights start
-        // at MANA.startOfBattle and regen MANA.regenPerTurn each turn.
-        mana?: number;
-        // The mana pool cap (mana can never exceed it).
-        totalMana?: number;
-    }
-
-    // The Stats class only declares the library fields; this merge makes
-    // the worldTest stats visible on `character.stats` directly too, so
-    // consumers use the enhanced Statistics instead of casting. The
-    // runtime values always exist: DEFAULT_STATS is seeded below and the
-    // Stats constructor copies them onto every instance.
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- mirrors Stats<T>
-    interface Stats<T extends Statistics = Statistics> {
-        magicDefence?: number;
-        critChance?: number;
-        critMultiplier?: number;
-        speed?: number;
-        magic?: number;
-        rangeOf?: RangeOf;
-        evasion?: number;
-        mana?: number;
-        totalMana?: number;
-    }
-
     interface ItemDefinition {
         // worldTest extension: hook run by the general attack resolver
         // every time the bearer attacks. It may inspect the attacker's

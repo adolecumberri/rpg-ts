@@ -16,8 +16,8 @@ describe('regeneration instances per character', () => {
         ember.statusManager.addStatusInstance(new StatusInstance({ definition: regenStatus() }));
 
         // Ticking only the hero does not affect the ember.
-        hero.statusManager.trigger('turn_end');
-        hero.statusManager.trigger('turn_end');
+        hero.statusManager.trigger('on_turn_start');
+        hero.statusManager.trigger('on_turn_start');
         expect(hero.stats.hp).toBe(66); // 50 + 8 + 8
         expect(ember.stats.hp).toBe(50);
 
@@ -25,7 +25,7 @@ describe('regeneration instances per character', () => {
         expect(remainingTurns(ember)).toBe(3);
 
         // Re-applying to the hero resets only the hero's countdown.
-        ember.statusManager.trigger('turn_end'); // ember 3 -> 2
+        ember.statusManager.trigger('on_turn_start'); // ember 3 -> 2
         hero.statusManager.addStatusInstance(new StatusInstance({ definition: regenStatus() }));
 
         expect(remainingTurns(hero)).toBe(3); // refreshed

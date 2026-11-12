@@ -3,7 +3,7 @@ import type { Statistics } from '../src';
 import { StatusInstance } from '../src';
 import { auraEffectNameOf, syncAuras } from '../worldTest/core/combat/aura';
 import { clearStatuses, revolutionaryAuraStatus } from '../worldTest/core/statuses';
-import { hasStatusNamed } from '../worldTest/core/skills';
+import { hasStatusNamed } from '../worldTest/core/statuses';
 
 function character(id: string, stats: Partial<Statistics>): Character {
     return new Character({ id, name: id, stats: new Stats(stats) });

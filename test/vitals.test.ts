@@ -1,4 +1,5 @@
 import { Character, Stats } from '../src';
+import '../worldTest/core/config/damage';
 import {
     applyDamage,
     applyHeal,
@@ -42,7 +43,7 @@ describe('combat vitals', () => {
     });
 
     it('caps healing at missing hp without resurrecting', () => {
-        const target = fighter(90);
+        const target = new Character({ stats: new Stats({ hp: 90, totalHp: 100 }) });
         expect(applyHeal(target, 50).applied).toBe(10);
         target.stats.hp = 0;
         target.stats.isAlive = 0;
@@ -62,7 +63,7 @@ describe('combat vitals', () => {
         expect(attacker.stats.hp).toBeGreaterThan(0);
     });
 
-    it('does not heal from overkill', () => {
+    it('caps overkill lifesteal at max hp', () => {
         const attacker = fighter();
         attacker.stats.lifestealPercent = 100;
         attacker.stats.hp = 1;
@@ -72,8 +73,8 @@ describe('combat vitals', () => {
             components: [{ amount: 100, kind: 'physical', onHit: true }],
         });
 
-        // The attacker is already at full hp, so lifesteal has nothing to heal.
+        // Overkill feeds lifesteal, capped at max hp.
         expect(record.lethal).toBe(true);
-        expect(attacker.stats.hp).toBe(1);
+        expect(attacker.stats.hp).toBe(100);
     });
 });

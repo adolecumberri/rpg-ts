@@ -1,7 +1,8 @@
 import { Character, Stats } from '../src';
 import type { Statistics } from '../src';
 import { HybridCombat } from '../worldTest/core/combat/hybridCombat';
-import { hasStatusNamed, specOf } from '../worldTest/core/skills';
+import { specOf } from '../worldTest/core/skills';
+import { hasStatusNamed } from '../worldTest/core/statuses';
 
 // ---------------------------------------------------------------------------
 // Manual skill targeting: resolveManualSkill takes the player's pick for

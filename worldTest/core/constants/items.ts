@@ -34,6 +34,17 @@ export const ITEMS = {
     },
 
 
+    stick: {
+        id: 'stick',
+        name: 'Stick',
+        category: CATEGORIES.weapon,
+        slot: EQUIPMENT_SLOTS.weapon,
+        icon: 'espada',
+        description: 'A plain stick. +1 attack.',
+        effects: [{ stat: 'attack', typeOfModification: 'BUFF_FIXED', value: 1 }],
+        rangeOf: RANGES.short,
+    },
+
     knife: {
         id: 'knife',
         name: 'Knife',

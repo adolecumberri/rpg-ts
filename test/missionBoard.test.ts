@@ -15,6 +15,16 @@ function multiMission(id: string, placeId: string): Mission {
     };
 }
 
+/** The gather items are fixtures: the real item table no longer ships them. */
+function registerGatherItems(session: WorldSession): void {
+    if (!session.itemTable.has('wood')) {
+        session.itemTable.register({ id: 'wood', name: 'Wood', category: 'utility' });
+    }
+    if (!session.itemTable.has('hay')) {
+        session.itemTable.register({ id: 'hay', name: 'Hay', category: 'utility' });
+    }
+}
+
 function taskMission(): Mission {
     return {
         id: 'wood_run',
@@ -228,6 +238,7 @@ describe('mission board', () => {
 
     it('completes a task mission by doing its task', () => {
         const session = new WorldSession({ random: () => 0.5 });
+        registerGatherItems(session);
         session.missions.register(taskMission());
 
         const runner = session.missions.startUnchecked('wood_run')!;
@@ -243,6 +254,7 @@ describe('mission board', () => {
 
     it('does not complete a task mission from a different task', () => {
         const session = new WorldSession({ random: () => 0.5 });
+        registerGatherItems(session);
         session.missions.register(taskMission());
         const runner = session.missions.startUnchecked('wood_run')!;
 

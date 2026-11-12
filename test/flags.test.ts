@@ -61,7 +61,8 @@ describe('flags in the session', () => {
         expect(session.hasFlag('carried_flag')).toBe(false);
 
         session.startMission('flag_carrier');
-        session.missions.fail('flag_carrier');
+        session.missions.runner('flag_carrier')?.fail();
+        session.missions.forgetFailure('flag_carrier');
         expect(session.hasFlag('carried_flag')).toBe(false);
     });
 

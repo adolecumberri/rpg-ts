@@ -5,12 +5,12 @@ import {
     allSkillSpecs,
     assignReactiveSkills,
     battleSkillSpecs,
-    hasStatusNamed,
     reactionHandlerFromSpec,
     removeReactiveSkill,
     setReactiveSkills,
     specOf,
 } from '../worldTest/core/skills';
+import { hasStatusNamed } from '../worldTest/core/statuses';
 import { hasteStatus, rageStatus, gateOpenedStatus, berserkStatus } from '../worldTest/core/statuses';
 import { intervalDamageResolver, resolveGeneralAttack } from '../worldTest/core/damage/general';
 import { addReaction, reactionsOf } from '../worldTest/core/damage/reactions';

@@ -6,6 +6,8 @@ export { kindTotalsOfBreakdown } from '../damage/kinds';
 
 // Structural event view: the tracker does not need the combat class.
 type TrackableEvent = {
+    kind?: string;
+    tick?: number;
     actorId: string;
     targetId: string;
     damage: number;
@@ -26,6 +28,10 @@ type TrackableEvent = {
     lifesteal?: number;
     absorption?: number;
     kills?: { targetId: string; killerId: string }[];
+    targetHpAfter?: number;
+    targetAlive?: boolean;
+    skillId?: string;
+    targetIds?: string[];
 };
 
 export type BattleFighterStats = {
