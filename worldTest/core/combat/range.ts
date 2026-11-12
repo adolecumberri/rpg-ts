@@ -2,6 +2,9 @@ import type { Character } from '../../../src';
 // Pulls in the interface merges (rangeOf on Statistics/ItemDefinition).
 import '../config/damage';
 import { equippedItemsOf } from '../equipment/loadout';
+import type { RangeOf } from '../constants/ranges';
+
+export type { RangeOf } from '../constants/ranges';
 
 // ---------------------------------------------------------------------------
 // Rows and attack reach. A battle formation has three rows (front,
@@ -12,8 +15,6 @@ import { equippedItemsOf } from '../equipment/loadout';
 // ---------------------------------------------------------------------------
 
 export type RowPosition = 'front' | 'center' | 'back';
-
-export type RangeOf = 'short' | 'long' | 'all';
 
 // Rows in front-to-back order (index 0 = closest to the enemy).
 export const ROWS: RowPosition[] = ['front', 'center', 'back'];

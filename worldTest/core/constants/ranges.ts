@@ -7,4 +7,7 @@ export const RANGES = {
     all: 'all',
 } as const;
 
-export type RangeId = typeof RANGES[keyof typeof RANGES];
+export type RangeOf = typeof RANGES[keyof typeof RANGES];
+
+/** @deprecated Use RangeOf. */
+export type RangeId = RangeOf;

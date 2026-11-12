@@ -7,6 +7,7 @@ import type {
     ReactionHandler,
 } from '../damage/contracts';
 import type { GrowthProfile } from './growth';
+import type { RangeOf } from '../constants/ranges';
 
 // ---------------------------------------------------------------------------
 // Interface enhancement (type level only).
@@ -33,7 +34,7 @@ declare module '@rpg' {
         magic?: number;
         // Attack reach. 'short' hits only the closest filled enemy row,
         // 'long' that row plus the next, 'all' every row.
-        rangeOf?: 'short' | 'long' | 'all';
+        rangeOf?: RangeOf;
         // Percent chance (0-100) of dodging an incoming attack. Even a
         // perfectly aimed hit (skills: 100% accuracy) can be evaded.
         evasion?: number;
@@ -56,7 +57,7 @@ declare module '@rpg' {
         critMultiplier?: number;
         speed?: number;
         magic?: number;
-        rangeOf?: 'short' | 'long' | 'all';
+        rangeOf?: RangeOf;
         evasion?: number;
         mana?: number;
         totalMana?: number;
@@ -75,7 +76,7 @@ declare module '@rpg' {
         onHit?: (context: ItemHitContext) => void;
         // The attack reach the weapon grants its bearer (overrides the
         // character's own rangeOf).
-        rangeOf?: 'short' | 'long' | 'all';
+        rangeOf?: RangeOf;
         // The weapon triangle type (sword/bow/staff/knife): jobs declare
         // which types they may wield.
         weaponType?: 'sword' | 'bow' | 'staff' | 'knife';
