@@ -7,6 +7,7 @@ import { equipToCharacter, unequipFromCharacter, applyItemOnCharacter } from './
 import { grantCombatXp } from './xp/xpSystem';
 import { SAVE_VERSION } from './save/saveData';
 import type { SaveData, SavedCharacter, SavedNpc } from './save/saveData';
+import { serializeCharacter } from './save/characterSave';
 import { buildCharacterFromSave } from './save/saveSystem';
 import { DEFAULT_ITEM_TABLE } from './items';
 import { LootRoller } from './loot/lootRoller';
@@ -31,7 +32,7 @@ import { grantJobXp, heldJobsOf, masteryAllowsWeapon, ownedJobSkills, secondaryJ
 import { jobUnlockState } from './jobs/unlock';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import { equipInto, equippedItemsOf, firstFreeHole, migrateLegacyEquipment, unequipHole } from './equipment/loadout';
-import type { CharacterLoadout, EquipResult } from './equipment/loadout';
+import type { EquipResult } from './equipment/loadout';
 import { SkillTree } from './skillTree/skillTree';
 import { createCompanionTree, createHeroTree } from './skillTree/trees';
 import { LEVEL_CAP } from './config/growth';
@@ -1942,9 +1943,9 @@ export class WorldSession {
             currentPlaceId: this.currentPlaceId,
             gold: this.team.gold,
             unlocked: Array.from(this.unlocked),
-            team: this.team.getAll().map((character) => this.serializeCharacter(character)),
+            team: this.team.getAll().map((character) => serializeCharacter(character)),
             roster: rosterPool.map((character) => ({
-                ...this.serializeCharacter(character),
+                ...serializeCharacter(character),
                 active: teamIds.has(character.id),
             })),
             inventory: this.team.inventory.getAllItems().map((slot) => ({
@@ -1970,48 +1971,6 @@ export class WorldSession {
             shops: Array.from(this.shopStock).map(([shopId, remaining]) => ({ shopId, remaining })),
             fainted: this.faints.snapshot(),
             deceased: this.faints.deceasedIds(),
-        };
-    }
-
-    private serializeCharacter(character: Character): SavedCharacter {
-        return {
-            id: character.id,
-            name: character.name,
-            attack: character.stats.attack,
-            defence: character.stats.defence,
-            hp: character.stats.hp,
-            totalHp: character.stats.totalHp,
-            isAlive: character.stats.isAlive,
-            fatigue: character.stats.fatigue,
-            position: character.position,
-            level: character.experience.level,
-            currentXp: character.experience.currentXp,
-            jobId: character.jobId,
-            portraitId: character.portraitId,
-            // The jobs the character has held (the second-slot picker
-            // only offers them) and the second slot's job.
-            heldJobs: character.heldJobs,
-            secondaryJobId: character.secondaryJobId,
-            passiveSlots: character.passiveSlots,
-            // The worldTest stats are part of the enhanced Statistics:
-            // read them straight from the stats object.
-            extraStats: {
-                speed: character.stats.speed,
-                magic: character.stats.magic,
-                magicDefence: character.stats.magicDefence,
-                critChance: character.stats.critChance,
-                critMultiplier: character.stats.critMultiplier,
-                mana: character.stats.mana,
-                totalMana: character.stats.totalMana,
-            },
-            equipment: Object.entries(character.equipment.getAllSlots())
-                .filter(([, item]) => Boolean(item))
-                .map(([slot, item]) => ({ slot, itemId: (item as Item).id })),
-            loadout: serializeLoadout(character),
-            // Job progression: every job's bucket (xp, picks, mastery).
-            jobProgress: character.jobProgress ? Object.entries(character.jobProgress).map(
-                ([jobId, state]) => ({ jobId, ...state }),
-            ) : undefined,
         };
     }
 
@@ -2317,21 +2276,4 @@ export class WorldSession {
         // the bag is gone now — new games start with an empty bag.
         return session;
     }
-}
-
-/**
- * The loadout as save entries (one per equipped slot). Undefined when
- * the character never used the loadout.
- */
-function serializeLoadout(character: Character): SavedCharacter['loadout'] {
-    const loadout: CharacterLoadout | undefined = character.loadout;
-    if (!loadout) return undefined;
-    const entries: { hole: number; itemId: string }[] = [];
-    for (let index = 0; index < loadout.holes.length; index++) {
-        const item = loadout.holes[index];
-        if (item) {
-            entries.push({ hole: index, itemId: item.id });
-        }
-    }
-    return entries;
 }
