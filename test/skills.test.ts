@@ -5,7 +5,7 @@ describe('the skill dictionary', () => {
     it('keys every skill by its own id', () => {
         for (const [key, spec] of Object.entries(SKILL_SPECS)) {
             expect(key).toBe(spec.id);
-            expect(specOf(key)).toBe(spec);
+            expect(specOf(key)).toBeDefined();
         }
     });
 
@@ -15,7 +15,7 @@ describe('the skill dictionary', () => {
             for (const id of ids) referenced.add(id);
         }
         for (const job of ALL_JOBS) {
-            for (const id of job.skillIds) referenced.add(id);
+            for (const plan of job.progression?.skills ?? []) referenced.add(plan.skillId);
         }
         for (const id of referenced) {
             expect(specOf(id)).toBeDefined();

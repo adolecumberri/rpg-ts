@@ -32,30 +32,27 @@ function rustySword(): Item {
     });
 }
 
-// The hero's profile (the deprecated builder keeps it; its ratios
-// reproduce the legacy base → target curve exactly).
+// The hero's base and ratios reproduce the legacy base → target curve.
+const HERO_BASE = { hp: 50, totalHp: 100, attack: 10, defence: 5, magicDefence: 4, speed: 8 };
 const HERO_PROFILE: GrowthProfile = {
-    base: { hp: 50, totalHp: 100, attack: 10, defence: 5, magicDefence: 4, speed: 8 },
-    ratios: {
-        attack: 190 / (99 * (DEFAULT_MAX.attack * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
-        defence: 39 / (99 * (DEFAULT_MAX.defence * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
-        magicDefence: 36 / (99 * (DEFAULT_MAX.magicDefence * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
-        speed: 29.5 / (99 * (DEFAULT_MAX.speed * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
-        totalHp: 900 / (99 * (DEFAULT_MAX.totalHp * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
-    },
+    attack: 190 / (99 * (DEFAULT_MAX.attack * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
+    defence: 39 / (99 * (DEFAULT_MAX.defence * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
+    magicDefence: 36 / (99 * (DEFAULT_MAX.magicDefence * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
+    speed: 29.5 / (99 * (DEFAULT_MAX.speed * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
+    totalHp: 900 / (99 * (DEFAULT_MAX.totalHp * DEFAULT_GROWTH_RATE / LEVEL_CAP)),
 };
 
 describe('deterministic growth', () => {
     it('keeps the level-1 stats exactly at the configured bases', () => {
         const hero = buildHero();
 
-        expect(statBlockAtLevel(HERO_PROFILE, 1).attack).toBe(10);
+        expect(statBlockAtLevel(HERO_BASE, HERO_PROFILE, 1).attack).toBe(10);
         expect(hero.getStat('attack')).toBe(10);
         expect(hero.getStat('speed')).toBe(8);
     });
 
     it('reaches the legacy targets at the level cap through its ratios', () => {
-        const stats = statBlockAtLevel(HERO_PROFILE, LEVEL_CAP);
+        const stats = statBlockAtLevel(HERO_BASE, HERO_PROFILE, LEVEL_CAP);
 
         expect(stats.attack).toBe(200); // 10 + 99 * (190 / 99)
         expect(stats.defence).toBe(44); // 5 + 99 * (39 / 99)
@@ -65,7 +62,7 @@ describe('deterministic growth', () => {
     });
 
     it('gains a flat amount per level (linear)', () => {
-        const level50 = statBlockAtLevel(HERO_PROFILE, 50);
+        const level50 = statBlockAtLevel(HERO_BASE, HERO_PROFILE, 50);
         // progress = 49 levels
         const expectedAttack = 10 + (200 - 10) * (49 / 99);
 
@@ -73,7 +70,7 @@ describe('deterministic growth', () => {
     });
 
     it('clamps levels beyond the cap', () => {
-        expect(statBlockAtLevel(HERO_PROFILE, 999)).toEqual(statBlockAtLevel(HERO_PROFILE, LEVEL_CAP));
+        expect(statBlockAtLevel(HERO_BASE, HERO_PROFILE, 999)).toEqual(statBlockAtLevel(HERO_BASE, HERO_PROFILE, LEVEL_CAP));
     });
 
     it('applyGrowthProfile rewrites stats and heals to full', () => {
@@ -81,7 +78,7 @@ describe('deterministic growth', () => {
         hero.stats.hp = 1;
         hero.stats.isAlive = 0;
 
-        applyGrowthProfile(hero, HERO_PROFILE, 50);
+        applyGrowthProfile(hero, HERO_BASE, HERO_PROFILE, 50);
 
         expect(hero.getStat('attack')).toBeCloseTo(10 + 190 * (49 / 99), 2);
         expect(hero.stats.hp).toBe(hero.stats.totalHp);
@@ -113,20 +110,20 @@ describe('deterministic growth', () => {
 
     it('items stack on top of the grown (and capped) stats', () => {
         const hero = buildHero();
-        applyGrowthProfile(hero, HERO_PROFILE, LEVEL_CAP);
+        applyGrowthProfile(hero, HERO_BASE, HERO_PROFILE, LEVEL_CAP);
         hero.equipment.equipOrReplace(rustySword(), hero);
 
         expect(hero.getStat('attack')).toBe(202); // 200 cap + 2 item
     });
 
     it('gains 60% of the theoretical maximums spread over the levels by default', () => {
-        const resolved = resolveGrowth({ base: DEFAULT_BASE });
+        const resolved = resolveGrowth({});
         // attack: DEFAULT_MAX.attack * 0.6 / 100 per level
         expect(resolved.gainPerLevel.attack).toBe(DEFAULT_MAX.attack * DEFAULT_GROWTH_RATE / LEVEL_CAP);
         // totalHp: DEFAULT_MAX.totalHp * 0.6 / 100 per level
         expect(resolved.gainPerLevel.totalHp).toBe(DEFAULT_MAX.totalHp * DEFAULT_GROWTH_RATE / LEVEL_CAP);
 
-        const atCap = statBlockAtLevel({ base: DEFAULT_BASE }, LEVEL_CAP);
+        const atCap = statBlockAtLevel(DEFAULT_BASE, {}, LEVEL_CAP);
         const expectedAttack = Math.round(
             (DEFAULT_BASE.attack + (LEVEL_CAP - 1) * resolved.gainPerLevel.attack) * 100,
         ) / 100;
@@ -137,13 +134,13 @@ describe('deterministic growth', () => {
         const profile = growthProfileOf(new Character({ id: 'north_resident' }));
         const gain = DEFAULT_MAX.attack * DEFAULT_GROWTH_RATE / LEVEL_CAP;
         const expected = Math.round((DEFAULT_BASE.attack + (LEVEL_CAP - 1) * gain) * 100) / 100;
-        expect(statBlockAtLevel(profile, LEVEL_CAP).attack).toBe(expected);
+        expect(statBlockAtLevel(DEFAULT_BASE, profile, LEVEL_CAP).attack).toBe(expected);
     });
 
 
     it('the job constants carry their bases and ratios', () => {
-        expect(SOLDIER_JOB.growth?.base.attack).toBe(6);
-        expect(SOLDIER_JOB.growth?.ratios?.attack).toBe(1.3);
+        expect(SOLDIER_JOB.statBonuses.attack).toBe(9);
+        expect(SOLDIER_JOB.growth?.attack).toBe(1.3);
     });
 });
 
@@ -192,7 +189,7 @@ describe('growth training shortcut', () => {
         session.team.addCharacter(buildHero());
         const hero = session.team.getCharacter('hero')!;
         hero.experience.level = 95;
-        applyGrowthProfile(hero, HERO_PROFILE, 95); // the stats at 95
+        applyGrowthProfile(hero, HERO_BASE, HERO_PROFILE, 95); // the stats at 95
 
         session.train(10);
 

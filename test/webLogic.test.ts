@@ -1,4 +1,5 @@
 import { Item } from '../src';
+import type { Statistics } from '../src';
 import { selectionRulesOf, toggleTarget } from '../worldTest/web/src/ui/targeting';
 import { statsOfItems } from '../worldTest/web/src/ui/equipmentStats';
 
@@ -45,7 +46,7 @@ describe('web targeting rules', () => {
 });
 
 describe('web equipment stats', () => {
-    function item(id: string, effects: Array<{ stat: string; value: number }>): Item {
+    function item(id: string, effects: Array<{ stat: keyof Statistics; value: number }>): Item {
         return new Item({
             id,
             name: id,
@@ -63,9 +64,10 @@ describe('web equipment stats', () => {
             item('sword', [{ stat: 'attack', value: 3 }, { stat: 'defence', value: 1 }]),
             item('ring', [{ stat: 'attack', value: 2 }]),
         ]);
-        const byLabel = Object.fromEntries(rows.map((row) => [row.label, row.value]));
-        expect(byLabel['Attack']).toBe('+5');
-        expect(byLabel['Defence']).toBe('+1');
-        expect(rows.some((row) => row.label === 'Speed')).toBe(true);
+        const byLabel: Record<string, string | undefined> = {};
+        for (const row of rows) byLabel[row.label] = row.value;
+        expect(byLabel['Atq. físico']).toBe('+5');
+        expect(byLabel['Def. física']).toBe('+1');
+        expect(rows.some((row) => row.label === 'Rapidez')).toBe(true);
     });
 });
