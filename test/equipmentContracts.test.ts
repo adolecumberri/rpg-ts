@@ -1,5 +1,5 @@
-import { Character, Item, Inventory, Stats } from '../src';
-import { equipToCharacter } from '../worldTest/core/inventory';
+import { Character, Item, Stats, Team } from '../src';
+import { equipFromInventory } from '../worldTest/core/equipment/loadout';
 
 function weapon(id: string, attack: number): Item {
     return new Item({
@@ -40,17 +40,17 @@ describe('library equipment contracts', () => {
         expect(() => character.equipment.equipOrReplace(potion, character)).toThrow();
     });
 
-    it('equipToCharacter returns a machine-readable result', () => {
+    it('equipFromInventory returns a machine-readable result', () => {
         const character = new Character({ stats: new Stats({ attack: 1, hp: 10, totalHp: 10 }) });
-        const inventory = new Inventory(character);
-        inventory.addItem(weapon('sword', 3));
+        const team = new Team({ id: 'party', members: [character] });
+        team.inventory.addItem(weapon('sword', 3));
 
-        const equipped = equipToCharacter(inventory, character, 'sword');
+        const equipped = equipFromInventory(team, character, 'sword', 0);
         expect(equipped.ok).toBe(true);
         expect(equipped.code).toBe('ok');
-        expect(inventory.getItemSlotByItemId('sword')?.quantity).toBe(0);
+        expect(team.inventory.getItemSlotByItemId('sword')?.quantity).toBe(0);
 
-        const again = equipToCharacter(inventory, character, 'sword');
+        const again = equipFromInventory(team, character, 'sword', 0);
         expect(again.ok).toBe(false);
         expect(again.code).toBe('no-copies');
     });

@@ -4,7 +4,6 @@ import {
     applyEnhancement,
     equipRefusal,
     enhanceableSkillsOf,
-    equipFromInventory,
     equippedItemsOf,
     heldJobOf,
     heldJobsOf,
@@ -19,7 +18,6 @@ import {
     secondaryJobOf,
     specForSkill,
     specOf,
-    unequipToInventory,
     ALL_JOBS,
     ARCHER_JOB,
     HEALER_JOB,
@@ -334,7 +332,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
 
     const pickItem = (bagSlot: InventorySlot) => {
         if (!selected || selectedHole === null) return;
-        const result = equipFromInventory(api.team, selected, bagSlot.item.id, selectedHole);
+        const result = api.session.equipByHole(selected.id, bagSlot.item.id, selectedHole);
         api.refresh();
         // No message on success: the item is equipped and the picker
         // closes instantly. Failures translate the engine's code.
@@ -348,7 +346,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
 
     const unequipCurrent = () => {
         if (!selected || selectedHole === null) return;
-        const result = unequipToInventory(api.team, selected, selectedHole);
+        const result = api.session.unequipHole(selected.id, selectedHole);
         api.refresh();
         if (result.ok) {
             setSelectedHole(null);

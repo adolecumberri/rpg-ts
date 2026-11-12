@@ -1,9 +1,8 @@
 import { Character, Item, Stats, Team } from '../../src';
 import type { InventorySlot } from '../../src';
-import type { EquipmentSlot } from '../../src';
 import { PLACES, PLACES_BY_ID, PLACE_NPC_IDS, buildNpcsFromPlaces, createInitialMissions, createInitialWorld } from './world';
 import { buyItem, sellItem } from './shop';
-import { equipToCharacter, unequipFromCharacter, applyItemOnCharacter } from './inventory';
+import { applyItemOnCharacter } from './inventory';
 import { grantCombatXp } from './xp/xpSystem';
 import { SAVE_VERSION } from './save/saveData';
 import type { SaveData, SavedCharacter, SavedNpc } from './save/saveData';
@@ -32,8 +31,16 @@ import { FaintRegistry, applyCarryStatus, clearCarryStatus } from './fainting';
 import { grantJobXp, heldJobsOf, masteryAllowsWeapon, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
 import { jobUnlockState } from './jobs/unlock';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
-import { equipInto, equippedItemsOf, firstFreeHole, migrateLegacyEquipment, unequipHole } from './equipment/loadout';
-import type { EquipResult } from './equipment/loadout';
+import {
+    equipFromInventory,
+    equipInto,
+    equippedItemsOf,
+    firstFreeHole,
+    migrateLegacyEquipment,
+    unequipHole,
+    unequipToInventory,
+} from './equipment/loadout';
+import type { EquipResult, UnequipResult } from './equipment/loadout';
 import { SkillTree } from './skillTree/skillTree';
 import { createCompanionTree, createHeroTree } from './skillTree/trees';
 import { LEVEL_CAP } from './config/growth';
@@ -1217,24 +1224,20 @@ export class WorldSession {
         return sellItem(this.team, slot);
     }
 
-    equipTo(itemId: string, characterId: string): EquipResult {
-        // Team members and camp-roster characters can both be dressed.
+    equipByHole(characterId: string, itemId: string, holeIndex: number): EquipResult {
         const character = this.characterOrRoster(characterId);
         if (!character) {
-            return {
-                ok: false,
-                code: 'no-copies',
-                message: 'That character is not in the party.',
-                replaced: [],
-            };
+            return { ok: false, code: 'no-copies', message: 'That character is not in the party.', replaced: [] };
         }
-        return equipToCharacter(this.team.inventory, character, itemId);
+        return equipFromInventory(this.team, character, itemId, holeIndex);
     }
 
-    unequipFrom(characterId: string, slot: EquipmentSlot): boolean {
+    unequipHole(characterId: string, holeIndex: number): UnequipResult {
         const character = this.characterOrRoster(characterId);
-        if (!character) return false;
-        return unequipFromCharacter(this.team.inventory, character, slot);
+        if (!character) {
+            return { ok: false, code: 'empty-slot', message: 'That character is not in the party.', removed: [] };
+        }
+        return unequipToInventory(this.team, character, holeIndex);
     }
 
     /**
@@ -1286,8 +1289,13 @@ export class WorldSession {
                     }
                     removed.push(item.name);
                 }
-            } else if (unequipFromCharacter(this.team.inventory, character, 'weapon')) {
-                removed.push(item.name);
+            } else {
+                const legacyWeapon = character.equipment.get('weapon');
+                if (legacyWeapon && legacyWeapon.id === item.id) {
+                    character.equipment.unequip('weapon', character);
+                    this.team.inventory.returnAvailable(legacyWeapon.id, 1);
+                    removed.push(item.name);
+                }
             }
         }
 

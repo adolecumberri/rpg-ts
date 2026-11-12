@@ -1,7 +1,7 @@
 import { Character, Team } from '../src';
 import { Item } from '../src';
 import { buyItem, sellItem } from '../worldTest/core/shop';
-import { equipToCharacter, unequipFromCharacter } from '../worldTest/core/inventory';
+import { equipFromInventory, unequipToInventory } from '../worldTest/core/equipment/loadout';
 import type { ShopEntry } from '../worldTest/core/types';
 
 function swordEntry(): ShopEntry {
@@ -52,7 +52,7 @@ describe('shop flow', () => {
         const entry = swordEntry();
 
         buyItem(team, entry);
-        expect(equipToCharacter(team.inventory, hero, 'rusty_sword')).toBe(true);
+        expect(equipFromInventory(team, hero, 'rusty_sword', 0).ok).toBe(true);
         expect(team.inventory.getItemSlotByItemId('rusty_sword')!.quantity).toBe(0);
 
         buyItem(team, entry);
@@ -71,7 +71,7 @@ describe('shop flow', () => {
 
         buyItem(team, entry);
         buyItem(team, entry);
-        equipToCharacter(team.inventory, hero, 'rusty_sword');
+        equipFromInventory(team, hero, 'rusty_sword', 0);
 
         const slot = team.inventory.getItemSlotByItemId('rusty_sword')!;
         expect(sellItem(team, slot)).toBe(true);
@@ -99,9 +99,9 @@ describe('shop flow', () => {
         const entry = swordEntry();
 
         buyItem(team, entry);
-        equipToCharacter(team.inventory, hero, 'rusty_sword');
+        equipFromInventory(team, hero, 'rusty_sword', 0);
 
-        expect(unequipFromCharacter(team.inventory, hero, 'weapon')).toBe(true);
+        expect(unequipToInventory(team, hero, 0).ok).toBe(true);
         expect(team.inventory.getItemSlotByItemId('rusty_sword')!.quantity).toBe(1);
     });
 });
