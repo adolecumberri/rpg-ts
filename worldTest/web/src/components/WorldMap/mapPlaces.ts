@@ -37,6 +37,11 @@ export const MAP_PLACE_IDS = [
 
 export type MapPlaceId = typeof MAP_PLACE_IDS[number];
 
+/** Whether a value is one of the closed map place ids. */
+export function isMapPlaceId(value: unknown): value is MapPlaceId {
+    return typeof value === 'string' && (MAP_PLACE_IDS as readonly string[]).includes(value);
+}
+
 export type MapPlace = {
     // The engine place id ('farm', ...) or a placeholder until it exists.
     placeId: MapPlaceId;
