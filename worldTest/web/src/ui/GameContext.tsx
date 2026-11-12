@@ -173,7 +173,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     };
 
     const sell = (slot: InventorySlot) => {
-        const ok = session.sell(slot);
+        const ok = session.sell(slot.item.id);
         bump();
         showToast(ok ? `Sold ${slot.item.name}.` : 'No available copies to sell.');
     };

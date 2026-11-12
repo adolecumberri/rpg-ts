@@ -74,10 +74,10 @@ describe('shop flow', () => {
         equipFromInventory(team, hero, 'rusty_sword', 0);
 
         const slot = team.inventory.getItemSlotByItemId('rusty_sword')!;
-        expect(sellItem(team, slot)).toBe(true);
+        expect(sellItem(team, slot.item.id)).toBe(true);
         expect(team.inventory.getItemSlotByItemId('rusty_sword')!.totalQuantity).toBe(1);
         expect(team.inventory.getItemSlotByItemId('rusty_sword')!.quantity).toBe(0);
-        expect(sellItem(team, team.inventory.getItemSlotByItemId('rusty_sword')!)).toBe(false);
+        expect(sellItem(team, 'rusty_sword')).toBe(false);
     });
 
     it('the slot disappears when everything is sold', () => {
@@ -86,8 +86,7 @@ describe('shop flow', () => {
         const entry = swordEntry();
 
         buyItem(team, entry);
-        const slot = team.inventory.getItemSlotByItemId('rusty_sword')!;
-        expect(sellItem(team, slot)).toBe(true);
+        expect(sellItem(team, 'rusty_sword')).toBe(true);
         expect(team.inventory.getItemSlotByItemId('rusty_sword')).toBeUndefined();
     });
 

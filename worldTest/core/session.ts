@@ -1,5 +1,4 @@
 import { Character, Item, Stats, Team } from '../../src';
-import type { InventorySlot } from '../../src';
 import { PLACES, PLACES_BY_ID, PLACE_NPC_IDS, buildNpcsFromPlaces, createInitialMissions, createInitialWorld } from './world';
 import { buyItem, sellItem } from './shop';
 import { applyItemOnCharacter } from './inventory';
@@ -1226,8 +1225,8 @@ export class WorldSession {
         return result;
     }
 
-    sell(slot: InventorySlot): boolean {
-        return sellItem(this.team, slot);
+    sell(itemId: string): boolean {
+        return sellItem(this.team, itemId);
     }
 
     equipByHole(characterId: string, itemId: string, holeIndex: number): EquipResult {
@@ -1449,10 +1448,10 @@ export class WorldSession {
         character.position = heldJobOf(character)?.position ?? 'front';
     }
 
-    useOn(slot: InventorySlot, characterId: string): boolean {
+    useItemOn(itemId: string, characterId: string): boolean {
         const character = this.characterOrRoster(characterId);
         if (!character) return false;
-        return applyItemOnCharacter(this.team.inventory, slot, character);
+        return applyItemOnCharacter(this.team, character, itemId);
     }
 
     skillTreeOf(characterId: string): SkillTree | undefined {

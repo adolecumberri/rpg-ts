@@ -1,9 +1,11 @@
 import { Item } from '../../src';
-import type { Character, Inventory, InventorySlot, Team } from '../../src';
+import type { Character, Inventory, Team } from '../../src';
 import { INVENTORY } from './config/inventory';
 
-export function applyItemOnCharacter(inventory: Inventory, slot: InventorySlot, character: Character): boolean {
-    return inventory.useItem(slot.item.id, character);
+export function applyItemOnCharacter(team: Team, character: Character, itemId: string): boolean {
+    const slot = team.inventory.getItemSlotByItemId(itemId);
+    if (!slot || slot.quantity <= 0) return false;
+    return team.inventory.useItem(slot.item.id, character);
 }
 
 // ---------------------------------------------------------------------------

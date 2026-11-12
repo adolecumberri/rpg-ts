@@ -1,4 +1,4 @@
-import type { InventorySlot, Team } from '../../src';
+import type { Team } from '../../src';
 import type { ShopEntry } from './types';
 import { canAddItem } from './inventory';
 
@@ -15,10 +15,10 @@ export function buyItem(team: Team, entry: ShopEntry): 'ok' | 'no_gold' | 'inven
     return 'ok';
 }
 
-export function sellItem(team: Team, slot: InventorySlot): boolean {
-    if (slot.quantity <= 0) {
-        return false;
-    }
+/** Sells one available copy; the item id is the boundary identity. */
+export function sellItem(team: Team, itemId: string): boolean {
+    const slot = team.inventory.getItemSlotByItemId(itemId);
+    if (!slot || slot.quantity <= 0) return false;
 
     team.gold += slot.item.sellValue;
     team.inventory.removeItem(slot.item.id, 1);
