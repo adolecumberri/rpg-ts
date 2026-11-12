@@ -5,67 +5,54 @@ export type ModifiersRecord = Partial<Record<AnyStat, Record<ModificationTypes, 
 
 type StatsModificationConstructor = { modifiers: ModifiersRecord };
 
-
-/**
- * Gestiona las modificaciones de estadísticas.
- */
+/** Manages the stat modifications of one source (status, equipment...). */
 export class StatsModifier {
     modifiers: ModifiersRecord = {};
 
     constructor(params: StatsModificationConstructor = { modifiers: {} }) {
         this.modifiers = params.modifiers ?? {};
-    };
+    }
+
+    private bucketOf(key: AnyStat): Record<ModificationTypes, number> {
+        const existing = this.modifiers[key];
+        if (existing) return existing;
+        const created = { ...DEFAULT_STAT_MODIFIERS };
+        this.modifiers[key] = created;
+        return created;
+    }
 
     getStatModifier(key: AnyStat, type: ModificationTypes): number {
-        if (!this.modifiers[key]) {
-            this.modifiers[key] = { ...DEFAULT_STAT_MODIFIERS };
-        }
-
-        return this.modifiers[key][type];
-    };
+        return this.bucketOf(key)[type];
+    }
 
     getAllStatModifiers(key: AnyStat): Record<ModificationTypes, number> {
-        if (!this.modifiers[key]) {
-            this.modifiers[key] = { ...DEFAULT_STAT_MODIFIERS };
-        }
-
-        return this.modifiers[key];
-    };
+        return this.bucketOf(key);
+    }
 
     removeStatModifier(stat: AnyStat, type: ModificationTypes) {
-        if (this.modifiers[stat]) {
-            this.modifiers[stat][type] = DEFAULT_STAT_MODIFIERS[type];
+        const bucket = this.modifiers[stat];
+        if (bucket) {
+            bucket[type] = DEFAULT_STAT_MODIFIERS[type];
         }
-    };
+    }
 
     removeAllStatModifiers(stat: AnyStat) {
         if (this.modifiers[stat]) {
             this.modifiers[stat] = { ...DEFAULT_STAT_MODIFIERS };
         }
-    };
+    }
 
     resetAllModifiers() {
         this.modifiers = {};
     }
 
-    /**
-     *
-     * @param stat stat changed
-     * @param type type of modifier
-     * @param value value to add to modifier
-     * @param statValue statValue user to recalculate the stat
-     */
     setModifier(stat: AnyStat, type: ModificationTypes, value: number) {
-        if (!this.modifiers[stat]) {
-            this.modifiers[stat] = { ...DEFAULT_STAT_MODIFIERS };
-        }
-
-        this.modifiers[stat][type] = value;
-    };
+        this.bucketOf(stat)[type] = value;
+    }
 
     setModifiers(modifiers: ModifiersRecord) {
         this.modifiers = modifiers;
-    };
+    }
 
     isPercentageModification(type: ModificationTypes): boolean {
         return type === MODIFICATION_TYPES.BUFF_PERCENTAGE ||
