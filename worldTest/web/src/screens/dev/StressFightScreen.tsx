@@ -9,8 +9,7 @@ import {
     SOLDIER_JOB,
     characterGenerator,
     intervalFromSpeed,
-    skillIdsOf,
-    specOf,
+    autoSkillSpecsOf,
     trackHybridEvent,
 } from '@core';
 import type { BattleReport, HybridAutoEvent, HybridEvent, SkillSpec } from '@core';
@@ -81,9 +80,7 @@ function buildArmy(prefix: string): ArmyEntry[] {
 
 /** The specs the auto planner may use for a generated fighter. */
 function battleSpecsOf(character: Character): SkillSpec[] {
-    return skillIdsOf(character)
-        .map((id) => specOf(id))
-        .filter((spec): spec is SkillSpec => Boolean(spec));
+    return autoSkillSpecsOf(character);
 }
 
 /** The battlefield card snapshot of a live character. */

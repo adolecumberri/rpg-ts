@@ -33,7 +33,7 @@ const TAGS: Record<string, string> = {
 };
 
 /** Parses one (possibly nested) slice of the text. */
-function parse(text: string): ReactNode[] {
+export function highlightDefinition(text: string): ReactNode[] {
     const nodes: ReactNode[] = [];
     let index = 0;
 
@@ -70,7 +70,7 @@ function parse(text: string): ReactNode[] {
         if (open > index) nodes.push(text.slice(index, open));
         nodes.push(
             <span key={`${tag}-${open}`} className={cls}>
-                {parse(text.slice(closeBracket + 1, end))}
+                {highlightDefinition(text.slice(closeBracket + 1, end))}
             </span>,
         );
         index = end + closeTag.length;
@@ -79,11 +79,3 @@ function parse(text: string): ReactNode[] {
     return nodes;
 }
 
-/**
- * Renders a definition string into colored nodes: every `[tag]...[/tag]`
- * pair becomes a span with the tag's color, nested pairs nest, and
- * unknown or unclosed brackets stay as plain text.
- */
-export function highlightDefinition(text: string): ReactNode[] {
-    return parse(text);
-}

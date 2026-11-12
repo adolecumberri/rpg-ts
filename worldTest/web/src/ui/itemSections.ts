@@ -13,18 +13,6 @@ export const CATEGORY_SECTIONS: Partial<Record<ItemCategory, string>> = {
     equipment: 'Equipment',
 };
 
-export const CATEGORY_ICONS: Partial<Record<ItemCategory, string>> = {
-    weapon: '⚔️',
-    ranged_weapon: '🏹',
-    magic_weapon: '🪄',
-    armor: '🛡️',
-    consumable: '🧪',
-    quest: '📜',
-    key: '🔑',
-    utility: '🧰',
-    equipment: '⚔️',
-};
-
 export function sectionOf(category: ItemCategory): string {
     return CATEGORY_SECTIONS[category] ?? 'Other';
 }

@@ -995,6 +995,13 @@ export function grantedSkillIds(character: Character): string[] {
  * base specs plus the skills granted by live statuses, hiding
  * activation skills whose status is already active.
  */
+/** Ids -> resolved specs, for generated fighters and auto planners. */
+export function autoSkillSpecsOf(character: Character): SkillSpec[] {
+    return skillIdsOf(character)
+        .map((id) => specOf(id))
+        .filter((spec): spec is SkillSpec => Boolean(spec));
+}
+
 export function battleSkillSpecs(character: Character, base: SkillSpec[]): SkillSpec[] {
     const specs: SkillSpec[] = [];
     const add = (spec: SkillSpec | undefined) => {

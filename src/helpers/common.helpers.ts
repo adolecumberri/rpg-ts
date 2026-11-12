@@ -1,11 +1,5 @@
-import { MODIFICATION_TYPES, ModificationTypes } from '../constants/stats.constants';
-
 export function uniqueId() {
     return String(Math.floor(Math.random() * Math.floor(Math.random() * Date.now())));
-}
-
-export function getRandomInt(min = 0, max = 100) {
-    return Math.floor(Math.random() * (max - min) + min);
 }
 
 /** Clamps hp/totalHp and derives the isAlive flag. */
@@ -28,7 +22,3 @@ export function lifeCheckHelper({ hp = 0, totalHp = 0, clamped = false }: {
     };
 }
 
-export function isPercentageModification(type: ModificationTypes): boolean {
-    return type === MODIFICATION_TYPES.BUFF_PERCENTAGE ||
-        type === MODIFICATION_TYPES.DEBUFF_PERCENTAGE;
-}

@@ -131,18 +131,15 @@ export class Stats<T extends Statistics = Statistics> implements Statistics {
         modifiedValue += allStatModifiers.BUFF_FIXED - allStatModifiers.DEBUFF_FIXED;
         modifiedValue += originalValue * ((allStatModifiers.BUFF_PERCENTAGE - allStatModifiers.DEBUFF_PERCENTAGE) / 100);
 
-        // round on 2 decimals
         modifiedValue = Math.round(modifiedValue * 100) / 100;
         return modifiedValue;
     };
 
-    // Calculates the final value of a stat (base value + all modifier sources).
     calculateStatValue(key: keyof Statistics): number {
         const value = (this as unknown as Record<keyof Statistics, number>)[key] + this.calculateStatVariation(key);
         return Math.round(value * 100) / 100;
     }
 
-    // Returns the stat with all modifier sources applied.
     get(prop: keyof Statistics) {
         return this.calculateStatValue(prop);
     }

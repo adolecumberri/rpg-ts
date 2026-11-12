@@ -9,7 +9,7 @@ import {
     characterGenerator,
     heldJobOf,
     intervalFromSpeed,
-    skillIdsOf,
+    autoSkillSpecsOf,
     specOf,
 } from '@core';
 import type { HybridCombatant, HybridEvent, Job, SkillSpec } from '@core';
@@ -100,9 +100,7 @@ function makeEnemies(wave: number): Character[] {
 
 /** The auto skills of a generated fighter (the engine AI casts them). */
 function skillsOf(character: Character): SkillSpec[] {
-    return skillIdsOf(character)
-        .map((id) => specOf(id))
-        .filter((spec): spec is SkillSpec => Boolean(spec));
+    return autoSkillSpecsOf(character);
 }
 
 /** Runs the whole fight synchronously on the hybrid engine (no manual
