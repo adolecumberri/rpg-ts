@@ -859,6 +859,12 @@ export class WorldSession {
         restCharacters(this.team.getAll());
     }
 
+    /** The one economy mutation: every gold change goes through here. */
+    awardGold(amount: number): void {
+        if (!Number.isFinite(amount) || amount === 0) return;
+        this.team.gold = Math.max(0, this.team.gold + Math.trunc(amount));
+    }
+
     /**
      * Testing shortcut: levels every party member up by `levels`
      * (clamped to the growth level cap), applying their job growth and

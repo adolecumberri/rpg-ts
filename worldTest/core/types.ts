@@ -18,7 +18,6 @@ export type PlaceAction =
     | { id: string; label: string; kind: 'fight'; npcId: string; icon?: string }
     | { id: string; label: string; kind: 'fight_group'; icon?: string; fightId?: string }
     | { id: string; label: string; kind: 'interval'; icon?: string }
-    | { id: string; label: string; kind: 'train'; levels: number; icon?: string }
     | { id: string; label: string; kind: 'task'; itemId: string; quantity: number; icon?: string }
     | { id: string; label: string; kind: 'mission'; missionId: string; icon?: string }
     | { id: string; label: string; kind: 'team'; icon?: string }

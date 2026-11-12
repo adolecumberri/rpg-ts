@@ -137,7 +137,7 @@ export function PlacePage({
                     label: action.label,
                     icon: action.icon ?? { symbol: 'chat', color: 'var(--accent)' },
                     onClick: () => {
-                        if (action.gold) api.team.gold += action.gold;
+                        if (action.gold) api.session.awardGold(action.gold);
                         api.refresh();
                         api.showToast(action.message);
                     },
@@ -183,17 +183,6 @@ export function PlacePage({
                     label: action.label,
                     icon: action.icon ?? { symbol: 'bed', color: 'var(--accent)' },
                     onClick: () => api.rest(),
-                });
-            } else if (action.kind === 'train') {
-                options.push({
-                    id: action.id,
-                    label: action.label,
-                    icon: action.icon ?? { symbol: 'fitness_center', color: 'var(--accent)' },
-                    onClick: () => {
-                        const result = api.session.train(action.levels);
-                        api.refresh();
-                        api.showToast(result.message);
-                    },
                 });
             } else if (action.kind === 'task') {
                 options.push({
