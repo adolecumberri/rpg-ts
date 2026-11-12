@@ -1,9 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import mapaSrc from '../../../../assets/maps/mapa.webp';
-import { MAP_PLACE_IDS, MAP_PLACES } from '../../components/WorldMap/mapPlaces';
+import { isMapPlaceId, MAP_PLACES } from '../../components/WorldMap/mapPlaces';
 import type { MapPlaceId } from '../../components/WorldMap/mapPlaces';
+import { COMMITTED_ROUTE_DATA, COMMITTED_ROUTE_ISSUES } from '../../components/WorldMap/mapRoutes';
 import { MAP_HEIGHT, MAP_WIDTH } from '../../components/WorldMap/mask';
+import { parseRouteData, sameRouteData } from '../../components/WorldMap/routeData';
+import type { MapRoute, MapWaypoint, RouteData } from '../../components/WorldMap/routeData';
+import { buildRouteGraph, routeLengthOf, routePolyline } from '../../components/WorldMap/routeGraph';
 import { Modal } from '../../components/chrome/Modal';
 import './MapEditorScreen.css';
 
@@ -12,26 +16,11 @@ import './MapEditorScreen.css';
  * links places through them. A route is created by clicking the origin
  * place, its waypoints and the destination place; the reverse route is
  * created at the same time. The edited data is kept live in the page,
- * autosaved to localStorage and downloadable as JSON.
+ * autosaved as a browser draft and downloadable as JSON: the download is
+ * what becomes the committed mapRoutes.json.
  */
 
-type Waypoint = {
-    id: string;
-    x: number;
-    y: number;
-};
-
-type MapRoute = {
-    id: string;
-    from: MapPlaceId;
-    to: MapPlaceId;
-    via: string[];
-};
-
-type EditorData = {
-    points: Waypoint[];
-    routes: MapRoute[];
-};
+type EditorData = RouteData<MapPlaceId>;
 
 type Mode = 'idle' | 'add' | 'delete' | 'route';
 
@@ -48,33 +37,34 @@ const POINT_SIZE = 20;
 const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
 
-function isMapPlaceId(value: unknown): value is MapPlaceId {
-    return typeof value === 'string' && (MAP_PLACE_IDS as readonly string[]).includes(value);
-}
+// Where the editor data came from: the committed file or the browser draft.
+type RouteSource = 'committed' | 'draft';
 
-function loadStored(): EditorData {
+type LoadedDraft = {
+    data: EditorData;
+    issues: string[];
+};
+
+/** The browser draft, unless it is missing or identical to the committed file. */
+function loadDraft(): LoadedDraft | undefined {
     try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { points: [], routes: [] };
-        const parsed = JSON.parse(raw) as Partial<EditorData>;
-        const points = Array.isArray(parsed.points) ?
-            parsed.points.filter((entry): entry is Waypoint =>
-                typeof entry?.id === 'string' && Number.isFinite(entry.x) && Number.isFinite(entry.y)) :
-            [];
-        const routes = Array.isArray(parsed.routes) ?
-            parsed.routes.filter((entry): entry is MapRoute => {
-                const route = entry as Partial<MapRoute>;
-                return typeof route.id === 'string' &&
-                    isMapPlaceId(route.from) &&
-                    isMapPlaceId(route.to) &&
-                    Array.isArray(route.via) &&
-                    route.via.every((id) => typeof id === 'string');
-            }) :
-            [];
-        return { points, routes };
+        if (!raw) return undefined;
+        const parsed = parseRouteData<MapPlaceId>(JSON.parse(raw), isMapPlaceId);
+        if (sameRouteData(parsed.data, COMMITTED_ROUTE_DATA)) return undefined;
+        return { data: parsed.data, issues: parsed.issues.map((issue) => issue.message) };
     } catch {
-        return { points: [], routes: [] };
+        return undefined;
     }
+}
+
+function sourceLabel(source: RouteSource): string {
+    return source === 'draft' ? 'the browser draft' : 'the committed mapRoutes.json';
+}
+
+function loadedMessage(data: EditorData, source: RouteSource, issueCount = 0): string {
+    const issues = issueCount > 0 ? ` ${issueCount} data issue(s) reported.` : '';
+    return `Loaded ${data.points.length} waypoint(s) and ${data.routes.length} route(s) from ${sourceLabel(source)}.${issues}`;
 }
 
 function saveStored(data: EditorData): void {
@@ -96,26 +86,20 @@ function placeName(placeId: MapPlaceId): string {
     return MAP_PLACES.find((entry) => entry.placeId === placeId)?.name ?? placeId;
 }
 
-function routePoints(route: MapRoute, points: Waypoint[]): { x: number; y: number }[] {
-    const byId = new Map(points.map((point) => [point.id, point]));
-    const start = placePoint(route.from);
-    const end = placePoint(route.to);
-    if (!start || !end) return [];
-    const middle = route.via
-        .map((id) => byId.get(id))
-        .filter((point): point is Waypoint => Boolean(point));
-    return [start, ...middle, end];
-}
-
 export function MapEditorScreen() {
-    const initial = useMemo(loadStored, []);
-    const [points, setPoints] = useState<Waypoint[]>(initial.points);
-    const [routes, setRoutes] = useState<MapRoute[]>(initial.routes);
+    const initialDraft = useMemo(loadDraft, []);
+    const initialData = initialDraft?.data ?? COMMITTED_ROUTE_DATA;
+    const [points, setPoints] = useState<MapWaypoint[]>(initialData.points);
+    const [routes, setRoutes] = useState<MapRoute<MapPlaceId>[]>(initialData.routes);
     const [mode, setMode] = useState<Mode>('idle');
     const [draft, setDraft] = useState<Draft>({ via: [] });
     const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
     const [openModal, setOpenModal] = useState<'tools' | 'lists' | 'data' | null>(null);
-    const [message, setMessage] = useState('Pick a tool, then click the map.');
+    const [message, setMessage] = useState(() => loadedMessage(
+        initialData,
+        initialDraft ? 'draft' : 'committed',
+        initialDraft?.issues.length ?? COMMITTED_ROUTE_ISSUES.length,
+    ));
     const [zoom, setZoom] = useState(0.45);
     const [pan, setPan] = useState({ x: 0, y: 0 });
     const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -202,6 +186,14 @@ export function MapEditorScreen() {
         [points],
     );
 
+    const graph = useMemo(() => buildRouteGraph(MAP_PLACES, { points, routes }), [points, routes]);
+
+    // Whether what is on screen differs from the committed mapRoutes.json.
+    const editingDraft = useMemo(
+        () => !sameRouteData({ points, routes }, COMMITTED_ROUTE_DATA),
+        [points, routes],
+    );
+
     const mapPointFromEvent = (event: { clientX: number; clientY: number }): { x: number; y: number } | undefined => {
         const viewport = viewportRef.current;
         if (!viewport) return undefined;
@@ -225,7 +217,7 @@ export function MapEditorScreen() {
     };
 
     const addPointAt = (x: number, y: number): void => {
-        const point: Waypoint = {
+        const point: MapWaypoint = {
             id: nextPointId(),
             x: Math.round(x),
             y: Math.round(y),
@@ -235,7 +227,7 @@ export function MapEditorScreen() {
         setMessage(`Added ${point.id} at ${point.x}, ${point.y}.`);
     };
 
-    const addWaypointToDraft = (point: Waypoint): void => {
+    const addWaypointToDraft = (point: MapWaypoint): void => {
         if (!draft.from) {
             setMessage('Click the origin place first, then its waypoints, then the destination place.');
             return;
@@ -267,8 +259,8 @@ export function MapEditorScreen() {
             return;
         }
         const id = nextRouteId();
-        const forward: MapRoute = { id, from, to, via };
-        const reverse: MapRoute = { id: `${id}_rev`, from: to, to: from, via: [...via].reverse() };
+        const forward: MapRoute<MapPlaceId> = { id, from, to, via };
+        const reverse: MapRoute<MapPlaceId> = { id: `${id}_rev`, from: to, to: from, via: [...via].reverse() };
         setRoutes((previous) => [...previous, forward, reverse]);
         setDraft({ via: [] });
         setSelectedPointId(null);
@@ -288,7 +280,7 @@ export function MapEditorScreen() {
         completeRoute(draft.from, placeId, draft.via);
     };
 
-    const handleWaypointClick = (point: Waypoint): void => {
+    const handleWaypointClick = (point: MapWaypoint): void => {
         if (mode === 'delete') {
             deletePoint(point.id);
             return;
@@ -475,12 +467,23 @@ export function MapEditorScreen() {
         }
     };
 
+    const loadCommittedData = (): void => {
+        if (editingDraft && !window.confirm(
+            'Replace the current browser draft with the committed mapRoutes.json? Download the draft first if you want to keep it.',
+        )) return;
+        setPoints(COMMITTED_ROUTE_DATA.points);
+        setRoutes(COMMITTED_ROUTE_DATA.routes);
+        setDraft({ via: [] });
+        setSelectedPointId(null);
+        setMessage(loadedMessage(COMMITTED_ROUTE_DATA, 'committed', COMMITTED_ROUTE_ISSUES.length));
+    };
+
     const draftCoords = useMemo(() => {
         if (!draft.from) return [];
         const start = placePoint(draft.from);
         const middle = draft.via
             .map((id) => pointById.get(id))
-            .filter((point): point is Waypoint => Boolean(point));
+            .filter((point): point is MapWaypoint => Boolean(point));
         return start ? [start, ...middle] : [];
     }, [draft, pointById]);
 
@@ -557,7 +560,7 @@ export function MapEditorScreen() {
                                 viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
                             >
                                 {routes.map((route) => {
-                                    const line = routePoints(route, points);
+                                    const line = routePolyline(graph, route.id) ?? [];
                                     if (line.length < 2) return null;
                                     return (
                                         <polyline
@@ -694,7 +697,9 @@ export function MapEditorScreen() {
                             {routes.map((route) => (
                                 <div key={route.id} className="map-editor-list-row">
                                     <span>{placeName(route.from)} → {placeName(route.to)}</span>
-                                    <span className="map-editor-list-meta">{route.via.length} wp</span>
+                                    <span className="map-editor-list-meta">
+                                        {route.via.length} wp · {Math.round(routeLengthOf(graph, route.id) ?? 0)} px
+                                    </span>
                                     <button type="button" className="pixel-btn pixel-btn--danger" onClick={() => deleteRoutePair(route.id)}>
                                         Delete
                                     </button>
@@ -708,7 +713,11 @@ export function MapEditorScreen() {
             <Modal title="Data" open={openModal === 'data'} onClose={() => setOpenModal(null)} size="lg">
                 <div className="map-editor-modal">
                     <div className="pixel-caption">
-                        {points.length} waypoints · {routes.length} directed routes.
+                        Source: {editingDraft ? 'the browser draft (autosaved here)' : 'the committed mapRoutes.json'}.
+                        {' '}
+                        Committed file: {COMMITTED_ROUTE_DATA.points.length} waypoints ·{' '}
+                        {COMMITTED_ROUTE_DATA.routes.length} directed routes
+                        {COMMITTED_ROUTE_ISSUES.length > 0 ? ` · ${COMMITTED_ROUTE_ISSUES.length} issue(s)` : ''}.
                         The JSON contains one entry per direction so the reverse route is explicit.
                     </div>
                     <div className="map-editor-toolbar">
@@ -720,6 +729,9 @@ export function MapEditorScreen() {
                         }}>
                             Copy JSON
                         </button>
+                        <button type="button" className="pixel-btn" onClick={loadCommittedData}>
+                            Load committed
+                        </button>
                         <button type="button" className="pixel-btn" onClick={clearRoutes}>
                             Clear routes
                         </button>
@@ -728,7 +740,7 @@ export function MapEditorScreen() {
                         </button>
                     </div>
                     <div className="pixel-caption">
-                        The editor autosaves to this browser while you work. Download/Copy is the data to commit.
+                        Download the JSON and save it as worldTest/web/src/components/WorldMap/mapRoutes.json to commit it.
                     </div>
                 </div>
             </Modal>
