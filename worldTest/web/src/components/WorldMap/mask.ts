@@ -57,6 +57,16 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
     });
 }
 
+/** The one 2D-context guard: same message and null policy everywhere. */
+export function context2d(
+    canvas: HTMLCanvasElement,
+    options?: CanvasRenderingContext2DSettings,
+): CanvasRenderingContext2D {
+    const ctx = canvas.getContext('2d', options);
+    if (!ctx) throw new Error('Canvas 2D is not available.');
+    return ctx;
+}
+
 /**
  * Loads the region mask into an offscreen canvas once and flattens it
  * into a per-pixel region index (O(1) hit tests). Call once; the
@@ -75,8 +85,7 @@ async function loadMaskDataUnchecked(src: string): Promise<MaskData> {
     const canvas = document.createElement('canvas');
     canvas.width = MAP_WIDTH;
     canvas.height = MAP_HEIGHT;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) throw new Error('Canvas 2D is not available.');
+    const ctx = context2d(canvas, { willReadFrequently: true });
     ctx.drawImage(image, 0, 0, MAP_WIDTH, MAP_HEIGHT);
     const imageData = ctx.getImageData(0, 0, MAP_WIDTH, MAP_HEIGHT);
 

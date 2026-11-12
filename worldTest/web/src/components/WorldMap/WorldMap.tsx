@@ -8,7 +8,7 @@ import { REGIONS, REGION_BY_ID } from './regions';
 import { MAP_PLACES, MARKER_SPRITE } from './mapPlaces';
 import type { MapPlace } from './mapPlaces';
 import type { RegionId } from './ids';
-import { MAP_WIDTH, MAP_HEIGHT, loadImage, loadMaskData, regionAt } from './mask';
+import { MAP_WIDTH, MAP_HEIGHT, context2d, loadImage, loadMaskData, regionAt } from './mask';
 import { reportError } from '../../ui/reportError';
 import type { MaskData } from './mask';
 import './WorldMap.css';
@@ -147,8 +147,7 @@ function cachedReveal(src: string): Promise<HTMLCanvasElement> {
             const canvas = document.createElement('canvas');
             canvas.width = MAP_WIDTH;
             canvas.height = MAP_HEIGHT;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) throw new Error('Canvas 2D is not available.');
+            const ctx = context2d(canvas);
             // 1:1 draw: the art is exported at the native map size, so
             // no resampling keeps it pixel perfect.
             ctx.drawImage(image, 0, 0);
@@ -177,8 +176,7 @@ function clipReveal(
     const out = document.createElement('canvas');
     out.width = MAP_WIDTH;
     out.height = MAP_HEIGHT;
-    const ctx = out.getContext('2d');
-    if (!ctx) throw new Error('Canvas 2D is not available.');
+    const ctx = context2d(out);
     const alpha = ctx.createImageData(MAP_WIDTH, MAP_HEIGHT);
     const total = MAP_WIDTH * MAP_HEIGHT;
     for (let pixel = 0; pixel < total; pixel++) {
@@ -193,8 +191,7 @@ function clipReveal(
     const temp = document.createElement('canvas');
     temp.width = MAP_WIDTH;
     temp.height = MAP_HEIGHT;
-    const tempCtx = temp.getContext('2d');
-    if (!tempCtx) throw new Error('Canvas 2D is not available.');
+    const tempCtx = context2d(temp);
     tempCtx.putImageData(alpha, 0, 0);
     ctx.drawImage(art, 0, 0);
     ctx.globalCompositeOperation = 'destination-in';
@@ -220,7 +217,7 @@ function drawReveal(
     progress: number,
 ) {
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = context2d(canvas);
     if (!ctx) return;
     ctx.clearRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
     if (progress <= 0) {
@@ -268,8 +265,7 @@ function tintCanvas(
     const temp = document.createElement('canvas');
     temp.width = image.naturalWidth;
     temp.height = image.naturalHeight;
-    const tempCtx = temp.getContext('2d');
-    if (!tempCtx) throw new Error('Canvas 2D is not available.');
+    const tempCtx = context2d(temp);
     tempCtx.drawImage(image, 0, 0);
     tempCtx.globalCompositeOperation = 'source-atop';
     tempCtx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha / 255})`;
@@ -324,8 +320,7 @@ async function buildRegionsBand(discovered: Set<string>): Promise<HTMLCanvasElem
     const canvas = document.createElement('canvas');
     canvas.width = MAP_WIDTH;
     canvas.height = MAP_HEIGHT;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas 2D is not available.');
+    const ctx = context2d(canvas);
     for (const region of REGIONS) {
         if (!region.image || !discovered.has(region.id)) continue;
         try {
@@ -723,7 +718,7 @@ export function WorldMap({
     useEffect(() => {
         const canvas = selectionRef.current;
         if (!canvas || !mask || !showSelection) return;
-        const ctx = canvas.getContext('2d');
+        const ctx = context2d(canvas);
         if (!ctx) return;
         ctx.clearRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
         let alive = true;
@@ -791,7 +786,7 @@ export function WorldMap({
     useEffect(() => {
         const canvas = hoverCanvasRef.current;
         if (!canvas || !mask) return;
-        const ctx = canvas.getContext('2d');
+        const ctx = context2d(canvas);
         if (!ctx) return;
         const targets: TintTarget[] = [];
         if (band === 'regions' && hoverTarget) {
