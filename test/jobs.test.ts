@@ -162,7 +162,8 @@ describe('job assignment', () => {
 
         // Non-weapon slots stay untouched.
         session.team.inventory.addItem(DEFAULT_ITEM_TABLE.createItem('sack'), 1);
-        session.equipTo('sack', 'soldier_0');
+        const soldier = session.roster.character('soldier_0')!;
+        soldier.equipment.equipOrReplace(DEFAULT_ITEM_TABLE.createItem('sack'), soldier);
         session.assignJob('soldier_0', 'soldier');
         expect(session.roster.character('soldier_0')!.equipment.get('bag')?.id).toBe('sack');
     });

@@ -2,7 +2,7 @@ import { WorldSession } from '../worldTest/core/session';
 import { FAINT } from '../worldTest/core/fainting';
 import { FLAGS } from '../worldTest/core/constants/storyFlags';
 import { clearStatuses } from '../worldTest/core/statuses';
-import { hasStatusNamed } from '../worldTest/core/skills';
+import { hasStatusNamed } from '../worldTest/core/statuses';
 
 function battleSession(): WorldSession {
     // The six-person squad limit lets the party travel with recruits.
@@ -166,7 +166,7 @@ describe('fainting', () => {
 
         // The last day passes with a travel: the corpse is lost.
         const travel = session.travel('camp');
-        expect(travel.message ?? '').toContain('died');
+        expect(travel.reason ?? travel.note ?? '').toContain('died');
         expect(session.isFainted('soldier_0')).toBe(false);
         expect(session.faints.isDeceased('soldier_0')).toBe(true);
         expect(session.roster.character('soldier_0')).toBeUndefined();

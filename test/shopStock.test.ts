@@ -28,7 +28,7 @@ describe('farm shop', () => {
         expect(session.shopClosed('camp_supplies')).toBe(false);
 
         const entry = session.shopEntries('camp_supplies')[0];
-        expect(session.buy('camp_supplies', entry)).toBe('ok');
+        expect(session.buy('camp_supplies', entry).ok).toBe(true);
 
         expect(session.shopEntries('camp_supplies')).toHaveLength(0);
         expect(session.shopClosed('camp_supplies')).toBe(true);
@@ -41,7 +41,9 @@ describe('farm shop', () => {
         const entry = session.shopEntries('camp_supplies')[0];
 
         session.buy('camp_supplies', entry);
-        expect(session.buy('camp_supplies', entry)).toBe('sold_out');
+        const soldOut = session.buy('camp_supplies', entry);
+        expect(soldOut.ok).toBe(false);
+        expect(soldOut.ok ? '' : soldOut.code).toBe('sold_out');
         expect(session.team.gold).toBe(5); // 10 - 5, only one purchase
     });
 

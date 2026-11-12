@@ -166,16 +166,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const buy = (shopId: string | undefined, entry: ShopEntry) => {
         const result = session.buy(shopId ?? '', entry);
         bump();
-        if (result === 'ok') showToast(`Purchased ${entry.item.name}.`);
-        else if (result === 'sold_out') showToast('That item is sold out.');
-        else if (result === 'inventory_full') showToast('Inventory is full.');
-        else showToast('Not enough gold.');
+        showToast(result.message);
     };
 
     const sell = (slot: InventorySlot) => {
-        const ok = session.sell(slot.item.id);
+        const result = session.sell(slot.item.id);
         bump();
-        showToast(ok ? `Sold ${slot.item.name}.` : 'No available copies to sell.');
+        showToast(result.ok ? `Sold ${slot.item.name}.` : result.message);
     };
 
     const changeJob = (characterId: string, jobId: string) => {

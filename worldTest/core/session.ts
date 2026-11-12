@@ -60,7 +60,7 @@ import { StoryEngine, evaluateStoryCondition } from './story';
 import type { ActDefinition, StoryCondition, StoryContext, StoryEffect } from './story';
 import { MessageQueue } from './messages';
 import type { DialogueLine } from './dialogue';
-import type { NPC, Place, ShopEntry } from './types';
+import type { NPC, Place, ShopEntry, Result } from './types';
 
 export type CombatEndContext = {
     npc?: NPC;
@@ -902,7 +902,7 @@ export class WorldSession {
      * Replaces the active party with the given roster ids. The squad
      * holds the player plus five more characters (six total).
      */
-    setActiveParty(ids: string[]): { ok: boolean; message: string } {
+    setActiveParty(ids: string[]): Result<{ applied: string[]; skipped: string[] }> {
         const before = new Set(this.roster.activeIds());
         // Fainted characters are corpses: they cannot join the squad
         // until the fountain brings them back.
@@ -920,7 +920,15 @@ export class WorldSession {
             character.position = heldJobOf(character)?.position ?? 'front';
         }
         const names = this.team.getAll().map((character) => character.name).join(', ');
-        return { ok: this.team.count() > 0, message: names ? `Active party: ${names}` : 'Active party is empty.' };
+        const applied = this.team.getAll().map((character) => character.id);
+        const skipped = ids.filter((id) => applied.indexOf(id) === -1);
+        const ok = this.team.count() > 0;
+        return {
+            ok,
+            message: names ? `Active party: ${names}` : 'Active party is empty.',
+            reason: ok ? undefined : 'Active party is empty.',
+            value: ok ? { applied, skipped } : undefined,
+        };
     }
 
     /**
@@ -976,7 +984,7 @@ export class WorldSession {
      * A party member picks up a corpse lying at the current place. Each
      * character carries at most one, with the persistent penalties.
      */
-    pickUpCorpse(characterId: string, carrierId: string): { ok: boolean; message: string } {
+    pickUpCorpse(characterId: string, carrierId: string): Result {
         this.expireCorpses();
         const entry = this.faints.get(characterId);
         if (!entry || entry.carriedBy || entry.placeId !== this.currentPlaceId) {
@@ -1041,7 +1049,7 @@ export class WorldSession {
      * camp (hauled in by a party member or left there): full hp, back
      * in the roster, and the carrier drops the burden.
      */
-    reviveAtFountain(characterId: string): { ok: boolean; message: string } {
+    reviveAtFountain(characterId: string): Result {
         this.expireCorpses();
         const entry = this.faints.get(characterId);
         if (!entry) {
@@ -1151,7 +1159,7 @@ export class WorldSession {
      * the shared inventory when capacity allows, and reports the task
      * to missions so matching steps complete.
      */
-    completeTask(task: { id?: string; itemId: string; quantity: number }): { ok: boolean; message: string } {
+    completeTask(task: { id?: string; itemId: string; quantity: number }): Result {
         if (!this.itemTable.has(task.itemId)) {
             return { ok: false, message: 'Unknown task reward.' };
         }
@@ -1210,10 +1218,10 @@ export class WorldSession {
         return this.shopEntries(shopId).length === 0;
     }
 
-    buy(shopId: string, entry: ShopEntry): 'ok' | 'no_gold' | 'inventory_full' | 'sold_out' {
+    buy(shopId: string, entry: ShopEntry): Result<'ok' | 'no_gold' | 'inventory_full' | 'sold_out'> {
         const remaining = this.shopStock.get(shopId);
         if (!remaining || remaining.indexOf(entry.item.id) === -1) {
-            return 'sold_out';
+            return { ok: false, message: 'That item is sold out.', reason: 'That item is sold out.', code: 'sold_out' };
         }
         const result = buyItem(this.team, entry);
         if (result === 'ok') {
@@ -1221,12 +1229,22 @@ export class WorldSession {
                 shopId,
                 remaining.filter((itemId) => itemId !== entry.item.id),
             );
+            return { ok: true, message: `Purchased ${entry.item.name}.`, value: 'ok' };
         }
-        return result;
+        const message = result === 'inventory_full' ? 'Inventory is full.' : 'Not enough gold.';
+        return { ok: false, message, reason: message, code: result };
     }
 
-    sell(itemId: string): boolean {
-        return sellItem(this.team, itemId);
+    sell(itemId: string): Result {
+        if (!sellItem(this.team, itemId)) {
+            return {
+                ok: false,
+                message: 'No available copies to sell.',
+                reason: 'No available copies to sell.',
+                code: 'no-copies',
+            };
+        }
+        return { ok: true, message: 'Item sold.' };
     }
 
     equipByHole(characterId: string, itemId: string, holeIndex: number): EquipResult {
@@ -1251,7 +1269,7 @@ export class WorldSession {
      * the new job cannot wield is unequipped back into the inventory.
      * SKILL_SPECS follow the job automatically (they derive from jobOf).
      */
-    assignJob(characterId: string, jobId: string): { ok: boolean; message: string } {
+    assignJob(characterId: string, jobId: string): Result {
         const character = this.characterOrRoster(characterId);
         const job = jobById(jobId);
         if (!character || !job) {
@@ -1320,7 +1338,7 @@ export class WorldSession {
      * before applying it. Story effects keep using setJob directly, so
      * content can create characters with any job.
      */
-    changeJob(characterId: string, jobId: string): { ok: boolean; message: string } {
+    changeJob(characterId: string, jobId: string): Result {
         const character = this.characterOrRoster(characterId);
         const job = jobById(jobId);
         if (!character || !job) {
@@ -1350,7 +1368,7 @@ export class WorldSession {
     setSecondaryJob(
         characterId: string,
         jobId: string | null,
-    ): { ok: boolean; message: string } {
+    ): Result {
         const character = this.characterOrRoster(characterId);
         if (!character) {
             return { ok: false, message: 'Unknown character.' };
@@ -1385,7 +1403,7 @@ export class WorldSession {
         characterId: string,
         slotIndex: number,
         skillId: string | null,
-    ): { ok: boolean; message: string } {
+    ): Result {
         const character = this.characterOrRoster(characterId);
         if (!character) {
             return { ok: false, message: 'Unknown character.' };
@@ -1510,7 +1528,7 @@ export class WorldSession {
         }
     }
 
-    unlockNode(characterId: string, nodeId: string): { ok: boolean; message: string } {
+    unlockNode(characterId: string, nodeId: string): Result {
         const character = this.characterOrRoster(characterId);
         const tree = this.skillTreeOf(characterId);
         if (!character || !tree) {

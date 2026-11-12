@@ -1,6 +1,14 @@
 import type { Character, Item } from '../../src';
 import type { DropTable } from './loot/dropTable';
 
+/**
+ * One result shape for player-facing session mutations. Predicates
+ * (isFainted, knowsSkill...) stay booleans; commands return this.
+ */
+export type Result<T = void> =
+    | { ok: true; message: string; value?: T }
+    | { ok: false; message: string; reason?: string; code?: string };
+
 // What happens when the player arrives at a place (story events).
 export type ArrivalEvent = {
     // Only plays while this mission is active (accepted, not completed).
