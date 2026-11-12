@@ -33,9 +33,9 @@ describe('the act 1 opening', () => {
         // The last line carries the three branch options.
         const intro = CHATS.act1_intro.lines;
         expect(intro[intro.length - 1].choices?.map((choice) => choice.label)).toEqual([
-            '⚔️ Soldier',
-            '🏹 Archer',
-            '✨ Mage',
+            'Soldier',
+            'Archer',
+            'Mage',
         ]);
     });
 
@@ -75,101 +75,85 @@ describe('the act 1 opening', () => {
 });
 
 describe('the sparring trail', () => {
-    const sparring = [
-        { missionId: 'spar_with_soldier', fightId: 'sparring_soldier', flag: FLAGS.TRAINING_WON_SOLDIER },
-        { missionId: 'spar_with_mage', fightId: 'sparring_mage', flag: FLAGS.TRAINING_WON_MAGE },
-        { missionId: 'spar_with_archer', fightId: 'sparring_archer', flag: FLAGS.TRAINING_WON_ARCHER },
-        { missionId: 'spar_with_captain', fightId: 'sparring_captain', flag: FLAGS.TRAINING_WON_CAPTAIN },
-    ];
+    // The current trail: the opening squad spar, then the captain.
+    const OPENING = { missionId: 'sparring', fightId: 'sparring_squad' };
+    const CAPTAIN = { missionId: 'spar_with_captain', fightId: 'sparring_captain' };
 
-    // Accepts and wins one sparring mission (battle queued, consumed
-    // and reported to the session).
-    function winSpar(session: WorldSession, missionId: string, fightId: string): void {
-        expect(session.startMission(missionId)).toBe(true);
-        expect(session.missionBattleReady(missionId, 'camp')).toBe(true);
-        expect(session.startMissionBattle(missionId)).toBe(true);
-        expect(session.pendingBattle()?.fightId).toBe(fightId);
+    function winMission(session: WorldSession, match: { missionId: string; fightId: string }): void {
+        expect(session.startMission(match.missionId)).toBe(true);
+        expect(session.missionBattleReady(match.missionId, 'camp')).toBe(true);
+        expect(session.startMissionBattle(match.missionId)).toBe(true);
+        expect(session.pendingBattle()?.fightId).toBe(match.fightId);
         session.consumePendingBattle();
-        session.finishCombat('won', { fightId, missionId, placeId: 'camp' });
+        session.finishCombat('won', { fightId: match.fightId, missionId: match.missionId, placeId: 'camp' });
     }
 
     it('is only offered once the branch is chosen', () => {
         const session = freshSession();
-        expect(session.missions.newMissions('camp').map((mission) => mission.id)).not.toContain('spar_with_soldier');
-        expect(session.startMission('spar_with_soldier')).toBe(false);
+        expect(session.missions.newMissions('camp').map((mission) => mission.id)).not.toContain('sparring');
+        expect(session.startMission('sparring')).toBe(false);
 
         session.beginStory();
         pickBranch(session, 2); // Mage
         const offered = session.missions.newMissions('camp').map((mission) => mission.id);
-        expect(offered).toEqual(expect.arrayContaining([
-            'spar_with_soldier',
-            'spar_with_mage',
-            'spar_with_archer',
-        ]));
-        // The captain only appears once the three are done.
+        expect(offered).toContain('sparring');
+        // The captain only appears once the opening spar is done.
         expect(offered).not.toContain('spar_with_captain');
-        expect(session.startMission('spar_with_soldier')).toBe(true);
+        expect(session.startMission('sparring')).toBe(true);
     });
 
-    it('offers the waiting fight as a place option for every mission', () => {
+    it('offers the waiting fight as a place option', () => {
         const session = freshSession();
         session.beginStory();
         pickBranch(session, 0); // Soldier
 
         expect(session.battleReadyMissionsAt('camp')).toEqual([]);
-        expect(session.startMission('spar_with_soldier')).toBe(true);
+        expect(session.startMission('sparring')).toBe(true);
         expect(session.battleReadyMissionsAt('camp')).toEqual([
-            { missionId: 'spar_with_soldier', title: 'Sparring with the Soldier' },
+            { missionId: 'sparring', title: 'Sparring' },
         ]);
         expect(session.battleReadyMissionsAt('farm')).toEqual([]);
     });
 
-    it('each match is its own mission: a loss still completes it', () => {
+    it('a loss still completes the opening spar', () => {
         const session = freshSession();
         session.beginStory();
         pickBranch(session, 0); // Soldier
 
-        expect(session.startMission('spar_with_soldier')).toBe(true);
-        expect(session.missionBattleReady('spar_with_soldier', 'camp')).toBe(true);
-        expect(session.missionBattleReady('spar_with_soldier', 'farm')).toBe(false);
-        session.startMissionBattle('spar_with_soldier');
-        expect(session.pendingBattle()?.fightId).toBe('sparring_soldier');
+        expect(session.startMission('sparring')).toBe(true);
+        expect(session.missionBattleReady('sparring', 'camp')).toBe(true);
+        expect(session.missionBattleReady('sparring', 'farm')).toBe(false);
+        session.startMissionBattle('sparring');
+        expect(session.pendingBattle()?.fightId).toBe('sparring_squad');
         session.consumePendingBattle();
-        session.finishCombat('lost', { fightId: 'sparring_soldier', missionId: 'spar_with_soldier', placeId: 'camp' });
+        session.finishCombat('lost', { fightId: 'sparring_squad', missionId: 'sparring', placeId: 'camp' });
 
-        expect(session.hasFlag(FLAGS.TRAINING_WON_SOLDIER)).toBe(false);
-        expect(session.missions.isCompleted('spar_with_soldier')).toBe(true);
+        expect(session.missions.isCompleted('sparring')).toBe(true);
         expect(session.pendingBattle()).toBeNull();
-        // Losing the match is NOT failing the mission: the next spar
-        // is already offered on the board.
-        expect(session.missions.newMissions('camp').map((mission) => mission.id)).toContain('spar_with_mage');
+        // The captain is already offered on the board.
+        expect(session.missions.newMissions('camp').map((mission) => mission.id)).toContain('spar_with_captain');
     });
 
-    it('each win leaves its flag and the three unlock the captain', () => {
+    it('a win leaves the three class flags and unlocks the captain', () => {
         const session = freshSession();
         session.beginStory();
         pickBranch(session, 0); // Soldier
 
-        for (const match of sparring.slice(0, 3)) {
-            winSpar(session, match.missionId, match.fightId);
-            expect(session.hasFlag(match.flag)).toBe(true);
-            expect(session.missions.isCompleted(match.missionId)).toBe(true);
-        }
+        winMission(session, OPENING);
 
-        // The fourth mission: sparring with the captain.
-        const offered = session.missions.newMissions('camp').map((mission) => mission.id);
-        expect(offered).toContain('spar_with_captain');
+        expect(session.hasFlag(FLAGS.TRAINING_WON_SOLDIER)).toBe(true);
+        expect(session.hasFlag(FLAGS.TRAINING_WON_ARCHER)).toBe(true);
+        expect(session.hasFlag(FLAGS.TRAINING_WON_MAGE)).toBe(true);
+        expect(session.missions.isCompleted('sparring')).toBe(true);
+        expect(session.missions.newMissions('camp').map((mission) => mission.id)).toContain('spar_with_captain');
     });
 
-    it('the captain\'s reward opens the map and the east field', () => {
+    it("the captain's reward opens the map and the east field", () => {
         const session = freshSession();
         session.beginStory();
         pickBranch(session, 0); // Soldier
-        for (const match of sparring.slice(0, 3)) {
-            winSpar(session, match.missionId, match.fightId);
-        }
-
-        winSpar(session, 'spar_with_captain', 'sparring_captain');
+        winMission(session, OPENING);
+        winMission(session, CAPTAIN);
 
         expect(session.hasFlag(FLAGS.TRAINING_WON_CAPTAIN)).toBe(true);
         expect(session.missions.isCompleted('spar_with_captain')).toBe(true);
@@ -186,9 +170,7 @@ describe('caza menor', () => {
         session.beginStory();
         pickBranch(session, 0); // Soldier
         const sparring = [
-            { missionId: 'spar_with_soldier', fightId: 'sparring_soldier' },
-            { missionId: 'spar_with_mage', fightId: 'sparring_mage' },
-            { missionId: 'spar_with_archer', fightId: 'sparring_archer' },
+            { missionId: 'sparring', fightId: 'sparring_squad' },
             { missionId: 'spar_with_captain', fightId: 'sparring_captain' },
         ];
         for (const match of sparring) {

@@ -99,7 +99,10 @@ describe('condition evaluator', () => {
         const dead = character('dead', { hp: 0, totalHp: 100 });
         const context: ConditionContext = { actor: actor(), allies: [], enemies: [dead, alive] };
 
-        expect(evaluateCondition(condition({ subject: 'enemy', match: 'all', valueType: 'percent', value: 50, compare: 'over' }), context)).toBe(true);
+        expect(evaluateCondition(
+            condition({ subject: 'enemy', match: 'all', valueType: 'percent', value: 50, compare: 'over' }),
+            context,
+        )).toBe(true);
         // Dead-only side can never satisfy a condition.
         const deadOnly: ConditionContext = { actor: actor(), allies: [], enemies: [dead] };
         expect(evaluateCondition(condition({ subject: 'enemy', valueType: 'percent', value: 50 }), deadOnly)).toBe(false);
@@ -202,10 +205,10 @@ describe('auto skill planner', () => {
         const enemy = character('enemy', { hp: 100, totalHp: 100 });
         const params = { actor: actor(), allies: [], enemies: [enemy], skills: [heal], cooldowns, random: () => 0.9 };
 
-        expect(planAutoAction(params).kind).toBe('skill');   // action 1: use
-        expect(planAutoAction(params).kind).toBe('attack');  // action 2: locked
-        expect(planAutoAction(params).kind).toBe('attack');  // action 3: locked
-        expect(planAutoAction(params).kind).toBe('skill');   // action 4: ready again
+        expect(planAutoAction(params).kind).toBe('skill'); // action 1: use
+        expect(planAutoAction(params).kind).toBe('attack'); // action 2: locked
+        expect(planAutoAction(params).kind).toBe('attack'); // action 3: locked
+        expect(planAutoAction(params).kind).toBe('skill'); // action 4: ready again
     });
 
     it('combines conditions with all (default) and any', () => {
@@ -243,8 +246,14 @@ describe('shared skill effect resolver', () => {
             id: 'hit',
             damage: [{ element: 'physical', amount: 10, label: 'Hit' }],
             heal: 5,
-            statusOnTargets: { name: 'Bleeding', applyOn: 'after_turn', duration: { type: 'TEMPORAL', value: 3 }, usageFrequency: 'PER_ACTION', statsAffected: [] },
-            statusOnSelf: { name: 'Haste', applyOn: 'before_turn', duration: { type: 'TEMPORAL', value: 3 }, usageFrequency: 'PER_ACTION', statsAffected: [] },
+            statusOnTargets: {
+                name: 'Bleeding', applyOn: 'after_turn',
+                duration: { type: 'TEMPORAL', value: 3 }, usageFrequency: 'PER_ACTION', statsAffected: [],
+            },
+            statusOnSelf: {
+                name: 'Haste', applyOn: 'before_turn',
+                duration: { type: 'TEMPORAL', value: 3 }, usageFrequency: 'PER_ACTION', statsAffected: [],
+            },
         });
 
         const result = resolveSkillEffect(skill, caster, [target]);
@@ -419,7 +428,9 @@ describe('status conditions', () => {
         expect(validateCondition(bothFamilies as AutoCondition)).toContain('exactly one');
         expect(validateCondition({ subject: 'self' } as AutoCondition)).toContain('exactly one');
         expect(validateCondition(condition({ hasStatus: { polarity: 'weird' as 'negative' } }))).toContain('polarity');
-        expect(validateCondition(condition({ subject: 'ally', match: 'lowest', hasStatus: { polarity: 'negative' } }))).toContain("'any' and 'all'");
+        expect(validateCondition(
+            condition({ subject: 'ally', match: 'lowest', hasStatus: { polarity: 'negative' } }),
+        )).toContain("'any' and 'all'");
     });
 
     it('describes status conditions for the dev tools', () => {
@@ -438,7 +449,10 @@ describe('patience ramp and shared cooldowns', () => {
             id: 'heal_self',
             heal: 5,
             targeting: 'SELF',
-            auto: { chancePercent: 40, chanceRampPerAction: 15, maxChance: 100, conditions: [condition({ valueType: 'percent', value: 50 })] },
+            auto: {
+                chancePercent: 40, chanceRampPerAction: 15, maxChance: 100,
+                conditions: [condition({ valueType: 'percent', value: 50 })],
+            },
         });
         const enemy = character('enemy', { hp: 100, totalHp: 100 });
         const meters = new Map<string, number>();

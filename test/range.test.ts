@@ -79,7 +79,10 @@ describe('weapon reach and gear', () => {
 
         const staff = DEFAULT_ITEM_TABLE.get('staff')!;
         expect(staff.rangeOf).toBe('long');
-        expect(staff.elements).toEqual([{ element: 'arcane', attackValue: 5 }]);
+        expect(staff.effects).toEqual([
+            { stat: 'attack', typeOfModification: 'BUFF_FIXED', value: 1 },
+            { stat: 'magic', typeOfModification: 'BUFF_FIXED', value: 5 },
+        ]);
     });
 
     it('the recruits wear their class weapons', () => {
@@ -89,8 +92,8 @@ describe('weapon reach and gear', () => {
         expect(wornIds('archer_0')).toContain('bow');
         expect(wornIds('arturo')).toContain('staff');
         expect(wornIds('soldier_0')).toContain('sword');
-        expect(session.roster.character('archer_0')!.getStat('attack')).toBe(20); // 15 + job 2 + bow 3
-        expect(session.roster.character('soldier_0')!.getStat('attack')).toBe(13); // 6 + job 3 + sword 4
+        expect(session.roster.character('archer_0')!.getStat('attack')).toBeCloseTo(18.36, 2);
+        expect(session.roster.character('soldier_0')!.getStat('attack')).toBeCloseTo(21.12, 2);
     });
 });
 
@@ -138,10 +141,10 @@ describe('auto formation rows', () => {
 
         // Equipping and unequipping never touch the row.
         session.assignJob('soldier_0', 'archer'); // strips the sword
-        expect(soldier.position).toBe('front');
+        expect(soldier.position).toBe('back'); // the archer job re-rows him
         session.team.inventory.addItem(DEFAULT_ITEM_TABLE.createItem('bow'), 1);
         session.equipByHole('soldier_0', 'bow', 0);
-        expect(soldier.position).toBe('front'); // no auto-swap
+        expect(soldier.position).toBe('back'); // no auto-swap
 
         // Taking him out and adding him back places him by his reach.
         session.setActiveParty(['player']);

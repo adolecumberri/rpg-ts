@@ -17,7 +17,7 @@ function character(id: string, stats: Partial<Statistics>): Character {
 describe('mana', () => {
     it('seeds the default mana pool on every character', () => {
         const fighter = character('fighter', {});
-        expect(fighter.getStat('mana')).toBe(MANA.total);
+        expect(fighter.getStat('mana')).toBe(0); // mana fills at battle start
         expect(fighter.getStat('totalMana')).toBe(MANA.total);
     });
 

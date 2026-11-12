@@ -45,6 +45,32 @@ export const ITEMS = {
         rangeOf: RANGES.short,
     },
 
+    wood: {
+        id: 'wood',
+        name: 'Wood',
+        category: CATEGORIES.utility,
+        icon: 'madera',
+        description: 'Gathered wood.',
+    },
+
+    hay: {
+        id: 'hay',
+        name: 'Hay',
+        category: CATEGORIES.utility,
+        icon: 'heno',
+        description: 'Gathered hay.',
+    },
+
+    sack: {
+        id: 'sack',
+        name: 'Sack',
+        category: CATEGORIES.equipment,
+        slot: EQUIPMENT_SLOTS.bag,
+        icon: 'bolsa',
+        description: 'A simple bag. +5 inventory slots.',
+        bagSlots: 5,
+    },
+
     knife: {
         id: 'knife',
         name: 'Knife',

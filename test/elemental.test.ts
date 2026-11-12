@@ -43,8 +43,8 @@ describe('elemental multipliers', () => {
         }), ember);
 
         expect(attackComponentsOf(ember)).toEqual([
-            { kind: 'physical', element: 'physical', amount: 9, label: 'Attack' },
-            { kind: 'magical', element: 'fire', amount: 12, label: 'Fire Sword' },
+            { kind: 'physical', element: 'physical', amount: 9, label: 'Attack', onHit: true },
+            { kind: 'magical', element: 'fire', amount: 12, label: 'Fire Sword', onHit: true },
         ]);
     });
 

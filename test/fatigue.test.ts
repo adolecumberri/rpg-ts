@@ -48,8 +48,8 @@ describe('the fatigue system switched off (default)', () => {
         const session = new WorldSession({ random: () => 0.5 });
         // No defaults — just the player's soldier kit.
         expect(session.availableSkillIds(session.team.getCharacter('player')!)).toEqual([
-            'impetu',
-            'first_aid',
+            'disarm',
+            'stand',
         ]);
     });
 });
@@ -139,8 +139,9 @@ describe('fatigue penalties', () => {
             new StatusInstance({ definition: faintStatus(), id: 'faint' }),
         );
         const engineTurn = () => {
+            const fainted = consumeFaintTurn(fighter);
             fighter.statusManager.trigger('on_turn');
-            return consumeFaintTurn(fighter);
+            return fainted;
         };
         expect(engineTurn()).toBe(true); // turn 1 lost
         expect(engineTurn()).toBe(true); // turn 2 lost
@@ -201,8 +202,8 @@ describe('rest skill', () => {
         // player enlisted as a soldier).
         expect(session.availableSkillIds(session.team.getCharacter('player')!)).toEqual([
             ...DEFAULT_SKILLS,
-            'impetu',
-            'first_aid',
+            'disarm',
+            'stand',
         ]);
         expect(DEFAULT_SKILLS).toEqual(['rest']);
     });

@@ -13,6 +13,7 @@ describe('save system', () => {
             name: 'Test Sword',
             category: 'weapon',
             slot: 'weapon',
+            loadoutSlot: 'weapon',
             effects: [{ stat: 'attack', typeOfModification: 'BUFF_FIXED', value: 2 }],
         });
         session.team.inventory.addItem(new Item({
@@ -20,6 +21,7 @@ describe('save system', () => {
             name: 'Test Sword',
             category: 'weapon',
             slot: 'weapon',
+            loadoutSlot: 'weapon',
             effects: [{ stat: 'attack', typeOfModification: 'BUFF_FIXED', value: 2 }],
         }));
 
@@ -41,7 +43,7 @@ describe('save system', () => {
         expect(restoredHero.stats.attack).toBe(hero.stats.attack);
         expect(restoredHero.experience.level).toBe(hero.experience.level);
         expect(restoredHero.experience.currentXp).toBe(hero.experience.currentXp);
-        expect(restoredHero.equipment.get('weapon')?.id).toBe('test_sword');
+        expect(restoredHero.loadout!.holes[0]?.id).toBe('test_sword');
         expect(restoredHero.position).toBe('back');
         expect(restored.skillTreeOf('hero')!.isLearned('warcry')).toBe(true);
 

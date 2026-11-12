@@ -453,13 +453,15 @@ export class HybridCombat {
      * planned automatic action.
      */
     private actOnce(actor: HybridCombatant): HybridAutoEvent | HybridManualEvent | null {
-        // Per-owner turn moment first: statuses written for `on_turn`
+        // Read the faint gate BEFORE the on_turn trigger: the trigger is
+        // what advances a faint's duration, so checking first is what
+        // makes a 2-turn faint skip exactly two actions.
+        const fainted = consumeFaintTurn(actor.character);
+        // Per-owner turn moment: statuses written for `on_turn`
         // (Defence Stand, Foot Shot, Impetu...) apply their stats and
         // decay here, like they do in the interval engine.
         actor.character.statusManager.trigger('on_turn');
-
-        // Fainted fighters lose this action (their faint counts down).
-        if (consumeFaintTurn(actor.character)) return null;
+        if (fainted) return null;
 
         // Turn start after cleanup/faint: on_turn_start statuses and the
         // regen stat. Regen also works while stunned, so it runs before

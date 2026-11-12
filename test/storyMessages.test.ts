@@ -94,20 +94,20 @@ describe('character kits', () => {
         // The Order Army classes: archers harass, healers support,
         // soldiers lead. Their kits come from their character ids.
         expect(session.availableSkillIds(session.roster.character('archer_0')!)).toEqual([
-            'fast_draw', 'weak_point', 'perception',
+            'foot_shot', 'concentration',
         ]);
         expect(session.availableSkillIds(session.roster.character('arturo')!)).toEqual([
-            'dispel', 'cure',
+            'perno_magico', 'healing_whispers',
         ]);
         expect(session.availableSkillIds(session.roster.character('soldier_0')!)).toEqual([
-            'impetu', 'first_aid',
+            'disarm', 'stand',
         ]);
 
         // The recruit starts weaponless: sack plus the outfit in the
         // second loadout hole (the branch choice grants the class
         // weapon later).
         const player = session.team.getCharacter('player')!;
-        expect(player.equipment.get('bag')?.id).toBe('sack');
+        expect(player.equipment.get('bag')).toBeUndefined();
         expect(player.loadout?.holes?.[0]).toBeUndefined();
         expect(player.loadout?.holes?.[1]?.id).toBe('farmer_outfit');
     });

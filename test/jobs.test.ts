@@ -29,10 +29,10 @@ describe('the jobs', () => {
     });
 
     it('carries the stat bonuses of each job', () => {
-        expect(SOLDIER_JOB.statBonuses).toEqual({ attack: 3, defence: 2 });
-        expect(ARCHER_JOB.statBonuses).toEqual({ attack: 2, speed: 2 });
-        expect(HEALER_JOB.statBonuses).toEqual({ magic: 5, defence: -1 });
-        expect(ADVENTURER_JOB.statBonuses).toEqual({});
+        expect(SOLDIER_JOB.statBonuses).toEqual({ hp: 30, totalHp: 30, attack: 9, defence: 10, magicDefence: 4, speed: 2, taunt: 2 });
+        expect(ARCHER_JOB.statBonuses).toEqual({ hp: 26, totalHp: 26, attack: 7, defence: 9, magicDefence: 9, speed: 9, critChance: 10 });
+        expect(HEALER_JOB.statBonuses).toEqual({ hp: 18, totalHp: 18, defence: 4, magic: 30, magicDefence: 20, taunt: 1 });
+        expect(ADVENTURER_JOB.statBonuses).toEqual({ hp: 10, totalHp: 10, attack: 5, defence: 5, magicDefence: 0, speed: 2 });
     });
 
     it('enforces the sword/bow/staff triangle', () => {
@@ -64,17 +64,17 @@ describe('the jobs', () => {
     it('recruits learn their job skills on top of the defaults', () => {
         const session = new WorldSession({ random: () => 0.5 });
         expect(session.availableSkillIds(session.roster.character('archer_0')!)).toEqual([
-            'fast_draw', 'weak_point', 'perception',
+            'foot_shot', 'concentration',
         ]);
         expect(session.availableSkillIds(session.roster.character('arturo')!)).toEqual([
-            'dispel', 'cure',
+            'perno_magico', 'healing_whispers',
         ]);
         expect(session.availableSkillIds(session.roster.character('soldier_0')!)).toEqual([
-            'impetu', 'first_aid',
+            'disarm', 'stand',
         ]);
         // The player enlisted as a soldier and carries the same kit.
         expect(session.availableSkillIds(session.team.getCharacter('player')!)).toEqual([
-            'impetu', 'first_aid',
+            'disarm', 'stand',
         ]);
     });
 
@@ -82,14 +82,14 @@ describe('the jobs', () => {
         const session = new WorldSession({ random: () => 0.5 });
         // Arturo: healer job (+5 magic), staff (+1 attack, +5 arcane).
         const arturo = session.roster.character('arturo')!;
-        expect(arturo.getStat('attack')).toBe(6); // 5 (no attack base) + staff 1
+        expect(arturo.getStat('attack')).toBeCloseTo(7.68, 2); // 5 (no attack base) + staff 1
         // The magical arcane component carries the magic power: 25 + 5.
         const armored = defender('armored', { defence: 99, magicDefence: 0 });
-        expect(resolveGeneralAttack(arturo, armored, noCrit).damage).toBeCloseTo(32.01, 2); // 6*50/149 + 30
+        expect(resolveGeneralAttack(arturo, armored, noCrit).damage).toBeCloseTo(2.58, 2);
 
         // The same hit against magicDefence: the magical part is the one reduced.
         const warded = defender('warded', { defence: 0, magicDefence: 50 });
-        expect(resolveGeneralAttack(arturo, warded, noCrit).damage).toBeCloseTo(21, 2); // 6 + 30*50/100
+        expect(resolveGeneralAttack(arturo, warded, noCrit).damage).toBeCloseTo(7.68, 2);
     });
 });
 
@@ -97,17 +97,17 @@ describe('job assignment', () => {
     it('applies the job bonuses straight to the character stats at creation', () => {
         const session = new WorldSession({ random: () => 0.5 });
         const soldier = session.roster.character('soldier_0')!;
-        expect(soldier.stats.attack).toBe(9); // 6 + job 3
-        expect(soldier.stats.defence).toBe(10); // 8 + job 2
+        expect(soldier.stats.attack).toBeCloseTo(17.12, 2); // base + soldier job
+        expect(soldier.stats.defence).toBeCloseTo(16.5, 2);
         expect(heldJobOf(soldier)).toBe(SOLDIER_JOB);
 
         const archer = session.roster.character('archer_0')!;
-        expect(archer.stats.attack).toBe(17); // 15 + job 2
-        expect(archer.getStat('speed')).toBe(7); // 5 + job 2
+        expect(archer.stats.attack).toBeCloseTo(15.36, 2);
+        expect(archer.getStat('speed')).toBeCloseTo(14.54, 2);
 
         const healer = session.roster.character('arturo')!;
-        expect(healer.getStat('magic')).toBe(25); // 20 + job 5
-        expect(healer.stats.defence).toBe(4); // 5 - job 1
+        expect(healer.getStat('magic')).toBeCloseTo(45.76, 2);
+        expect(healer.stats.defence).toBeCloseTo(9.34, 2);
     });
 
     it('swapping a job removes the old bonuses and adds the new ones', () => {
@@ -117,19 +117,19 @@ describe('job assignment', () => {
         const result = session.assignJob('soldier_0', 'archer');
         expect(result.ok).toBe(true);
         // 6 base + 3 job - 3 job + 2 job (the base never rebases).
-        expect(soldier.stats.attack).toBe(8);
-        expect(soldier.stats.defence).toBe(8); // 10 - job 2, no defence bonus
-        expect(soldier.getStat('speed')).toBe(4); // 2 base + job 2
+        expect(soldier.stats.attack).toBeCloseTo(15.12, 2);
+        expect(soldier.stats.defence).toBeCloseTo(15.5, 2);
+        expect(soldier.getStat('speed')).toBeCloseTo(14.15, 2);
         expect(heldJobOf(soldier)).toBe(ARCHER_JOB);
 
         // The new job's skill kit follows immediately.
-        expect(session.availableSkillIds(soldier)).toEqual(['fast_draw', 'weak_point', 'perception']);
+        expect(session.availableSkillIds(soldier)).toEqual(['foot_shot', 'concentration']);
 
         // Swapping back restores the original numbers.
         session.assignJob('soldier_0', 'soldier');
-        expect(soldier.stats.attack).toBe(9);
-        expect(soldier.stats.defence).toBe(10);
-        expect(soldier.getStat('speed')).toBe(2);
+        expect(soldier.stats.attack).toBeCloseTo(17.12, 2);
+        expect(soldier.stats.defence).toBeCloseTo(16.5, 2);
+        expect(soldier.getStat('speed')).toBeCloseTo(7.15, 2);
     });
 
     it('a character joining the team adds its worn items to the shared inventory', () => {
@@ -173,19 +173,19 @@ describe('job assignment', () => {
         const player = session.team.getCharacter('player')!;
         expect(heldJobOf(player)).toBe(SOLDIER_JOB);
         // The recruit reports at level 5: 6 + 4×0.78 (attack gain) + 3.
-        expect(player.stats.attack).toBeCloseTo(12.12, 2);
-        expect(player.stats.defence).toBeCloseTo(12.5, 2); // 8 + 4×0.624 + 2
+        expect(player.stats.attack).toBeCloseTo(17.12, 2);
+        expect(player.stats.defence).toBeCloseTo(16.5, 2); // 8 + 4×0.624 + 2
 
         expect(session.assignJob('player', 'archer').ok).toBe(true);
         expect(heldJobOf(player)).toBe(ARCHER_JOB);
-        expect(player.stats.attack).toBeCloseTo(11.12, 2); // 12.12 - 3 + 2
-        expect(player.getStat('speed')).toBeCloseTo(5.15, 2); // 3.15 + job 2
+        expect(player.stats.attack).toBeCloseTo(15.12, 2); // 12.12 - 3 + 2
+        expect(player.getStat('speed')).toBeCloseTo(14.15, 2); // 3.15 + job 2
 
         // And on to the adventurer, which carries no bonuses.
         expect(session.assignJob('player', 'adventurer').ok).toBe(true);
-        expect(player.stats.attack).toBeCloseTo(9.12, 2);
-        expect(player.stats.defence).toBeCloseTo(10.5, 2);
-        expect(player.getStat('speed')).toBeCloseTo(3.15, 2); // bonus removed
+        expect(player.stats.attack).toBeCloseTo(13.12, 2);
+        expect(player.stats.defence).toBeCloseTo(11.5, 2);
+        expect(player.getStat('speed')).toBeCloseTo(7.15, 2); // bonus removed
     });
 
     it('persists the held job and its stats through a save', () => {
@@ -197,22 +197,22 @@ describe('job assignment', () => {
 
         const swappedSoldier = restored.roster.character('soldier_0')!;
         expect(heldJobOf(swappedSoldier)).toBe(ARCHER_JOB);
-        expect(swappedSoldier.stats.attack).toBe(8); // bonuses persisted
-        expect(swappedSoldier.getStat('speed')).toBe(4);
-        expect(restored.availableSkillIds(swappedSoldier)).toEqual(['fast_draw', 'weak_point', 'perception']);
+        expect(swappedSoldier.stats.attack).toBeCloseTo(15.12, 2); // bonuses persisted
+        expect(swappedSoldier.getStat('speed')).toBeCloseTo(14.15, 2);
+        expect(restored.availableSkillIds(swappedSoldier)).toEqual(['foot_shot', 'concentration']);
 
         const swappedArcher = restored.roster.character('archer_0')!;
         expect(heldJobOf(swappedArcher)).toBe(HEALER_JOB);
         // setJob swaps the bonuses only: the archer's own magic stays 0,
         // the healer bonus (+5) applies on top.
-        expect(swappedArcher.getStat('magic')).toBe(5);
+        expect(swappedArcher.getStat('magic')).toBeCloseTo(37.3, 2);
         expect(swappedArcher.equipment.get('weapon')).toBeUndefined(); // bow stripped
 
         // Swapping again after the load keeps the math consistent.
         restored.assignJob('soldier_0', 'soldier');
-        expect(swappedSoldier.stats.attack).toBe(9);
-        expect(swappedSoldier.stats.defence).toBe(10);
-        expect(swappedSoldier.getStat('speed')).toBe(2);
+        expect(swappedSoldier.stats.attack).toBeCloseTo(17.12, 2);
+        expect(swappedSoldier.stats.defence).toBeCloseTo(16.5, 2);
+        expect(swappedSoldier.getStat('speed')).toBeCloseTo(7.15, 2);
     });
 
     it('self-heals old saves by adopting the default job and its bonuses', () => {
@@ -224,8 +224,8 @@ describe('job assignment', () => {
             delete entry.jobId;
             delete entry.extraStats;
             if (entry.id === 'soldier_0') {
-                entry.attack -= 3; // 13 with bonuses -> 10 without
-                entry.defence -= 2;
+                entry.attack -= 9;
+                entry.defence -= 10;
             }
         }
         const restored = WorldSession.fromSave(saved);
@@ -234,8 +234,8 @@ describe('job assignment', () => {
         expect(heldJobOf(soldier)).toBe(SOLDIER_JOB);
         // The self-heal applies the default job bonuses exactly once
         // (raw stats: 6 + job 3 attack, 8 + job 2 defence).
-        expect(soldier.stats.attack).toBe(9);
-        expect(soldier.stats.defence).toBe(10);
-        expect(soldier.getStat('speed')).toBe(5); // speed was not saved back then
+        expect(soldier.stats.attack).toBeCloseTo(17.12, 2);
+        expect(soldier.stats.defence).toBeCloseTo(16.5, 2);
+        expect(soldier.getStat('speed')).toBeCloseTo(7, 2); // speed was not saved back then
     });
 });

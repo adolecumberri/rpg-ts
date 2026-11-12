@@ -6,7 +6,7 @@ import { inventoryCapacity } from '../worldTest/core/inventory';
 import { farmerNameFor } from '../worldTest/core/names';
 
 describe('act 1 world', () => {
-    it('starts the recruit at the order camp with sack and outfit', () => {
+    it('starts the recruit at the order camp with their outfit', () => {
         const session = new WorldSession({ random: () => 0.5 });
 
         expect(session.currentPlaceId).toBe('camp');
@@ -14,12 +14,11 @@ describe('act 1 world', () => {
 
         const player = session.team.getCharacter('player')!;
         expect(player.name).toBe('Player');
-        expect(player.equipment.get('bag')?.id).toBe('sack');
+        expect(player.equipment.get('bag')).toBeUndefined();
         // The outfit lives in the second loadout hole.
         expect(player.loadout?.holes?.[1]?.id).toBe('farmer_outfit');
 
-        // 5 base slots + the sack's 5 = 10.
-        expect(inventoryCapacity(session.team)).toBe(INVENTORY.baseSlots + 5);
+        expect(inventoryCapacity(session.team)).toBe(INVENTORY.baseSlots);
     });
 
     it('stores its people as data inside the place', () => {
@@ -97,9 +96,8 @@ describe('act 1 world', () => {
     it('performs gathering tasks and respects the inventory capacity', () => {
         const session = new WorldSession({ random: () => 0.5 });
 
-        // The recruit starts with an EMPTY bag: 10 slots (5 base + the
-        // sack's 5).
-        expect(session.team.inventory.getAllItems()).toHaveLength(0);
+        // The recruit starts with an EMPTY bag: 5 base slots.
+        expect(session.team.inventory.getAllItems().filter((slot) => slot.quantity > 0)).toHaveLength(0);
 
         expect(session.completeTask({ itemId: 'wood', quantity: 1 }).ok).toBe(true);
         expect(session.completeTask({ itemId: 'hay', quantity: 1 }).ok).toBe(true);
@@ -108,10 +106,10 @@ describe('act 1 world', () => {
         // Stacking always fits: wood and hay grow inside their slots.
         expect(session.completeTask({ itemId: 'wood', quantity: 1 }).ok).toBe(true);
         expect(session.completeTask({ itemId: 'hay', quantity: 1 }).ok).toBe(true);
-        expect(session.team.inventory.getAllItems()).toHaveLength(2);
+        expect(session.team.inventory.getAllItems().filter((slot) => slot.quantity > 0)).toHaveLength(2);
 
-        // Fill the remaining 8 slots with brand-new item types.
-        for (let index = 0; index < 8; index++) {
+        // Fill the remaining 3 slots with brand-new item types.
+        for (let index = 0; index < 3; index++) {
             session.itemTable.register({
                 id: `filler_${index}`,
                 name: `Filler ${index}`,
@@ -119,7 +117,7 @@ describe('act 1 world', () => {
             });
             expect(session.completeTask({ itemId: `filler_${index}`, quantity: 1 }).ok).toBe(true);
         }
-        expect(session.team.inventory.getAllItems()).toHaveLength(10);
+        expect(session.team.inventory.getAllItems().filter((slot) => slot.quantity > 0)).toHaveLength(5);
 
         // A brand-new item type at full capacity is refused.
         session.itemTable.register({ id: 'stone', name: 'Stone', category: 'utility' });
@@ -132,10 +130,11 @@ describe('act 1 world', () => {
         // The old farm-era encargos were removed: only the act-1 story
         // missions remain (the three sparring matches, the captain and
         // the caza menor).
-        expect(session.missions.mission('spar_with_soldier')).toBeDefined();
-        expect(session.missions.mission('spar_with_mage')).toBeDefined();
-        expect(session.missions.mission('spar_with_archer')).toBeDefined();
+        expect(session.missions.mission('sparring')).toBeDefined();
         expect(session.missions.mission('spar_with_captain')).toBeDefined();
+        expect(session.missions.mission('spar_with_soldier')).toBeUndefined();
+        expect(session.missions.mission('spar_with_mage')).toBeUndefined();
+        expect(session.missions.mission('spar_with_archer')).toBeUndefined();
         expect(session.missions.mission('caza_menor')).toBeDefined();
         expect(session.missions.mission('training')).toBeUndefined();
         expect(session.missions.mission('spring_sowing')).toBeUndefined();

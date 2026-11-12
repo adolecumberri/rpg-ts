@@ -51,6 +51,7 @@ import type { Mission, MissionRunner, MissionStep } from './missions';
 import { ACT1 } from './config/act1';
 import { CHATS } from './config/chats';
 import { FIGHTS } from './config/fights';
+import type { FightDefinition } from './config/fights';
 import { SHOPS } from './config/shops';
 import { GameCalendar, seasonNameForMonth } from './calendar';
 import { FlagRegistry } from './flagRegistry';
@@ -78,6 +79,9 @@ export type CombatEndContext = {
     // When the battle came from a FIGHTS constant: the fight that was
     // fought and the mission that triggered it (outcome hooks run).
     fightId?: string;
+    // The definition that was actually fought. Hybrid battle tests and
+    // future content can pass a local definition that is not in FIGHTS.
+    fight?: FightDefinition;
     missionId?: string;
     // The battle tracker the fight was observed with: its report is
     // carried into the result (damage dealt/received per kind, heals,
@@ -1605,7 +1609,7 @@ export class WorldSession {
     finishCombat(result: 'won' | 'lost' | 'fled', context: CombatEndContext): CombatEndResult {
         // Fight constants carry outcome hooks: they receive the mission
         // that triggered the fight (on_flee -> mission.fail()).
-        const fight = context.fightId ? FIGHTS[context.fightId] : undefined;
+        const fight = context.fight ?? (context.fightId ? FIGHTS[context.fightId] : undefined);
         // Battle-end safety net: transient statuses never survive a fight,
         // even when a driver forgot to dispose its combat instance.
         // Persistent statuses (Corpse Carrying) stay.
