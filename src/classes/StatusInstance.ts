@@ -32,7 +32,7 @@ export interface StatusDurationTemporal {
 export type StatusDuration = StatusDurationPermanent | StatusDurationTemporal;
 
 
-export type StatusUsageFrequency = keyof typeof STATUS_USAGE_FREQUENCY;
+export type StatusUsageFrequency = typeof STATUS_USAGE_FREQUENCY[keyof typeof STATUS_USAGE_FREQUENCY];
 
 export interface AffectedStatDescriptor {
     typeOfModification: ModificationTypes;
@@ -151,14 +151,14 @@ export class StatusInstance {
 
         if (type === STATUS_DURATIONS.TEMPORAL) {
             // A one-shot status triggers only once.
-            if (this.definition.usageFrequency === 'ONCE' && this.hasBeenUsed()) {
+            if (this.definition.usageFrequency === STATUS_USAGE_FREQUENCY.ONCE && this.hasBeenUsed()) {
                 return false;
             }
 
             return ((this.definition.duration as StatusDurationTemporal).value ?? 0) > 0;
         } else if (type === STATUS_DURATIONS.PERMANENT) {
-            if (this.definition.usageFrequency === 'PER_ACTION') return true;
-            if (this.definition.usageFrequency === 'ONCE') return this.timesUsed === 0;
+            if (this.definition.usageFrequency === STATUS_USAGE_FREQUENCY.PER_ACTION) return true;
+            if (this.definition.usageFrequency === STATUS_USAGE_FREQUENCY.ONCE) return this.timesUsed === 0;
             return false;
         }
 
@@ -179,7 +179,7 @@ export class StatusInstance {
 
             // Expired when the duration reaches zero, or when a one-shot
             // status has already been used.
-            if (this.definition.usageFrequency === 'ONCE') {
+            if (this.definition.usageFrequency === STATUS_USAGE_FREQUENCY.ONCE) {
                 return this.hasBeenUsed() && value === 0;
             }
 
