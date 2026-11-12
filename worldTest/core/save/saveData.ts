@@ -148,3 +148,17 @@ export type SaveData = {
     // Characters whose corpse waited too long: dead for good.
     deceased?: string[];
 };
+
+/**
+ * Runtime guard for the save boundary: the fields fromSave dereferences
+ * directly must exist. Optional fields are filled by the loader.
+ */
+export function isSaveData(value: unknown): value is SaveData {
+    if (typeof value !== 'object' || value === null) return false;
+    const candidate = value as Record<string, unknown>;
+    return typeof candidate.version === 'number' &&
+        typeof candidate.currentPlaceId === 'string' &&
+        Array.isArray(candidate.team) &&
+        Array.isArray(candidate.inventory) &&
+        Array.isArray(candidate.npcs);
+}

@@ -7,6 +7,7 @@ import { equipToCharacter, unequipFromCharacter, applyItemOnCharacter } from './
 import { grantCombatXp } from './xp/xpSystem';
 import { SAVE_VERSION } from './save/saveData';
 import type { SaveData, SavedCharacter, SavedNpc } from './save/saveData';
+import { isSaveData } from './save/saveData';
 import { serializeCharacter } from './save/characterSave';
 import { buildCharacterFromSave } from './save/saveSystem';
 import { DEFAULT_ITEM_TABLE } from './items';
@@ -1974,7 +1975,11 @@ export class WorldSession {
         };
     }
 
-    static fromSave(data: SaveData): WorldSession {
+    static fromSave(raw: unknown): WorldSession {
+        if (!isSaveData(raw)) {
+            throw new Error('Invalid save data: missing version, place, team, inventory or npcs.');
+        }
+        const data = raw;
         if (data.version !== SAVE_VERSION) {
             throw new Error(`Unsupported save version: ${data.version}.`);
         }
