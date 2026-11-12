@@ -29,17 +29,6 @@ export interface StatusDurationTemporal {
     value?: number;
 }
 
-export type StatusActivationFunction = (arg: {
-    from: number,
-    to: number,
-    value: number,
-    modificationType: ModificationTypes,
-}) => ({
-    finalValue: number,
-    initialValue: number;
-    variation: number;
-});
-
 export type StatusDuration = StatusDurationPermanent | StatusDurationTemporal;
 
 
