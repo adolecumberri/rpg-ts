@@ -1,4 +1,4 @@
-import type { Character } from '../../../src';
+import type { AnyStat, Character } from '../../../src';
 import { DEFAULT_STATS } from '../../../src';
 
 // ---------------------------------------------------------------------------
@@ -23,28 +23,43 @@ export type StatusPredicate = {
     name?: string;
 };
 
-export type AutoCondition = {
+export type AutoStatCondition = {
     // Identifier for logs and the dev page (required in the registry).
     id?: string;
-    // Whose team is examined.
     subject: ConditionSubject;
-    // Which members must satisfy the comparison (default 'any').
     match?: ConditionMatch;
-    // ---- Stat comparison (exclusive with hasStatus) ----
-    // Any stat name: 'hp', 'mana', 'speed'...
-    stat?: string;
-    compare?: 'over' | 'below';
-    value?: number;
+    stat: Exclude<AnyStat, 'rangeOf'>;
+    compare: 'over' | 'below';
+    value: number;
     // fixed: compare the raw stat value. percent: compare against the
     // stat's total (hp -> totalHp, mana -> totalMana...).
     valueType?: 'fixed' | 'percent';
-    // ---- Status check (exclusive with the stat comparison) ----
-    // Whether the examined members carry such a status.
-    hasStatus?: StatusPredicate;
-    // Inverts the outcome: 'no enemy carries a debuff' becomes
-    // checkable with hasStatus + negate.
     negate?: boolean;
+    hasStatus?: never;
 };
+
+export type AutoStatusCondition = {
+    id?: string;
+    subject: ConditionSubject;
+    match?: 'any' | 'all';
+    hasStatus: StatusPredicate;
+    negate?: boolean;
+    stat?: never;
+    compare?: never;
+    value?: never;
+    valueType?: never;
+};
+
+/**
+ * A battle condition: exactly one of the stat comparison or the status
+ * predicate. The stat half supports any/all/lowest/highest; the status
+ * half only any/all.
+ */
+export type AutoCondition = AutoStatCondition | AutoStatusCondition;
+
+export function isStatusCondition(condition: AutoCondition): condition is AutoStatusCondition {
+    return condition.hasStatus !== undefined;
+}
 
 // A condition inside a skill policy: an inline descriptor or a named
 // reference into the AUTO_CONDITIONS registry.
@@ -76,37 +91,42 @@ export function validateCondition(condition: AutoCondition): string | null {
     if (['self', 'ally', 'enemy'].indexOf(condition.subject) === -1) {
         return `Unknown condition subject: ${condition.subject}.`;
     }
-    const hasStat = condition.stat !== undefined;
-    const hasStatus = condition.hasStatus !== undefined;
-    if (hasStat === hasStatus) {
-        return 'A condition needs exactly one of `stat` or `hasStatus`.';
-    }
-
-    if (hasStatus) {
-        if (condition.hasStatus!.polarity !== undefined &&
-            ['positive', 'negative'].indexOf(condition.hasStatus!.polarity) === -1) {
-            return `Unknown status polarity: ${condition.hasStatus!.polarity}.`;
+    if (isStatusCondition(condition)) {
+        if ((condition as unknown as { stat?: unknown }).stat !== undefined) {
+            return 'A condition needs exactly one of `stat` or `hasStatus`.';
         }
-        if ((condition.match ?? 'any') !== 'any' && condition.match !== 'all') {
+        const predicate = condition.hasStatus;
+        if (predicate.polarity !== undefined &&
+            ['positive', 'negative'].indexOf(predicate.polarity) === -1) {
+            return `Unknown status polarity: ${predicate.polarity}.`;
+        }
+        if (condition.match !== undefined && condition.match !== 'any' && condition.match !== 'all') {
             return 'Status conditions only support \'any\' and \'all\'.';
         }
         return null;
     }
 
-    if (condition.compare !== 'over' && condition.compare !== 'below') {
-        return `Unknown compare: ${condition.compare}.`;
+    const stat = condition.stat as AutoStatCondition['stat'] | undefined;
+    const compare = condition.compare as AutoStatCondition['compare'] | undefined;
+    const value = condition.value as number | undefined;
+    if (stat === undefined) {
+        return 'A condition needs exactly one of `stat` or `hasStatus`.';
     }
-    if (condition.valueType !== 'fixed' && condition.valueType !== 'percent') {
-        return `Unknown valueType: ${condition.valueType}.`;
+    if (compare !== 'over' && compare !== 'below') {
+        return `Unknown compare: ${String(compare)}.`;
     }
-    if (condition.value === undefined || !Number.isFinite(condition.value)) {
+    const valueType = condition.valueType as AutoStatCondition['valueType'] | undefined;
+    if (valueType !== 'fixed' && valueType !== 'percent') {
+        return `Unknown valueType: ${String(valueType)}.`;
+    }
+    if (value === undefined || !Number.isFinite(value)) {
         return 'Condition value must be a number.';
     }
-    if (!(condition.stat! in DEFAULT_STATS)) {
-        return `Unknown stat '${condition.stat}' in condition.`;
+    if (stat === undefined || !(stat in DEFAULT_STATS)) {
+        return `Unknown stat '${String(stat)}' in condition.`;
     }
-    if (condition.valueType === 'percent' && !totalStatNameOf(condition.stat!)) {
-        return `Percent condition on '${condition.stat}' has no known total stat.`;
+    if (valueType === 'percent' && !totalStatNameOf(stat)) {
+        return `Percent condition on '${stat}' has no known total stat.`;
     }
     return null;
 }
@@ -125,13 +145,13 @@ export function evaluateCondition(condition: AutoCondition, context: ConditionCo
     const alive = members.filter((character) => character.stats.hp > 0);
     if (alive.length === 0) return false;
 
-    if (condition.hasStatus) {
+    if (isStatusCondition(condition)) {
+        const predicate = condition.hasStatus;
         const carries = (character: Character): boolean => {
             for (const status of character.statusManager.statuses.values()) {
-                const polarity = condition.hasStatus!.polarity;
-                const name = condition.hasStatus!.name;
-                if (polarity !== undefined && status.definition.polarity !== polarity) continue;
-                if (name !== undefined && status.definition.name !== name) continue;
+                if (predicate.polarity !== undefined &&
+                    status.definition.polarity !== predicate.polarity) continue;
+                if (predicate.name !== undefined && status.definition.name !== predicate.name) continue;
                 return true;
             }
             return false;
@@ -140,11 +160,12 @@ export function evaluateCondition(condition: AutoCondition, context: ConditionCo
         return condition.negate ? !matched : matched;
     }
 
-    const values = alive.map((character) => conditionValue(character, condition));
+    const statCondition = condition as AutoStatCondition;
+    const values = alive.map((character) => conditionValue(character, statCondition));
     const passes = (value: number) =>
-        condition.compare === 'over' ? value > condition.value! : value < condition.value!;
+        statCondition.compare === 'over' ? value > statCondition.value : value < statCondition.value;
 
-    switch (condition.match ?? 'any') {
+    switch (statCondition.match ?? 'any') {
     case 'all':
         return values.every(passes);
     case 'lowest':
@@ -156,17 +177,15 @@ export function evaluateCondition(condition: AutoCondition, context: ConditionCo
     }
 }
 
-function conditionValue(character: Character, condition: AutoCondition): number {
+function conditionValue(character: Character, condition: AutoStatCondition): number {
     if (condition.valueType !== 'percent') {
-        // The stat name is validated against DEFAULT_STATS; the cast
-        // keeps the door open for future stats (mana...) added later.
-        const value = character.getStat(condition.stat as keyof typeof DEFAULT_STATS);
+        const value = character.getStat(condition.stat);
         return Number.isFinite(value) ? value : 0;
     }
-    const totalStat = totalStatNameOf(condition.stat!);
+    const totalStat = totalStatNameOf(condition.stat);
     if (!totalStat) return 0; // rejected by validateCondition
     const total = character.getStat(totalStat as keyof typeof DEFAULT_STATS);
-    const current = character.getStat(condition.stat as keyof typeof DEFAULT_STATS);
+    const current = character.getStat(condition.stat);
     return total > 0 ? (current / total) * 100 : 0;
 }
 
@@ -174,7 +193,7 @@ function conditionValue(character: Character, condition: AutoCondition): number 
 export function describeCondition(condition: AutoCondition): string {
     const subject = condition.subject;
     const match = condition.subject === 'self' ? '' : `${condition.match ?? 'any'} `;
-    if (condition.hasStatus) {
+    if (isStatusCondition(condition)) {
         const predicate = condition.hasStatus;
         const label = predicate.name ?
             `'${predicate.name}'` :

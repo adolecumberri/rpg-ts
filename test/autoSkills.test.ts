@@ -3,7 +3,13 @@ import type { IntervalCombatant } from '../src';
 import { StatusInstance } from '../src';
 import { HybridCombat } from '../worldTest/core/combat/hybridCombat';
 import { evaluateCondition, validateCondition } from '../worldTest/core/combat/conditions';
-import type { AutoCondition, ConditionContext } from '../worldTest/core/combat/conditions';
+import type {
+    AutoCondition,
+    AutoStatCondition,
+    ConditionContext,
+    ConditionMatch,
+    ConditionSubject,
+} from '../worldTest/core/combat/conditions';
 import { AUTO_CONDITIONS, resolveCondition, describeConditionInput } from '../worldTest/core/config/conditions';
 import { planAutoAction, pickSkillTargets, conditionsMet } from '../worldTest/core/combat/autoSkills';
 import { resolveSkillEffect } from '../worldTest/core/combat/skillEffects';
@@ -16,23 +22,31 @@ function character(id: string, stats: Partial<import('../src').Statistics>): Cha
     return new Character({ id, name: id, stats: new Stats(stats) });
 }
 
-function condition(overrides: Partial<AutoCondition>): AutoCondition {
-    const merged: AutoCondition = {
-        subject: 'self',
-        stat: 'hp',
-        compare: 'below',
+type ConditionOverrides = {
+    id?: string;
+    subject?: ConditionSubject;
+    match?: ConditionMatch;
+    stat?: AutoStatCondition['stat'];
+    compare?: 'over' | 'below';
+    value?: number;
+    valueType?: 'fixed' | 'percent';
+    hasStatus?: { polarity?: 'positive' | 'negative'; name?: string };
+    negate?: boolean;
+};
+
+function condition(overrides: ConditionOverrides): AutoCondition {
+    const base = {
+        subject: 'self' as const,
+        stat: 'hp' as const,
+        compare: 'below' as const,
         value: 50,
-        valueType: 'fixed',
-        ...overrides,
+        valueType: 'fixed' as const,
     };
-    // A status condition must not keep the stat defaults.
     if (overrides.hasStatus) {
-        delete merged.stat;
-        delete merged.compare;
-        delete merged.value;
-        delete merged.valueType;
+        const { stat: _stat, compare: _compare, value: _value, valueType: _valueType, ...status } = overrides;
+        return { ...base, subject: 'self', match: 'any', ...status } as AutoCondition;
     }
-    return merged;
+    return { ...base, ...overrides } as AutoCondition;
 }
 
 function spec(overrides: Partial<SkillSpec>): SkillSpec {
@@ -402,7 +416,7 @@ describe('status conditions', () => {
 
     it('rejects malformed conditions', () => {
         const bothFamilies = { ...condition({}), hasStatus: { polarity: 'negative' as const } };
-        expect(validateCondition(bothFamilies)).toContain('exactly one');
+        expect(validateCondition(bothFamilies as AutoCondition)).toContain('exactly one');
         expect(validateCondition({ subject: 'self' } as AutoCondition)).toContain('exactly one');
         expect(validateCondition(condition({ hasStatus: { polarity: 'weird' as 'negative' } }))).toContain('polarity');
         expect(validateCondition(condition({ subject: 'ally', match: 'lowest', hasStatus: { polarity: 'negative' } }))).toContain("'any' and 'all'");
