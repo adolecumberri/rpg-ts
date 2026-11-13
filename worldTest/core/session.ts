@@ -1,6 +1,5 @@
 import { Character, Item, Stats, Team } from '../../src';
 import { PLACES, PLACES_BY_ID, PLACE_NPC_IDS, buildNpcsFromPlaces, createInitialMissions, createInitialWorld } from './world';
-import { buyItem, sellItem } from './shop';
 import { applyItemOnCharacter } from './inventory';
 import { grantCombatXp } from './xp/xpSystem';
 import { SAVE_VERSION } from './save/saveData';
@@ -14,7 +13,7 @@ import type { LootDrop } from './loot/lootRoller';
 import type { DropTable } from './loot/dropTable';
 import { EncounterTracker } from './encounters/encounterTracker';
 import { SPECIAL_ENCOUNTERS, buildSpecialNpc } from './encounters/specialEncounter';
-import { defaultSkillIds, definitionOf, skillIdsOf } from './skills';
+import { defaultSkillIds, skillIdsOf } from './skills';
 import { clearStatuses } from './statuses';
 import { restCharacters } from './combat/rest';
 import {
@@ -23,12 +22,10 @@ import {
     heldJobOf,
     jobById,
     jobOfCharacter,
-    removeJobBonuses,
     wireCharacterGrowth,
 } from './jobs';
-import { FaintRegistry, applyCarryStatus, clearCarryStatus } from './fainting';
-import { grantJobXp, heldJobsOf, masteryAllowsWeapon, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
-import { jobUnlockState } from './jobs/unlock';
+import { FaintRegistry, applyCarryStatus } from './fainting';
+import { grantJobXp, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import {
     equipFromInventory,
@@ -36,7 +33,6 @@ import {
     equippedItemsOf,
     firstFreeHole,
     migrateLegacyEquipment,
-    unequipHole,
     unequipToInventory,
 } from './equipment/loadout';
 import type { EquipResult, UnequipResult } from './equipment/loadout';
@@ -52,9 +48,11 @@ import { ACT1 } from './config/act1';
 import { CHATS } from './config/chats';
 import { FIGHTS } from './config/fights';
 import type { FightDefinition } from './config/fights';
-import { SHOPS } from './config/shops';
+import { ShopService } from './shopService';
 import { GameCalendar, seasonNameForMonth } from './calendar';
 import { FlagRegistry } from './flagRegistry';
+import { FaintingService } from './faintingService';
+import { JobService } from './jobService';
 import { FLAGS } from './constants/storyFlags';
 import { ACTS } from './config/acts';
 import { StoryEngine, evaluateStoryCondition } from './story';
@@ -125,6 +123,7 @@ export type TravelTarget = {
 export class WorldSession {
     team: Team;
     readonly itemTable = DEFAULT_ITEM_TABLE;
+    readonly shops = new ShopService(() => this.team, this.itemTable);
     readonly specials = SPECIAL_ENCOUNTERS;
     readonly roster = new Roster();
     missions: MissionManager;
@@ -148,9 +147,23 @@ export class WorldSession {
     // Fallen characters: where their corpse lies, since when, and who
     // carries it. Persisted with the save.
     readonly faints = new FaintRegistry();
-    // Remaining stock per shop (bought entries are removed; an emptied
-    // shop closes). Initialized from the SHOPS content.
-    private shopStock = new Map<string, string[]>();
+    readonly jobs = new JobService({
+        team: () => this.team,
+        itemTable: this.itemTable,
+        resolveCharacter: (id) => this.characterOrRoster(id),
+        hasFlag: (flag) => this.hasFlag(flag),
+        syncKnownSkills: () => this.syncKnownSkills(),
+        registerWornItems: (character) => this.registerWornItems(character),
+    });
+    readonly fainting = new FaintingService({
+        team: () => this.team,
+        roster: () => this.roster,
+        faints: () => this.faints,
+        calendar: () => this.calendar,
+        currentPlaceId: () => this.currentPlaceId,
+        resolveCharacter: (id) => this.characterOrRoster(id),
+        removeWorldCharacter: (id) => this.removeWorldCharacter(id),
+    });
     // Global story messages: arrival events push lines here and the web
     // shows them over everything. Not part of the save.
     readonly messages = new MessageQueue();
@@ -199,11 +212,6 @@ export class WorldSession {
         // The story spine: the registered acts (tests may inject their
         // own catalog).
         this.story.register(options.acts ?? ACTS);
-
-        // Shops open with their full content stock.
-        for (const shop of Object.values(SHOPS)) {
-            this.shopStock.set(shop.id, shop.stock.map((entry) => entry.itemId));
-        }
     }
 
     // ------------------------------------------------------------------
@@ -968,189 +976,41 @@ export class WorldSession {
 
     /** Whether the character lies fainted somewhere (waiting for help). */
     isFainted(characterId: string): boolean {
-        return this.faints.has(characterId);
+        return this.fainting.isFainted(characterId);
     }
 
     /** Corpses lying at a place (carried ones travel with the party). */
     corpsesAt(placeId: string): { character: Character; daysLeft: number }[] {
-        this.expireCorpses();
-        return this.faints
-            .at(placeId)
-            .map((entry) => this.roster.character(entry.characterId))
-            .filter((character): character is Character => Boolean(character))
-            .map((character) => ({
-                character,
-                daysLeft: this.faints.daysLeft(character.id, this.calendar.totalDays()),
-            }));
+        return this.fainting.corpsesAt(placeId);
     }
 
-    /**
-     * A party member picks up a corpse lying at the current place. Each
-     * character carries at most one, with the persistent penalties.
-     */
     pickUpCorpse(characterId: string, carrierId: string): Result {
-        this.expireCorpses();
-        const entry = this.faints.get(characterId);
-        if (!entry || entry.carriedBy || entry.placeId !== this.currentPlaceId) {
-            return { ok: false, message: 'That corpse is not here.' };
-        }
-        const carrier = this.characterOrRoster(carrierId);
-        const fallen = this.roster.character(characterId);
-        if (!carrier || !fallen) {
-            return { ok: false, message: 'Unknown character.' };
-        }
-        if (carrier.id === characterId) {
-            return { ok: false, message: 'A character cannot carry themselves.' };
-        }
-        if (carrier.stats.hp <= 0) {
-            return { ok: false, message: `${carrier.name} is in no shape to carry anyone.` };
-        }
-        if (this.faints.carriedBy(carrierId)) {
-            return { ok: false, message: `${carrier.name} already carries a corpse.` };
-        }
-
-        this.faints.carry(characterId, carrierId);
-        applyCarryStatus(carrier);
-        return { ok: true, message: `${carrier.name} picked up ${fallen.name}.` };
+        return this.fainting.pickUpCorpse(characterId, carrierId);
     }
 
-    /**
-     * The fainted characters the camp fountain can revive right now:
-     * corpses lying at the camp plus the ones hauled in by the party.
-     */
     fountainCandidates(): { character: Character; daysLeft: number }[] {
-        this.expireCorpses();
-        const candidates: Character[] = [];
-        const seen = new Set<string>();
-
-        if (this.currentPlaceId === 'camp') {
-            for (const member of this.team.getAll()) {
-                const carried = this.faints.carriedBy(member.id);
-                if (!carried) continue;
-                const fallen = this.roster.character(carried.characterId);
-                if (fallen && !seen.has(fallen.id)) {
-                    seen.add(fallen.id);
-                    candidates.push(fallen);
-                }
-            }
-        }
-        for (const entry of this.faints.at('camp')) {
-            const fallen = this.roster.character(entry.characterId);
-            if (fallen && !seen.has(fallen.id)) {
-                seen.add(fallen.id);
-                candidates.push(fallen);
-            }
-        }
-
-        return candidates.map((character) => ({
-            character,
-            daysLeft: this.faints.daysLeft(character.id, this.calendar.totalDays()),
-        }));
+        return this.fainting.fountainCandidates();
     }
 
-    /**
-     * The fountain revives a fainted character whose corpse is at the
-     * camp (hauled in by a party member or left there): full hp, back
-     * in the roster, and the carrier drops the burden.
-     */
     reviveAtFountain(characterId: string): Result {
-        this.expireCorpses();
-        const entry = this.faints.get(characterId);
-        if (!entry) {
-            return { ok: false, message: 'Nobody by that name lies here.' };
-        }
-        const carriedIn = entry.carriedBy && this.currentPlaceId === 'camp';
-        const lyingHere = !entry.carriedBy && entry.placeId === 'camp';
-        if (!carriedIn && !lyingHere) {
-            return { ok: false, message: 'The corpse is not at the fountain.' };
-        }
-        const fallen = this.roster.character(characterId);
-        if (!fallen) {
-            return { ok: false, message: 'Unknown character.' };
-        }
-
-        fallen.stats.hp = fallen.stats.totalHp;
-        fallen.stats.isAlive = 1;
-        if (entry.carriedBy) {
-            const carrier = this.characterOrRoster(entry.carriedBy);
-            if (carrier) clearCarryStatus(carrier);
-        }
-        this.faints.revive(characterId);
-        return { ok: true, message: `${fallen.name} is back on their feet!` };
+        return this.fainting.reviveAtFountain(characterId);
     }
 
-    /**
-     * The week ran out for some corpses: their owners die for good —
-     * their equipment returns to the shared inventory, their camp
-     * presence disappears and any carrier drops the burden. Returns one
-     * news line per death.
-     */
     private expireCorpses(): string[] {
-        const carriedBefore = new Map(
-            this.faints.all().map((entry) => [entry.characterId, entry.carriedBy]),
-        );
-        const expired = this.faints.expire(this.calendar.totalDays());
-        const news: string[] = [];
-        for (const id of expired) {
-            const character = this.roster.character(id);
-            const name = character?.name ?? id;
-            if (character) {
-                for (const item of equippedItemsOf(character)) {
-                    if (this.team.inventory.getItemSlotByItemId(item.id)) {
-                        this.team.inventory.returnAvailable(item.id, 1);
-                    } else if (canAddItem(this.team, item)) {
-                        this.team.inventory.addItem(new Item(item.definition), 1);
-                    }
-                }
-                this.roster.remove(id);
-                this.roster.rebuildTeam(this.team);
-                for (const [placeId, list] of this.npcs) {
-                    if (list.some((npc) => npc.id === id)) {
-                        this.removeNpcFromPlace(placeId, id);
-                    }
-                }
-            }
-            const carrierId = carriedBefore.get(id);
-            if (carrierId) {
-                const carrier = this.characterOrRoster(carrierId);
-                if (carrier) clearCarryStatus(carrier);
-            }
-            news.push(`${name} was left behind too long and died.`);
-        }
-        return news;
+        return this.fainting.expire();
     }
 
-    /**
-     * After a battle, the teammates that fell stay behind as corpses at
-     * the battle place (the player always drags themselves back). They
-     * leave the active party until someone carries them to a fountain.
-     * Returns the names of the fallen.
-     */
     private faintFallen(placeId: string, battleCrew: Character[]): string[] {
-        const fallen: Character[] = [];
-        const seen = new Set<string>();
-        for (const character of battleCrew) {
-            if (seen.has(character.id)) continue;
-            seen.add(character.id);
-            if (character.id === 'player') continue;
-            if (character.stats.hp > 0) continue;
-            fallen.push(character);
-        }
-        for (const character of fallen) {
-            // A fallen carrier drops the corpse they hauled: it stays
-            // with them at the battle place.
-            const carried = this.faints.carriedBy(character.id);
-            if (carried) {
-                this.faints.drop(carried.characterId, placeId);
-                clearCarryStatus(character);
+        return this.fainting.faintFallen(placeId, battleCrew);
+    }
+
+    /** Drops a dead character's world presence (their npc entries). */
+    private removeWorldCharacter(id: string): void {
+        for (const [placeId, list] of this.npcs) {
+            if (list.some((npc) => npc.id === id)) {
+                this.removeNpcFromPlace(placeId, id);
             }
-            this.faints.faint(character.id, placeId, this.calendar.totalDays());
-            this.roster.deactivate(character.id);
         }
-        if (fallen.length > 0) {
-            this.roster.rebuildTeam(this.team);
-        }
-        return fallen.map((character) => character.name);
     }
 
     removeRosterCharacter(id: string): void {
@@ -1203,52 +1063,20 @@ export class WorldSession {
      * The entries a shop still sells (empty = the shop is closed).
      */
     shopEntries(shopId: string): ShopEntry[] {
-        const shop = SHOPS[shopId];
-        const remaining = this.shopStock.get(shopId) ?? [];
-        if (!shop) return [];
-
-        const entries: ShopEntry[] = [];
-        for (const stock of shop.stock) {
-            if (remaining.indexOf(stock.itemId) === -1) continue;
-            if (!this.itemTable.has(stock.itemId)) continue;
-            const item = this.itemTable.createItem(stock.itemId);
-            entries.push({ item, buyPrice: stock.buyPrice, sellPrice: item.sellValue });
-        }
-        return entries;
+        return this.shops.entries(shopId);
     }
 
     /** True when the shop has nothing left to sell. */
     shopClosed(shopId: string): boolean {
-        return this.shopEntries(shopId).length === 0;
+        return this.shops.closed(shopId);
     }
 
     buy(shopId: string, entry: ShopEntry): Result<'ok' | 'no_gold' | 'inventory_full' | 'sold_out'> {
-        const remaining = this.shopStock.get(shopId);
-        if (!remaining || remaining.indexOf(entry.item.id) === -1) {
-            return { ok: false, message: 'That item is sold out.', reason: 'That item is sold out.', code: 'sold_out' };
-        }
-        const result = buyItem(this.team, entry);
-        if (result === 'ok') {
-            this.shopStock.set(
-                shopId,
-                remaining.filter((itemId) => itemId !== entry.item.id),
-            );
-            return { ok: true, message: `Purchased ${entry.item.name}.`, value: 'ok' };
-        }
-        const message = result === 'inventory_full' ? 'Inventory is full.' : 'Not enough gold.';
-        return { ok: false, message, reason: message, code: result };
+        return this.shops.buy(shopId, entry);
     }
 
     sell(itemId: string): Result {
-        if (!sellItem(this.team, itemId)) {
-            return {
-                ok: false,
-                message: 'No available copies to sell.',
-                reason: 'No available copies to sell.',
-                code: 'no-copies',
-            };
-        }
-        return { ok: true, message: 'Item sold.' };
+        return this.shops.sell(itemId);
     }
 
     equipByHole(characterId: string, itemId: string, holeIndex: number): EquipResult {
@@ -1274,200 +1102,23 @@ export class WorldSession {
      * SKILL_SPECS follow the job automatically (they derive from jobOf).
      */
     assignJob(characterId: string, jobId: string): Result {
-        const character = this.characterOrRoster(characterId);
-        const job = jobById(jobId);
-        if (!character || !job) {
-            return { ok: false, message: 'Unknown character or job.' };
-        }
-
-        const previous = heldJobOf(character);
-        const jobLabel = job.id === 'adventurer' ? 'an Adventurer' : `a ${job.title}`;
-        if (previous?.id === job.id) {
-            return { ok: true, message: `${character.name} is already ${jobLabel}.` };
-        }
-
-        if (previous) removeJobBonuses(character, previous);
-        character.jobId = job.id;
-        applyJobBonuses(character, job);
-        character.position = job.position;
-
-        // The new job may not wield everything the old one could: those
-        // items go back to the shared inventory (loadout or legacy).
-        // Weapons the job refuses AND shields on jobs that cannot carry
-        // them both count — the shield's legacy slot is 'armor', so the
-        // check reads the loadout kind, not the legacy slot.
-        const removed: string[] = [];
-        for (const item of equippedItemsOf(character)) {
-            const kind = item.definition.loadoutSlot;
-            const weaponBlocked = (kind === 'weapon' || (kind === undefined && item.definition.slot === 'weapon')) &&
-                !job.allowsWeapon(item.definition.weaponType) &&
-                !(item.definition.weaponType && masteryAllowsWeapon(character, item.definition.weaponType));
-            const shieldBlocked = kind === 'offhand' && !job.canShield;
-            if (!weaponBlocked && !shieldBlocked) continue;
-            const loadout = character.loadout;
-            const holeIndex = loadout ?
-                loadout.holes.findIndex((entry) => entry?.id === item.id) :
-                -1;
-            if (holeIndex !== -1) {
-                const result = unequipHole(character, holeIndex);
-                if (result.ok) {
-                    for (const removedItem of result.removed) {
-                        this.team.inventory.returnAvailable(removedItem.id, 1);
-                    }
-                    removed.push(item.name);
-                }
-            } else {
-                const legacyWeapon = character.equipment.get('weapon');
-                if (legacyWeapon && legacyWeapon.id === item.id) {
-                    character.equipment.unequip('weapon', character);
-                    this.team.inventory.returnAvailable(legacyWeapon.id, 1);
-                    removed.push(item.name);
-                }
-            }
-        }
-
-        const removedNote = removed.length > 0 ? ` Unequipped: ${removed.join(', ')}.` : '';
-        // The job change is remembered: the second skill slot may pick any
-        // job the character has held, and can never repeat the held one.
-        if (!character.heldJobs) character.heldJobs = [];
-        if (character.heldJobs.indexOf(job.id) === -1) character.heldJobs.push(job.id);
-        if (character.secondaryJobId === job.id) character.secondaryJobId = undefined;
-        this.syncKnownSkills();
-        return { ok: true, message: `${character.name} is now ${jobLabel}.${removedNote}` };
+        return this.jobs.assign(characterId, jobId);
     }
 
-    /**
-     * The player-facing job change: checks the job's unlock requirements
-     * (world discovery flag + the viewed character's held-job levels)
-     * before applying it. Story effects keep using setJob directly, so
-     * content can create characters with any job.
-     */
     changeJob(characterId: string, jobId: string): Result {
-        const character = this.characterOrRoster(characterId);
-        const job = jobById(jobId);
-        if (!character || !job) {
-            return { ok: false, message: 'Unknown character or job.' };
-        }
-        const state = jobUnlockState(
-            character,
-            job,
-            (flag) => this.hasFlag(flag),
-            (id) => jobById(id)?.title ?? id,
-        );
-        if (!state.visible) {
-            return { ok: false, message: `${job.title} is not known yet.` };
-        }
-        if (!state.ok) {
-            return { ok: false, message: state.reason };
-        }
-        return this.assignJob(characterId, jobId);
+        return this.jobs.change(characterId, jobId);
     }
 
-    /**
-     * Chooses the job whose ladder feeds the character's SECOND skill
-     * slot (null clears it). Only jobs the character has held qualify,
-     * and the currently held job never does: its skills are already the
-     * first slot's kit.
-     */
-    setSecondaryJob(
-        characterId: string,
-        jobId: string | null,
-    ): Result {
-        const character = this.characterOrRoster(characterId);
-        if (!character) {
-            return { ok: false, message: 'Unknown character.' };
-        }
-        if (jobId === null) {
-            character.secondaryJobId = undefined;
-            this.syncKnownSkills();
-            return { ok: true, message: 'Second skill slot cleared.' };
-        }
-        const job = jobById(jobId);
-        if (!job) {
-            return { ok: false, message: 'Unknown job.' };
-        }
-        if (heldJobOf(character)?.id === jobId) {
-            return { ok: false, message: `${job.title} is the held job already.` };
-        }
-        if (heldJobsOf(character).indexOf(jobId) === -1) {
-            return { ok: false, message: `${character.name} has never held ${job.title}.` };
-        }
-        character.secondaryJobId = jobId;
-        this.syncKnownSkills();
-        return { ok: true, message: `Second skill slot: ${job.title}.` };
+    setSecondaryJob(characterId: string, jobId: string | null): Result {
+        return this.jobs.setSecondaryJob(characterId, jobId);
     }
 
-    /**
-     * Equips (or clears) one of the two passive slots. Only passive
-     * skills are accepted; the same passive cannot sit in both slots.
-     * Passive slots are explicit: the skill is on regardless of the job
-     * that teaches it.
-     */
-    setPassiveSlot(
-        characterId: string,
-        slotIndex: number,
-        skillId: string | null,
-    ): Result {
-        const character = this.characterOrRoster(characterId);
-        if (!character) {
-            return { ok: false, message: 'Unknown character.' };
-        }
-        if (slotIndex !== 0 && slotIndex !== 1) {
-            return { ok: false, message: 'Unknown passive slot.' };
-        }
-        const slots = [...(character.passiveSlots ?? [])];
-        while (slots.length < 2) slots.push(null);
-        if (skillId === null) {
-            slots[slotIndex] = null;
-            character.passiveSlots = slots;
-            this.syncKnownSkills();
-            return { ok: true, message: `Passive slot ${slotIndex + 1} cleared.` };
-        }
-        const definition = definitionOf(skillId);
-        if (!definition) {
-            return { ok: false, message: 'Unknown skill.' };
-        }
-        if (!definition.passive) {
-            return { ok: false, message: `${definition.name} is not a passive skill.` };
-        }
-        if (slots[1 - slotIndex] === skillId) {
-            return { ok: false, message: `${definition.name} is already in the other passive slot.` };
-        }
-        slots[slotIndex] = skillId;
-        character.passiveSlots = slots;
-        this.syncKnownSkills();
-        return { ok: true, message: `${definition.name} equipped in passive slot ${slotIndex + 1}.` };
+    setPassiveSlot(characterId: string, slotIndex: number, skillId: string | null): Result {
+        return this.jobs.setPassiveSlot(characterId, slotIndex, skillId);
     }
 
-    /**
-     * Hands a character an item directly (the branch's class weapon):
-     * the instance is created from the catalog and equipped into the
-     * loadout, exactly like the character generator does. Idempotent: a
-     * character already carrying the item keeps theirs. The granted
-     * item joins the shared inventory as an owned (equipped) copy, so
-     * it shows in the player's bag.
-     */
     private grantWeapon(characterId: string, itemId: string): void {
-        const character = this.characterOrRoster(characterId);
-        if (!character) return;
-        for (const item of equippedItemsOf(character)) {
-            if (item.id === itemId) return;
-        }
-        if (!this.itemTable.has(itemId)) return;
-        const item = this.itemTable.createItem(itemId);
-        const result = equipInto(character, firstFreeHole(character), item);
-        if (!result.ok && item.definition.slot) {
-            character.equipment.equipOrReplace(item, character);
-        }
-        // What the equipping replaced (a two-handed bow drops the
-        // shield) returns to the shared bag — it must never vanish.
-        for (const replacedItem of result.replaced) {
-            this.team.inventory.returnAvailable(replacedItem.id, 1);
-        }
-        this.registerWornItems(character);
-        // The class weapon decides the formation row: bows stand in the
-        // back, staffs in the center, swords up front.
-        character.position = heldJobOf(character)?.position ?? 'front';
+        this.jobs.grantWeapon(characterId, itemId);
     }
 
     useItemOn(itemId: string, characterId: string): boolean {
@@ -2024,7 +1675,7 @@ export class WorldSession {
             flags: this.flags.all(),
             storyHiddenPlaces: Array.from(this.storyHidden),
             story: this.story.snapshot(),
-            shops: Array.from(this.shopStock).map(([shopId, remaining]) => ({ shopId, remaining })),
+            shops: this.shops.snapshot(),
             fainted: this.faints.snapshot(),
             deceased: this.faints.deceasedIds(),
         };
@@ -2318,19 +1969,7 @@ export class WorldSession {
         for (const flag of session.missions.allFlags()) {
             session.flags.set(flag);
         }
-        // Restore the shop stock: saved shops keep their remaining
-        // entries (unknown items/ids dropped); shops added after the
-        // save was made open with their full stock.
-        for (const saved of data.shops ?? []) {
-            if (!SHOPS[saved.shopId]) continue;
-            const valid: string[] = [];
-            for (const itemId of saved.remaining) {
-                if (session.itemTable.has(itemId) && valid.indexOf(itemId) === -1) {
-                    valid.push(itemId);
-                }
-            }
-            session.shopStock.set(saved.shopId, valid);
-        }
+        session.shops.restore(data.shops ?? []);
 
         // Saves made before the test bag existed got it seeded once;
         // the bag is gone now — new games start with an empty bag.
