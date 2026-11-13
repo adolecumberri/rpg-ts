@@ -1,5 +1,621 @@
 {
-    "map": { "width": 1696, "height": 2032 },
-    "points": [],
-    "routes": []
+    "map": {
+        "width": 1696,
+        "height": 2032
+    },
+    "points": [
+        {
+            "id": "wp_1",
+            "x": 1417,
+            "y": 1514
+        },
+        {
+            "id": "wp_2",
+            "x": 1415,
+            "y": 1541
+        },
+        {
+            "id": "wp_3",
+            "x": 1400,
+            "y": 1546
+        },
+        {
+            "id": "wp_4",
+            "x": 1364,
+            "y": 1545
+        },
+        {
+            "id": "wp_5",
+            "x": 1401,
+            "y": 1587
+        },
+        {
+            "id": "wp_6",
+            "x": 1368,
+            "y": 1609
+        },
+        {
+            "id": "wp_7",
+            "x": 1352,
+            "y": 1641
+        },
+        {
+            "id": "wp_8",
+            "x": 1321,
+            "y": 1641
+        },
+        {
+            "id": "wp_9",
+            "x": 1319,
+            "y": 1683
+        },
+        {
+            "id": "wp_10",
+            "x": 1392,
+            "y": 1657
+        },
+        {
+            "id": "wp_11",
+            "x": 1299,
+            "y": 1704
+        },
+        {
+            "id": "wp_12",
+            "x": 1432,
+            "y": 1601
+        },
+        {
+            "id": "wp_13",
+            "x": 1333,
+            "y": 1741
+        }
+    ],
+    "routes": [
+        {
+            "id": "route_1",
+            "from": "camp",
+            "to": "fergel_north_settlement",
+            "via": [
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_1_rev",
+            "from": "fergel_north_settlement",
+            "to": "camp",
+            "via": [
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_3",
+            "from": "camp",
+            "to": "east_field",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_12"
+            ]
+        },
+        {
+            "id": "route_3_rev",
+            "from": "east_field",
+            "to": "camp",
+            "via": [
+                "wp_12",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_5",
+            "from": "camp",
+            "to": "hay_field",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_10"
+            ]
+        },
+        {
+            "id": "route_5_rev",
+            "from": "hay_field",
+            "to": "camp",
+            "via": [
+                "wp_10",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_7",
+            "from": "camp",
+            "to": "farm",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_6"
+            ]
+        },
+        {
+            "id": "route_7_rev",
+            "from": "farm",
+            "to": "camp",
+            "via": [
+                "wp_6",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_9",
+            "from": "camp",
+            "to": "fergel_faro",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_9_rev",
+            "from": "fergel_faro",
+            "to": "camp",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_11",
+            "from": "fergel_faro",
+            "to": "camp",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_11_rev",
+            "from": "camp",
+            "to": "fergel_faro",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_13",
+            "from": "fergel_north_settlement",
+            "to": "east_field",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_12"
+            ]
+        },
+        {
+            "id": "route_13_rev",
+            "from": "east_field",
+            "to": "fergel_north_settlement",
+            "via": [
+                "wp_12",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_15",
+            "from": "fergel_north_settlement",
+            "to": "farm",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_6"
+            ]
+        },
+        {
+            "id": "route_15_rev",
+            "from": "farm",
+            "to": "fergel_north_settlement",
+            "via": [
+                "wp_6",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_17",
+            "from": "fergel_north_settlement",
+            "to": "hay_field",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_10"
+            ]
+        },
+        {
+            "id": "route_17_rev",
+            "from": "hay_field",
+            "to": "fergel_north_settlement",
+            "via": [
+                "wp_10",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_19",
+            "from": "fergel_north_settlement",
+            "to": "fergel_faro",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_19_rev",
+            "from": "fergel_faro",
+            "to": "fergel_north_settlement",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_21",
+            "from": "playa_sur",
+            "to": "fergel_north_settlement",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_3",
+                "wp_2",
+                "wp_1"
+            ]
+        },
+        {
+            "id": "route_21_rev",
+            "from": "fergel_north_settlement",
+            "to": "playa_sur",
+            "via": [
+                "wp_1",
+                "wp_2",
+                "wp_3",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_23",
+            "from": "east_field",
+            "to": "farm",
+            "via": [
+                "wp_12",
+                "wp_5",
+                "wp_6"
+            ]
+        },
+        {
+            "id": "route_23_rev",
+            "from": "farm",
+            "to": "east_field",
+            "via": [
+                "wp_6",
+                "wp_5",
+                "wp_12"
+            ]
+        },
+        {
+            "id": "route_25",
+            "from": "east_field",
+            "to": "hay_field",
+            "via": [
+                "wp_12",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_10"
+            ]
+        },
+        {
+            "id": "route_25_rev",
+            "from": "hay_field",
+            "to": "east_field",
+            "via": [
+                "wp_10",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_12"
+            ]
+        },
+        {
+            "id": "route_27",
+            "from": "east_field",
+            "to": "fergel_faro",
+            "via": [
+                "wp_12",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_27_rev",
+            "from": "fergel_faro",
+            "to": "east_field",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_12"
+            ]
+        },
+        {
+            "id": "route_29",
+            "from": "playa_sur",
+            "to": "east_field",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_6",
+                "wp_5",
+                "wp_12"
+            ]
+        },
+        {
+            "id": "route_29_rev",
+            "from": "east_field",
+            "to": "playa_sur",
+            "via": [
+                "wp_12",
+                "wp_5",
+                "wp_6",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_31",
+            "from": "farm",
+            "to": "hay_field",
+            "via": [
+                "wp_6",
+                "wp_7",
+                "wp_10"
+            ]
+        },
+        {
+            "id": "route_31_rev",
+            "from": "hay_field",
+            "to": "farm",
+            "via": [
+                "wp_10",
+                "wp_7",
+                "wp_6"
+            ]
+        },
+        {
+            "id": "route_33",
+            "from": "farm",
+            "to": "fergel_faro",
+            "via": [
+                "wp_6",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_33_rev",
+            "from": "fergel_faro",
+            "to": "farm",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_6"
+            ]
+        },
+        {
+            "id": "route_35",
+            "from": "playa_sur",
+            "to": "farm",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_6"
+            ]
+        },
+        {
+            "id": "route_35_rev",
+            "from": "farm",
+            "to": "playa_sur",
+            "via": [
+                "wp_6",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_37",
+            "from": "hay_field",
+            "to": "playa_sur",
+            "via": [
+                "wp_10",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_37_rev",
+            "from": "playa_sur",
+            "to": "hay_field",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_10"
+            ]
+        },
+        {
+            "id": "route_39",
+            "from": "fergel_faro",
+            "to": "hay_field",
+            "via": [
+                "wp_13",
+                "wp_11",
+                "wp_9",
+                "wp_8",
+                "wp_7",
+                "wp_10"
+            ]
+        },
+        {
+            "id": "route_39_rev",
+            "from": "hay_field",
+            "to": "fergel_faro",
+            "via": [
+                "wp_10",
+                "wp_7",
+                "wp_8",
+                "wp_9",
+                "wp_11",
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_41",
+            "from": "fergel_faro",
+            "to": "playa_sur",
+            "via": [
+                "wp_13"
+            ]
+        },
+        {
+            "id": "route_41_rev",
+            "from": "playa_sur",
+            "to": "fergel_faro",
+            "via": [
+                "wp_13"
+            ]
+        }
+    ]
 }
