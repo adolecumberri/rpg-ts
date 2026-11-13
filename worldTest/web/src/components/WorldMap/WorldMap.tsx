@@ -1163,6 +1163,12 @@ export function WorldMap({
         { label: 'mask', value: showMask, onToggle: () => setShowMask((v) => !v) },
         { label: 'selección', value: showSelection, onToggle: () => setShowSelection((v) => !v) },
     ];
+    // The region the current place belongs to: the regions band shows a
+    // pointer over the region instead of the close-up place marker.
+    const currentRegion = (() => {
+        const place = MAP_PLACES.find((entry) => entry.placeId === currentLocationId);
+        return place?.regionId ? REGION_BY_ID[place.regionId] : undefined;
+    })();
 
     return (
         <div className="worldmap pixel-font">
@@ -1249,7 +1255,7 @@ export function WorldMap({
                                 />,
                             );
                         }
-                        if (place.marker) {
+                        if (place.marker && band === 'details') {
                             const reachable = !reachablePlaceIds || reachablePlaceIds.has(place.placeId);
                             nodes.push(
                                 <div
@@ -1268,12 +1274,15 @@ export function WorldMap({
                         }
                         return nodes;
                     })}
-                    {MAP_PLACES.flatMap((place) => {
+                    {band === 'details' ? MAP_PLACES.flatMap((place) => {
                         if (currentLocationId === null || place.placeId !== currentLocationId) return [];
                         // The indicator sits on the place's marker.
                         const anchor = place.marker ?? { x: place.x, y: place.y };
                         return [<IndicatorMarker key={place.placeId} x={anchor.x} y={anchor.y} />];
-                    })}
+                    }) : null}
+                    {band === 'regions' && currentRegion ? (
+                        <IndicatorMarker x={currentRegion.position.x} y={currentRegion.position.y} />
+                    ) : null}
                     {showSelection ? (
                         <canvas
                             ref={selectionRef}
