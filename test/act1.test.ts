@@ -6,7 +6,7 @@ import { inventoryCapacity } from '../worldTest/core/inventory';
 import { farmerNameFor } from '../worldTest/core/names';
 
 describe('act 1 world', () => {
-    it('starts the recruit at the order camp with their outfit', () => {
+    it('starts the recruit at the order camp with a sack and outfit', () => {
         const session = new WorldSession({ random: () => 0.5 });
 
         expect(session.currentPlaceId).toBe('camp');
@@ -14,11 +14,11 @@ describe('act 1 world', () => {
 
         const player = session.team.getCharacter('player')!;
         expect(player.name).toBe('Player');
-        expect(player.equipment.get('bag')).toBeUndefined();
+        expect(player.equipment.get('bag')?.id).toBe('sack');
         // The outfit lives in the second loadout hole.
         expect(player.loadout?.holes?.[1]?.id).toBe('farmer_outfit');
 
-        expect(inventoryCapacity(session.team)).toBe(INVENTORY.baseSlots);
+        expect(inventoryCapacity(session.team)).toBe(INVENTORY.baseSlots + 5);
     });
 
     it('stores its people as data inside the place', () => {
@@ -108,8 +108,8 @@ describe('act 1 world', () => {
         expect(session.completeTask({ itemId: 'hay', quantity: 1 }).ok).toBe(true);
         expect(session.team.inventory.getAllItems().filter((slot) => slot.quantity > 0)).toHaveLength(2);
 
-        // Fill the remaining 3 slots with brand-new item types.
-        for (let index = 0; index < 3; index++) {
+        // Fill the remaining 8 slots with brand-new item types.
+        for (let index = 0; index < 8; index++) {
             session.itemTable.register({
                 id: `filler_${index}`,
                 name: `Filler ${index}`,
@@ -117,7 +117,7 @@ describe('act 1 world', () => {
             });
             expect(session.completeTask({ itemId: `filler_${index}`, quantity: 1 }).ok).toBe(true);
         }
-        expect(session.team.inventory.getAllItems().filter((slot) => slot.quantity > 0)).toHaveLength(5);
+        expect(session.team.inventory.getAllItems().filter((slot) => slot.quantity > 0)).toHaveLength(10);
 
         // A brand-new item type at full capacity is refused.
         session.itemTable.register({ id: 'stone', name: 'Stone', category: 'utility' });

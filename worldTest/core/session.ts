@@ -1607,114 +1607,14 @@ export class WorldSession {
     }
 
     finishCombat(result: 'won' | 'lost' | 'fled', context: CombatEndContext): CombatEndResult {
-        // Fight constants carry outcome hooks: they receive the mission
-        // that triggered the fight (on_flee -> mission.fail()).
-        const fight = context.fight ?? (context.fightId ? FIGHTS[context.fightId] : undefined);
-        // Battle-end safety net: transient statuses never survive a fight,
-        // even when a driver forgot to dispose its combat instance.
-        // Persistent statuses (Corpse Carrying) stay.
-        const cleanupTargets = [
-            ...(context.participants ?? this.team.getAll()),
-            ...(context.fighters ?? []),
-            ...this.team.getAll(),
-            ...(fight?.enemyIds ?? []).map((id) => this.findNpc(id)?.character),
-        ].filter((character): character is NonNullable<typeof character> => Boolean(character));
-        for (const character of cleanupTargets) {
-            clearStatuses(character, { keepPersistent: true });
-        }
-        const fightMission = context.missionId ? this.missions.runner(context.missionId) : undefined;
-        if (fight && fightMission) {
-            if (result === 'won') fight.onWin?.(fightMission);
-            else if (result === 'fled') fight.onFlee?.(fightMission);
-            else if (result === 'lost') fight.onLose?.(fightMission);
-            if (fightMission.isFailed()) {
-                // The people that travelled with the mission move back,
-                // and the failed mission returns to the available board.
-                this.revertMissionMoves(fightMission.missionId());
-                this.missions.forgetFailure(fightMission.missionId());
-            }
-        }
-        // Sparring against the camp's own people is non-lethal: the
-        // camp fighters recover after the match, whatever its outcome.
-        if (fight?.enemyIds) {
-            for (const id of fight.enemyIds) {
-                const enemy = this.findNpc(id);
-                if (enemy) {
-                    enemy.character.stats.hp = enemy.character.stats.totalHp;
-                    enemy.character.stats.isAlive = 1;
-                }
-            }
-        }
-        const failedMissionTitles = fightMission?.isFailed() ? [fightMission.title()] : [];
-        // The damage report the attached battle tracker carries out.
-        const report = context.tracker?.report();
+        const { fightMission, failedMissionTitles, report } = this.prepareCombatEnd(context, result);
 
         if (result === 'fled') {
-            // Running away: no rewards, no punishment, the fought npc
-            // recovers so the rematch is fair. MISSIONS see the outcome.
-            if (context.npc) {
-                context.npc.character.stats.hp = context.npc.character.stats.totalHp;
-                context.npc.character.stats.isAlive = 1;
-            }
-            // Whoever fell during the escape stays behind as a corpse.
-            const fledCrew = [
-                ...(context.participants ?? this.team.getAll()),
-                ...(context.fighters ?? []),
-            ];
-            const fallen = this.faintFallen(context.placeId, fledCrew);
-            const leftBehind = fallen.length > 0 ?
-                ` ${fallen.join(', ')} ${fallen.length === 1 ? 'was' : 'were'} left behind.` :
-                '';
-            this.missions.reportBattle('fled');
-            // The mission may have advanced (the spectral boar retreat):
-            // queue its next beat like any other outcome.
-            this.queueNextBeat(fightMission);
-            this.evaluateStory();
-            this.restAfterBattle();
-            return {
-                message: failedMissionTitles.length > 0 ?
-                    `You fled the battle. Mission failed: ${failedMissionTitles.join(', ')}${leftBehind}` :
-                    `You fled the battle.${leftBehind}`,
-                leveled: false,
-                unlockedEast: false,
-                drops: [],
-                specialSpawn: null,
-                report,
-            };
+            return this.fledCombatResult(context, fightMission, failedMissionTitles, report);
         }
 
         if (result === 'lost') {
-            this.currentPlaceId = ACT1.startPlaceId;
-            for (const member of this.team.getAll()) {
-                member.stats.hp = 1;
-                member.stats.isAlive = 1;
-            }
-            // Roster fighters that joined the battle wake up at home too.
-            for (const fighter of context.fighters ?? []) {
-                fighter.stats.hp = 1;
-                fighter.stats.isAlive = 1;
-            }
-            // The world resets: the fought npc recovers so the rematch is fair.
-            if (context.npc) {
-                context.npc.character.stats.hp = context.npc.character.stats.totalHp;
-                context.npc.character.stats.isAlive = 1;
-            }
-            this.missions.reportBattle('lost');
-            // A lost sparring match still leads to the next one: the
-            // beat queue follows every outcome.
-            this.queueNextBeat(fightMission);
-            this.evaluateStory();
-            this.restAfterBattle();
-            return {
-                message: failedMissionTitles.length > 0 ?
-                    `Your party was defeated. You wake up in Central Town. Mission failed: ${failedMissionTitles.join(', ')}` :
-                    'Your party was defeated. You wake up in Central Town.',
-                leveled: false,
-                unlockedEast: false,
-                drops: [],
-                specialSpawn: null,
-                report,
-            };
+            return this.lostCombatResult(context, fightMission, failedMissionTitles, report);
         }
 
         const completedMissions = this.missions.reportBattle('won');
@@ -1725,46 +1625,10 @@ export class WorldSession {
             this.revertMissionMoves(missionId);
         }
 
-        // Mission payouts: the declared rewards (items, gold) and job
-        // xp land on completion. Job xp goes on the HELD job of every
-        // party member (the one they trained during the fight). Members
-        // whose job leveled into an enhancement pick get the level-up
-        // note.
-        const levelUpNames: string[] = [];
-        const itemsGained: { name: string; quantity: number }[] = [];
-        let goldGained = 0;
-        // The job xp below teaches skills: refresh the player's known
-        // skills once the whole reward block settles.
-        const syncKnownAfterRewards = () => this.syncKnownSkills();
-        for (const missionId of completedMissions) {
-            const details = this.missions.mission(missionId)?.details;
-            const rewardGold = details?.rewardGold ?? 0;
-            if (rewardGold > 0) {
-                this.team.gold += rewardGold;
-                goldGained += rewardGold;
-            }
-            for (const reward of details?.rewards ?? []) {
-                if (!this.itemTable.has(reward.itemId)) continue;
-                const item = this.itemTable.createItem(reward.itemId);
-                if (!canAddItem(this.team, item)) continue;
-                this.team.inventory.addItem(item, reward.quantity);
-                const existing = itemsGained.find((entry) => entry.name === item.name);
-                if (existing) {
-                    existing.quantity += reward.quantity;
-                } else {
-                    itemsGained.push({ name: item.name, quantity: reward.quantity });
-                }
-            }
-            const jobXp = details?.jobXp ?? 0;
-            if (jobXp <= 0) continue;
-            for (const member of this.team.getAll()) {
-                const grant = grantJobXp(member, jobXp);
-                if (grant.pendingPicks > 0 && levelUpNames.indexOf(member.name) === -1) {
-                    levelUpNames.push(member.name);
-                }
-            }
-        }
-        syncKnownAfterRewards();
+        const payouts = this.applyMissionPayouts(completedMissions);
+        const levelUpNames = payouts.levelUpNames;
+        const itemsGained = payouts.itemsGained;
+        let goldGained = payouts.goldGained;
 
         // A won battle can open the mission's next beat (dialogue
         // and/or its battle). Handled by the shared beat queue.
@@ -1930,6 +1794,162 @@ export class WorldSession {
             itemsGained: itemsGained.length > 0 ? itemsGained : undefined,
             goldGained,
         };
+    }
+
+    /**
+     * Battle-end safety net and outcome hooks. Also recovers the camp
+     * fighters of a sparring match, whatever its outcome.
+     */
+    private prepareCombatEnd(
+        context: CombatEndContext,
+        result: 'won' | 'lost' | 'fled',
+    ): { fightMission?: MissionRunner; failedMissionTitles: string[]; report?: BattleReport } {
+        const fight = context.fight ?? (context.fightId ? FIGHTS[context.fightId] : undefined);
+        const cleanupTargets = [
+            ...(context.participants ?? this.team.getAll()),
+            ...(context.fighters ?? []),
+            ...this.team.getAll(),
+            ...(fight?.enemyIds ?? []).map((id) => this.findNpc(id)?.character),
+        ].filter((character): character is NonNullable<typeof character> => Boolean(character));
+        for (const character of cleanupTargets) {
+            clearStatuses(character, { keepPersistent: true });
+        }
+
+        const fightMission = context.missionId ? this.missions.runner(context.missionId) : undefined;
+        if (fight && fightMission) {
+            if (result === 'won') fight.onWin?.(fightMission);
+            else if (result === 'fled') fight.onFlee?.(fightMission);
+            else if (result === 'lost') fight.onLose?.(fightMission);
+            if (fightMission.isFailed()) {
+                this.revertMissionMoves(fightMission.missionId());
+                this.missions.forgetFailure(fightMission.missionId());
+            }
+        }
+
+        if (fight?.enemyIds) {
+            for (const id of fight.enemyIds) {
+                const enemy = this.findNpc(id);
+                if (enemy) {
+                    enemy.character.stats.hp = enemy.character.stats.totalHp;
+                    enemy.character.stats.isAlive = 1;
+                }
+            }
+        }
+
+        const failedMissionTitles = fightMission?.isFailed() ? [fightMission.title()] : [];
+        return { fightMission, failedMissionTitles, report: context.tracker?.report() };
+    }
+
+    /** Running away: no rewards, no punishment; the fought npc recovers. */
+    private fledCombatResult(
+        context: CombatEndContext,
+        fightMission: MissionRunner | undefined,
+        failedMissionTitles: string[],
+        report?: BattleReport,
+    ): CombatEndResult {
+        if (context.npc) {
+            context.npc.character.stats.hp = context.npc.character.stats.totalHp;
+            context.npc.character.stats.isAlive = 1;
+        }
+        const fledCrew = [
+            ...(context.participants ?? this.team.getAll()),
+            ...(context.fighters ?? []),
+        ];
+        const fallen = this.faintFallen(context.placeId, fledCrew);
+        const leftBehind = fallen.length > 0 ?
+            ` ${fallen.join(', ')} ${fallen.length === 1 ? 'was' : 'were'} left behind.` :
+            '';
+        this.missions.reportBattle('fled');
+        this.queueNextBeat(fightMission);
+        this.evaluateStory();
+        this.restAfterBattle();
+        return {
+            message: failedMissionTitles.length > 0 ?
+                `You fled the battle. Mission failed: ${failedMissionTitles.join(', ')}${leftBehind}` :
+                `You fled the battle.${leftBehind}`,
+            leveled: false,
+            unlockedEast: false,
+            drops: [],
+            specialSpawn: null,
+            report,
+        };
+    }
+
+    /** A defeat wakes the party at the start place and resets the world. */
+    private lostCombatResult(
+        context: CombatEndContext,
+        fightMission: MissionRunner | undefined,
+        failedMissionTitles: string[],
+        report?: BattleReport,
+    ): CombatEndResult {
+        this.currentPlaceId = ACT1.startPlaceId;
+        for (const member of this.team.getAll()) {
+            member.stats.hp = 1;
+            member.stats.isAlive = 1;
+        }
+        for (const fighter of context.fighters ?? []) {
+            fighter.stats.hp = 1;
+            fighter.stats.isAlive = 1;
+        }
+        if (context.npc) {
+            context.npc.character.stats.hp = context.npc.character.stats.totalHp;
+            context.npc.character.stats.isAlive = 1;
+        }
+        this.missions.reportBattle('lost');
+        this.queueNextBeat(fightMission);
+        this.evaluateStory();
+        this.restAfterBattle();
+        return {
+            message: failedMissionTitles.length > 0 ?
+                `Your party was defeated. You wake up in Central Town. Mission failed: ${failedMissionTitles.join(', ')}` :
+                'Your party was defeated. You wake up in Central Town.',
+            leveled: false,
+            unlockedEast: false,
+            drops: [],
+            specialSpawn: null,
+            report,
+        };
+    }
+
+    /** Mission rewards: gold, items and job xp for the completed missions. */
+    private applyMissionPayouts(completedMissions: string[]): {
+        levelUpNames: string[];
+        itemsGained: { name: string; quantity: number }[];
+        goldGained: number;
+    } {
+        const levelUpNames: string[] = [];
+        const itemsGained: { name: string; quantity: number }[] = [];
+        let goldGained = 0;
+        for (const missionId of completedMissions) {
+            const details = this.missions.mission(missionId)?.details;
+            const rewardGold = details?.rewardGold ?? 0;
+            if (rewardGold > 0) {
+                this.team.gold += rewardGold;
+                goldGained += rewardGold;
+            }
+            for (const reward of details?.rewards ?? []) {
+                if (!this.itemTable.has(reward.itemId)) continue;
+                const item = this.itemTable.createItem(reward.itemId);
+                if (!canAddItem(this.team, item)) continue;
+                this.team.inventory.addItem(item, reward.quantity);
+                const existing = itemsGained.find((entry) => entry.name === item.name);
+                if (existing) {
+                    existing.quantity += reward.quantity;
+                } else {
+                    itemsGained.push({ name: item.name, quantity: reward.quantity });
+                }
+            }
+            const jobXp = details?.jobXp ?? 0;
+            if (jobXp <= 0) continue;
+            for (const member of this.team.getAll()) {
+                const grant = grantJobXp(member, jobXp);
+                if (grant.pendingPicks > 0 && levelUpNames.indexOf(member.name) === -1) {
+                    levelUpNames.push(member.name);
+                }
+            }
+        }
+        this.syncKnownSkills();
+        return { levelUpNames, itemsGained, goldGained };
     }
 
     exportSave(): SaveData {

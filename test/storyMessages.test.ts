@@ -107,7 +107,7 @@ describe('character kits', () => {
         // second loadout hole (the branch choice grants the class
         // weapon later).
         const player = session.team.getCharacter('player')!;
-        expect(player.equipment.get('bag')).toBeUndefined();
+        expect(player.equipment.get('bag')?.id).toBe('sack');
         expect(player.loadout?.holes?.[0]).toBeUndefined();
         expect(player.loadout?.holes?.[1]?.id).toBe('farmer_outfit');
     });

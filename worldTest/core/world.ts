@@ -295,9 +295,10 @@ export function createInitialWorld(): InitialWorld {
         name: 'Player',
     });
     team.addCharacter(player);
-    // The player's starting loadout: just the farmer outfit in the
-    // second hole. No weapon and no items — the branch choice grants
-    // the class weapon and the bag starts empty.
+    // The player's starting kit: the sack on the bag slot and the
+    // farmer outfit in the second loadout hole. No weapon and no items:
+    // the branch choice grants the class weapon and the bag starts empty.
+    player.equipment.equipOrReplace(DEFAULT_ITEM_TABLE.createItem('sack'), player);
     equipInto(player, 1, DEFAULT_ITEM_TABLE.createItem('farmer_outfit'));
     team.gold = 10;
 
