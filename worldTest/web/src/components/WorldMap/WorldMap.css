@@ -43,10 +43,8 @@
 }
 
 /* Every map layer shares the native size; z-order builds the picture:
-   agua_nubes (0) → reveal (1) → clouds/markers (2) → selection/hover (3)
-   → place images (4) → debug mask (5) → indicator (6). Markers sit
-   BELOW the place images: zooming out must not draw the small status
-   frames over the camp/city art. */
+   agua_nubes (0) → reveal (1) → clouds/locations/points (2) →
+   selection (3) → hover (4) → debug mask (5). */
 .worldmap-layer {
     position: absolute;
     inset: 0;
@@ -67,13 +65,13 @@
 
 /* An interactive map point: a 16x16 frame of the shared circle sheet,
    absolutely placed on its map coordinates. Taps are hit-tested by the
-   viewport, so it is purely visual. Sits above the map art and the
-   selection/hover overlays, but BELOW the place images (z-index 4). */
+   viewport, so it is purely visual. Sits above every map layer
+   (places, selection glow, hover tint, debug mask). */
 .worldmap-point {
     position: absolute;
     width: 16px;
     height: 16px;
-    z-index: 2;
+    z-index: 6;
     padding: 0;
     border: none;
     background-color: transparent;
@@ -83,12 +81,12 @@
 }
 
 /* A clickable map location: its own image, centered on its
-   coordinates, ABOVE the marker points (the place art wins at zoom-out).
+   coordinates, BELOW the points (markers draw over the places).
    Not interactive itself: the viewport hit-tests taps, so the map
    can be dragged from anywhere. */
 .worldmap-location {
     position: absolute;
-    z-index: 4;
+    z-index: 2;
     padding: 0;
     border: none;
     background: transparent;
@@ -144,7 +142,7 @@
 }
 
 .worldmap-layer--reveal {
-    z-index: 1;
+    z-index: 2;
 }
 
 .worldmap-layer--selection {
@@ -155,7 +153,7 @@
 /* The hover overlay sits just above the selection: a soft fill over the
    discovered region under the mouse. */
 .worldmap-layer--hover {
-    z-index: 3;
+    z-index: 4;
     pointer-events: none;
 }
 

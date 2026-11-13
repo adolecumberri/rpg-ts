@@ -1236,7 +1236,11 @@ export function WorldMap({
                         if (place.regionId && !discoveredRegionSet.has(place.regionId)) return [];
                         if (hiddenPlaceIds && hiddenPlaceIds.has(place.placeId)) return [];
                         const nodes: ReactNode[] = [];
-                        if (place.image) {
+                        // The place art (farmhouse, lighthouse...) belongs
+                        // to the DETAILS band: the regions band is a map of
+                        // regions, so the close-up sprites must not paint
+                        // over it when the map zooms out.
+                        if (place.image && band === 'details') {
                             nodes.push(
                                 <PlaceImage
                                     key={`${place.placeId}-image`}
