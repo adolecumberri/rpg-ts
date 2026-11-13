@@ -1,12 +1,10 @@
 import { Character, Item, Stats, Team } from '../../src';
-import { PLACES, PLACES_BY_ID, PLACE_NPC_IDS, buildNpcsFromPlaces, createInitialMissions, createInitialWorld } from './world';
+import { PLACES, PLACES_BY_ID, createInitialMissions, createInitialWorld } from './world';
 import { applyItemOnCharacter } from './inventory';
 import { grantCombatXp } from './xp/xpSystem';
-import { SAVE_VERSION } from './save/saveData';
-import type { SaveData, SavedCharacter, SavedNpc } from './save/saveData';
-import { isSaveData } from './save/saveData';
-import { serializeCharacter } from './save/characterSave';
-import { buildCharacterFromSave } from './save/saveSystem';
+import type { SaveData } from './save/saveData';
+import { exportSessionSave, restoreSessionSave } from './save/sessionSave';
+import type { SessionSavePeer } from './save/sessionSave';
 import { DEFAULT_ITEM_TABLE } from './items';
 import { LootRoller } from './loot/lootRoller';
 import type { LootDrop } from './loot/lootRoller';
@@ -18,20 +16,14 @@ import { clearStatuses } from './statuses';
 import { restCharacters } from './combat/rest';
 import {
     applyGrowthLevels,
-    applyJobBonuses,
     heldJobOf,
-    jobById,
-    jobOfCharacter,
-    wireCharacterGrowth,
 } from './jobs';
-import { FaintRegistry, applyCarryStatus } from './fainting';
+import { FaintRegistry } from './fainting';
 import { grantJobXp, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import {
     equipFromInventory,
-    equipInto,
     equippedItemsOf,
-    firstFreeHole,
     migrateLegacyEquipment,
     unequipToInventory,
 } from './equipment/loadout';
@@ -1604,375 +1596,101 @@ export class WorldSession {
     }
 
     exportSave(): SaveData {
-        const npcs: SavedNpc[] = [];
-        for (const [placeId, list] of this.npcs) {
-            for (const npc of list) {
-                npcs.push({
-                    id: npc.id,
-                    placeId,
-                    hp: npc.character.stats.hp,
-                    isAlive: npc.character.stats.isAlive,
-                    // What the npc became between fights: level, xp and
-                    // its evolved stats, so a rematch faces the same
-                    // opponent instead of a content-fresh copy.
-                    level: npc.character.experience.level,
-                    currentXp: npc.character.experience.currentXp,
-                    stats: {
-                        attack: npc.character.stats.attack,
-                        defence: npc.character.stats.defence,
-                        magicDefence: npc.character.stats.magicDefence,
-                        speed: npc.character.stats.speed,
-                        magic: npc.character.stats.magic,
-                        critChance: npc.character.stats.critChance,
-                        critMultiplier: npc.character.stats.critMultiplier,
-                    },
-                });
-            }
-        }
-
-        // World npcs that are no longer around (recruited/defeated).
-        const removedNpcs: string[] = [];
-        for (const npcId of PLACE_NPC_IDS) {
-            if (!this.findNpc(npcId)) removedNpcs.push(npcId);
-        }
-
-        const teamIds = new Set(this.team.getAll().map((character) => character.id));
-
-        // The roster covers everyone: pooled characters plus any team
-        // member added outside the roster (legacy flows).
-        const rosterPool = [...this.roster.all()];
-        for (const character of this.team.getAll()) {
-            if (!this.roster.has(character.id)) rosterPool.push(character);
-        }
-
-        return {
-            version: SAVE_VERSION,
-            currentPlaceId: this.currentPlaceId,
-            gold: this.team.gold,
-            unlocked: Array.from(this.unlocked),
-            team: this.team.getAll().map((character) => serializeCharacter(character)),
-            roster: rosterPool.map((character) => ({
-                ...serializeCharacter(character),
-                active: teamIds.has(character.id),
-            })),
-            inventory: this.team.inventory.getAllItems().map((slot) => ({
-                itemId: slot.item.id,
-                quantity: slot.quantity,
-                totalQuantity: slot.totalQuantity,
-            })),
-            npcs,
-            removedNpcs,
-            encounters: this.encounterTracker.snapshot(),
-            spawnedSpecials: Array.from(this.spawnedSpecials),
-            skillTrees: Array.from(this.skillTrees).map(([characterId, tree]) => ({
-                characterId,
-                learned: Array.from(tree.learned),
-            })),
-            knownSkills: Array.from(this.knownSkillIds),
-            missions: this.missions.serialize(),
-            missionBoard: this.missions.serializeBoard(),
-            calendarDay: this.calendar.totalDays(),
-            flags: this.flags.all(),
-            storyHiddenPlaces: Array.from(this.storyHidden),
-            story: this.story.snapshot(),
-            shops: this.shops.snapshot(),
-            fainted: this.faints.snapshot(),
-            deceased: this.faints.deceasedIds(),
-        };
+        return exportSessionSave(this.savePeer());
     }
 
     static fromSave(raw: unknown): WorldSession {
-        if (!isSaveData(raw)) {
-            throw new Error('Invalid save data: missing version, place, team, inventory or npcs.');
-        }
-        const data = raw;
-        if (data.version !== SAVE_VERSION) {
-            throw new Error(`Unsupported save version: ${data.version}.`);
-        }
-
         const session = new WorldSession();
-
-        const team = new Team();
-        const restored: Character[] = [];
-        const activeIds: string[] = [];
-        const teamIds = data.team.map((saved) => saved.id);
-
-        const restoreCharacter = (saved: SavedCharacter): Character => {
-            const character = buildCharacterFromSave(saved);
-            // The held job: new saves carry it and the saved stats
-            // already include its bonuses. Old saves self-heal by
-            // adopting the default job and applying its bonuses once.
-            const savedJob = saved.jobId ? jobById(saved.jobId) : undefined;
-            const defaultJob = jobOfCharacter(character.id);
-            if (savedJob) {
-                character.jobId = savedJob.id;
-            } else if (defaultJob) {
-                character.jobId = defaultJob.id;
-                applyJobBonuses(character, defaultJob);
-            }
-            // The visual battle row belongs to the held job now (the old
-            // manual formation is gone), so the save's row is ignored.
-            const restoredJob = savedJob ?? defaultJob;
-            if (restoredJob) character.position = restoredJob.position;
-            // The saved stats are authoritative (content-defined
-            // characters keep their numbers): only the growth is
-            // reattached for future level-ups — the live handler adds
-            // the CURRENT job's gains from here on.
-            wireCharacterGrowth(character);
-            for (const equipment of saved.equipment) {
-                if (!session.itemTable.has(equipment.itemId)) continue;
-                const item = session.itemTable.createItem(equipment.itemId);
-                character.equipment.equipOrReplace(item, character);
-            }
-            // The five-hole loadout (optional: saves made before it
-            // existed keep their legacy equipment only; entries without
-            // a hole fill the first free one).
-            for (const entry of saved.loadout ?? []) {
-                if (!session.itemTable.has(entry.itemId)) continue;
-                const hole = typeof entry.hole === 'number' ?
-                    entry.hole :
-                    firstFreeHole(character);
-                equipInto(character, hole, session.itemTable.createItem(entry.itemId));
-            }
-            // Saves made before the five-hole loadout carry their gear
-            // only in the legacy manager; migrate it so the new UI
-            // shows it in the holes.
-            if (!saved.loadout || saved.loadout.length === 0) {
-                migrateLegacyEquipment(character);
-            }
-            return character;
-        };
-
-        if (data.roster) {
-            for (const saved of data.roster) {
-                const character = restoreCharacter(saved);
-                restored.push(character);
-                if (saved.active && teamIds.indexOf(character.id) === -1) {
-                    activeIds.push(character.id);
-                }
-            }
-            // The team field carries the active party order: it wins.
-            session.roster.load(restored, teamIds);
-            session.roster.rebuildTeam(team);
-        } else {
-            // Legacy save: the team is the whole roster, all active.
-            for (const saved of data.team) {
-                const character = restoreCharacter(saved);
-                restored.push(character);
-                activeIds.push(character.id);
-                team.addCharacter(character);
-            }
-            session.roster.load(restored, activeIds);
-        }
-
-        for (const slot of data.inventory) {
-            if (!session.itemTable.has(slot.itemId)) continue;
-            const item = session.itemTable.createItem(slot.itemId);
-            team.inventory.addItem(item, slot.totalQuantity);
-            team.inventory.consumeAvailable(slot.itemId, slot.totalQuantity - slot.quantity);
-        }
-        team.gold = data.gold;
-
-        // A save from before the act content existed restores no
-        // characters at all: seed the act-1 world so the game is
-        // playable instead of an empty shell.
-        if (session.roster.all().length === 0) {
-            const fresh = createInitialWorld();
-            session.roster.load(fresh.roster, fresh.team.getAll().map((character) => character.id));
-            session.roster.rebuildTeam(team);
-            team.gold = fresh.team.gold;
-        }
-
-        session.team = team;
-
-        // Places change between worlds: an unknown saved place falls
-        // back to the act start instead of crashing the UI.
-        session.currentPlaceId = PLACES_BY_ID[data.currentPlaceId] ? data.currentPlaceId : ACT1.startPlaceId;
-        session.unlocked = new Set(data.unlocked);
-
-        // The story spine: hidden places and the engine's memory
-        // (armed acts, completed acts, applied events).
-        session.storyHidden = new Set(data.storyHiddenPlaces ?? []);
-        if (data.story) session.story.restore(data.story);
-
-        // npcs: the places define which npcs exist; the save only
-        // carries their hp/alive state and which world npcs were
-        // permanently removed. World npcs added after the save was made
-        // appear automatically at full hp.
-        const worldNpcs = buildNpcsFromPlaces(PLACES).npcs;
-        const savedById = new Map(data.npcs.map((npc) => [npc.id, npc]));
-        const removed = new Set<string>(data.removedNpcs ?? []);
-
-        if (!data.removedNpcs) {
-            // Legacy save: removed world npcs are the ones missing from
-            // the save whose character joined the team (recruits).
-            const teamIds = new Set(data.team.map((character) => character.id));
-            for (const [, list] of worldNpcs) {
-                for (const npc of list) {
-                    if (!savedById.has(npc.id) && teamIds.has(npc.id)) removed.add(npc.id);
-                }
-            }
-        }
-
-        for (const [placeId, list] of worldNpcs) {
-            worldNpcs.set(placeId, list.filter((npc) => !removed.has(npc.id)));
-        }
-        session.npcs = worldNpcs;
-
-        // Applies the saved npc state: battle damage plus what the npc
-        // became between fights (level, xp, evolved stats), so a rematch
-        // faces the same opponent.
-        const applySavedNpc = (npc: NPC, saved: SavedNpc): void => {
-            npc.character.stats.hp = saved.hp;
-            npc.character.stats.isAlive = saved.isAlive;
-            if (saved.level !== undefined) npc.character.experience.level = saved.level;
-            if (saved.currentXp !== undefined) npc.character.experience.currentXp = saved.currentXp;
-            if (saved.stats) {
-                const stats = saved.stats;
-                if (stats.attack !== undefined) npc.character.stats.attack = stats.attack;
-                if (stats.defence !== undefined) npc.character.stats.defence = stats.defence;
-                if (stats.magicDefence !== undefined) npc.character.stats.magicDefence = stats.magicDefence;
-                if (stats.speed !== undefined) npc.character.stats.speed = stats.speed;
-                if (stats.magic !== undefined) npc.character.stats.magic = stats.magic;
-                if (stats.critChance !== undefined) npc.character.stats.critChance = stats.critChance;
-                if (stats.critMultiplier !== undefined) npc.character.stats.critMultiplier = stats.critMultiplier;
-            }
-        };
-
-        for (const npc of session.allNpcs()) {
-            const saved = savedById.get(npc.id);
-            if (saved) applySavedNpc(npc, saved);
-        }
-
-        // In-roster people share their character with the roster entry,
-        // so the world (and the dev page) shows exactly the owned
-        // character's state: battle damage, XP and fatigue stay in sync
-        // everywhere instead of diverging after a save/load. Old saves
-        // self-heal: when the restored character has nothing equipped,
-        // the content equipment of the world npc is re-applied.
-        for (const [, list] of session.npcs) {
-            for (const npc of list) {
-                const rosterCharacter = session.roster.character(npc.id);
-                if (rosterCharacter) {
-                    if (equippedItemsOf(rosterCharacter).length === 0) {
-                        // Old saves self-heal by re-applying the content
-                        // equipment — except weapons the character's held
-                        // job cannot wield (a job swap stripped them on
-                        // purpose and the save recorded it).
-                        const heldJob = heldJobOf(rosterCharacter);
-                        for (const item of equippedItemsOf(npc.character)) {
-                            if (
-                                item.definition.slot === 'weapon' &&
-                                heldJob &&
-                                !heldJob.allowsWeapon(item.definition.weaponType)
-                            ) {
-                                continue;
-                            }
-                            const instance = session.itemTable.createItem(item.id);
-                            if (instance.definition.slot) {
-                                rosterCharacter.equipment.equipOrReplace(instance, rosterCharacter);
-                            } else {
-                                equipInto(rosterCharacter, firstFreeHole(rosterCharacter), instance);
-                            }
-                        }
-                        // The new UI shows the five-hole loadout: move
-                        // the re-applied gear out of the legacy manager.
-                        migrateLegacyEquipment(rosterCharacter);
-                    }
-                    npc.character = rosterCharacter;
-                }
-            }
-        }
-
-        // MISSIONS move people around (npcMoves): honor the saved
-        // placements so a travel-with-mission npc stays where it was.
-        for (const saved of data.npcs) {
-            if (!session.npcs.has(saved.placeId)) continue; // place is gone
-            const npc = session.findNpc(saved.id);
-            if (!npc) continue;
-            const inSavedPlace = session.npcsAt(saved.placeId).some((entry) => entry.id === npc.id);
-            if (!inSavedPlace) session.moveNpc(saved.id, saved.placeId);
-        }
-
-        for (const saved of data.npcs) {
-            if (session.findNpc(saved.id)) continue;
-            // A dynamically spawned special encounter.
-            const special = session.specials.find((entry) => entry.id === saved.id);
-            if (special) {
-                const npc = buildSpecialNpc(special);
-                applySavedNpc(npc, saved);
-                const list = session.npcs.get(saved.placeId) ?? [];
-                list.push(npc);
-                session.npcs.set(saved.placeId, list);
-            }
-        }
-
-        for (const entry of data.encounters) {
-            session.encounterTracker.setVictories(entry.placeId, entry.victories);
-        }
-        session.spawnedSpecials = new Set(data.spawnedSpecials);
-
-        for (const entry of data.skillTrees) {
-            const tree = session.skillTreeOf(entry.characterId);
-            if (tree) {
-                for (const nodeId of entry.learned) {
-                    tree.learned.add(nodeId);
-                }
-            }
-        }
-
-        // The known-skill memory: restore what the save carries, then
-        // backfill from the party (old saves, or recruits that arrived
-        // already trained since the last save).
-        session.knownSkillIds = new Set(data.knownSkills ?? []);
-        session.syncKnownSkills();
-
-        session.missions.load(data.missions ?? []);
-        if (data.missionBoard && data.missionBoard.length > 0) {
-            session.missions.loadBoard(data.missionBoard);
-        }
-        session.calendar.restore(data.calendarDay ?? 0);
-
-        // Fainting: restore the fallen records, keep them out of the
-        // active party, re-apply the carry penalties to the carriers
-        // (statuses are not serialized), and let the week expire anyone
-        // whose corpse waited through the save's absence.
-        session.faints.restore(data.fainted ?? [], data.deceased ?? []);
-        for (const entry of session.faints.all()) {
-            if (!session.roster.character(entry.characterId)) continue;
-            session.roster.deactivate(entry.characterId);
-            if (entry.carriedBy) {
-                const carrier = session.team.getCharacter(entry.carriedBy) ??
-                    session.roster.character(entry.carriedBy);
-                if (carrier) applyCarryStatus(carrier);
-            }
-        }
-        session.roster.rebuildTeam(team);
-        session.expireCorpses();
-
-        // A mid-mission story beat (dialogue + queued battle) survives a
-        // load: replay the lines and re-queue the battle that follows.
-        for (const runner of session.missions.activeMissions()) {
-            const step = runner.current();
-            if (!step || step.kind !== 'dialogue' || !step.battle) continue;
-            session.queueDialogueBeat(runner, step, (lines) => session.messages.push(lines));
-        }
-
-        // MISSIONS generate people (unitSpawns): re-apply them for
-        // active missions, so a save/load never loses the generated
-        // units (their ids make the re-apply idempotent).
-        session.ensureMissionUnits();
-        // Rebuild the flag registry: from the save when it exists, and
-        // always from the mission snapshots (covers old saves that only
-        // carried flags inside missions, and world-event flags).
-        session.flags.restore(data.flags ?? []);
-        for (const flag of session.missions.allFlags()) {
-            session.flags.set(flag);
-        }
-        session.shops.restore(data.shops ?? []);
-
-        // Saves made before the test bag existed got it seeded once;
-        // the bag is gone now — new games start with an empty bag.
+        restoreSessionSave(session.savePeer(), raw);
         return session;
+    }
+
+    /** The narrow surface the save format reads and restores. */
+    private savePeer(): SessionSavePeer {
+        const session = this;
+        return {
+            itemTable: this.itemTable,
+            specials: this.specials,
+            get team() {
+                return session.team;
+            },
+            get roster() {
+                return session.roster;
+            },
+            get missions() {
+                return session.missions;
+            },
+            get calendar() {
+                return session.calendar;
+            },
+            get flags() {
+                return session.flags;
+            },
+            get faints() {
+                return session.faints;
+            },
+            get story() {
+                return session.story;
+            },
+            get shops() {
+                return session.shops;
+            },
+            get currentPlaceId() {
+                return session.currentPlaceId;
+            },
+            get unlocked() {
+                return session.unlocked;
+            },
+            get npcs() {
+                return session.npcs;
+            },
+            get storyHidden() {
+                return session.storyHidden;
+            },
+            get spawnedSpecials() {
+                return session.spawnedSpecials;
+            },
+            findNpc: (npcId) => this.findNpc(npcId),
+            allNpcs: () => this.allNpcs(),
+            npcsAt: (placeId) => this.npcsAt(placeId),
+            moveNpc: (npcId, toPlaceId) => this.moveNpc(npcId, toPlaceId),
+            skillTreeOf: (characterId) => this.skillTreeOf(characterId),
+            syncKnownSkills: () => this.syncKnownSkills(),
+            ensureMissionUnits: () => this.ensureMissionUnits(),
+            expireCorpses: () => this.expireCorpses(),
+            queueDialogueBeat: (runner, beat, pushLines) => this.queueDialogueBeat(runner, beat, pushLines),
+            encounters: () => this.encounterTracker.snapshot(),
+            knownSkills: () => Array.from(this.knownSkillIds),
+            spawnedSpecialIds: () => Array.from(this.spawnedSpecials),
+            skillTreeSnapshot: () => Array.from(this.skillTrees).map(([characterId, tree]) => ({
+                characterId,
+                learned: Array.from(tree.learned),
+            })),
+            setTeam: (team) => {
+                this.team = team;
+            },
+            setCurrentPlaceId: (placeId) => {
+                this.currentPlaceId = placeId;
+            },
+            setUnlocked: (unlocked) => {
+                this.unlocked = new Set(unlocked);
+            },
+            setNpcs: (npcs) => {
+                this.npcs = npcs;
+            },
+            setStoryHidden: (hidden) => {
+                this.storyHidden = new Set(hidden);
+            },
+            setSpawnedSpecials: (ids) => {
+                this.spawnedSpecials = new Set(ids);
+            },
+            setKnownSkills: (ids) => {
+                this.knownSkillIds = new Set(ids);
+            },
+            setEncounterVictories: (placeId, victories) => {
+                this.encounterTracker.setVictories(placeId, victories);
+            },
+            pushMessages: (lines) => this.pushStoryLines(lines),
+        };
     }
 }
