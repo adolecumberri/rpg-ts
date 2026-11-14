@@ -17,6 +17,7 @@ describe('mission party vitals', () => {
         player.stats.hp = 12;
         party.restoreWorld();
         expect(player.stats.hp).toBe(40);
+        expect(player.missionRole).toBeUndefined();
     });
 
     it('exposes a throwaway Team and stamps the hidden role', () => {

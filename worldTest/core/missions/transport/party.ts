@@ -94,6 +94,7 @@ export class MissionParty {
             if (member.worldHp !== undefined) member.character.stats.hp = member.worldHp;
             if (member.worldMana !== undefined) member.character.stats.mana = member.worldMana;
             member.character.stats.isAlive = member.character.stats.hp > 0 ? 1 : 0;
+            member.character.missionRole = undefined;
         }
     }
 }
