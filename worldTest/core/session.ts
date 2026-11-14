@@ -1414,6 +1414,14 @@ export class WorldSession {
     }
 
     equipByHole(characterId: string, itemId: string, holeIndex: number): EquipResult {
+        if (this.isOnMission(characterId)) {
+            return {
+                ok: false,
+                code: 'not-equippable',
+                message: 'That character is on a mission.',
+                replaced: [],
+            };
+        }
         const character = this.characterOrRoster(characterId);
         if (!character) {
             return { ok: false, code: 'no-copies', message: 'That character is not in the party.', replaced: [] };
@@ -1422,6 +1430,14 @@ export class WorldSession {
     }
 
     unequipHole(characterId: string, holeIndex: number): UnequipResult {
+        if (this.isOnMission(characterId)) {
+            return {
+                ok: false,
+                code: 'not-equippable',
+                message: 'That character is on a mission.',
+                removed: [],
+            };
+        }
         const character = this.characterOrRoster(characterId);
         if (!character) {
             return { ok: false, code: 'empty-slot', message: 'That character is not in the party.', removed: [] };
@@ -1440,10 +1456,16 @@ export class WorldSession {
     }
 
     changeJob(characterId: string, jobId: string): Result {
+        if (this.isOnMission(characterId)) {
+            return { ok: false, message: 'That character is on a mission.' };
+        }
         return this.jobs.change(characterId, jobId);
     }
 
     setSecondaryJob(characterId: string, jobId: string | null): Result {
+        if (this.isOnMission(characterId)) {
+            return { ok: false, message: 'That character is on a mission.' };
+        }
         return this.jobs.setSecondaryJob(characterId, jobId);
     }
 

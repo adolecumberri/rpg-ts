@@ -378,6 +378,7 @@ describe('transport mission persistence', () => {
         const run = session.enterTransportMissionHere([first.id])!;
 
         expect(session.isOnMission(first.id)).toBe(true);
+        expect(session.changeJob(first.id, 'archer').ok).toBe(false);
         const swap = session.setActiveParty([first.id, second.id]);
         expect(swap.ok && swap.value?.applied).not.toContain(first.id);
 
