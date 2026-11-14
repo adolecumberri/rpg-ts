@@ -115,6 +115,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const openPlace = () => setRoutes([{ name: 'place' }]);
 
     const save = () => {
+        if (!session.canSave()) {
+            showToast('You cannot save during a mission.');
+            return;
+        }
         try {
             window.localStorage.setItem(SAVE_KEY, JSON.stringify(session.exportSave()));
             showToast('Game saved.');

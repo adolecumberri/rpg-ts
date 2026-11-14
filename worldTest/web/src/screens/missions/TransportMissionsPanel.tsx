@@ -91,7 +91,13 @@ export function TransportMissionsPanel() {
         if (!run) return;
         if (!window.confirm('¿Huir de la misión? Perderás la carga y se considerará un robo.')) return;
         api.session.cancelTransportMission(run.instanceId, 'fled');
-        api.showToast('You fled the mission and returned to the origin.');
+        setReward({
+            title: 'RETREAT',
+            win: false,
+            message: 'You fled the mission and returned to the origin.',
+            goldGained: 0,
+            jobLevelUps: [],
+        });
         api.refresh();
     };
 
