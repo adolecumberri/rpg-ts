@@ -91,7 +91,7 @@ export function WorldMapScreen({
                 routePlaceIds={routePlaceIds}
                 routeProgress={routeProgress}
                 selectedPlaceId={place ? place.placeId : null}
-                reachablePlaceIds={allowedPlaceIds}
+                reachablePlaceIds={runMission ? new Set([runMission.destinationPlaceId]) : allowedPlaceIds}
                 hiddenPlaceIds={hiddenPlaceIds}
                 onRevealAllRegions={() => {
                     setDiscovered(REGIONS.map((region) => region.id));
