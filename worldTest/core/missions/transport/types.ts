@@ -39,6 +39,9 @@ export type TransportNpcDefinition = {
 
 export type TransportWaypointEvent = {
     cargo?: { integrity?: number; quantity?: number };
+    gold?: number;
+    // Extra waypoints to move forward after this event.
+    skip?: number;
     message?: string;
 };
 
@@ -118,6 +121,7 @@ export type AcceptTransportResult =
 export type TransportServiceDeps = {
     gold: () => number;
     guild?: () => Character[];
+    addGold?: (amount: number) => void;
     onFled?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
     spendGold: (amount: number) => boolean;
     day: () => number;

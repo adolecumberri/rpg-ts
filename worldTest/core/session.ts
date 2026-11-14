@@ -151,6 +151,9 @@ export class WorldSession {
                 createdDay: this.calendar.totalDays(),
             });
         },
+        addGold: (amount) => {
+            this.team.gold = Math.max(0, this.team.gold + amount);
+        },
         guild: () => {
             const guild = new Map<string, Character>();
             for (const character of this.team.getAll()) guild.set(character.id, character);

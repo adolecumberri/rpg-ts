@@ -33,6 +33,9 @@ function serviceFor(...missions: TransportMissionDefinition[]): {
             gold -= amount;
             return true;
         },
+        addGold: (amount) => {
+            gold = Math.max(0, gold + amount);
+        },
         day: () => 3,
     });
     for (const entry of missions) service.register(entry);
@@ -137,6 +140,21 @@ describe('transport mission engine', () => {
 
         const delivered = service.deliver(instance.instanceId);
         expect(delivered.ok && delivered.delivery.grade).toBe('good');
+    });
+
+    it('applies gold and skip effects from a waypoint event', () => {
+        const { service, gold } = serviceFor(mission({
+            waypoints: ['wp_1', 'wp_2'],
+            sequence: ['nada', 'nada'],
+            events: { wp_1: { gold: -10, skip: 1 } },
+        }));
+        service.accept('run');
+        const instance = service.enterHeadAt('camp')!;
+
+        const advanced = service.advance(instance.instanceId);
+        expect(advanced.ok && advanced.done).toBe(true);
+        expect(instance.cursor).toBe(2);
+        expect(gold()).toBe(70);
     });
 
     it('cancel returns the instance to finished and frees the mission', () => {

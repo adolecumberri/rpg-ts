@@ -194,6 +194,16 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
         const combat = setupRef.current?.combat;
         if (!combat || settledRef.current) return;
 
+        if (battle.missionTransport) {
+            const escortDown = session.activeTransportPartyMembers().some(
+                (member) => member.owner === 'escort' && member.character.stats.hp <= 0,
+            );
+            if (escortDown) {
+                settle('lost');
+                return;
+            }
+        }
+
         const winner = combat.winnerOrNull();
         if (winner) {
             settle(winner === 'left' ? 'won' : 'lost');

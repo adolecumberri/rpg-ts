@@ -150,7 +150,8 @@ export class TransportMissionService {
         if (key === 'nada') {
             const event = definition.events?.[definition.waypoints[instance.cursor]];
             if (event?.cargo) instance.cargo = applyCargoDelta(instance.cargo, event.cargo);
-            instance.cursor += 1;
+            if (event?.gold) this.deps.addGold?.(event.gold);
+            instance.cursor += 1 + Math.max(0, event?.skip ?? 0);
             return {
                 ok: true,
                 instance,
@@ -191,7 +192,8 @@ export class TransportMissionService {
         const definition = this.definitionOf(instance);
         const event = definition.events?.[definition.waypoints[instance.cursor]];
         if (event?.cargo) instance.cargo = applyCargoDelta(instance.cargo, event.cargo);
-        instance.cursor += 1;
+        if (event?.gold) this.deps.addGold?.(event.gold);
+        instance.cursor += 1 + Math.max(0, event?.skip ?? 0);
         return {
             ok: true,
             instance,
