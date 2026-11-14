@@ -276,6 +276,22 @@ describe('transport mission persistence', () => {
         expect(players[0].character.id).toBe(first.id);
     });
 
+    it('reserves the selected players until the run ends', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        const first = session.team.getAll()[0];
+        const second = session.roster.all().find((character) => character.id !== first.id)!;
+        session.acceptTransportMission('camp_north_escort');
+        const run = session.enterTransportMissionHere([first.id])!;
+
+        expect(session.isOnMission(first.id)).toBe(true);
+        const swap = session.setActiveParty([first.id, second.id]);
+        expect(swap.ok && swap.value?.applied).not.toContain(first.id);
+
+        session.cancelTransportMission(run.instanceId, 'fled');
+        expect(session.isOnMission(first.id)).toBe(false);
+    });
+
     it('round-trips an accepted mission through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.gold = 100;

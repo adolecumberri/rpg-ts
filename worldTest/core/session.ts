@@ -207,6 +207,7 @@ export class WorldSession {
     private pendingBattleRef: { fightId: string; placeId: string; missionId: string } | null = null;
     private activeTransportInstanceId: string | null = null;
     private activeTransportParty: MissionParty | null = null;
+    private missionReserved = new Set<string>();
     private pendingReprisalId: string | null = null;
     private missionBattleRequest: {
         fightId: string;
@@ -986,9 +987,12 @@ export class WorldSession {
      */
     setActiveParty(ids: string[]): Result<{ applied: string[]; skipped: string[] }> {
         const before = new Set(this.roster.activeIds());
-        // Fainted characters are corpses: they cannot join the squad
-        // until the fountain brings them back.
-        this.roster.setActive(ids.filter((id) => !this.faints.has(id)), this.squadLimit());
+        // Fainted characters and characters reserved by a travel mission
+        // cannot join or leave the world squad until the run ends.
+        this.roster.setActive(
+            ids.filter((id) => !this.faints.has(id) && !this.isOnMission(id)),
+            this.squadLimit(),
+        );
         this.roster.rebuildTeam(this.team);
         // A character joining the team brings the objects it wears into
         // the shared inventory (owned, marked as equipped).
@@ -1215,6 +1219,9 @@ export class WorldSession {
             }
             this.activeTransportParty = new MissionParty(members);
             this.activeTransportParty.start();
+            for (const member of this.activeTransportParty.all()) {
+                if (member.owner === 'player') this.missionReserved.add(member.character.id);
+            }
         }
         return run;
     }
@@ -1243,8 +1250,16 @@ export class WorldSession {
         return request;
     }
 
+    isOnMission(characterId: string): boolean {
+        return this.missionReserved.has(characterId);
+    }
+
     canSave(): boolean {
         return this.activeTransportInstanceId === null;
+    }
+
+    private releaseMissionPlayers(): void {
+        this.missionReserved.clear();
     }
 
     activeTransportPartyMembers() {
@@ -1275,6 +1290,7 @@ export class WorldSession {
             const definition = this.transportMissions.mission(result.instance.missionId);
             if (definition) this.currentPlaceId = definition.destinationPlaceId;
             if (result.delivery.rewardGold > 0) this.team.gold += result.delivery.rewardGold;
+            this.releaseMissionPlayers();
             this.activeTransportParty?.restoreWorld();
             this.activeTransportParty = null;
             this.activeTransportInstanceId = null;
@@ -1288,6 +1304,7 @@ export class WorldSession {
         const cancelled = this.transportMissions.cancel(instanceId, outcome);
         if (cancelled && definition) this.currentPlaceId = definition.originPlaceId;
         if (cancelled) {
+            this.releaseMissionPlayers();
             this.activeTransportParty?.restoreWorld();
             this.activeTransportParty = null;
             this.activeTransportInstanceId = null;
