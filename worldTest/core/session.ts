@@ -1106,6 +1106,14 @@ export class WorldSession {
     // Transport missions (the first travel-mission slice).
     // ------------------------------------------------------------------
 
+    /** Explicit entry at the current place: no day, no travel, no arrival. */
+    enterTransportMissionHere() {
+        if (this.activeTransportInstanceId) return this.activeTransportRun();
+        const run = this.startTransportMissionAt(this.currentPlaceId);
+        if (run) this.activeTransportInstanceId = run.instanceId;
+        return run;
+    }
+
     pendingReprisal() {
         return this.pendingReprisalId ?
             this.reprisals.all().find((entry) => entry.reprisalId === this.pendingReprisalId && !entry.consumed) :

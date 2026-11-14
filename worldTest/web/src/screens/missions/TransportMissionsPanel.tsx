@@ -23,6 +23,12 @@ export function TransportMissionsPanel() {
 
     if (missions.length === 0) return null;
 
+    const enter = () => {
+        const run = api.session.enterTransportMissionHere();
+        api.showToast(run ? 'Mission started.' : 'There is no mission to enter here.');
+        api.refresh();
+    };
+
     const accept = (missionId: string) => {
         const result = api.session.acceptTransportMission(missionId);
         api.showToast(result.message);
@@ -112,6 +118,11 @@ export function TransportMissionsPanel() {
                                     >
                                         {instance ? 'Aceptada' : `Aceptar (${mission.commission}g)`}
                                     </button>
+                                    {instance && mission.originPlaceId === api.session.currentPlaceId ? (
+                                        <button type="button" className="pixel-btn" onClick={enter}>
+                                            Entrar
+                                        </button>
+                                    ) : null}
                                 </div>
                             );
                         })}

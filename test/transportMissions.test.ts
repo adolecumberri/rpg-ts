@@ -140,6 +140,18 @@ describe('transport mission engine', () => {
 });
 
 describe('transport mission persistence', () => {
+    it('enters an accepted mission at the current place without a day cost', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        session.acceptTransportMission('camp_north_supplies');
+        const day = session.calendar.totalDays();
+
+        const run = session.enterTransportMissionHere();
+        expect(run?.status).toBe('running');
+        expect(session.calendar.totalDays()).toBe(day);
+        expect(session.travel('farm').ok).toBe(false);
+    });
+
     it('round-trips an accepted mission through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.gold = 100;
