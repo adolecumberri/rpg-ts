@@ -159,6 +159,10 @@ export class WorldSession {
         addGold: (amount) => {
             this.team.gold = Math.max(0, this.team.gold + amount);
         },
+        addItem: (itemId, quantity) => {
+            const item = this.itemTable.createItem(itemId);
+            return item ? addItemCapped(this.team, item, quantity) : false;
+        },
         guild: () => {
             const guild = new Map<string, Character>();
             for (const character of this.team.getAll()) guild.set(character.id, character);
@@ -1325,6 +1329,7 @@ export class WorldSession {
     deliverTransportMission(instanceId: string) {
         const result = this.transportMissions.deliver(instanceId);
         const loot: { name: string; quantity: number }[] = [];
+        const skippedLoot: string[] = [];
         if (result.ok) {
             const definition = this.transportMissions.mission(result.instance.missionId);
             if (definition) this.currentPlaceId = definition.destinationPlaceId;
@@ -1335,6 +1340,8 @@ export class WorldSession {
                     if (!item) continue;
                     if (addItemCapped(this.team, item, entry.quantity)) {
                         loot.push({ name: item.name, quantity: entry.quantity });
+                    } else {
+                        skippedLoot.push(item.name);
                     }
                 }
             }
@@ -1343,7 +1350,7 @@ export class WorldSession {
             this.activeTransportParty = null;
             this.activeTransportInstanceId = null;
         }
-        return { ...result, loot };
+        return { ...result, loot, skippedLoot };
     }
 
     cancelTransportMission(instanceId: string, outcome: 'fled' | 'cancelled' | 'failed' = 'cancelled') {

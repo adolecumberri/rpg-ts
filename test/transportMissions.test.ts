@@ -24,8 +24,10 @@ function mission(overrides: Partial<TransportMissionDefinition> = {}): Transport
 function serviceFor(...missions: TransportMissionDefinition[]): {
     service: TransportMissionService;
     gold: () => number;
+    granted: { itemId: string; quantity: number }[];
 } {
     let gold = 100;
+    const granted: { itemId: string; quantity: number }[] = [];
     const service = new TransportMissionService({
         gold: () => gold,
         spendGold: (amount) => {
@@ -36,10 +38,14 @@ function serviceFor(...missions: TransportMissionDefinition[]): {
         addGold: (amount) => {
             gold = Math.max(0, gold + amount);
         },
+        addItem: (itemId, quantity) => {
+            granted.push({ itemId, quantity });
+            return true;
+        },
         day: () => 3,
     });
     for (const entry of missions) service.register(entry);
-    return { service, gold: () => gold };
+    return { service, gold: () => gold, granted };
 }
 
 describe('transport mission engine', () => {
@@ -182,6 +188,16 @@ describe('transport mission engine', () => {
         service.advance(instance.instanceId, { itemCount: () => 0 });
         expect(service.instance(instance.instanceId)?.cursor).toBe(1);
         expect(gold()).toBe(80);
+    });
+
+    it('grants items from a waypoint event', () => {
+        const { service, granted } = serviceFor(mission({
+            events: { wp_1: { items: [{ itemId: 'farmer_outfit', quantity: 2 }] } },
+        }));
+        service.accept('run');
+        const instance = service.enterHeadAt('camp')!;
+        service.advance(instance.instanceId);
+        expect(granted).toEqual([{ itemId: 'farmer_outfit', quantity: 2 }]);
     });
 
     it('cancel returns the instance to finished and frees the mission', () => {

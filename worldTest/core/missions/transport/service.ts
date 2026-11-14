@@ -285,6 +285,7 @@ export class TransportMissionService {
         if (!event) return;
         if (event.cargo) instance.cargo = applyCargoDelta(instance.cargo, event.cargo);
         if (event.gold) this.deps.addGold?.(event.gold);
+        for (const item of event.items ?? []) this.deps.addItem?.(item.itemId, item.quantity);
     }
 
     private definitionOf(instance: TransportMissionInstance): TransportMissionDefinition {

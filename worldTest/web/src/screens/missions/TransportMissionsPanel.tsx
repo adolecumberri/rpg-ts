@@ -22,6 +22,7 @@ export function TransportMissionsPanel() {
         goldGained: number;
         jobLevelUps: string[];
         itemsGained: { name: string; quantity: number }[];
+        skippedLoot: string[];
     } | null>(null);
     const runMission = run ? missions.find((mission) => mission.id === run.missionId) : undefined;
 
@@ -80,11 +81,14 @@ export function TransportMissionsPanel() {
             title: result.delivery.grade.toUpperCase(),
             win: result.delivery.completed,
             message: result.delivery.completed ?
-                'The cargo was delivered.' :
+                (result.skippedLoot.length > 0 ?
+                    `Entregado. Inventario lleno: ${result.skippedLoot.join(', ')}.` :
+                    'The cargo was delivered.') :
                 'The cargo was rejected.',
             goldGained: result.delivery.rewardGold,
             jobLevelUps: result.jobLevelUps,
             itemsGained: result.loot,
+            skippedLoot: result.skippedLoot,
         });
         api.refresh();
     };
@@ -100,6 +104,7 @@ export function TransportMissionsPanel() {
             goldGained: 0,
             jobLevelUps: [],
             itemsGained: [],
+            skippedLoot: [],
         });
         api.refresh();
     };
