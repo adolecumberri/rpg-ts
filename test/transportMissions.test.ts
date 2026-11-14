@@ -243,6 +243,39 @@ describe('transport mission persistence', () => {
         expect(session.team.gold).toBe(200);
     });
 
+    it('runs an authored battle waypoint through mission settlement', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        session.acceptTransportMission('camp_north_escort');
+        const run = session.enterTransportMissionHere()!;
+
+        const advanced = session.advanceTransportMission(run.instanceId);
+        expect(advanced.ok && advanced.event).toEqual({ kind: 'battle', id: 'camp_ambush' });
+        expect(run.cursor).toBe(0);
+
+        const settlement = session.settleTransportBattle('won');
+        expect(settlement?.wiped).toBe(false);
+        expect(run.cursor).toBe(1);
+        expect(run.pendingBattleId).toBeUndefined();
+        expect(session.team.gold).toBe(80);
+
+        expect(session.deliverTransportMission(run.instanceId).ok).toBe(true);
+        expect(session.team.gold).toBe(200);
+    });
+
+    it('uses only the selected players for the temporary party', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        const first = session.team.getAll()[0];
+        session.acceptTransportMission('camp_north_escort');
+        session.enterTransportMissionHere([first.id]);
+
+        const players = session.activeTransportPartyMembers()
+            .filter((member) => member.owner === 'player');
+        expect(players).toHaveLength(1);
+        expect(players[0].character.id).toBe(first.id);
+    });
+
     it('round-trips an accepted mission through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.gold = 100;

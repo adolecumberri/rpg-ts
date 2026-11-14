@@ -1137,9 +1137,9 @@ export class WorldSession {
     // ------------------------------------------------------------------
 
     /** Explicit entry at the current place: no day, no travel, no arrival. */
-    enterTransportMissionHere() {
+    enterTransportMissionHere(playerIds?: string[]) {
         if (this.activeTransportInstanceId) return this.activeTransportRun();
-        const run = this.startTransportMissionAt(this.currentPlaceId);
+        const run = this.startTransportMissionAt(this.currentPlaceId, playerIds);
         if (run) this.activeTransportInstanceId = run.instanceId;
         return run;
     }
@@ -1173,7 +1173,7 @@ export class WorldSession {
         return this.transportMissions.headAt(placeId);
     }
 
-    startTransportMissionAt(placeId: string) {
+    startTransportMissionAt(placeId: string, playerIds?: string[]) {
         const run = this.transportMissions.enterHeadAt(placeId);
         if (run) {
             this.activeTransportInstanceId = run.instanceId;
@@ -1181,10 +1181,12 @@ export class WorldSession {
             const members: Array<{
                 character: Character;
                 owner: 'player' | 'missionNpc' | 'escort';
-            }> = this.team.getAll().map((character) => ({
-                character,
-                owner: 'player' as const,
-            }));
+            }> = this.team.getAll()
+                .filter((character) => !playerIds || playerIds.indexOf(character.id) !== -1)
+                .map((character) => ({
+                    character,
+                    owner: 'player' as const,
+                }));
             for (const npc of definition?.npcs ?? []) {
                 members.push({
                     character: new Character({

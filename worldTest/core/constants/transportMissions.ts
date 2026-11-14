@@ -28,4 +28,18 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
             },
         },
     },
+    {
+        id: 'camp_north_escort',
+        title: 'Camp Escort',
+        originPlaceId: 'camp',
+        destinationPlaceId: 'fergel_north_settlement',
+        waypoints: ['wp_1'],
+        sequence: ['batalla_camp_ambush'],
+        cargo: { maxQuantity: 10 },
+        party: { playerSlots: 2 },
+        rewards: { perfect: 120, good: 80, bad: 40 },
+        commission: 20,
+        npcs: [{ id: 'escort_guard', name: 'Escort Guard', hp: 40, attack: 8, defence: 4, speed: 9 }],
+        escorts: 1,
+    },
 ];

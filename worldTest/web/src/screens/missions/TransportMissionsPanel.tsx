@@ -14,6 +14,7 @@ export function TransportMissionsPanel() {
     const missions = api.session.transportMissionsList();
     const run = api.session.activeTransportRun();
     const [previewId, setPreviewId] = useState<string | null>(null);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [reward, setReward] = useState<{
         title: string;
         win: boolean;
@@ -26,11 +27,22 @@ export function TransportMissionsPanel() {
     if (missions.length === 0) return null;
 
     const enter = (missionId: string) => {
+        const mission = missions.find((entry) => entry.id === missionId);
+        const slots = mission?.party?.playerSlots ?? api.session.team.getAll().length;
+        setSelectedIds(api.session.team.getAll().slice(0, slots).map((character) => character.id));
         setPreviewId(missionId);
     };
 
+    const togglePlayer = (id: string, slots: number) => {
+        setSelectedIds((current) => {
+            if (current.includes(id)) return current.filter((entry) => entry !== id);
+            if (current.length >= slots) return current;
+            return [...current, id];
+        });
+    };
+
     const confirmEnter = () => {
-        const run = api.session.enterTransportMissionHere();
+        const run = api.session.enterTransportMissionHere(selectedIds);
         api.showToast(run ? 'Mission started.' : 'There is no mission to enter here.');
         setPreviewId(null);
         api.refresh();
@@ -93,10 +105,15 @@ export function TransportMissionsPanel() {
                         <div className="pixel-panel fight-end-modal">
                             <div className="fight-end-title">PARTY TEMPORAL</div>
                             <div className="fight-end-message">
-                                {mission.title} · {mission.party?.playerSlots ?? 0} huecos de PJ
+                                {mission.title} · {selectedIds.length}/{mission.party?.playerSlots ?? 0} PJ seleccionados
                             </div>
                             {api.session.team.getAll().map((character) => (
-                                <TeamCard key={character.id} character={character} />
+                                <TeamCard
+                                    key={character.id}
+                                    character={character}
+                                    selected={selectedIds.includes(character.id)}
+                                    onClick={() => togglePlayer(character.id, mission.party?.playerSlots ?? 1)}
+                                />
                             ))}
                             {(mission.npcs ?? []).map((npc) => (
                                 <div key={npc.id} className="fight-end-row">

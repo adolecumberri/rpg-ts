@@ -10,6 +10,17 @@ export type { FightDefinition, FightMission } from '../combat/fightTypes';
 import type { FightDefinition } from '../combat/fightTypes';
 
 export const FIGHTS: Record<string, FightDefinition> = {
+    // The authored mission battle used by the transport vertical slice.
+    camp_ambush: {
+        id: 'camp_ambush',
+        mode: 'turn',
+        placeId: 'camp',
+        enemies: () => [
+            characterGenerator({ job: SOLDIER_JOB, level: 2, id: 'ambush_soldier', name: 'Road Bandit' }),
+            characterGenerator({ job: ARCHER_JOB, level: 2, id: 'ambush_archer', name: 'Road Archer' }),
+        ],
+    },
+
     // The dev training dummy: a damage sponge for testing attacks,
     // skills and fatigue. It never fights back and belongs to no story.
     dev_dummy: {
