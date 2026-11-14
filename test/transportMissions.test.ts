@@ -332,6 +332,11 @@ describe('transport mission persistence', () => {
         expect(run.pendingBattleId).toBeUndefined();
         expect(session.team.gold).toBe(80);
 
+        const dialogue = session.advanceTransportMission(run.instanceId);
+        expect(dialogue.ok && dialogue.event).toEqual({ kind: 'dialogue', id: 'camp_ambush' });
+        session.resolveTransportEvent(run.instanceId);
+        expect(run.cursor).toBe(2);
+
         expect(session.deliverTransportMission(run.instanceId).ok).toBe(true);
         expect(session.team.gold).toBe(200);
     });

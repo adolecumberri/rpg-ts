@@ -28,6 +28,11 @@ export type TransportRewards = {
     bad: number;
 };
 
+export type TransportDialogueLine = {
+    speaker: string;
+    text: string;
+};
+
 export type TransportNpcDefinition = {
     id: string;
     name: string;
@@ -66,6 +71,8 @@ export type TransportMissionDefinition = {
     sequence: TransportSequenceKey[];
     // Optional authored cargo/message effects keyed by waypoint id.
     events?: Record<string, TransportWaypointEvent>;
+    // Lines for dialog_<id> sequence keys.
+    dialogues?: Record<string, TransportDialogueLine[]>;
     // What happens if the player flees: a generated one-shot battle at
     // the mission-defined place.
     reprisal?: {

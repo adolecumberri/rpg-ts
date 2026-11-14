@@ -15,6 +15,7 @@ export function TransportMissionsPanel() {
     const run = api.session.activeTransportRun();
     const [previewId, setPreviewId] = useState<string | null>(null);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [dialogueIndex, setDialogueIndex] = useState(0);
     const [reward, setReward] = useState<{
         title: string;
         win: boolean;
@@ -111,6 +112,30 @@ export function TransportMissionsPanel() {
 
     return (
         <>
+            {run?.pendingDialogueId && runMission?.dialogues?.[run.pendingDialogueId] ? (() => {
+                const lines = runMission.dialogues[run.pendingDialogueId];
+                const line = lines[Math.min(dialogueIndex, lines.length - 1)];
+                const nextLine = () => {
+                    if (dialogueIndex + 1 < lines.length) {
+                        setDialogueIndex(dialogueIndex + 1);
+                        return;
+                    }
+                    api.session.resolveTransportEvent(run.instanceId);
+                    setDialogueIndex(0);
+                    api.refresh();
+                };
+                return (
+                    <div className="fight-overlay fight-end-overlay">
+                        <div className="pixel-panel fight-end-modal">
+                            <div className="fight-end-title">{line.speaker}</div>
+                            <div className="fight-end-message">{line.text}</div>
+                            <button type="button" className="pixel-btn pixel-btn--primary" onClick={nextLine}>
+                                {dialogueIndex + 1 < lines.length ? 'Siguiente' : 'Continuar'}
+                            </button>
+                        </div>
+                    </div>
+                );
+            })() : null}
             {previewId ? (() => {
                 const mission = missions.find((entry) => entry.id === previewId);
                 if (!mission) return null;

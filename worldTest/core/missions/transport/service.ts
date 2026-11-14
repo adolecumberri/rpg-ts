@@ -350,6 +350,11 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
             issues.push('reprisal.battle.count must be positive');
         }
     }
+    for (const key of definition.sequence) {
+        if (key.startsWith('dialog_') && !definition.dialogues?.[key.slice('dialog_'.length)]) {
+            issues.push(`dialog '${key.slice('dialog_'.length)}' has no lines`);
+        }
+    }
     for (const waypointId of Object.keys(definition.events ?? {})) {
         if (definition.waypoints.indexOf(waypointId) === -1) {
             issues.push(`event '${waypointId}' is not a waypoint`);

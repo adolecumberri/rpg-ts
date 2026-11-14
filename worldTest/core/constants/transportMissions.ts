@@ -34,8 +34,14 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         title: 'Camp Escort',
         originPlaceId: 'camp',
         destinationPlaceId: 'fergel_north_settlement',
-        waypoints: ['wp_1'],
-        sequence: ['batalla_camp_ambush'],
+        waypoints: ['wp_1', 'wp_2'],
+        sequence: ['batalla_camp_ambush', 'dialog_camp_ambush'],
+        dialogues: {
+            camp_ambush: [
+                { speaker: 'Bandit', text: 'Hand over the cargo and nobody gets hurt.' },
+                { speaker: 'Guard', text: 'Keep moving. We are not stopping.' },
+            ],
+        },
         cargo: { maxQuantity: 10 },
         party: { playerSlots: 2 },
         rewards: { perfect: 120, good: 80, bad: 40 },
