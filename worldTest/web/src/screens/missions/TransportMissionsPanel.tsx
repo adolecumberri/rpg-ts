@@ -256,6 +256,14 @@ export function TransportMissionsPanel() {
             ) : null}
             <div className="pixel-panel" style={{ marginTop: 'var(--s2)' }}>
                 <div className="pixel-title">Transporte</div>
+                {api.session.reprisals.pending().length > 0 ? (
+                    <div className="fight-end-row fight-end-row--gold">
+                        <span className="fight-end-row-name">Represalia pendiente</span>
+                        <span className="fight-end-row-value">
+                            {api.session.reprisals.pending().map((entry) => entry.placeId).join(', ')}
+                        </span>
+                    </div>
+                ) : null}
                 {run ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
                         {runMission ? (

@@ -35,9 +35,12 @@ export function WorldMapScreen({
     const shownName = shown ? (PLACES_BY_ID[shown.placeId]?.name ?? shown.name) : api.currentPlace.name;
     const run = api.session.activeTransportRun();
     const runMission = run ? api.session.transportMissions.mission(run.missionId) : undefined;
+    const reprisal = api.session.reprisals.at(api.session.currentPlaceId);
     const banner = run && runMission ?
         `${shownName} · Misión ${run.cursor}/${runMission.waypoints.length}` :
-        shownName;
+        reprisal ?
+            `${shownName} · Represalia pendiente` :
+            shownName;
 
     // The engine answers for every place from the current position:
     // hidden, allowed or blocked (with the reason the bar explains).
