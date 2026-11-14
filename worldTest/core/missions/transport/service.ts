@@ -1,0 +1,238 @@
+import type {
+    AcceptTransportResult,
+    TransportCargoState,
+    TransportDelivery,
+    TransportEvent,
+    TransportMissionDefinition,
+    TransportMissionInstance,
+    TransportServiceDeps,
+} from './types';
+import { gradeCargo } from './delivery';
+
+// ---------------------------------------------------------------------------
+// Transport mission engine.
+//
+// Owns accepted/running/finished instances and the per-origin FIFO. It does
+// not know about React, the world map, combat or the save format; those are
+// adapters around this service.
+// ---------------------------------------------------------------------------
+
+type AdvanceResult =
+    | { ok: true; instance: TransportMissionInstance; done: boolean; event?: TransportEvent }
+    | { ok: false; message: string };
+
+type DeliveryResult =
+    | { ok: true; instance: TransportMissionInstance; delivery: TransportDelivery }
+    | { ok: false; message: string };
+
+export class TransportMissionService {
+    private definitions = new Map<string, TransportMissionDefinition>();
+    private instances = new Map<string, TransportMissionInstance>();
+    private activeByMission = new Map<string, string>();
+    private acceptedSeq = 0;
+
+    constructor(private readonly deps: TransportServiceDeps) {}
+
+    register(definition: TransportMissionDefinition): void {
+        const issues = validateTransportDefinition(definition);
+        if (issues.length > 0) {
+            throw new Error(`Invalid transport mission '${definition.id}': ${issues.join('; ')}`);
+        }
+        this.definitions.set(definition.id, definition);
+    }
+
+    mission(missionId: string): TransportMissionDefinition | undefined {
+        return this.definitions.get(missionId);
+    }
+
+    instance(instanceId: string): TransportMissionInstance | undefined {
+        return this.instances.get(instanceId);
+    }
+
+    all(): TransportMissionInstance[] {
+        return Array.from(this.instances.values());
+    }
+
+    /** Accepted instances at one origin, oldest acceptance first. */
+    pendingAt(placeId: string): TransportMissionInstance[] {
+        return this.all()
+            .filter((entry) => entry.status === 'accepted' && this.definitionOf(entry).originPlaceId === placeId)
+            .sort((left, right) => left.acceptedSeq - right.acceptedSeq);
+    }
+
+    /** The only trigger that may fire when entering the place. */
+    headAt(placeId: string): TransportMissionInstance | undefined {
+        return this.pendingAt(placeId)[0];
+    }
+
+    /** Accept: pay the commission and create an accepted instance. */
+    accept(missionId: string): AcceptTransportResult {
+        const definition = this.definitions.get(missionId);
+        if (!definition) {
+            return { ok: false, message: 'Unknown transport mission.' };
+        }
+        if (this.activeByMission.has(missionId)) {
+            return { ok: false, message: 'That mission is already accepted.' };
+        }
+        if (this.deps.gold() < definition.commission) {
+            return { ok: false, message: 'Not enough gold to accept this mission.' };
+        }
+        if (!this.deps.spendGold(definition.commission)) {
+            return { ok: false, message: 'The commission could not be paid.' };
+        }
+
+        this.acceptedSeq += 1;
+        const instance: TransportMissionInstance = {
+            instanceId: `${missionId}#${this.acceptedSeq}`,
+            missionId,
+            status: 'accepted',
+            acceptedSeq: this.acceptedSeq,
+            acceptedDay: this.deps.day(),
+            cursor: 0,
+            cargo: startingCargo(definition),
+        };
+        this.instances.set(instance.instanceId, instance);
+        this.activeByMission.set(missionId, instance.instanceId);
+        return { ok: true, message: `${definition.title} accepted.`, value: instance };
+    }
+
+    /** Entering the origin fires only the FIFO head. */
+    enterHeadAt(placeId: string): TransportMissionInstance | undefined {
+        const head = this.headAt(placeId);
+        if (!head) return undefined;
+        head.status = 'running';
+        return head;
+    }
+
+    /**
+     * Resolve the next waypoint. `nada` consumes the slot immediately.
+     * A battle/dialogue key stays pending until `resolvePending` is called
+     * by the layer that ran it.
+     */
+    advance(instanceId: string): AdvanceResult {
+        const instance = this.instances.get(instanceId);
+        if (!instance) return { ok: false, message: 'Unknown transport instance.' };
+        if (instance.status !== 'running') {
+            return { ok: false, message: 'The mission is not running.' };
+        }
+        if (instance.pendingBattleId || instance.pendingDialogueId) {
+            return { ok: false, message: 'Resolve the current event first.' };
+        }
+        const definition = this.definitionOf(instance);
+        if (instance.cursor >= definition.waypoints.length) {
+            return { ok: true, instance, done: true };
+        }
+
+        const key = definition.sequence[instance.cursor];
+        if (key === 'nada') {
+            instance.cursor += 1;
+            return { ok: true, instance, done: instance.cursor >= definition.waypoints.length };
+        }
+        if (key.startsWith('batalla_')) {
+            instance.pendingBattleId = key.slice('batalla_'.length);
+            return {
+                ok: true,
+                instance,
+                done: false,
+                event: { kind: 'battle', id: instance.pendingBattleId },
+            };
+        }
+        if (key.startsWith('dialog_')) {
+            instance.pendingDialogueId = key.slice('dialog_'.length);
+            return {
+                ok: true,
+                instance,
+                done: false,
+                event: { kind: 'dialogue', id: instance.pendingDialogueId },
+            };
+        }
+        return { ok: false, message: `Sequence key '${key}' is not implemented yet.` };
+    }
+
+    /** Marks the pending battle/dialogue resolved and consumes the waypoint. */
+    resolvePending(instanceId: string): AdvanceResult {
+        const instance = this.instances.get(instanceId);
+        if (!instance) return { ok: false, message: 'Unknown transport instance.' };
+        if (!instance.pendingBattleId && !instance.pendingDialogueId) {
+            return { ok: false, message: 'There is no pending event.' };
+        }
+        instance.pendingBattleId = undefined;
+        instance.pendingDialogueId = undefined;
+        instance.cursor += 1;
+        return {
+            ok: true,
+            instance,
+            done: instance.cursor >= this.definitionOf(instance).waypoints.length,
+        };
+    }
+
+    /** Grade the cargo at the destination and close the instance. */
+    deliver(instanceId: string): DeliveryResult {
+        const instance = this.instances.get(instanceId);
+        if (!instance) return { ok: false, message: 'Unknown transport instance.' };
+        if (instance.status !== 'running') {
+            return { ok: false, message: 'The mission is not running.' };
+        }
+        const definition = this.definitionOf(instance);
+        if (instance.cursor < definition.waypoints.length) {
+            return { ok: false, message: 'The route is not complete.' };
+        }
+        const delivery = gradeCargo(instance.cargo, definition.rewards);
+        instance.grade = delivery.grade;
+        instance.rewardGold = delivery.rewardGold;
+        instance.outcome = delivery.completed ? 'delivered' : 'failed';
+        instance.status = 'finished';
+        this.activeByMission.delete(instance.missionId);
+        return { ok: true, instance, delivery };
+    }
+
+    cancel(instanceId: string, outcome: 'fled' | 'cancelled' = 'cancelled'): boolean {
+        const instance = this.instances.get(instanceId);
+        if (!instance || instance.status === 'finished') return false;
+        instance.status = 'finished';
+        instance.outcome = outcome;
+        instance.rewardGold = 0;
+        this.activeByMission.delete(instance.missionId);
+        return true;
+    }
+
+    private definitionOf(instance: TransportMissionInstance): TransportMissionDefinition {
+        const definition = this.definitions.get(instance.missionId);
+        if (!definition) throw new Error(`Missing transport definition '${instance.missionId}'.`);
+        return definition;
+    }
+}
+
+function startingCargo(definition: TransportMissionDefinition): TransportCargoState {
+    return {
+        integrity: 100,
+        quantity: definition.cargo.maxQuantity,
+        maxQuantity: definition.cargo.maxQuantity,
+    };
+}
+
+export function validateTransportDefinition(definition: TransportMissionDefinition): string[] {
+    const issues: string[] = [];
+    if (!definition.id) issues.push('missing id');
+    if (!definition.originPlaceId) issues.push('missing originPlaceId');
+    if (!definition.destinationPlaceId) issues.push('missing destinationPlaceId');
+    if (definition.originPlaceId === definition.destinationPlaceId) {
+        issues.push('origin and destination are the same place');
+    }
+    if (definition.waypoints.length === 0) issues.push('route needs at least one waypoint');
+    if (definition.sequence.length !== definition.waypoints.length) {
+        issues.push(
+            `sequence length ${definition.sequence.length} does not match ` +
+            `${definition.waypoints.length} intermediate waypoints`,
+        );
+    }
+    if (!Number.isInteger(definition.cargo.maxQuantity) || definition.cargo.maxQuantity <= 0) {
+        issues.push('cargo.maxQuantity must be a positive integer');
+    }
+    for (const [tier, value] of Object.entries(definition.rewards)) {
+        if (!Number.isInteger(value) || value < 0) {
+            issues.push(`rewards.${tier} must be a non-negative integer`);
+        }
+    }
+    return issues;
+}

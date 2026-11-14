@@ -1,0 +1,91 @@
+// ---------------------------------------------------------------------------
+// Transport mission definitions and run state.
+//
+// This is the engine skeleton: accepted instances, FIFO origin triggers,
+// waypoint cursor, cargo and delivery grading. Combat, rewards payload,
+// escort cargo and map animation attach to these states later.
+// ---------------------------------------------------------------------------
+
+export type TransportSequenceKey =
+    | 'nada'
+    | 'commun'
+    | 'raro'
+    | 'batalla'
+    | `batalla_${string}`
+    | `dialog_${string}`;
+
+export type TransportCargoDefinition = {
+    // The hold starts full; quantity is clamped to this value.
+    maxQuantity: number;
+};
+
+export type TransportRewards = {
+    perfect: number;
+    good: number;
+    bad: number;
+};
+
+export type TransportMissionDefinition = {
+    id: string;
+    title: string;
+    originPlaceId: string;
+    destinationPlaceId: string;
+    // Ordered intermediate waypoint ids. The player starts at the origin,
+    // moves through these, and finishes at the destination.
+    waypoints: string[];
+    // Exactly one authored key per intermediate waypoint.
+    sequence: TransportSequenceKey[];
+    cargo: TransportCargoDefinition;
+    rewards: TransportRewards;
+    // Gold paid when accepting.
+    commission: number;
+};
+
+export type TransportMissionStatus = 'accepted' | 'running' | 'finished';
+
+export type TransportCargoState = {
+    integrity: number;
+    quantity: number;
+    maxQuantity: number;
+};
+
+export type TransportMissionInstance = {
+    instanceId: string;
+    missionId: string;
+    status: TransportMissionStatus;
+    acceptedSeq: number;
+    acceptedDay: number;
+    // Number of waypoints already resolved. When it reaches
+    // waypoint count, the run is ready to deliver.
+    cursor: number;
+    cargo: TransportCargoState;
+    // The terminal reason once finished.
+    outcome?: 'delivered' | 'failed' | 'fled' | 'cancelled';
+    grade?: TransportDeliveryGrade;
+    rewardGold?: number;
+    // Battle ids requested by the sequence, consumed by later layers.
+    pendingBattleId?: string;
+    pendingDialogueId?: string;
+};
+
+export type TransportDeliveryGrade = 'perfect' | 'good' | 'deficient' | 'failed';
+
+export type TransportDelivery = {
+    grade: TransportDeliveryGrade;
+    completed: boolean;
+    rewardGold: number;
+};
+
+export type TransportEvent =
+    | { kind: 'battle'; id: string }
+    | { kind: 'dialogue'; id: string };
+
+export type AcceptTransportResult =
+    | { ok: true; message: string; value: TransportMissionInstance }
+    | { ok: false; message: string; reason?: string };
+
+export type TransportServiceDeps = {
+    gold: () => number;
+    spendGold: (amount: number) => boolean;
+    day: () => number;
+};

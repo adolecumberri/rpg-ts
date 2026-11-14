@@ -41,6 +41,8 @@ import { CHATS } from './config/chats';
 import { FIGHTS } from './config/fights';
 import type { FightDefinition } from './config/fights';
 import { ShopService } from './shopService';
+import { TransportMissionService } from './missions/transport/service';
+import { TRANSPORT_MISSIONS } from './constants/transportMissions';
 import { GameCalendar, seasonNameForMonth } from './calendar';
 import { FlagRegistry } from './flagRegistry';
 import { FaintingService } from './faintingService';
@@ -115,6 +117,15 @@ export type TravelTarget = {
 export class WorldSession {
     team: Team;
     readonly itemTable = DEFAULT_ITEM_TABLE;
+    readonly transportMissions = new TransportMissionService({
+        gold: () => this.team.gold,
+        spendGold: (amount) => {
+            if (this.team.gold < amount) return false;
+            this.team.gold -= amount;
+            return true;
+        },
+        day: () => this.calendar.totalDays(),
+    });
     readonly shops = new ShopService(() => this.team, this.itemTable);
     readonly specials = SPECIAL_ENCOUNTERS;
     readonly roster = new Roster();
@@ -204,6 +215,10 @@ export class WorldSession {
         // The story spine: the registered acts (tests may inject their
         // own catalog).
         this.story.register(options.acts ?? ACTS);
+
+        for (const mission of TRANSPORT_MISSIONS) {
+            this.transportMissions.register(mission);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -1054,6 +1069,38 @@ export class WorldSession {
     /**
      * The entries a shop still sells (empty = the shop is closed).
      */
+    // ------------------------------------------------------------------
+    // Transport missions (the first travel-mission slice).
+    // ------------------------------------------------------------------
+
+    acceptTransportMission(missionId: string) {
+        return this.transportMissions.accept(missionId);
+    }
+
+    transportTriggerAt(placeId: string) {
+        return this.transportMissions.headAt(placeId);
+    }
+
+    startTransportMissionAt(placeId: string) {
+        return this.transportMissions.enterHeadAt(placeId);
+    }
+
+    advanceTransportMission(instanceId: string) {
+        return this.transportMissions.advance(instanceId);
+    }
+
+    resolveTransportEvent(instanceId: string) {
+        return this.transportMissions.resolvePending(instanceId);
+    }
+
+    deliverTransportMission(instanceId: string) {
+        return this.transportMissions.deliver(instanceId);
+    }
+
+    cancelTransportMission(instanceId: string, outcome: 'fled' | 'cancelled' = 'cancelled') {
+        return this.transportMissions.cancel(instanceId, outcome);
+    }
+
     shopEntries(shopId: string): ShopEntry[] {
         return this.shops.entries(shopId);
     }

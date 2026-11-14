@@ -1,0 +1,18 @@
+import type { TransportMissionDefinition } from '../missions/transport/types';
+
+// The first authored transport missions. Placeholders for the vertical
+// slice: camp to the north settlement over the existing single-waypoint
+// route. More content belongs here as the feature grows.
+export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
+    {
+        id: 'camp_north_supplies',
+        title: 'Camp Supplies',
+        originPlaceId: 'camp',
+        destinationPlaceId: 'fergel_north_settlement',
+        waypoints: ['wp_1'],
+        sequence: ['nada'],
+        cargo: { maxQuantity: 10 },
+        rewards: { perfect: 120, good: 80, bad: 40 },
+        commission: 20,
+    },
+];
