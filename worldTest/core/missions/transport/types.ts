@@ -27,6 +27,11 @@ export type TransportRewards = {
     bad: number;
 };
 
+export type TransportWaypointEvent = {
+    cargo?: { integrity?: number; quantity?: number };
+    message?: string;
+};
+
 export type TransportMissionDefinition = {
     id: string;
     title: string;
@@ -37,6 +42,8 @@ export type TransportMissionDefinition = {
     waypoints: string[];
     // Exactly one authored key per intermediate waypoint.
     sequence: TransportSequenceKey[];
+    // Optional authored cargo/message effects keyed by waypoint id.
+    events?: Record<string, TransportWaypointEvent>;
     cargo: TransportCargoDefinition;
     rewards: TransportRewards;
     // Gold paid when accepting.

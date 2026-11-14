@@ -8,7 +8,7 @@ import type {
     TransportMissionInstance,
     TransportServiceDeps,
 } from './types';
-import { gradeCargo } from './delivery';
+import { applyCargoDelta, gradeCargo } from './delivery';
 import { grantGuildJobXp } from './settlement';
 
 // ---------------------------------------------------------------------------
@@ -20,7 +20,7 @@ import { grantGuildJobXp } from './settlement';
 // ---------------------------------------------------------------------------
 
 type AdvanceResult =
-    | { ok: true; instance: TransportMissionInstance; done: boolean; event?: TransportEvent }
+    | { ok: true; instance: TransportMissionInstance; done: boolean; event?: TransportEvent; message?: string }
     | { ok: false; message: string };
 
 type DeliveryResult =
@@ -148,8 +148,15 @@ export class TransportMissionService {
 
         const key = definition.sequence[instance.cursor];
         if (key === 'nada') {
+            const event = definition.events?.[definition.waypoints[instance.cursor]];
+            if (event?.cargo) instance.cargo = applyCargoDelta(instance.cargo, event.cargo);
             instance.cursor += 1;
-            return { ok: true, instance, done: instance.cursor >= definition.waypoints.length };
+            return {
+                ok: true,
+                instance,
+                done: instance.cursor >= definition.waypoints.length,
+                message: event?.message,
+            };
         }
         if (key.startsWith('batalla_')) {
             instance.pendingBattleId = key.slice('batalla_'.length);
@@ -181,6 +188,9 @@ export class TransportMissionService {
         }
         instance.pendingBattleId = undefined;
         instance.pendingDialogueId = undefined;
+        const definition = this.definitionOf(instance);
+        const event = definition.events?.[definition.waypoints[instance.cursor]];
+        if (event?.cargo) instance.cargo = applyCargoDelta(instance.cargo, event.cargo);
         instance.cursor += 1;
         return {
             ok: true,

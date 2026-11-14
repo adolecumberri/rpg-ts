@@ -113,6 +113,21 @@ describe('transport mission engine', () => {
         });
     });
 
+    it('applies authored waypoint cargo effects before delivery', () => {
+        const { service } = serviceFor(mission({
+            events: { wp_1: { cargo: { integrity: -20 }, message: 'A wheel breaks.' } },
+        }));
+        service.accept('run');
+        const instance = service.enterHeadAt('camp')!;
+
+        const advanced = service.advance(instance.instanceId);
+        expect(advanced.ok && advanced.message).toBe('A wheel breaks.');
+        expect(instance.cargo.integrity).toBe(80);
+
+        const delivered = service.deliver(instance.instanceId);
+        expect(delivered.ok && delivered.delivery.grade).toBe('good');
+    });
+
     it('cancel returns the instance to finished and frees the mission', () => {
         const { service } = serviceFor(mission());
         service.accept('run');
