@@ -65,6 +65,7 @@ export function TransportMissionsPanel() {
 
     const flee = () => {
         if (!run) return;
+        if (!window.confirm('¿Huir de la misión? Perderás la carga y se considerará un robo.')) return;
         api.session.cancelTransportMission(run.instanceId, 'fled');
         api.showToast('You fled the mission and returned to the origin.');
         api.refresh();
@@ -93,9 +94,10 @@ export function TransportMissionsPanel() {
                         integridad {run.cargo.integrity} · cantidad {run.cargo.quantity}/{run.cargo.maxQuantity}
                         </div>
                         <div>
-                            {api.session.activeTransportPartyMembers().map((member) =>
-                                `${member.character.name} ${member.character.stats.hp}/${member.character.stats.totalHp}`,
-                            ).join(' · ')}
+                            {api.session.activeTransportPartyMembers().map((member) => {
+                                const tag = member.owner === 'missionNpc' ? 'NPC ' : member.owner === 'escort' ? 'Escolta ' : '';
+                                return `${tag}${member.character.name} ${member.character.stats.hp}/${member.character.stats.totalHp}`;
+                            }).join(' · ')}
                         </div>
                         <div style={{ display: 'flex', gap: 'var(--s1)', flexWrap: 'wrap' }}>
                             <button type="button" className="pixel-btn" onClick={advance}>Avanzar</button>
