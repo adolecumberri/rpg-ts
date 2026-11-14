@@ -89,3 +89,12 @@ export type TransportServiceDeps = {
     spendGold: (amount: number) => boolean;
     day: () => number;
 };
+
+export type SavedTransportInstance = {
+    instanceId: string;
+    missionId: string;
+    acceptedSeq: number;
+    acceptedDay: number;
+    cursor: number;
+    cargo: TransportCargoState;
+};

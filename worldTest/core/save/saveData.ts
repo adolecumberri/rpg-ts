@@ -2,6 +2,7 @@ import type { MissionSnapshot } from '../missions/mission';
 import type { TeamPosition } from '../../../src';
 import type { FaintedEntry } from '../fainting';
 import type { StorySnapshot } from '../story';
+import type { SavedTransportInstance } from '../missions/transport/types';
 
 export const SAVE_VERSION = 2;
 
@@ -147,6 +148,9 @@ export type SaveData = {
     fainted?: FaintedEntry[];
     // Characters whose corpse waited too long: dead for good.
     deceased?: string[];
+    // Accepted transport missions (optional: saves made before travel
+    // missions existed load with none). Running gauntlets are never saved.
+    transportMissions?: SavedTransportInstance[];
 };
 
 /**

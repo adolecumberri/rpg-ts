@@ -15,6 +15,7 @@ import { PLACES, PLACE_NPC_IDS, buildNpcsFromPlaces, createInitialWorld } from '
 import { ACT1 } from '../config/act1';
 import { SAVE_VERSION } from './saveData';
 import type { SaveData, SavedCharacter, SavedNpc } from './saveData';
+import type { SavedTransportInstance } from '../missions/transport/types';
 import { isSaveData } from './saveData';
 import { serializeCharacter } from './characterSave';
 import { buildCharacterFromSave } from './saveSystem';
@@ -86,6 +87,8 @@ export type SessionSavePeer = {
     setSpawnedSpecials(ids: Set<string>): void;
     setKnownSkills(ids: Set<string>): void;
     setEncounterVictories(placeId: string, victories: number): void;
+    transportSnapshot(): SavedTransportInstance[];
+    restoreTransportMissions(saved: SavedTransportInstance[]): void;
 };
 
 export function exportSessionSave(peer: SessionSavePeer): SaveData {
@@ -158,6 +161,7 @@ export function exportSessionSave(peer: SessionSavePeer): SaveData {
         storyHiddenPlaces: Array.from(peer.storyHidden),
         story: peer.story.snapshot(),
         shops: peer.shops.snapshot(),
+        transportMissions: peer.transportSnapshot(),
         fainted: peer.faints.snapshot(),
         deceased: peer.faints.deceasedIds(),
     };
@@ -429,4 +433,5 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
         peer.flags.set(flag);
     }
     peer.shops.restore(data.shops ?? []);
+    peer.restoreTransportMissions(data.transportMissions ?? []);
 }

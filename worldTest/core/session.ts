@@ -1778,6 +1778,10 @@ export class WorldSession {
             setEncounterVictories: (placeId, victories) => {
                 this.encounterTracker.setVictories(placeId, victories);
             },
+            transportSnapshot: () => this.transportMissions.snapshot(),
+            restoreTransportMissions: (saved) => {
+                this.transportMissions.restore(saved);
+            },
             pushMessages: (lines) => this.pushStoryLines(lines),
         };
     }

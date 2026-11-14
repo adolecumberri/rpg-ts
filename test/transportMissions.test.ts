@@ -1,3 +1,4 @@
+import { WorldSession } from '../worldTest/core/session';
 import { TransportMissionService } from '../worldTest/core/missions/transport/service';
 import { applyCargoDelta, gradeCargo } from '../worldTest/core/missions/transport/delivery';
 import type {
@@ -135,5 +136,19 @@ describe('transport mission engine', () => {
         expect(delivered.delivery.grade).toBe('failed');
         expect(delivered.delivery.rewardGold).toBe(0);
         expect(delivered.instance.outcome).toBe('failed');
+    });
+});
+
+describe('transport mission persistence', () => {
+    it('round-trips an accepted mission through the session save', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        expect(session.acceptTransportMission('camp_north_supplies').ok).toBe(true);
+
+        const restored = WorldSession.fromSave(session.exportSave());
+        const instance = restored.transportMissionInstance('camp_north_supplies');
+        expect(instance?.status).toBe('accepted');
+        expect(instance?.cargo.quantity).toBe(10);
+        expect(restored.team.gold).toBe(80);
     });
 });

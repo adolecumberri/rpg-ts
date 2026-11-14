@@ -1,5 +1,6 @@
 import type {
     AcceptTransportResult,
+    SavedTransportInstance,
     TransportCargoState,
     TransportDelivery,
     TransportEvent,
@@ -210,6 +211,39 @@ export class TransportMissionService {
         instance.rewardGold = 0;
         this.activeByMission.delete(instance.missionId);
         return true;
+    }
+
+    /** Save the accepted instances only; a running gauntlet is never persisted. */
+    snapshot(): SavedTransportInstance[] {
+        return this.all()
+            .filter((instance) => instance.status === 'accepted')
+            .map((instance) => ({
+                instanceId: instance.instanceId,
+                missionId: instance.missionId,
+                acceptedSeq: instance.acceptedSeq,
+                acceptedDay: instance.acceptedDay,
+                cursor: instance.cursor,
+                cargo: { ...instance.cargo },
+            }));
+    }
+
+    restore(saved: SavedTransportInstance[]): void {
+        for (const entry of saved) {
+            if (!this.definitions.has(entry.missionId)) continue;
+            if (this.activeByMission.has(entry.missionId)) continue;
+            const instance: TransportMissionInstance = {
+                instanceId: entry.instanceId,
+                missionId: entry.missionId,
+                status: 'accepted',
+                acceptedSeq: entry.acceptedSeq,
+                acceptedDay: entry.acceptedDay,
+                cursor: entry.cursor,
+                cargo: { ...entry.cargo },
+            };
+            this.instances.set(instance.instanceId, instance);
+            this.activeByMission.set(instance.missionId, instance.instanceId);
+            this.acceptedSeq = Math.max(this.acceptedSeq, entry.acceptedSeq);
+        }
     }
 
     private definitionOf(instance: TransportMissionInstance): TransportMissionDefinition {
