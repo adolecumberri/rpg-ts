@@ -163,6 +163,18 @@ export function TransportMissionsPanel() {
                 <div className="pixel-title">Transporte</div>
                 {run ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
+                        {runMission ? (
+                            <div style={{ fontSize: '0.85em', opacity: 0.9 }}>
+                                {runMission.originPlaceId}
+                                {runMission.waypoints.map((waypoint, index) => (
+                                    <span key={waypoint}>
+                                        {' → '}
+                                        <strong style={{ opacity: index < run.cursor ? 1 : 0.55 }}>{waypoint}</strong>
+                                    </span>
+                                ))}
+                                {' → '}{runMission.destinationPlaceId}
+                            </div>
+                        ) : null}
                         <div>
                         Ruta: waypoint{' '}
                             {Math.min(run.cursor + 1, runMission?.waypoints.length ?? 1)}/
