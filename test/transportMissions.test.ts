@@ -229,6 +229,20 @@ describe('transport mission persistence', () => {
         expect(session.canSave()).toBe(true);
     });
 
+    it('pays the delivery reward once at the end', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        session.acceptTransportMission('camp_north_supplies');
+        const run = session.enterTransportMissionHere()!;
+        session.advanceTransportMission(run.instanceId);
+
+        const delivered = session.deliverTransportMission(run.instanceId);
+        expect(delivered.ok).toBe(true);
+        expect(session.team.gold).toBe(200);
+        expect(session.deliverTransportMission(run.instanceId).ok).toBe(false);
+        expect(session.team.gold).toBe(200);
+    });
+
     it('round-trips an accepted mission through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.gold = 100;

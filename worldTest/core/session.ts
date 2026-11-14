@@ -1242,6 +1242,7 @@ export class WorldSession {
         if (result.ok) {
             const definition = this.transportMissions.mission(result.instance.missionId);
             if (definition) this.currentPlaceId = definition.destinationPlaceId;
+            if (result.delivery.rewardGold > 0) this.team.gold += result.delivery.rewardGold;
             this.activeTransportParty?.restoreWorld();
             this.activeTransportParty = null;
             this.activeTransportInstanceId = null;
