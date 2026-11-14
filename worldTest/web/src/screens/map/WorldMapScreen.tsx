@@ -33,6 +33,11 @@ export function WorldMapScreen({
     const currentPlace = MAP_PLACES.find((entry) => entry.placeId === api.session.currentPlaceId) ?? null;
     const shown = place ?? currentPlace;
     const shownName = shown ? (PLACES_BY_ID[shown.placeId]?.name ?? shown.name) : api.currentPlace.name;
+    const run = api.session.activeTransportRun();
+    const runMission = run ? api.session.transportMissions.mission(run.missionId) : undefined;
+    const banner = run && runMission ?
+        `${shownName} · Misión ${run.cursor}/${runMission.waypoints.length}` :
+        shownName;
 
     // The engine answers for every place from the current position:
     // hidden, allowed or blocked (with the reason the bar explains).
@@ -85,7 +90,7 @@ export function WorldMapScreen({
                 undiscovered="select"
             />
             <OptionsBar
-                banner={shownName}
+                banner={banner}
                 options={[{
                     id: 'go',
                     label: 'Go',
