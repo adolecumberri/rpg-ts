@@ -157,6 +157,33 @@ describe('transport mission engine', () => {
         expect(gold()).toBe(70);
     });
 
+    it('only applies an event when its party requirement is met', () => {
+        const { service, gold } = serviceFor(
+            mission({ id: 'solo', events: { wp_1: { requires: { minPlayers: 2 }, gold: -10 } } }),
+            mission({ id: 'group', events: { wp_1: { requires: { minPlayers: 2 }, gold: -10 } } }),
+        );
+        service.accept('solo');
+        const solo = service.enterHeadAt('camp')!;
+        service.advance(solo.instanceId, { partySize: 1 });
+        expect(gold()).toBe(80);
+
+        service.accept('group');
+        const group = service.enterHeadAt('camp')!;
+        service.advance(group.instanceId, { partySize: 2 });
+        expect(gold()).toBe(50);
+    });
+
+    it('checks item requirements against the supplied inventory', () => {
+        const { service, gold } = serviceFor(mission({
+            events: { wp_1: { requires: { item: { itemId: 'rope', quantity: 1 } }, gold: -10 } },
+        }));
+        service.accept('run');
+        const instance = service.enterHeadAt('camp')!;
+        service.advance(instance.instanceId, { itemCount: () => 0 });
+        expect(service.instance(instance.instanceId)?.cursor).toBe(1);
+        expect(gold()).toBe(80);
+    });
+
     it('cancel returns the instance to finished and frees the mission', () => {
         const { service } = serviceFor(mission());
         service.accept('run');

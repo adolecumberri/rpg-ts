@@ -1277,6 +1277,14 @@ export class WorldSession {
         this.missionReserved.clear();
     }
 
+    private transportEventContext() {
+        return {
+            partySize: this.activeTransportPartyMembers().length,
+            itemCount: (itemId: string) =>
+                this.team.inventory.getItemSlotByItemId(itemId)?.totalQuantity ?? 0,
+        };
+    }
+
     activeTransportPartyMembers() {
         return this.activeTransportParty?.all() ?? [];
     }
@@ -1288,13 +1296,13 @@ export class WorldSession {
     }
 
     advanceTransportMission(instanceId: string) {
-        const result = this.transportMissions.advance(instanceId);
+        const result = this.transportMissions.advance(instanceId, this.transportEventContext());
         if (result.ok) this.activeTransportParty?.recoverAtWaypoint();
         return result;
     }
 
     resolveTransportEvent(instanceId: string) {
-        const result = this.transportMissions.resolvePending(instanceId);
+        const result = this.transportMissions.resolvePending(instanceId, this.transportEventContext());
         if (result.ok) this.activeTransportParty?.recoverAtWaypoint();
         return result;
     }

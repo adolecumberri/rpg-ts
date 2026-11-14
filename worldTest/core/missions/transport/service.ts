@@ -4,8 +4,10 @@ import type {
     TransportCargoState,
     TransportDelivery,
     TransportEvent,
+    TransportEventContext,
     TransportMissionDefinition,
     TransportMissionInstance,
+    TransportWaypointEvent,
     TransportServiceDeps,
 } from './types';
 import { applyCargoDelta, gradeCargo } from './delivery';
@@ -132,7 +134,7 @@ export class TransportMissionService {
      * A battle/dialogue key stays pending until `resolvePending` is called
      * by the layer that ran it.
      */
-    advance(instanceId: string): AdvanceResult {
+    advance(instanceId: string, context: TransportEventContext = {}): AdvanceResult {
         const instance = this.instances.get(instanceId);
         if (!instance) return { ok: false, message: 'Unknown transport instance.' };
         if (instance.status !== 'running') {
@@ -149,8 +151,7 @@ export class TransportMissionService {
         const key = definition.sequence[instance.cursor];
         if (key === 'nada') {
             const event = definition.events?.[definition.waypoints[instance.cursor]];
-            if (event?.cargo) instance.cargo = applyCargoDelta(instance.cargo, event.cargo);
-            if (event?.gold) this.deps.addGold?.(event.gold);
+            if (this.eventApplies(event, context)) this.applyEvent(instance, event);
             instance.cursor += 1 + Math.max(0, event?.skip ?? 0);
             return {
                 ok: true,
@@ -181,7 +182,7 @@ export class TransportMissionService {
     }
 
     /** Marks the pending battle/dialogue resolved and consumes the waypoint. */
-    resolvePending(instanceId: string): AdvanceResult {
+    resolvePending(instanceId: string, context: TransportEventContext = {}): AdvanceResult {
         const instance = this.instances.get(instanceId);
         if (!instance) return { ok: false, message: 'Unknown transport instance.' };
         if (!instance.pendingBattleId && !instance.pendingDialogueId) {
@@ -191,8 +192,7 @@ export class TransportMissionService {
         instance.pendingDialogueId = undefined;
         const definition = this.definitionOf(instance);
         const event = definition.events?.[definition.waypoints[instance.cursor]];
-        if (event?.cargo) instance.cargo = applyCargoDelta(instance.cargo, event.cargo);
-        if (event?.gold) this.deps.addGold?.(event.gold);
+        if (this.eventApplies(event, context)) this.applyEvent(instance, event);
         instance.cursor += 1 + Math.max(0, event?.skip ?? 0);
         return {
             ok: true,
@@ -267,6 +267,24 @@ export class TransportMissionService {
             this.activeByMission.set(instance.missionId, instance.instanceId);
             this.acceptedSeq = Math.max(this.acceptedSeq, entry.acceptedSeq);
         }
+    }
+
+    private eventApplies(event: TransportWaypointEvent | undefined, context: TransportEventContext): boolean {
+        if (!event?.requires) return true;
+        if (event.requires.minPlayers !== undefined && (context.partySize ?? 0) < event.requires.minPlayers) {
+            return false;
+        }
+        const requiredItem = event.requires.item;
+        if (requiredItem && (context.itemCount?.(requiredItem.itemId) ?? 0) < requiredItem.quantity) {
+            return false;
+        }
+        return true;
+    }
+
+    private applyEvent(instance: TransportMissionInstance, event: TransportWaypointEvent | undefined): void {
+        if (!event) return;
+        if (event.cargo) instance.cargo = applyCargoDelta(instance.cargo, event.cargo);
+        if (event.gold) this.deps.addGold?.(event.gold);
     }
 
     private definitionOf(instance: TransportMissionInstance): TransportMissionDefinition {

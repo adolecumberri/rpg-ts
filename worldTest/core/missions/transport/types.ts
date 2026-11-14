@@ -39,7 +39,13 @@ export type TransportNpcDefinition = {
     speed?: number;
 };
 
+export type TransportEventRequirement = {
+    minPlayers?: number;
+    item?: { itemId: string; quantity: number };
+};
+
 export type TransportWaypointEvent = {
+    requires?: TransportEventRequirement;
     cargo?: { integrity?: number; quantity?: number };
     gold?: number;
     // Extra waypoints to move forward after this event.
@@ -121,6 +127,11 @@ export type TransportEvent =
 export type AcceptTransportResult =
     | { ok: true; message: string; value: TransportMissionInstance }
     | { ok: false; message: string; reason?: string };
+
+export type TransportEventContext = {
+    partySize?: number;
+    itemCount?: (itemId: string) => number;
+};
 
 export type TransportServiceDeps = {
     gold: () => number;
