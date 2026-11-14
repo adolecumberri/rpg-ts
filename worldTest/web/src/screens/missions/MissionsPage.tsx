@@ -4,6 +4,7 @@ import type { Mission, MissionRunner } from '@core';
 import { useGame } from '../../ui/GameContext';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { MissionTable } from '../../components/missions/MissionTable';
+import { TransportMissionsPanel } from './TransportMissionsPanel';
 import type { MissionTableRow } from '../../components/missions/MissionTable';
 import { wrapDescription } from './descriptionWrap';
 
@@ -278,6 +279,7 @@ export function MissionsPage({
                         </div>
                     ) : null}
                     <MissionTable rows={rows} onSelect={openDetails} />
+                    <TransportMissionsPanel />
                 </div>
             </div>
             <OptionsBar

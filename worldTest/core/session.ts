@@ -1087,6 +1087,14 @@ export class WorldSession {
     // Transport missions (the first travel-mission slice).
     // ------------------------------------------------------------------
 
+    transportMissionsList() {
+        return this.transportMissions.missions();
+    }
+
+    transportMissionInstance(missionId: string) {
+        return this.transportMissions.instanceForMission(missionId);
+    }
+
     acceptTransportMission(missionId: string) {
         return this.transportMissions.accept(missionId);
     }

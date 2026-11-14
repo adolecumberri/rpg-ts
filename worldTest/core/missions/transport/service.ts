@@ -45,6 +45,15 @@ export class TransportMissionService {
         return this.definitions.get(missionId);
     }
 
+    missions(): TransportMissionDefinition[] {
+        return Array.from(this.definitions.values());
+    }
+
+    instanceForMission(missionId: string): TransportMissionInstance | undefined {
+        const id = this.activeByMission.get(missionId);
+        return id ? this.instances.get(id) : undefined;
+    }
+
     instance(instanceId: string): TransportMissionInstance | undefined {
         return this.instances.get(instanceId);
     }
