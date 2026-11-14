@@ -169,6 +169,18 @@ describe('transport mission persistence', () => {
         expect(session.activeTransportPartyMembers()).toHaveLength(0);
     });
 
+    it('heals the living party at each waypoint', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        const player = session.team.getAll()[0];
+        session.acceptTransportMission('camp_north_supplies');
+        const run = session.enterTransportMissionHere()!;
+        player.stats.hp = 50;
+
+        session.advanceTransportMission(run.instanceId);
+        expect(player.stats.hp).toBe(50 + Math.ceil(player.stats.totalHp * 0.1));
+    });
+
     it('round-trips an accepted mission through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.gold = 100;

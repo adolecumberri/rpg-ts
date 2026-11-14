@@ -92,6 +92,11 @@ export function TransportMissionsPanel() {
                             {runMission?.waypoints.length ?? 1} ·{' '}
                         integridad {run.cargo.integrity} · cantidad {run.cargo.quantity}/{run.cargo.maxQuantity}
                         </div>
+                        <div>
+                            {api.session.activeTransportPartyMembers().map((member) =>
+                                `${member.character.name} ${member.character.stats.hp}/${member.character.stats.totalHp}`,
+                            ).join(' · ')}
+                        </div>
                         <div style={{ display: 'flex', gap: 'var(--s1)', flexWrap: 'wrap' }}>
                             <button type="button" className="pixel-btn" onClick={advance}>Avanzar</button>
                             <button type="button" className="pixel-btn" onClick={deliver}>Entregar</button>

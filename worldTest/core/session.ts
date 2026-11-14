@@ -1168,11 +1168,15 @@ export class WorldSession {
     }
 
     advanceTransportMission(instanceId: string) {
-        return this.transportMissions.advance(instanceId);
+        const result = this.transportMissions.advance(instanceId);
+        if (result.ok) this.activeTransportParty?.recoverAtWaypoint();
+        return result;
     }
 
     resolveTransportEvent(instanceId: string) {
-        return this.transportMissions.resolvePending(instanceId);
+        const result = this.transportMissions.resolvePending(instanceId);
+        if (result.ok) this.activeTransportParty?.recoverAtWaypoint();
+        return result;
     }
 
     deliverTransportMission(instanceId: string) {
