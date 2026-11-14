@@ -1,3 +1,5 @@
+import type { Character } from '../../../../src';
+import { grantJobXp } from '../../jobs/progression';
 import type { MissionParty } from './party';
 
 // ---------------------------------------------------------------------------
@@ -35,4 +37,14 @@ export function settleMissionBattle(
     }
     party.revivePlayers();
     return { wiped: false, fled: false, revivedPlayers };
+}
+
+/** 60 Job XP for every owned character, independent of the active party. */
+export function grantGuildJobXp(characters: Iterable<Character>, amount = 60): string[] {
+    const levelUps: string[] = [];
+    for (const character of characters) {
+        const result = grantJobXp(character, amount);
+        if (result.levelsGained > 0 || result.pendingPicks > 0) levelUps.push(character.name);
+    }
+    return levelUps;
 }

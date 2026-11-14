@@ -1,3 +1,5 @@
+import type { Character } from '../../../../src';
+
 // ---------------------------------------------------------------------------
 // Transport mission definitions and run state.
 //
@@ -74,6 +76,7 @@ export type TransportDelivery = {
     grade: TransportDeliveryGrade;
     completed: boolean;
     rewardGold: number;
+    jobLevelUps?: string[];
 };
 
 export type TransportEvent =
@@ -86,6 +89,7 @@ export type AcceptTransportResult =
 
 export type TransportServiceDeps = {
     gold: () => number;
+    guild?: () => Character[];
     spendGold: (amount: number) => boolean;
     day: () => number;
 };

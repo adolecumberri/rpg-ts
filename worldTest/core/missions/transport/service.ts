@@ -9,6 +9,7 @@ import type {
     TransportServiceDeps,
 } from './types';
 import { gradeCargo } from './delivery';
+import { grantGuildJobXp } from './settlement';
 
 // ---------------------------------------------------------------------------
 // Transport mission engine.
@@ -23,7 +24,12 @@ type AdvanceResult =
     | { ok: false; message: string };
 
 type DeliveryResult =
-    | { ok: true; instance: TransportMissionInstance; delivery: TransportDelivery }
+    | {
+        ok: true;
+        instance: TransportMissionInstance;
+        delivery: TransportDelivery;
+        jobLevelUps: string[];
+    }
     | { ok: false; message: string };
 
 export class TransportMissionService {
@@ -200,7 +206,10 @@ export class TransportMissionService {
         instance.outcome = delivery.completed ? 'delivered' : 'failed';
         instance.status = 'finished';
         this.activeByMission.delete(instance.missionId);
-        return { ok: true, instance, delivery };
+        const jobLevelUps = delivery.completed ?
+            grantGuildJobXp(this.deps.guild?.() ?? [], 60) :
+            [];
+        return { ok: true, instance, delivery, jobLevelUps };
     }
 
     cancel(instanceId: string, outcome: 'fled' | 'cancelled' = 'cancelled'): boolean {
