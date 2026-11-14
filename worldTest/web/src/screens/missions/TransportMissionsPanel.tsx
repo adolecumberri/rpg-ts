@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useGame } from '../../ui/GameContext';
+import { RewardModal } from '../../components/combat/RewardModal';
 
 /**
  * Minimal transport-mission board and run controls. This is the first
@@ -10,6 +12,13 @@ export function TransportMissionsPanel() {
     const api = useGame();
     const missions = api.session.transportMissionsList();
     const run = api.session.activeTransportRun();
+    const [reward, setReward] = useState<{
+        title: string;
+        win: boolean;
+        message: string;
+        goldGained: number;
+        jobLevelUps: string[];
+    } | null>(null);
     const runMission = run ? missions.find((mission) => mission.id === run.missionId) : undefined;
 
     if (missions.length === 0) return null;
@@ -32,9 +41,19 @@ export function TransportMissionsPanel() {
     const deliver = () => {
         if (!run) return;
         const result = api.session.deliverTransportMission(run.instanceId);
-        api.showToast(result.ok ?
-            `Delivery: ${result.delivery.grade} · ${result.delivery.rewardGold}g` :
-            result.message);
+        if (!result.ok) {
+            api.showToast(result.message);
+            return;
+        }
+        setReward({
+            title: result.delivery.grade.toUpperCase(),
+            win: result.delivery.completed,
+            message: result.delivery.completed ?
+                'The cargo was delivered.' :
+                'The cargo was rejected.',
+            goldGained: result.delivery.rewardGold,
+            jobLevelUps: result.jobLevelUps,
+        });
         api.refresh();
     };
 
@@ -46,47 +65,59 @@ export function TransportMissionsPanel() {
     };
 
     return (
-        <div className="pixel-panel" style={{ marginTop: 'var(--s2)' }}>
-            <div className="pixel-title">Transporte</div>
-            {run ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
-                    <div>
+        <>
+            {reward ? (
+                <RewardModal
+                    title={reward.title}
+                    win={reward.win}
+                    message={reward.message}
+                    goldGained={reward.goldGained}
+                    jobLevelUps={reward.jobLevelUps}
+                    onContinue={() => setReward(null)}
+                />
+            ) : null}
+            <div className="pixel-panel" style={{ marginTop: 'var(--s2)' }}>
+                <div className="pixel-title">Transporte</div>
+                {run ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
+                        <div>
                         Ruta: waypoint{' '}
-                        {Math.min(run.cursor + 1, runMission?.waypoints.length ?? 1)}/
-                        {runMission?.waypoints.length ?? 1} ·{' '}
+                            {Math.min(run.cursor + 1, runMission?.waypoints.length ?? 1)}/
+                            {runMission?.waypoints.length ?? 1} ·{' '}
                         integridad {run.cargo.integrity} · cantidad {run.cargo.quantity}/{run.cargo.maxQuantity}
+                        </div>
+                        <div style={{ display: 'flex', gap: 'var(--s1)', flexWrap: 'wrap' }}>
+                            <button type="button" className="pixel-btn" onClick={advance}>Avanzar</button>
+                            <button type="button" className="pixel-btn" onClick={deliver}>Entregar</button>
+                            <button type="button" className="pixel-btn pixel-btn--danger" onClick={flee}>Huir</button>
+                        </div>
                     </div>
-                    <div style={{ display: 'flex', gap: 'var(--s1)', flexWrap: 'wrap' }}>
-                        <button type="button" className="pixel-btn" onClick={advance}>Avanzar</button>
-                        <button type="button" className="pixel-btn" onClick={deliver}>Entregar</button>
-                        <button type="button" className="pixel-btn pixel-btn--danger" onClick={flee}>Huir</button>
-                    </div>
-                </div>
-            ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
-                    {missions.map((mission) => {
-                        const instance = api.session.transportMissionInstance(mission.id);
-                        return (
-                            <div
-                                key={mission.id}
-                                style={{ display: 'flex', alignItems: 'center', gap: 'var(--s2)' }}
-                            >
-                                <span style={{ flex: 1 }}>
-                                    {mission.title} · {mission.originPlaceId} → {mission.destinationPlaceId}
-                                </span>
-                                <button
-                                    type="button"
-                                    className="pixel-btn"
-                                    disabled={Boolean(instance)}
-                                    onClick={() => accept(mission.id)}
+                ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
+                        {missions.map((mission) => {
+                            const instance = api.session.transportMissionInstance(mission.id);
+                            return (
+                                <div
+                                    key={mission.id}
+                                    style={{ display: 'flex', alignItems: 'center', gap: 'var(--s2)' }}
                                 >
-                                    {instance ? 'Aceptada' : `Aceptar (${mission.commission}g)`}
-                                </button>
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
-        </div>
+                                    <span style={{ flex: 1 }}>
+                                        {mission.title} · {mission.originPlaceId} → {mission.destinationPlaceId}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        className="pixel-btn"
+                                        disabled={Boolean(instance)}
+                                        onClick={() => accept(mission.id)}
+                                    >
+                                        {instance ? 'Aceptada' : `Aceptar (${mission.commission}g)`}
+                                    </button>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+        </>
     );
 }

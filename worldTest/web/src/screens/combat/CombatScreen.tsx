@@ -14,6 +14,7 @@ import { JrpgArena } from '../../components/battle/JrpgArena';
 import { FloatingDamageLayer, floatingHitsFor, useFloatingHits } from '../../components/battle/FloatingDamage';
 import { TargetBar } from '../../components/chrome/TargetBar';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
+import { RewardModal } from '../../components/combat/RewardModal';
 import { selectionRulesOf } from '../../ui/targeting';
 import { SPRITES, spriteRoleOf, animationMsOf } from '../../assets/sprites';
 import { ANIMATION_TIMING } from '../../assets/animationTiming';
@@ -364,69 +365,21 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
     // The end-of-fight modal: the battle holds until Continue. Victory
     // lists the xp rows (per character), job level-ups, items and gold;
     // defeat and retreat show just the message.
-    const endModal = endState ? (() => {
-        const { result, outcome } = endState;
-        const title = result === 'won' ? 'VICTORY!' : result === 'lost' ? 'DEFEAT' : 'RETREAT';
-        return (
-            <div className="fight-overlay fight-end-overlay">
-                <div className="pixel-panel fight-end-modal">
-                    <div className={`fight-end-title${result === 'won' ? ' fight-end-title--win' : ''}`}>
-                        {title}
-                    </div>
-                    {outcome.xpRows && outcome.xpRows.length > 0 ? (
-                        <div className="fight-end-section">
-                            {outcome.xpRows.map((row) => (
-                                <div key={row.name} className="fight-end-row">
-                                    <span className="fight-end-row-name">{row.name}</span>
-                                    <span className="fight-end-row-value">
-                                        +{row.gained} XP
-                                        {row.levels > 0 ? ' · level up!' : ''}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    ) : null}
-                    {outcome.jobLevelUps && outcome.jobLevelUps.length > 0 ? (
-                        <div className="fight-end-section">
-                            {outcome.jobLevelUps.map((name) => (
-                                <div key={name} className="fight-end-row fight-end-row--gold">
-                                    <span className="fight-end-row-name">✦ {name}</span>
-                                    <span className="fight-end-row-value">level up available</span>
-                                </div>
-                            ))}
-                        </div>
-                    ) : null}
-                    {outcome.itemsGained && outcome.itemsGained.length > 0 ? (
-                        <div className="fight-end-section">
-                            {outcome.itemsGained.map((item) => (
-                                <div key={item.name} className="fight-end-row">
-                                    <span className="fight-end-row-name">{item.name}</span>
-                                    <span className="fight-end-row-value">×{item.quantity}</span>
-                                </div>
-                            ))}
-                        </div>
-                    ) : null}
-                    {outcome.goldGained ? (
-                        <div className="fight-end-row fight-end-row--gold">
-                            <span className="fight-end-row-name">Gold</span>
-                            <span className="fight-end-row-value">+{outcome.goldGained} G</span>
-                        </div>
-                    ) : null}
-                    <div className="fight-end-message">{outcome.message}</div>
-                    <button
-                        type="button"
-                        className="pixel-btn pixel-btn--primary"
-                        onClick={() => {
-                            setEndState(null);
-                            onEnd();
-                        }}
-                    >
-                        Continue
-                    </button>
-                </div>
-            </div>
-        );
-    })() : null;
+    const endModal = endState ? (
+        <RewardModal
+            title={endState.result === 'won' ? 'VICTORY!' : endState.result === 'lost' ? 'DEFEAT' : 'RETREAT'}
+            win={endState.result === 'won'}
+            message={endState.outcome.message}
+            xpRows={endState.outcome.xpRows}
+            jobLevelUps={endState.outcome.jobLevelUps}
+            itemsGained={endState.outcome.itemsGained}
+            goldGained={endState.outcome.goldGained}
+            onContinue={() => {
+                setEndState(null);
+                onEnd();
+            }}
+        />
+    ) : null;
 
     if (small) {
         return (
