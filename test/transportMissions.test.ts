@@ -45,6 +45,12 @@ describe('transport mission engine', () => {
         expect(() => service.register(mission({ sequence: [] }))).toThrow('sequence length');
     });
 
+    it('rejects duplicate waypoints and unknown sequence keys', () => {
+        const { service } = serviceFor();
+        expect(() => service.register(mission({ waypoints: ['wp_1', 'wp_1'], sequence: ['nada', 'nada'] }))).toThrow('unique');
+        expect(() => service.register(mission({ sequence: ['invented'] as unknown as ['nada'] }))).toThrow('unknown sequence key');
+    });
+
     it('rejects an event authored on a non-waypoint id', () => {
         const { service } = serviceFor();
         expect(() => service.register(mission({ events: { nowhere: { message: 'x' } } }))).toThrow('not a waypoint');

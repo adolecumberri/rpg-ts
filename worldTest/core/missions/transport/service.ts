@@ -291,6 +291,17 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
         issues.push('origin and destination are the same place');
     }
     if (definition.waypoints.length === 0) issues.push('route needs at least one waypoint');
+    if (new Set(definition.waypoints).size !== definition.waypoints.length) {
+        issues.push('waypoints must be unique');
+    }
+    if (definition.waypoints.some((id) => !id || id === definition.originPlaceId || id === definition.destinationPlaceId)) {
+        issues.push('waypoints cannot be empty or repeat an endpoint');
+    }
+    for (const key of definition.sequence) {
+        if (!/^(nada|commun|raro|batalla|batalla_.+|dialog_.+)$/.test(key)) {
+            issues.push(`unknown sequence key '${key}'`);
+        }
+    }
     if (definition.sequence.length !== definition.waypoints.length) {
         issues.push(
             `sequence length ${definition.sequence.length} does not match ` +

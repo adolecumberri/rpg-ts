@@ -258,6 +258,9 @@ export class WorldSession {
         this.story.register(options.acts ?? ACTS);
 
         for (const mission of TRANSPORT_MISSIONS) {
+            if (!PLACES_BY_ID[mission.originPlaceId] || !PLACES_BY_ID[mission.destinationPlaceId]) {
+                throw new Error(`Transport mission '${mission.id}' uses an unknown place.`);
+            }
             this.transportMissions.register(mission);
         }
     }
