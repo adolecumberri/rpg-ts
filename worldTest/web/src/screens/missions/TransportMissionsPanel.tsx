@@ -16,6 +16,7 @@ export function TransportMissionsPanel() {
     const [previewId, setPreviewId] = useState<string | null>(null);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [dialogueIndex, setDialogueIndex] = useState(0);
+    const [inspectId, setInspectId] = useState<string | null>(null);
     const [reward, setReward] = useState<{
         title: string;
         win: boolean;
@@ -165,6 +166,41 @@ export function TransportMissionsPanel() {
                     </div>
                 );
             })() : null}
+            {inspectId ? (() => {
+                const character = api.session.team.getAll().find((entry) => entry.id === inspectId);
+                if (!character) return null;
+                const selected = selectedIds.includes(character.id);
+                return (
+                    <div className="fight-overlay fight-end-overlay">
+                        <div className="pixel-panel fight-end-modal">
+                            <div className="fight-end-title">{character.name}</div>
+                            <div className="fight-end-message">
+                            HP {character.stats.hp}/{character.stats.totalHp} · MP{' '}
+                                {character.stats.mana}/{character.stats.totalMana}
+                            </div>
+                            <div style={{ display: 'flex', gap: 'var(--s1)' }}>
+                                <button
+                                    type="button"
+                                    className="pixel-btn pixel-btn--primary"
+                                    onClick={() => {
+                                        const mission = missions.find((entry) => entry.id === previewId);
+                                        togglePlayer(
+                                            character.id,
+                                            mission?.party?.playerSlots ?? 1,
+                                        );
+                                        setInspectId(null);
+                                    }}
+                                >
+                                    {selected ? 'Quitar de la party' : 'Añadir a la party'}
+                                </button>
+                                <button type="button" className="pixel-btn" onClick={() => setInspectId(null)}>
+                                Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })() : null}
             {previewId ? (() => {
                 const mission = missions.find((entry) => entry.id === previewId);
                 if (!mission) return null;
@@ -180,7 +216,7 @@ export function TransportMissionsPanel() {
                                     key={character.id}
                                     character={character}
                                     selected={selectedIds.includes(character.id)}
-                                    onClick={() => togglePlayer(character.id, mission.party?.playerSlots ?? 1)}
+                                    onClick={() => setInspectId(character.id)}
                                 />
                             ))}
                             {(mission.npcs ?? []).map((npc) => (
