@@ -31,4 +31,18 @@ describe('reprisals', () => {
         const restored = WorldSession.fromSave(session.exportSave());
         expect(restored.reprisals.at('camp')?.instanceId).toBe(run.instanceId);
     });
+
+    it('arms the reprisal when the player enters its place', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        session.acceptTransportMission('camp_north_supplies');
+        const run = session.startTransportMissionAt('camp')!;
+        session.cancelTransportMission(run.instanceId, 'fled');
+
+        const entry = session.travel('camp');
+        expect(entry.ok).toBe(true);
+        expect(session.pendingReprisal()?.instanceId).toBe(run.instanceId);
+        expect(session.consumeReprisal()).toBe(true);
+        expect(session.reprisals.at('camp')).toBeUndefined();
+    });
 });

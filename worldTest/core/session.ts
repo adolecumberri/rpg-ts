@@ -189,6 +189,7 @@ export class WorldSession {
     // read. Consumed by the web; not part of the save.
     private pendingBattleRef: { fightId: string; placeId: string; missionId: string } | null = null;
     private activeTransportInstanceId: string | null = null;
+    private pendingReprisalId: string | null = null;
     // Places the story events hid (showPlace/hidePlace effects): they
     // behave exactly like hiddenUntilFlag places until shown again.
     // Persisted with the save.
@@ -467,6 +468,8 @@ export class WorldSession {
         // event is suppressed while that journey takes over.
         const transportRun = this.startTransportMissionAt(to);
         if (transportRun) this.activeTransportInstanceId = transportRun.instanceId;
+        const reprisal = !transportRun ? this.reprisals.at(to) : undefined;
+        if (reprisal) this.pendingReprisalId = reprisal.reprisalId;
         // Travel to another place takes a day.
         this.calendar.advance();
         // A day passed: corpses left behind for a week are lost, and
@@ -510,6 +513,7 @@ export class WorldSession {
                 ...(expired.length > 0 ? [`Mission expired: ${expired.join(', ')}`] : []),
                 ...(titles.length > 0 ? [`Mission complete: ${titles.join(', ')}`] : []),
                 ...(transportTitle ? [`Mission started: ${transportTitle}`] : []),
+                ...(reprisal ? ['A reprisal is waiting here.'] : []),
                 ...deathNews,
             ].join(' ') || undefined,
             arrival,
@@ -1101,6 +1105,19 @@ export class WorldSession {
     // ------------------------------------------------------------------
     // Transport missions (the first travel-mission slice).
     // ------------------------------------------------------------------
+
+    pendingReprisal() {
+        return this.pendingReprisalId ?
+            this.reprisals.all().find((entry) => entry.reprisalId === this.pendingReprisalId && !entry.consumed) :
+            undefined;
+    }
+
+    consumeReprisal() {
+        if (!this.pendingReprisalId) return false;
+        const consumed = this.reprisals.consume(this.pendingReprisalId);
+        if (consumed) this.pendingReprisalId = null;
+        return consumed;
+    }
 
     transportMissionsList() {
         return this.transportMissions.missions();
