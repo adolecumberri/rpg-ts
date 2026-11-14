@@ -49,6 +49,13 @@ export class TransportMissionService {
         return this.instances.get(instanceId);
     }
 
+    active(): TransportMissionInstance | undefined {
+        for (const instance of this.instances.values()) {
+            if (instance.status === 'running') return instance;
+        }
+        return undefined;
+    }
+
     all(): TransportMissionInstance[] {
         return Array.from(this.instances.values());
     }

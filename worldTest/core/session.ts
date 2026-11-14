@@ -173,6 +173,7 @@ export class WorldSession {
     // A battle an arrival event queued: it starts once the messages are
     // read. Consumed by the web; not part of the save.
     private pendingBattleRef: { fightId: string; placeId: string; missionId: string } | null = null;
+    private activeTransportInstanceId: string | null = null;
     // Places the story events hid (showPlace/hidePlace effects): they
     // behave exactly like hiddenUntilFlag places until shown again.
     // Persisted with the save.
@@ -437,12 +438,20 @@ export class WorldSession {
     }
 
     travel(to: string): { ok: boolean; reason?: string; note?: string; arrival?: boolean } {
+        if (this.activeTransportInstanceId) {
+            return { ok: false, reason: 'You are on a mission. Finish it or flee first.' };
+        }
         const gate = this.travelGate(to);
         if (!gate.ok) {
             return gate;
         }
 
         this.currentPlaceId = to;
+        // Entering the origin of an accepted transport mission starts the
+        // journey. One entry fires only the FIFO head; the normal arrival
+        // event is suppressed while that journey takes over.
+        const transportRun = this.startTransportMissionAt(to);
+        if (transportRun) this.activeTransportInstanceId = transportRun.instanceId;
         // Travel to another place takes a day.
         this.calendar.advance();
         // A day passed: corpses left behind for a week are lost, and
@@ -458,7 +467,7 @@ export class WorldSession {
         // while the mission waits for that exact battle, so a mid-story
         // revisit never replays the opening fight.
         let arrival = false;
-        const arrivalEvent = this.currentPlace.arrival;
+        const arrivalEvent = transportRun ? undefined : this.currentPlace.arrival;
         if (arrivalEvent && this.missionIsActive(arrivalEvent.missionId)) {
             const step = this.missions.runner(arrivalEvent.missionId)?.current();
             const stepBattle = step?.kind === 'wait_battle' ? step.battle : undefined;
@@ -476,11 +485,16 @@ export class WorldSession {
 
         this.evaluateStory();
 
+        const transportTitle = transportRun ?
+            (this.transportMissions.mission(transportRun.missionId)?.title ?? transportRun.missionId) :
+            undefined;
+
         return {
             ok: true,
             note: [
                 ...(expired.length > 0 ? [`Mission expired: ${expired.join(', ')}`] : []),
                 ...(titles.length > 0 ? [`Mission complete: ${titles.join(', ')}`] : []),
+                ...(transportTitle ? [`Mission started: ${transportTitle}`] : []),
                 ...deathNews,
             ].join(' ') || undefined,
             arrival,
@@ -1082,7 +1096,15 @@ export class WorldSession {
     }
 
     startTransportMissionAt(placeId: string) {
-        return this.transportMissions.enterHeadAt(placeId);
+        const run = this.transportMissions.enterHeadAt(placeId);
+        if (run) this.activeTransportInstanceId = run.instanceId;
+        return run;
+    }
+
+    activeTransportRun() {
+        return this.activeTransportInstanceId ?
+            this.transportMissions.instance(this.activeTransportInstanceId) :
+            undefined;
     }
 
     advanceTransportMission(instanceId: string) {
@@ -1094,11 +1116,22 @@ export class WorldSession {
     }
 
     deliverTransportMission(instanceId: string) {
-        return this.transportMissions.deliver(instanceId);
+        const result = this.transportMissions.deliver(instanceId);
+        if (result.ok) {
+            const definition = this.transportMissions.mission(result.instance.missionId);
+            if (definition) this.currentPlaceId = definition.destinationPlaceId;
+            this.activeTransportInstanceId = null;
+        }
+        return result;
     }
 
     cancelTransportMission(instanceId: string, outcome: 'fled' | 'cancelled' = 'cancelled') {
-        return this.transportMissions.cancel(instanceId, outcome);
+        const instance = this.transportMissions.instance(instanceId);
+        const definition = instance ? this.transportMissions.mission(instance.missionId) : undefined;
+        const cancelled = this.transportMissions.cancel(instanceId, outcome);
+        if (cancelled && definition) this.currentPlaceId = definition.originPlaceId;
+        if (cancelled) this.activeTransportInstanceId = null;
+        return cancelled;
     }
 
     shopEntries(shopId: string): ShopEntry[] {
