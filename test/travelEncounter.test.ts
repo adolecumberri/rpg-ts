@@ -1,4 +1,4 @@
-import { EncounterBag, rollTravelEncounter } from '../worldTest/core/missions/transport/encounterBag';
+import { EncounterBag, TravelEncounterPicker, rollTravelEncounter } from '../worldTest/core/missions/transport/encounterBag';
 
 describe('outside-travel encounter roll', () => {
     it('uses the 5% rare / 20% common / 75% nothing bands', () => {
@@ -22,5 +22,17 @@ describe('encounter bag', () => {
         bag.draw();
         bag.reset();
         expect(bag.remaining()).toBe(2);
+    });
+});
+
+describe('daily encounter refresh', () => {
+    it('keeps a rare entry unique per day and refreshes it the next day', () => {
+        const rolls = [0.01, 0.01, 0.01, 0.01];
+        let index = 0;
+        const picker = new TravelEncounterPicker(['common'], ['rare'], () => rolls[index++] ?? 0.9);
+
+        expect(picker.pick(1)).toEqual({ rarity: 'rare', entry: 'rare' });
+        expect(picker.pick(1).rarity).toBe('none');
+        expect(picker.pick(2)).toEqual({ rarity: 'rare', entry: 'rare' });
     });
 });
