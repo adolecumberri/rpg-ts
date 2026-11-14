@@ -46,6 +46,8 @@ import { ShopService } from './shopService';
 import { TransportMissionService } from './missions/transport/service';
 import { ReprisalRegistry } from './missions/transport/reprisal';
 import { MissionParty } from './missions/transport/party';
+import { rollTravelEncounter } from './missions/transport/encounterBag';
+import type { TravelEncounterRarity } from './missions/transport/encounterBag';
 import { settleMissionBattle } from './missions/transport/settlement';
 import { generatedFight } from './generators/battleGenerator';
 import { registerGeneratedFight } from './config/generatedFights';
@@ -220,6 +222,8 @@ export class WorldSession {
     private activeTransportInstanceId: string | null = null;
     private activeTransportParty: MissionParty | null = null;
     private missionReserved = new Set<string>();
+    private travelEncounterRarity: TravelEncounterRarity = 'none';
+    private readonly random: () => number;
     private pendingReprisalId: string | null = null;
     private missionBattleRequest: {
         fightId: string;
@@ -252,7 +256,8 @@ export class WorldSession {
         for (const character of this.team.getAll()) {
             this.registerWornItems(character);
         }
-        this.lootRoller = new LootRoller(options.random ?? Math.random);
+        this.random = options.random ?? Math.random;
+        this.lootRoller = new LootRoller(this.random);
         this.missions = new MissionManager(
             options.random ?? Math.random,
             (flags) => {
@@ -554,6 +559,7 @@ export class WorldSession {
         }
 
         this.evaluateStory();
+        if (!transportRun) this.travelEncounterRarity = rollTravelEncounter(this.random);
 
         const transportTitle = transportRun ?
             (this.transportMissions.mission(transportRun.missionId)?.title ?? transportRun.missionId) :
@@ -1282,6 +1288,10 @@ export class WorldSession {
         const request = this.missionBattleRequest;
         this.missionBattleRequest = null;
         return request;
+    }
+
+    lastTravelEncounter(): TravelEncounterRarity {
+        return this.travelEncounterRarity;
     }
 
     isOnMission(characterId: string): boolean {
