@@ -1,4 +1,5 @@
 import { Character, Experience, Stats } from '../../../src';
+import type { TeamPosition } from '../../../src';
 import { DEFAULT_ITEM_TABLE } from '../items';
 import type { ItemRef } from '../constants/items';
 import type { CreatureDefinition } from '../constants/creatures';
@@ -6,6 +7,7 @@ import type { Job } from '../jobs/Job';
 import type { StatBlock } from '../config/growth';
 import { DEFAULT_BASE, statBlockAtLevel } from '../config/growth';
 import { applyJobBonuses, wireCharacterGrowth } from '../jobs';
+import { JOB_XP_PER_LEVEL, jobProgressOf } from '../jobs/progression';
 import { equipInto, firstFreeHole } from '../equipment/loadout';
 import { XP } from '../xp/xpConfig';
 
@@ -44,6 +46,16 @@ export type CharacterGeneratorConfig = {
     portrait?: string;
     // Any stat overrides applied on top of the leveled profile.
     stats?: Partial<StatBlock>;
+    // Advanced job/loadout build controls.
+    jobLevel?: number;
+    jobSkillLevels?: Record<string, number>;
+    secondaryJobId?: string;
+    secondaryJobLevel?: number;
+    secondaryJobSkillLevels?: Record<string, number>;
+    passiveSlots?: Array<string | null>;
+    // Explicit five-hole loadout: hole index -> item id.
+    loadout?: { hole: number; itemId: string }[];
+    position?: TeamPosition;
 };
 
 export function characterGenerator(config: CharacterGeneratorConfig): Character {
@@ -101,7 +113,38 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
         applyJobBonuses(character, config.job);
         // Visual battle row: the job owns it (no gameplay effect).
         character.position = config.job.position;
+        if (config.jobLevel !== undefined) {
+            jobProgressOf(character, config.job.id).xp = Math.max(
+                0,
+                (config.jobLevel - 1) * JOB_XP_PER_LEVEL,
+            );
+        }
+        if (config.jobSkillLevels) {
+            jobProgressOf(character, config.job.id).skillLevels = {
+                ...config.jobSkillLevels,
+            };
+        }
     }
+    if (config.secondaryJobId) {
+        character.heldJobs = [
+            ...(character.heldJobs ?? []),
+            config.secondaryJobId,
+        ];
+        character.secondaryJobId = config.secondaryJobId;
+        if (config.secondaryJobLevel !== undefined) {
+            jobProgressOf(character, config.secondaryJobId).xp = Math.max(
+                0,
+                (config.secondaryJobLevel - 1) * JOB_XP_PER_LEVEL,
+            );
+        }
+        if (config.secondaryJobSkillLevels) {
+            jobProgressOf(character, config.secondaryJobId).skillLevels = {
+                ...config.secondaryJobSkillLevels,
+            };
+        }
+    }
+    if (config.passiveSlots) character.passiveSlots = [...config.passiveSlots];
+    if (config.position) character.position = config.position;
 
     // Equipment: the five-hole loadout is the canonical home; items it
     // cannot hold (untyped weapons like the stick or the sickle) fall
@@ -119,6 +162,10 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     equip(config.armor);
     for (const accessory of config.accessories ?? []) {
         equip(accessory);
+    }
+    for (const entry of config.loadout ?? []) {
+        if (!DEFAULT_ITEM_TABLE.has(entry.itemId)) continue;
+        equipInto(character, entry.hole, DEFAULT_ITEM_TABLE.createItem(entry.itemId));
     }
 
     // SKILL_SPECS: the explicit kit travels with the character (no global
