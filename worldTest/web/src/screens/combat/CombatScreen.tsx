@@ -82,6 +82,7 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
             party: battle.missionTransport ?
                 session.activeTransportPartyMembers().map((member) => member.character) :
                 undefined,
+            preserveMana: Boolean(battle.missionTransport),
         });
     }
     const setup = setupRef.current;

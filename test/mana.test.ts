@@ -35,6 +35,19 @@ describe('mana', () => {
         expect(defender.stats.mana).toBe(MANA.startOfBattle);
     });
 
+    it('can preserve the party mana for mission battles', () => {
+        const attacker = character('attacker', { hp: 100, totalHp: 100, attack: 5 });
+        const defender = character('defender', { hp: 1000, totalHp: 1000, attack: 0 });
+        attacker.stats.mana = 3;
+
+        new HybridCombat([
+            { character: attacker, interval: 1, side: 'left' },
+            { character: defender, interval: 100, side: 'right' },
+        ], { preserveMana: true });
+
+        expect(attacker.stats.mana).toBe(3);
+    });
+
     it('regains mana at each turn start, capped at the pool', () => {
         const attacker = character('attacker', { hp: 100, totalHp: 100, attack: 5, defence: 0 });
         const defender = character('defender', { hp: 1000, totalHp: 1000, attack: 0, defence: 0 });

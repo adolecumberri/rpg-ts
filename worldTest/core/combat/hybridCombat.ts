@@ -115,6 +115,9 @@ export type HybridCombatOptions = {
     // Explicit left-side party. Travel missions pass their MissionParty
     // characters here; world fights omit it and use the active team.
     party?: Character[];
+    // Mission fights carry the party's mana between battles; world fights
+    // keep the classic start-of-battle refill.
+    preserveMana?: boolean;
     // Injectable random source for deterministic tests.
     random?: () => number;
     // Delegates the damage math of every basic hit (defaults to the
@@ -149,9 +152,12 @@ export class HybridCombat {
             if (!Number.isFinite(combatant.interval) || combatant.interval < 1) {
                 throw new Error(`Invalid interval for ${combatant.character.name}: ${combatant.interval}.`);
             }
-            // Mana: every fighter starts the battle at startOfBattle.
-            const totalMana = combatant.character.stats.totalMana ?? 0;
-            combatant.character.stats.mana = Math.min(totalMana, MANA.startOfBattle);
+            // Mana: world fights start at startOfBattle; mission fights
+            // carry the party's current mana.
+            if (!options.preserveMana) {
+                const totalMana = combatant.character.stats.totalMana ?? 0;
+                combatant.character.stats.mana = Math.min(totalMana, MANA.startOfBattle);
+            }
             resetVitals(combatant.character);
         }
         this.combatants = combatants;
