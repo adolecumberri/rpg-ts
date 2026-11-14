@@ -90,6 +90,7 @@ export type AcceptTransportResult =
 export type TransportServiceDeps = {
     gold: () => number;
     guild?: () => Character[];
+    onFled?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
     spendGold: (amount: number) => boolean;
     day: () => number;
 };

@@ -42,6 +42,7 @@ import { FIGHTS } from './config/fights';
 import type { FightDefinition } from './config/fights';
 import { ShopService } from './shopService';
 import { TransportMissionService } from './missions/transport/service';
+import { ReprisalRegistry } from './missions/transport/reprisal';
 import { TRANSPORT_MISSIONS } from './constants/transportMissions';
 import { GameCalendar, seasonNameForMonth } from './calendar';
 import { FlagRegistry } from './flagRegistry';
@@ -117,6 +118,7 @@ export type TravelTarget = {
 export class WorldSession {
     team: Team;
     readonly itemTable = DEFAULT_ITEM_TABLE;
+    readonly reprisals = new ReprisalRegistry();
     readonly transportMissions = new TransportMissionService({
         gold: () => this.team.gold,
         spendGold: (amount) => {
@@ -125,6 +127,19 @@ export class WorldSession {
             return true;
         },
         day: () => this.calendar.totalDays(),
+        onFled: (instance, definition) => {
+            this.reprisals.create({
+                instanceId: instance.instanceId,
+                placeId: definition.originPlaceId,
+                createdDay: this.calendar.totalDays(),
+            });
+        },
+        guild: () => {
+            const guild = new Map<string, Character>();
+            for (const character of this.team.getAll()) guild.set(character.id, character);
+            for (const character of this.roster.all()) guild.set(character.id, character);
+            return Array.from(guild.values());
+        },
     });
     readonly shops = new ShopService(() => this.team, this.itemTable);
     readonly specials = SPECIAL_ENCOUNTERS;
@@ -1781,6 +1796,10 @@ export class WorldSession {
             transportSnapshot: () => this.transportMissions.snapshot(),
             restoreTransportMissions: (saved) => {
                 this.transportMissions.restore(saved);
+            },
+            reprisalsSnapshot: () => this.reprisals.snapshot(),
+            restoreReprisals: (saved) => {
+                this.reprisals.restore(saved);
             },
             pushMessages: (lines) => this.pushStoryLines(lines),
         };

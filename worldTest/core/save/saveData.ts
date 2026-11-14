@@ -3,6 +3,7 @@ import type { TeamPosition } from '../../../src';
 import type { FaintedEntry } from '../fainting';
 import type { StorySnapshot } from '../story';
 import type { SavedTransportInstance } from '../missions/transport/types';
+import type { Reprisal } from '../missions/transport/reprisal';
 
 export const SAVE_VERSION = 2;
 
@@ -151,6 +152,7 @@ export type SaveData = {
     // Accepted transport missions (optional: saves made before travel
     // missions existed load with none). Running gauntlets are never saved.
     transportMissions?: SavedTransportInstance[];
+    reprisals?: Reprisal[];
 };
 
 /**

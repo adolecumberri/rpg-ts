@@ -215,10 +215,12 @@ export class TransportMissionService {
     cancel(instanceId: string, outcome: 'fled' | 'cancelled' = 'cancelled'): boolean {
         const instance = this.instances.get(instanceId);
         if (!instance || instance.status === 'finished') return false;
+        const definition = this.definitions.get(instance.missionId);
         instance.status = 'finished';
         instance.outcome = outcome;
         instance.rewardGold = 0;
         this.activeByMission.delete(instance.missionId);
+        if (outcome === 'fled' && definition) this.deps.onFled?.(instance, definition);
         return true;
     }
 
