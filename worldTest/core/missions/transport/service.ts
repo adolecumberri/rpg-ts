@@ -182,6 +182,19 @@ export class TransportMissionService {
     }
 
     /** Marks the pending battle/dialogue resolved and consumes the waypoint. */
+    applyDialogueEffects(instanceId: string, effects: {
+        gold?: number;
+        cargo?: { integrity?: number; quantity?: number };
+        items?: { itemId: string; quantity: number }[];
+    }): boolean {
+        const instance = this.instances.get(instanceId);
+        if (!instance || instance.status !== 'running') return false;
+        if (effects.cargo) instance.cargo = applyCargoDelta(instance.cargo, effects.cargo);
+        if (effects.gold) this.deps.addGold?.(effects.gold);
+        for (const item of effects.items ?? []) this.deps.addItem?.(item.itemId, item.quantity);
+        return true;
+    }
+
     resolvePending(instanceId: string, context: TransportEventContext = {}): AdvanceResult {
         const instance = this.instances.get(instanceId);
         if (!instance) return { ok: false, message: 'Unknown transport instance.' };

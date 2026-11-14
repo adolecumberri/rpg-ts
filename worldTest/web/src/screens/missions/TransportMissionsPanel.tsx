@@ -115,6 +115,15 @@ export function TransportMissionsPanel() {
             {run?.pendingDialogueId && runMission?.dialogues?.[run.pendingDialogueId] ? (() => {
                 const lines = runMission.dialogues[run.pendingDialogueId];
                 const line = lines[Math.min(dialogueIndex, lines.length - 1)];
+                const choose = (choice: { effects?: unknown }) => {
+                    if (choice.effects) {
+                        api.session.applyTransportDialogueEffects(
+                            run.instanceId,
+                        choice.effects as Parameters<typeof api.session.applyTransportDialogueEffects>[1],
+                        );
+                    }
+                    nextLine();
+                };
                 const nextLine = () => {
                     if (dialogueIndex + 1 < lines.length) {
                         setDialogueIndex(dialogueIndex + 1);
@@ -129,9 +138,29 @@ export function TransportMissionsPanel() {
                         <div className="pixel-panel fight-end-modal">
                             <div className="fight-end-title">{line.speaker}</div>
                             <div className="fight-end-message">{line.text}</div>
-                            <button type="button" className="pixel-btn pixel-btn--primary" onClick={nextLine}>
-                                {dialogueIndex + 1 < lines.length ? 'Siguiente' : 'Continuar'}
-                            </button>
+                            {line.choices && line.choices.length > 0 ? (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
+                                    {line.choices.map((choice, index) => {
+                                        const locked = choice.requires ? !api.session.conditionHolds(choice.requires) : false;
+                                        return (
+                                            <button
+                                                key={`${choice.label}_${index}`}
+                                                type="button"
+                                                className="pixel-btn"
+                                                disabled={locked}
+                                                title={locked ? (choice.disabledReason ?? 'Requirement not met.') : undefined}
+                                                onClick={() => choose(choice)}
+                                            >
+                                                {choice.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <button type="button" className="pixel-btn pixel-btn--primary" onClick={nextLine}>
+                                    {dialogueIndex + 1 < lines.length ? 'Siguiente' : 'Continuar'}
+                                </button>
+                            )}
                         </div>
                     </div>
                 );

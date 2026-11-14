@@ -1325,6 +1325,10 @@ export class WorldSession {
         return result;
     }
 
+    applyTransportDialogueEffects(instanceId: string, effects: Parameters<TransportMissionService['applyDialogueEffects']>[1]) {
+        return this.transportMissions.applyDialogueEffects(instanceId, effects);
+    }
+
     resolveTransportEvent(instanceId: string) {
         const result = this.transportMissions.resolvePending(instanceId, this.transportEventContext());
         if (result.ok) this.activeTransportParty?.recoverAtWaypoint();

@@ -200,6 +200,21 @@ describe('transport mission engine', () => {
         expect(granted).toEqual([{ itemId: 'farmer_outfit', quantity: 2 }]);
     });
 
+    it('applies a dialogue choice effect to cargo, gold and items', () => {
+        const { service, gold, granted } = serviceFor(mission());
+        service.accept('run');
+        const instance = service.enterHeadAt('camp')!;
+        const applied = service.applyDialogueEffects(instance.instanceId, {
+            gold: -10,
+            cargo: { integrity: -20 },
+            items: [{ itemId: 'farmer_outfit', quantity: 1 }],
+        });
+        expect(applied).toBe(true);
+        expect(gold()).toBe(70);
+        expect(instance.cargo.integrity).toBe(80);
+        expect(granted).toEqual([{ itemId: 'farmer_outfit', quantity: 1 }]);
+    });
+
     it('cancel returns the instance to finished and frees the mission', () => {
         const { service } = serviceFor(mission());
         service.accept('run');

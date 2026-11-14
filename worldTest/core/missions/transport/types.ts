@@ -1,4 +1,5 @@
 import type { Character } from '../../../../src';
+import type { StoryCondition } from '../../story';
 import type { GeneratedBattleSpec } from '../../generators/battleGenerator';
 
 // ---------------------------------------------------------------------------
@@ -28,9 +29,23 @@ export type TransportRewards = {
     bad: number;
 };
 
+export type TransportDialogueEffect = {
+    gold?: number;
+    cargo?: { integrity?: number; quantity?: number };
+    items?: { itemId: string; quantity: number }[];
+};
+
+export type TransportDialogueChoice = {
+    label: string;
+    requires?: StoryCondition;
+    disabledReason?: string;
+    effects?: TransportDialogueEffect;
+};
+
 export type TransportDialogueLine = {
     speaker: string;
     text: string;
+    choices?: TransportDialogueChoice[];
 };
 
 export type TransportNpcDefinition = {
