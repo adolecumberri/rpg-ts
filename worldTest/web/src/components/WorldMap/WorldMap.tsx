@@ -490,6 +490,10 @@ type WorldMapProps = {
     // Clicking an undiscovered target: 'ignore' (default) does nothing;
     // 'select' selects it but keeps its info hidden.
     undiscovered?: 'ignore' | 'select';
+    // A mission route to draw over the map (place ids, origin first).
+    routePlaceIds?: string[] | null;
+    // 0..1, how much of the route is already completed.
+    routeProgress?: number;
 };
 
 /**
@@ -513,6 +517,8 @@ export function WorldMap({
     hiddenPlaceIds = null,
     onRevealAllRegions,
     undiscovered = 'ignore',
+    routePlaceIds = null,
+    routeProgress = 0,
 }: WorldMapProps) {
     const [mask, setMask] = useState<MaskData | null>(null);
     const [maskError, setMaskError] = useState<string | null>(null);
@@ -1154,6 +1160,11 @@ export function WorldMap({
         );
     };
 
+    const routePoints = (routePlaceIds ?? [])
+        .map((placeId) => MAP_PLACES.find((entry) => entry.placeId === placeId))
+        .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+        .map((entry) => ({ x: entry.marker?.x ?? entry.x, y: entry.marker?.y ?? entry.y }));
+
     const tx = viewportSize.w / 2 - camera.x * camera.zoom;
     const ty = viewportSize.h / 2 - camera.y * camera.zoom;
     const worldStyle = { transform: `translate(${tx}px, ${ty}px) scale(${camera.zoom})` };
@@ -1211,6 +1222,31 @@ export function WorldMap({
                     </div>
                 ) : null}
                 <div className="worldmap-world" style={worldStyle}>
+                    {routePoints.length > 1 ? (
+                        <svg
+                            width={MAP_WIDTH}
+                            height={MAP_HEIGHT}
+                            style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none', zIndex: 40 }}
+                        >
+                            {routePoints.slice(0, -1).map((from, index) => {
+                                const to = routePoints[index + 1];
+                                const done = index / (routePoints.length - 1) < routeProgress;
+                                return (
+                                    <line
+                                        key={`${from.x}_${from.y}_${index}`}
+                                        x1={from.x}
+                                        y1={from.y}
+                                        x2={to.x}
+                                        y2={to.y}
+                                        stroke={done ? '#f7b750' : '#8f7a62'}
+                                        strokeWidth={6}
+                                        strokeDasharray="12 10"
+                                        opacity={done ? 0.95 : 0.6}
+                                    />
+                                );
+                            })}
+                        </svg>
+                    ) : null}
                     <img
                         className="worldmap-layer worldmap-layer--nubes"
                         src={aguaNubesSrc}

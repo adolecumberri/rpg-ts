@@ -1,13 +1,19 @@
+import { TRAVEL_ENCOUNTER_RATIOS } from '../../config/travelEncounter';
+import type { TravelEncounterRatios } from '../../config/travelEncounter';
+
 export type TravelEncounterRarity = 'rare' | 'common' | 'none';
 
 /**
  * The outside-mission travel roll. A normal travel can produce nothing
  * (75%), a common encounter (20%) or a rare encounter (5%).
  */
-export function rollTravelEncounter(random: () => number): TravelEncounterRarity {
+export function rollTravelEncounter(
+    random: () => number,
+    ratios: TravelEncounterRatios = TRAVEL_ENCOUNTER_RATIOS,
+): TravelEncounterRarity {
     const roll = random();
-    if (roll < 0.05) return 'rare';
-    if (roll < 0.25) return 'common';
+    if (roll < ratios.rare) return 'rare';
+    if (roll < ratios.rare + ratios.common) return 'common';
     return 'none';
 }
 

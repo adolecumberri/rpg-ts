@@ -48,8 +48,12 @@ import { ShopService } from './shopService';
 import { TransportMissionService } from './missions/transport/service';
 import { ReprisalRegistry } from './missions/transport/reprisal';
 import { MissionParty } from './missions/transport/party';
-import { rollTravelEncounter } from './missions/transport/encounterBag';
+import { TravelEncounterPicker } from './missions/transport/encounterBag';
 import type { TravelEncounterRarity } from './missions/transport/encounterBag';
+import type { TravelEventDefinition } from './missions/transport/events';
+import { TRAVEL_EVENTS } from './constants/travelEvents';
+import { TRAVEL_ENCOUNTER_RATIOS } from './config/travelEncounter';
+import type { TravelEncounterRatios } from './config/travelEncounter';
 import { settleMissionBattle } from './missions/transport/settlement';
 import { generatedFight } from './generators/battleGenerator';
 import { registerGeneratedFight } from './config/generatedFights';
@@ -225,6 +229,9 @@ export class WorldSession {
     private activeTransportParty: MissionParty | null = null;
     private missionReserved = new Set<string>();
     private travelEncounterRarity: TravelEncounterRarity = 'none';
+    private lastTravelEventDefinition: TravelEventDefinition | undefined;
+    readonly travelEncounterRatios: TravelEncounterRatios = TRAVEL_ENCOUNTER_RATIOS;
+    readonly travelEventPicker: TravelEncounterPicker<TravelEventDefinition>;
     private readonly random: () => number;
     private pendingReprisalId: string | null = null;
     private missionBattleRequest: {
@@ -259,6 +266,11 @@ export class WorldSession {
             this.registerWornItems(character);
         }
         this.random = options.random ?? Math.random;
+        this.travelEventPicker = new TravelEncounterPicker(
+            TRAVEL_EVENTS.common,
+            TRAVEL_EVENTS.rare,
+            this.random,
+        );
         this.lootRoller = new LootRoller(this.random);
         this.missions = new MissionManager(
             options.random ?? Math.random,
@@ -561,7 +573,11 @@ export class WorldSession {
         }
 
         this.evaluateStory();
-        if (!transportRun) this.travelEncounterRarity = rollTravelEncounter(this.random);
+        if (!transportRun) {
+            const pick = this.travelEventPicker.pick(this.calendar.totalDays());
+            this.travelEncounterRarity = pick.rarity;
+            this.lastTravelEventDefinition = pick.entry;
+        }
 
         const transportTitle = transportRun ?
             (this.transportMissions.mission(transportRun.missionId)?.title ?? transportRun.missionId) :
@@ -1302,6 +1318,10 @@ export class WorldSession {
 
     lastTravelEncounter(): TravelEncounterRarity {
         return this.travelEncounterRarity;
+    }
+
+    lastTravelEvent(): TravelEventDefinition | undefined {
+        return this.lastTravelEventDefinition;
     }
 
     isOnMission(characterId: string): boolean {

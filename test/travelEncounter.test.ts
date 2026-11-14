@@ -1,4 +1,6 @@
 import { EncounterBag, TravelEncounterPicker, rollTravelEncounter } from '../worldTest/core/missions/transport/encounterBag';
+import { TRAVEL_ENCOUNTER_RATIOS } from '../worldTest/core/config/travelEncounter';
+import { WorldSession } from '../worldTest/core/session';
 
 describe('outside-travel encounter roll', () => {
     it('uses the 5% rare / 20% common / 75% nothing bands', () => {
@@ -34,5 +36,16 @@ describe('daily encounter refresh', () => {
         expect(picker.pick(1)).toEqual({ rarity: 'rare', entry: 'rare' });
         expect(picker.pick(1).rarity).toBe('none');
         expect(picker.pick(2)).toEqual({ rarity: 'rare', entry: 'rare' });
+    });
+});
+
+describe('encounter ratios loaded in the game memory', () => {
+    it('reads the authored constants and stores them on the session', () => {
+        expect(TRAVEL_ENCOUNTER_RATIOS).toEqual({ rare: 0.05, common: 0.20 });
+        const session = new WorldSession({ random: () => 0 });
+        expect(session.travelEncounterRatios).toBe(TRAVEL_ENCOUNTER_RATIOS);
+        expect(session.travel('camp').ok).toBe(true);
+        // The authored bag is empty, so an empty rare draw resolves to none.
+        expect(session.lastTravelEncounter()).toBe('none');
     });
 });

@@ -36,6 +36,11 @@ export function WorldMapScreen({
     const run = api.session.activeTransportRun();
     const runMission = run ? api.session.transportMissions.mission(run.missionId) : undefined;
     const reprisal = api.session.reprisals.at(api.session.currentPlaceId);
+    const routePlaceIds = runMission ?
+        [runMission.originPlaceId, ...runMission.waypoints, runMission.destinationPlaceId] :
+        null;
+    const routeProgress = run && runMission ?
+        run.cursor / Math.max(1, runMission.waypoints.length) : 0;
     const banner = run && runMission ?
         `${shownName} · Misión ${run.cursor}/${runMission.waypoints.length}` :
         reprisal ?
@@ -83,6 +88,8 @@ export function WorldMapScreen({
                     setPlace(MAP_PLACES.find((entry) => entry.placeId === placeId) ?? null);
                 }}
                 currentLocationId={api.session.currentPlaceId}
+                routePlaceIds={routePlaceIds}
+                routeProgress={routeProgress}
                 selectedPlaceId={place ? place.placeId : null}
                 reachablePlaceIds={allowedPlaceIds}
                 hiddenPlaceIds={hiddenPlaceIds}
