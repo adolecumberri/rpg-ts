@@ -81,6 +81,7 @@ describe('mission battle settlement', () => {
 
         const result = settleMissionBattle(party, 'lost');
         expect(result.wiped).toBe(true);
+        expect(result.escortLost).toBe(false);
         expect(player.stats.hp).toBe(0);
     });
 
@@ -95,7 +96,7 @@ describe('mission battle settlement', () => {
         player.stats.hp = 0;
 
         const result = settleMissionBattle(party, 'won');
-        expect(result).toEqual({ wiped: false, fled: false, revivedPlayers: 1 });
+        expect(result).toEqual({ wiped: false, fled: false, escortLost: false, revivedPlayers: 1 });
         expect(player.stats.hp).toBe(25);
     });
 
@@ -107,5 +108,23 @@ describe('mission battle settlement', () => {
 
         expect(settleMissionBattle(party, 'fled')).toMatchObject({ fled: true, revivedPlayers: 0 });
         expect(player.stats.hp).toBe(0);
+    });
+});
+
+describe('escort failure', () => {
+    it('fails the mission as soon as an escort is down', () => {
+        const player = character('player', 100);
+        const escort = character('escort', 30);
+        const party = new MissionParty([
+            { character: player, owner: 'player' },
+            { character: escort, owner: 'escort' },
+        ]);
+        party.start();
+        escort.stats.hp = 0;
+
+        const result = settleMissionBattle(party, 'won');
+        expect(result.escortLost).toBe(true);
+        expect(result.wiped).toBe(false);
+        expect(player.stats.hp).toBe(100);
     });
 });

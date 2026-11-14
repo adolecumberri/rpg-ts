@@ -13,6 +13,7 @@ export type MissionBattleOutcome = 'won' | 'lost' | 'fled';
 export type MissionBattleSettlement = {
     wiped: boolean;
     fled: boolean;
+    escortLost: boolean;
     revivedPlayers: number;
 };
 
@@ -21,13 +22,20 @@ export function settleMissionBattle(
     outcome: MissionBattleOutcome,
 ): MissionBattleSettlement {
     if (outcome === 'fled') {
-        return { wiped: false, fled: true, revivedPlayers: 0 };
+        return { wiped: false, fled: true, escortLost: false, revivedPlayers: 0 };
     }
 
     // A wipe is decided before the post-battle revive, or a full party
     // wipe could never fail the mission.
     if (party.allDown()) {
-        return { wiped: true, fled: false, revivedPlayers: 0 };
+        return { wiped: true, fled: false, escortLost: false, revivedPlayers: 0 };
+    }
+
+    const escortLost = party.all().some(
+        (member) => member.owner === 'escort' && member.character.stats.hp <= 0,
+    );
+    if (escortLost) {
+        return { wiped: false, fled: false, escortLost: true, revivedPlayers: 0 };
     }
 
     let revivedPlayers = 0;
@@ -36,7 +44,7 @@ export function settleMissionBattle(
         if (member.character.stats.hp <= 0) revivedPlayers += 1;
     }
     party.revivePlayers();
-    return { wiped: false, fled: false, revivedPlayers };
+    return { wiped: false, fled: false, escortLost: false, revivedPlayers };
 }
 
 /** 60 Job XP for every owned character, independent of the active party. */

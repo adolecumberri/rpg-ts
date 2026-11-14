@@ -1194,7 +1194,7 @@ export class WorldSession {
         const run = this.activeTransportRun();
         if (!run || !this.activeTransportParty) return undefined;
         const result = settleMissionBattle(this.activeTransportParty, outcome);
-        if (result.wiped) this.cancelTransportMission(run.instanceId, 'failed');
+        if (result.wiped || result.escortLost) this.cancelTransportMission(run.instanceId, 'failed');
         else if (result.fled) this.cancelTransportMission(run.instanceId, 'fled');
         return result;
     }
