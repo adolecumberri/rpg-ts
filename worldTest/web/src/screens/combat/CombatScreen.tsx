@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Character } from '@rpg';
-import { BattleTracker, FIGHTS, buildHybridCombat, specOf, trackHybridEvent } from '@core';
+import { BattleTracker, FIGHTS, buildHybridCombat, resolveFight, specOf, trackHybridEvent } from '@core';
 import type {
     CombatEndResult,
     HybridAutoEvent,
@@ -36,7 +36,7 @@ import type { PendingBattle } from '../../components/dialogue/MessageBox';
 export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: () => void }) {
     const api = useGame();
     const session = api.session;
-    const fight = FIGHTS[battle.fightId];
+    const fight = FIGHTS[battle.fightId] ?? resolveFight(battle.fightId);
 
     const [version, setVersion] = useState(0);
     const [prompt, setPrompt] = useState<HybridManualEvent | null>(null);

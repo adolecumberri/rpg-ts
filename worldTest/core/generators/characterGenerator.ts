@@ -129,3 +129,8 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
 
     return character;
 }
+
+/** Generate a whole group with the same generator contract. */
+export function characterGroupGenerator(configs: CharacterGeneratorConfig[]): Character[] {
+    return configs.map((config) => characterGenerator(config));
+}
