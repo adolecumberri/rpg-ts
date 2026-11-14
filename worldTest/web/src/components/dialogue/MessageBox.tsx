@@ -19,6 +19,9 @@ export type PendingBattle = {
     fightId: string;
     placeId: string;
     missionId: string;
+    // A travel-mission battle: CombatScreen uses the mission party and
+    // settles through the transport rules instead of finishCombat.
+    missionTransport?: boolean;
 };
 
 // A portrait key ('warrior') resolves to its asset; anything else is

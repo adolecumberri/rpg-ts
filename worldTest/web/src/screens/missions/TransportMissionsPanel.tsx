@@ -38,6 +38,11 @@ export function TransportMissionsPanel() {
     const advance = () => {
         if (!run) return;
         const result = api.session.advanceTransportMission(run.instanceId);
+        if (result.ok && result.event?.kind === 'battle') {
+            api.session.requestMissionBattle(result.event.id, api.session.currentPlaceId);
+            api.refresh();
+            return;
+        }
         api.showToast(result.ok ?
             (result.done ? 'Route complete. Deliver the cargo.' : 'Waypoint reached.') :
             result.message);

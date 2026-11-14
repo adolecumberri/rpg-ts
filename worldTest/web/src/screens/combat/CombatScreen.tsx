@@ -79,6 +79,9 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
     if (!setupRef.current && fight) {
         setupRef.current = buildHybridCombat(session, fight, {
             onAction: handleAutoEvent,
+            party: battle.missionTransport ?
+                session.activeTransportPartyMembers().map((member) => member.character) :
+                undefined,
         });
     }
     const setup = setupRef.current;
@@ -100,16 +103,32 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
         // ones stay) and disarmed weapons are restored before the world
         // updates. Idempotent, so finishCombat's safety net is cheap.
         setup.combat.dispose();
-        const fighters = setup.allies.filter((ally) => !session.team.getCharacter(ally.id));
-        const outcome = session.finishCombat(result, {
-            placeId: battle.placeId,
-            fightId: battle.fightId,
-            missionId: battle.missionId,
-            kills: killsRef.current,
-            fighters,
-            participants: setup.allies,
-            tracker: trackerRef.current,
-        });
+        let outcome: CombatEndResult;
+        if (battle.missionTransport) {
+            const settlement = session.settleTransportBattle(result);
+            outcome = {
+                message: settlement?.wiped || settlement?.escortLost ?
+                    'Mission failed.' :
+                    settlement?.fled ?
+                        'You fled the mission.' :
+                        'Battle over.',
+                leveled: false,
+                unlockedEast: false,
+                drops: [],
+            };
+            api.refresh();
+        } else {
+            const fighters = setup.allies.filter((ally) => !session.team.getCharacter(ally.id));
+            outcome = session.finishCombat(result, {
+                placeId: battle.placeId,
+                fightId: battle.fightId,
+                missionId: battle.missionId,
+                kills: killsRef.current,
+                fighters,
+                participants: setup.allies,
+                tracker: trackerRef.current,
+            });
+        }
         setLog(outcome.message);
         // The modal takes over; Continue hands control back to the
         // router (the mission beat queue and the story engine already

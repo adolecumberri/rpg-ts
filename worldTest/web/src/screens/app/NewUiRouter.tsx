@@ -195,6 +195,15 @@ export function NewUiRouter() {
     const [pageBeforeMap, setPageBeforeMap] = useState<PageId>('place');
     const api = useGame();
 
+    // A travel-mission battle requested by the mission panel takes over
+    // the same slot as story battles.
+    useEffect(() => {
+        const pending = api.session.takeMissionBattleRequest();
+        if (pending) {
+            setCombat({ ...pending, missionId: 'travel', missionTransport: true });
+        }
+    }, [api]);
+
     const closeMenu = () => {
         setMenuOpen(false);
         setMenuView('main');

@@ -193,6 +193,7 @@ export class WorldSession {
     private activeTransportInstanceId: string | null = null;
     private activeTransportParty: MissionParty | null = null;
     private pendingReprisalId: string | null = null;
+    private missionBattleRequest: { fightId: string; placeId: string } | null = null;
     // Places the story events hid (showPlace/hidePlace effects): they
     // behave exactly like hiddenUntilFlag places until shown again.
     // Persisted with the save.
@@ -1196,7 +1197,18 @@ export class WorldSession {
         const result = settleMissionBattle(this.activeTransportParty, outcome);
         if (result.wiped || result.escortLost) this.cancelTransportMission(run.instanceId, 'failed');
         else if (result.fled) this.cancelTransportMission(run.instanceId, 'fled');
+        else this.resolveTransportEvent(run.instanceId);
         return result;
+    }
+
+    requestMissionBattle(fightId: string, placeId: string): void {
+        this.missionBattleRequest = { fightId, placeId };
+    }
+
+    takeMissionBattleRequest(): { fightId: string; placeId: string } | null {
+        const request = this.missionBattleRequest;
+        this.missionBattleRequest = null;
+        return request;
     }
 
     canSave(): boolean {
