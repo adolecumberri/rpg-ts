@@ -60,6 +60,8 @@ export type TransportMissionDefinition = {
         placeId: string;
         battle: GeneratedBattleSpec;
     };
+    // How many player characters the mission expects.
+    party?: { playerSlots: number };
     // Fixed mission NPCs and ephemeral escorts that travel with the party.
     npcs?: TransportNpcDefinition[];
     escorts?: number;

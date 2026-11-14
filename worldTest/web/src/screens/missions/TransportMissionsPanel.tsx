@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '../../ui/GameContext';
 import { RewardModal } from '../../components/combat/RewardModal';
+import { TeamCard } from '../../components/character/TeamCard';
 
 /**
  * Minimal transport-mission board and run controls. This is the first
@@ -12,6 +13,7 @@ export function TransportMissionsPanel() {
     const api = useGame();
     const missions = api.session.transportMissionsList();
     const run = api.session.activeTransportRun();
+    const [previewId, setPreviewId] = useState<string | null>(null);
     const [reward, setReward] = useState<{
         title: string;
         win: boolean;
@@ -23,9 +25,14 @@ export function TransportMissionsPanel() {
 
     if (missions.length === 0) return null;
 
-    const enter = () => {
+    const enter = (missionId: string) => {
+        setPreviewId(missionId);
+    };
+
+    const confirmEnter = () => {
         const run = api.session.enterTransportMissionHere();
         api.showToast(run ? 'Mission started.' : 'There is no mission to enter here.');
+        setPreviewId(null);
         api.refresh();
     };
 
@@ -78,6 +85,43 @@ export function TransportMissionsPanel() {
 
     return (
         <>
+            {previewId ? (() => {
+                const mission = missions.find((entry) => entry.id === previewId);
+                if (!mission) return null;
+                return (
+                    <div className="fight-overlay fight-end-overlay">
+                        <div className="pixel-panel fight-end-modal">
+                            <div className="fight-end-title">PARTY TEMPORAL</div>
+                            <div className="fight-end-message">
+                                {mission.title} · {mission.party?.playerSlots ?? 0} huecos de PJ
+                            </div>
+                            {api.session.team.getAll().map((character) => (
+                                <TeamCard key={character.id} character={character} />
+                            ))}
+                            {(mission.npcs ?? []).map((npc) => (
+                                <div key={npc.id} className="fight-end-row">
+                                    <span className="fight-end-row-name">NPC · {npc.name}</span>
+                                    <span className="fight-end-row-value">Lv. {npc.hp} HP</span>
+                                </div>
+                            ))}
+                            {(mission.escorts ?? 0) > 0 ? (
+                                <div className="fight-end-row">
+                                    <span className="fight-end-row-name">Escoltas</span>
+                                    <span className="fight-end-row-value">{mission.escorts}</span>
+                                </div>
+                            ) : null}
+                            <div style={{ display: 'flex', gap: 'var(--s1)', marginTop: 'var(--s2)' }}>
+                                <button type="button" className="pixel-btn pixel-btn--primary" onClick={confirmEnter}>
+                                Empezar
+                                </button>
+                                <button type="button" className="pixel-btn" onClick={() => setPreviewId(null)}>
+                                Cancelar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })() : null}
             {reward ? (
                 <RewardModal
                     title={reward.title}
@@ -131,7 +175,7 @@ export function TransportMissionsPanel() {
                                         {instance ? 'Aceptada' : `Aceptar (${mission.commission}g)`}
                                     </button>
                                     {instance && mission.originPlaceId === api.session.currentPlaceId ? (
-                                        <button type="button" className="pixel-btn" onClick={enter}>
+                                        <button type="button" className="pixel-btn" onClick={() => enter(mission.id)}>
                                             Entrar
                                         </button>
                                     ) : null}

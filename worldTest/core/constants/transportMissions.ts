@@ -12,6 +12,7 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         waypoints: ['wp_1'],
         sequence: ['nada'],
         cargo: { maxQuantity: 10 },
+        party: { playerSlots: 2 },
         rewards: { perfect: 120, good: 80, bad: 40 },
         commission: 20,
         npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, attack: 8, defence: 4, speed: 9 }],

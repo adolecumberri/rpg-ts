@@ -308,6 +308,9 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
             issues.push(`invalid npc '${npc.id || '?'}'`);
         }
     }
+    if (definition.party && (!Number.isInteger(definition.party.playerSlots) || definition.party.playerSlots <= 0)) {
+        issues.push('party.playerSlots must be a positive integer');
+    }
     if (definition.reprisal) {
         if (!definition.reprisal.placeId) issues.push('reprisal.placeId is required');
         if (!definition.reprisal.battle?.id) issues.push('reprisal.battle.id is required');
