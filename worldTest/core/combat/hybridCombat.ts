@@ -112,6 +112,9 @@ type HybridBuildSession = {
 
 export type HybridCombatOptions = {
     maxTicks?: number;
+    // Explicit left-side party. Travel missions pass their MissionParty
+    // characters here; world fights omit it and use the active team.
+    party?: Character[];
     // Injectable random source for deterministic tests.
     random?: () => number;
     // Delegates the damage math of every basic hit (defaults to the
@@ -747,7 +750,7 @@ export function buildHybridCombat(
             allies.push(manual);
         }
     } else {
-        for (const member of session.team.getAll()) {
+        for (const member of options.party ?? session.team.getAll()) {
             left.push({
                 character: member,
                 interval: intervalFromSpeed(member.getStat('speed')),
