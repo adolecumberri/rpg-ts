@@ -122,6 +122,7 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
             outcome = session.finishCombat(result, {
                 placeId: battle.placeId,
                 fightId: battle.fightId,
+                fight,
                 missionId: battle.missionId,
                 kills: killsRef.current,
                 fighters,

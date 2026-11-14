@@ -27,6 +27,7 @@ describe('reprisals', () => {
         session.cancelTransportMission(run.instanceId, 'fled');
 
         expect(session.reprisals.at('camp')?.instanceId).toBe(run.instanceId);
+        expect(session.reprisals.at('camp')?.battleId).toBe('camp_reprisal');
 
         const restored = WorldSession.fromSave(session.exportSave());
         expect(restored.reprisals.at('camp')?.instanceId).toBe(run.instanceId);
@@ -41,8 +42,9 @@ describe('reprisals', () => {
 
         const entry = session.travel('camp');
         expect(entry.ok).toBe(true);
-        expect(session.pendingReprisal()?.instanceId).toBe(run.instanceId);
-        expect(session.consumeReprisal()).toBe(true);
+        const request = session.takeMissionBattleRequest();
+        expect(request?.fightId).toBe('camp_reprisal');
+        expect(request?.missionTransport).toBe(false);
         expect(session.reprisals.at('camp')).toBeUndefined();
     });
 });

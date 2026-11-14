@@ -45,6 +45,8 @@ import { TransportMissionService } from './missions/transport/service';
 import { ReprisalRegistry } from './missions/transport/reprisal';
 import { MissionParty } from './missions/transport/party';
 import { settleMissionBattle } from './missions/transport/settlement';
+import { generatedFight } from './generators/battleGenerator';
+import { registerGeneratedFight } from './config/generatedFights';
 import { TRANSPORT_MISSIONS } from './constants/transportMissions';
 import { GameCalendar, seasonNameForMonth } from './calendar';
 import { FlagRegistry } from './flagRegistry';
@@ -130,9 +132,22 @@ export class WorldSession {
         },
         day: () => this.calendar.totalDays(),
         onFled: (instance, definition) => {
+            const reprisal = definition.reprisal;
+            const level = Math.max(1, ...this.team.getAll().map((character) => character.experience.level));
+            const battle = reprisal ?
+                registerGeneratedFight(generatedFight({
+                    ...reprisal.battle,
+                    level,
+                    onLose: () => {
+                        this.team.gold = Math.max(0, this.team.gold - 200);
+                        this.currentPlaceId = reprisal.placeId;
+                    },
+                })) :
+                undefined;
             this.reprisals.create({
                 instanceId: instance.instanceId,
-                placeId: definition.originPlaceId,
+                placeId: reprisal?.placeId ?? definition.originPlaceId,
+                battleId: battle?.id,
                 createdDay: this.calendar.totalDays(),
             });
         },
@@ -193,7 +208,11 @@ export class WorldSession {
     private activeTransportInstanceId: string | null = null;
     private activeTransportParty: MissionParty | null = null;
     private pendingReprisalId: string | null = null;
-    private missionBattleRequest: { fightId: string; placeId: string } | null = null;
+    private missionBattleRequest: {
+        fightId: string;
+        placeId: string;
+        missionTransport: boolean;
+    } | null = null;
     // Places the story events hid (showPlace/hidePlace effects): they
     // behave exactly like hiddenUntilFlag places until shown again.
     // Persisted with the save.
@@ -473,7 +492,14 @@ export class WorldSession {
         const transportRun = this.startTransportMissionAt(to);
         if (transportRun) this.activeTransportInstanceId = transportRun.instanceId;
         const reprisal = !transportRun ? this.reprisals.at(to) : undefined;
-        if (reprisal) this.pendingReprisalId = reprisal.reprisalId;
+        if (reprisal) {
+            this.pendingReprisalId = reprisal.reprisalId;
+            if (reprisal.battleId) {
+                this.requestMissionBattle(reprisal.battleId, to, false);
+                this.reprisals.consume(reprisal.reprisalId);
+                this.pendingReprisalId = null;
+            }
+        }
         // Travel to another place takes a day.
         this.calendar.advance();
         // A day passed: corpses left behind for a week are lost, and
@@ -1201,11 +1227,15 @@ export class WorldSession {
         return result;
     }
 
-    requestMissionBattle(fightId: string, placeId: string): void {
-        this.missionBattleRequest = { fightId, placeId };
+    requestMissionBattle(fightId: string, placeId: string, missionTransport = true): void {
+        this.missionBattleRequest = { fightId, placeId, missionTransport };
     }
 
-    takeMissionBattleRequest(): { fightId: string; placeId: string } | null {
+    takeMissionBattleRequest(): {
+        fightId: string;
+        placeId: string;
+        missionTransport: boolean;
+    } | null {
         const request = this.missionBattleRequest;
         this.missionBattleRequest = null;
         return request;

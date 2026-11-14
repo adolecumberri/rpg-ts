@@ -1,5 +1,6 @@
 export type Reprisal = {
     reprisalId: string;
+    battleId?: string;
     instanceId: string;
     placeId: string;
     createdDay: number;

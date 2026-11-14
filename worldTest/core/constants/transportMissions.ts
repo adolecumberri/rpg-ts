@@ -16,5 +16,15 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         commission: 20,
         npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, attack: 8, defence: 4, speed: 9 }],
         escorts: 1,
+        reprisal: {
+            placeId: 'camp',
+            battle: {
+                id: 'camp_reprisal',
+                level: 1,
+                levelOffset: -2,
+                count: 2,
+                namePrefix: 'Thug',
+            },
+        },
     },
 ];

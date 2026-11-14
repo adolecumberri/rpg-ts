@@ -308,6 +308,13 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
             issues.push(`invalid npc '${npc.id || '?'}'`);
         }
     }
+    if (definition.reprisal) {
+        if (!definition.reprisal.placeId) issues.push('reprisal.placeId is required');
+        if (!definition.reprisal.battle?.id) issues.push('reprisal.battle.id is required');
+        if (!Number.isInteger(definition.reprisal.battle?.count) || definition.reprisal.battle.count <= 0) {
+            issues.push('reprisal.battle.count must be positive');
+        }
+    }
     for (const waypointId of Object.keys(definition.events ?? {})) {
         if (definition.waypoints.indexOf(waypointId) === -1) {
             issues.push(`event '${waypointId}' is not a waypoint`);

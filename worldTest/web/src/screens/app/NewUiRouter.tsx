@@ -200,7 +200,7 @@ export function NewUiRouter() {
     useEffect(() => {
         const pending = api.session.takeMissionBattleRequest();
         if (pending) {
-            setCombat({ ...pending, missionId: 'travel', missionTransport: true });
+            setCombat({ ...pending, missionId: 'travel' });
         }
     }, [api]);
 

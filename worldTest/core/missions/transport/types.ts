@@ -1,4 +1,5 @@
 import type { Character } from '../../../../src';
+import type { GeneratedBattleSpec } from '../../generators/battleGenerator';
 
 // ---------------------------------------------------------------------------
 // Transport mission definitions and run state.
@@ -53,6 +54,12 @@ export type TransportMissionDefinition = {
     sequence: TransportSequenceKey[];
     // Optional authored cargo/message effects keyed by waypoint id.
     events?: Record<string, TransportWaypointEvent>;
+    // What happens if the player flees: a generated one-shot battle at
+    // the mission-defined place.
+    reprisal?: {
+        placeId: string;
+        battle: GeneratedBattleSpec;
+    };
     // Fixed mission NPCs and ephemeral escorts that travel with the party.
     npcs?: TransportNpcDefinition[];
     escorts?: number;
