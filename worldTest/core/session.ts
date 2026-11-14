@@ -43,6 +43,7 @@ import type { FightDefinition } from './config/fights';
 import { ShopService } from './shopService';
 import { TransportMissionService } from './missions/transport/service';
 import { ReprisalRegistry } from './missions/transport/reprisal';
+import { MissionParty } from './missions/transport/party';
 import { TRANSPORT_MISSIONS } from './constants/transportMissions';
 import { GameCalendar, seasonNameForMonth } from './calendar';
 import { FlagRegistry } from './flagRegistry';
@@ -189,6 +190,7 @@ export class WorldSession {
     // read. Consumed by the web; not part of the save.
     private pendingBattleRef: { fightId: string; placeId: string; missionId: string } | null = null;
     private activeTransportInstanceId: string | null = null;
+    private activeTransportParty: MissionParty | null = null;
     private pendingReprisalId: string | null = null;
     // Places the story events hid (showPlace/hidePlace effects): they
     // behave exactly like hiddenUntilFlag places until shown again.
@@ -1145,8 +1147,18 @@ export class WorldSession {
 
     startTransportMissionAt(placeId: string) {
         const run = this.transportMissions.enterHeadAt(placeId);
-        if (run) this.activeTransportInstanceId = run.instanceId;
+        if (run) {
+            this.activeTransportInstanceId = run.instanceId;
+            this.activeTransportParty = new MissionParty(
+                this.team.getAll().map((character) => ({ character, owner: 'player' as const })),
+            );
+            this.activeTransportParty.start();
+        }
         return run;
+    }
+
+    activeTransportPartyMembers() {
+        return this.activeTransportParty?.all() ?? [];
     }
 
     activeTransportRun() {
@@ -1168,6 +1180,8 @@ export class WorldSession {
         if (result.ok) {
             const definition = this.transportMissions.mission(result.instance.missionId);
             if (definition) this.currentPlaceId = definition.destinationPlaceId;
+            this.activeTransportParty?.restoreWorld();
+            this.activeTransportParty = null;
             this.activeTransportInstanceId = null;
         }
         return result;
@@ -1178,7 +1192,11 @@ export class WorldSession {
         const definition = instance ? this.transportMissions.mission(instance.missionId) : undefined;
         const cancelled = this.transportMissions.cancel(instanceId, outcome);
         if (cancelled && definition) this.currentPlaceId = definition.originPlaceId;
-        if (cancelled) this.activeTransportInstanceId = null;
+        if (cancelled) {
+            this.activeTransportParty?.restoreWorld();
+            this.activeTransportParty = null;
+            this.activeTransportInstanceId = null;
+        }
         return cancelled;
     }
 

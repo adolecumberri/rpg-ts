@@ -152,6 +152,23 @@ describe('transport mission persistence', () => {
         expect(session.travel('farm').ok).toBe(false);
     });
 
+    it('binds the active team to the run and restores world vitals at the end', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        const player = session.team.getAll()[0];
+        player.stats.hp = 40;
+        session.acceptTransportMission('camp_north_supplies');
+        const run = session.enterTransportMissionHere()!;
+
+        expect(session.activeTransportPartyMembers().length).toBe(session.team.getAll().length);
+        expect(player.stats.hp).toBe(player.stats.totalHp);
+
+        session.advanceTransportMission(run.instanceId);
+        session.deliverTransportMission(run.instanceId);
+        expect(player.stats.hp).toBe(40);
+        expect(session.activeTransportPartyMembers()).toHaveLength(0);
+    });
+
     it('round-trips an accepted mission through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.gold = 100;
