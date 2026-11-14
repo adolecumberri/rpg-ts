@@ -218,6 +218,17 @@ describe('transport mission persistence', () => {
         expect(session.activeTransportPartyMembers()).toHaveLength(0);
     });
 
+    it('blocks saving while a run is active', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        session.acceptTransportMission('camp_north_supplies');
+        expect(session.canSave()).toBe(true);
+        const run = session.enterTransportMissionHere()!;
+        expect(session.canSave()).toBe(false);
+        session.cancelTransportMission(run.instanceId, 'fled');
+        expect(session.canSave()).toBe(true);
+    });
+
     it('round-trips an accepted mission through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.gold = 100;

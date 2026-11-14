@@ -1199,6 +1199,10 @@ export class WorldSession {
         return result;
     }
 
+    canSave(): boolean {
+        return this.activeTransportInstanceId === null;
+    }
+
     activeTransportPartyMembers() {
         return this.activeTransportParty?.all() ?? [];
     }
