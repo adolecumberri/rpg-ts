@@ -45,6 +45,11 @@ describe('transport mission engine', () => {
         expect(() => service.register(mission({ sequence: [] }))).toThrow('sequence length');
     });
 
+    it('rejects an event authored on a non-waypoint id', () => {
+        const { service } = serviceFor();
+        expect(() => service.register(mission({ events: { nowhere: { message: 'x' } } }))).toThrow('not a waypoint');
+    });
+
     it('charges the commission once and refuses a second accept', () => {
         const { service, gold } = serviceFor(mission());
         expect(service.accept('run').ok).toBe(true);

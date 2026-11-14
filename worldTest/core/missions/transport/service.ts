@@ -300,6 +300,11 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
     if (!Number.isInteger(definition.cargo.maxQuantity) || definition.cargo.maxQuantity <= 0) {
         issues.push('cargo.maxQuantity must be a positive integer');
     }
+    for (const waypointId of Object.keys(definition.events ?? {})) {
+        if (definition.waypoints.indexOf(waypointId) === -1) {
+            issues.push(`event '${waypointId}' is not a waypoint`);
+        }
+    }
     for (const [tier, value] of Object.entries(definition.rewards)) {
         if (!Number.isInteger(value) || value < 0) {
             issues.push(`rewards.${tier} must be a non-negative integer`);
