@@ -1301,16 +1301,26 @@ export class WorldSession {
 
     deliverTransportMission(instanceId: string) {
         const result = this.transportMissions.deliver(instanceId);
+        const loot: { name: string; quantity: number }[] = [];
         if (result.ok) {
             const definition = this.transportMissions.mission(result.instance.missionId);
             if (definition) this.currentPlaceId = definition.destinationPlaceId;
             if (result.delivery.rewardGold > 0) this.team.gold += result.delivery.rewardGold;
+            if (result.delivery.completed) {
+                for (const entry of definition?.loot ?? []) {
+                    const item = this.itemTable.createItem(entry.itemId);
+                    if (!item) continue;
+                    if (addItemCapped(this.team, item, entry.quantity)) {
+                        loot.push({ name: item.name, quantity: entry.quantity });
+                    }
+                }
+            }
             this.releaseMissionPlayers();
             this.activeTransportParty?.restoreWorld();
             this.activeTransportParty = null;
             this.activeTransportInstanceId = null;
         }
-        return result;
+        return { ...result, loot };
     }
 
     cancelTransportMission(instanceId: string, outcome: 'fled' | 'cancelled' | 'failed' = 'cancelled') {

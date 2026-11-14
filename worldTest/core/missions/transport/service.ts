@@ -336,6 +336,11 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
             issues.push(`event '${waypointId}' is not a waypoint`);
         }
     }
+    for (const entry of definition.loot ?? []) {
+        if (!entry.itemId || !Number.isInteger(entry.quantity) || entry.quantity <= 0) {
+            issues.push('loot entries need an itemId and a positive quantity');
+        }
+    }
     for (const [tier, value] of Object.entries(definition.rewards)) {
         if (!Number.isInteger(value) || value < 0) {
             issues.push(`rewards.${tier} must be a non-negative integer`);

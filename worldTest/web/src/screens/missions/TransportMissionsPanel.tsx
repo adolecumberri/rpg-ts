@@ -21,6 +21,7 @@ export function TransportMissionsPanel() {
         message: string;
         goldGained: number;
         jobLevelUps: string[];
+        itemsGained: { name: string; quantity: number }[];
     } | null>(null);
     const runMission = run ? missions.find((mission) => mission.id === run.missionId) : undefined;
 
@@ -83,6 +84,7 @@ export function TransportMissionsPanel() {
                 'The cargo was rejected.',
             goldGained: result.delivery.rewardGold,
             jobLevelUps: result.jobLevelUps,
+            itemsGained: result.loot,
         });
         api.refresh();
     };
@@ -97,6 +99,7 @@ export function TransportMissionsPanel() {
             message: 'You fled the mission and returned to the origin.',
             goldGained: 0,
             jobLevelUps: [],
+            itemsGained: [],
         });
         api.refresh();
     };
@@ -152,6 +155,7 @@ export function TransportMissionsPanel() {
                     message={reward.message}
                     goldGained={reward.goldGained}
                     jobLevelUps={reward.jobLevelUps}
+                    itemsGained={reward.itemsGained}
                     onContinue={() => setReward(null)}
                 />
             ) : null}

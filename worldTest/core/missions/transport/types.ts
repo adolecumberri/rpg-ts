@@ -72,6 +72,8 @@ export type TransportMissionDefinition = {
     escorts?: number;
     cargo: TransportCargoDefinition;
     rewards: TransportRewards;
+    // Items granted once, on a completed delivery.
+    loot?: { itemId: string; quantity: number }[];
     // Gold paid when accepting.
     commission: number;
 };

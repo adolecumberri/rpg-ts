@@ -261,6 +261,7 @@ describe('transport mission persistence', () => {
         session.team.gold = 100;
         session.acceptTransportMission('camp_north_supplies');
         const run = session.enterTransportMissionHere()!;
+        const outfitBefore = session.team.inventory.getItemSlotByItemId('farmer_outfit')?.totalQuantity ?? 0;
         session.advanceTransportMission(run.instanceId);
 
         const delivered = session.deliverTransportMission(run.instanceId);
@@ -268,6 +269,8 @@ describe('transport mission persistence', () => {
         expect(session.team.gold).toBe(200);
         expect(session.deliverTransportMission(run.instanceId).ok).toBe(false);
         expect(session.team.gold).toBe(200);
+        expect(delivered.loot).toEqual([{ name: 'Farmer Outfit', quantity: 1 }]);
+        expect(session.team.inventory.getItemSlotByItemId('farmer_outfit')?.totalQuantity).toBe(outfitBefore + 1);
     });
 
     it('runs an authored battle waypoint through mission settlement', () => {
