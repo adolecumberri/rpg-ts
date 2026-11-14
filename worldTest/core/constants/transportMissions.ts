@@ -46,7 +46,14 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         party: { playerSlots: 2 },
         rewards: { perfect: 120, good: 80, bad: 40 },
         commission: 20,
-        npcs: [{ id: 'escort_guard', name: 'Escort Guard', hp: 40, level: 2, jobId: 'soldier' }],
+        npcs: [{
+            id: 'escort_guard',
+            name: 'Escort Guard',
+            hp: 40,
+            level: 2,
+            jobId: 'soldier',
+            equipment: { hand: 'sword', armor: 'farmer_outfit' },
+        }],
         escorts: 1,
     },
 ];

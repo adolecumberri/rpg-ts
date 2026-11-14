@@ -54,6 +54,12 @@ export type TransportNpcDefinition = {
     hp: number;
     level?: number;
     jobId?: string;
+    equipment?: {
+        hand?: string;
+        offhand?: string;
+        armor?: string;
+        accessories?: string[];
+    };
     attack?: number;
     defence?: number;
     speed?: number;

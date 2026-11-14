@@ -6,6 +6,8 @@ import type { SaveData } from './save/saveData';
 import { exportSessionSave, restoreSessionSave } from './save/sessionSave';
 import type { SessionSavePeer } from './save/sessionSave';
 import { DEFAULT_ITEM_TABLE } from './items';
+import { ITEMS } from './constants/items';
+import type { ItemRef } from './constants/items';
 import { LootRoller } from './loot/lootRoller';
 import type { LootDrop } from './loot/lootRoller';
 import type { DropTable } from './loot/dropTable';
@@ -1220,6 +1222,8 @@ export class WorldSession {
                 }));
             for (const npc of definition?.npcs ?? []) {
                 const job = npc.jobId ? jobById(npc.jobId) : undefined;
+                const itemRef = (id?: string): ItemRef | undefined =>
+                    id ? (ITEMS as Record<string, ItemRef>)[id] : undefined;
                 const character = job ?
                     characterGenerator({
                         job,
@@ -1227,6 +1231,12 @@ export class WorldSession {
                         id: npc.id,
                         name: npc.name,
                         stats: { hp: npc.hp, totalHp: npc.hp },
+                        hand: itemRef(npc.equipment?.hand),
+                        offhand: itemRef(npc.equipment?.offhand),
+                        armor: itemRef(npc.equipment?.armor),
+                        accessories: (npc.equipment?.accessories ?? [])
+                            .map((id) => itemRef(id))
+                            .filter((entry): entry is ItemRef => Boolean(entry)),
                     }) :
                     new Character({
                         id: npc.id,
