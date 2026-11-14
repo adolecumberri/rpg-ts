@@ -16,6 +16,9 @@ export type GeneratedBattleSpec = {
     count: number;
     jobs?: Job[];
     namePrefix?: string;
+    onWin?: FightDefinition['onWin'];
+    onLose?: FightDefinition['onLose'];
+    onFlee?: FightDefinition['onFlee'];
 };
 
 const DEFAULT_JOBS = [SOLDIER_JOB, ARCHER_JOB, HEALER_JOB];
@@ -44,6 +47,9 @@ export function generatedFight(spec: GeneratedBattleSpec): FightDefinition {
         mode: spec.mode ?? 'turn',
         placeId: spec.placeId,
         enemies: () => generateBattleGroup(spec),
+        onWin: spec.onWin,
+        onLose: spec.onLose,
+        onFlee: spec.onFlee,
     };
 }
 
