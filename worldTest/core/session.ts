@@ -20,6 +20,8 @@ import {
 } from './jobs';
 import { FaintRegistry } from './fainting';
 import { grantJobXp, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
+import { characterGenerator } from './generators/characterGenerator';
+import { jobById } from './jobs/rules';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import {
     equipFromInventory,
@@ -1198,8 +1200,16 @@ export class WorldSession {
                     owner: 'player' as const,
                 }));
             for (const npc of definition?.npcs ?? []) {
-                members.push({
-                    character: new Character({
+                const job = npc.jobId ? jobById(npc.jobId) : undefined;
+                const character = job ?
+                    characterGenerator({
+                        job,
+                        level: npc.level ?? 1,
+                        id: npc.id,
+                        name: npc.name,
+                        stats: { hp: npc.hp, totalHp: npc.hp },
+                    }) :
+                    new Character({
                         id: npc.id,
                         name: npc.name,
                         stats: new Stats({
@@ -1209,9 +1219,8 @@ export class WorldSession {
                             defence: npc.defence ?? 4,
                             speed: npc.speed ?? 9,
                         }),
-                    }),
-                    owner: 'missionNpc' as const,
-                });
+                    });
+                members.push({ character, owner: 'missionNpc' as const });
             }
             for (let index = 0; index < (definition?.escorts ?? 0); index += 1) {
                 members.push({

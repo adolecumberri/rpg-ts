@@ -15,7 +15,7 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         party: { playerSlots: 2 },
         rewards: { perfect: 120, good: 80, bad: 40 },
         commission: 20,
-        npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, attack: 8, defence: 4, speed: 9 }],
+        npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, level: 2, jobId: 'soldier' }],
         escorts: 1,
         reprisal: {
             placeId: 'camp',
@@ -39,7 +39,7 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         party: { playerSlots: 2 },
         rewards: { perfect: 120, good: 80, bad: 40 },
         commission: 20,
-        npcs: [{ id: 'escort_guard', name: 'Escort Guard', hp: 40, attack: 8, defence: 4, speed: 9 }],
+        npcs: [{ id: 'escort_guard', name: 'Escort Guard', hp: 40, level: 2, jobId: 'soldier' }],
         escorts: 1,
     },
 ];

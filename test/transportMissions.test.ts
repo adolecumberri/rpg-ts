@@ -208,6 +208,9 @@ describe('transport mission persistence', () => {
         expect(party.length).toBe(session.team.getAll().length + 2);
         expect(party.filter((member) => member.owner === 'missionNpc')).toHaveLength(1);
         expect(party.filter((member) => member.owner === 'escort')).toHaveLength(1);
+        const npc = party.find((member) => member.owner === 'missionNpc');
+        expect(npc?.character.jobId).toBe('soldier');
+        expect(npc?.character.experience.level).toBe(2);
         expect(player.stats.hp).toBe(player.stats.totalHp);
 
         session.advanceTransportMission(run.instanceId);

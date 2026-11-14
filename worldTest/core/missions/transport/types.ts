@@ -32,6 +32,8 @@ export type TransportNpcDefinition = {
     id: string;
     name: string;
     hp: number;
+    level?: number;
+    jobId?: string;
     attack?: number;
     defence?: number;
     speed?: number;
