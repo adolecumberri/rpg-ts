@@ -22,6 +22,8 @@ export type PendingBattle = {
     // A travel-mission battle: CombatScreen uses the mission party and
     // settles through the transport rules instead of finishCombat.
     missionTransport?: boolean;
+    // A reprisal battle returns to this place on defeat.
+    reprisalPlaceId?: string;
 };
 
 // A portrait key ('warrior') resolves to its asset; anything else is

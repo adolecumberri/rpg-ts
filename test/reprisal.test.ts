@@ -47,4 +47,12 @@ describe('reprisals', () => {
         expect(request?.missionTransport).toBe(false);
         expect(session.reprisals.at('camp')).toBeUndefined();
     });
+
+    it('steals 200 gold on a reprisal defeat and returns to its place', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 300;
+        session.applyReprisalLoss('camp');
+        expect(session.team.gold).toBe(100);
+        expect(session.currentPlaceId).toBe('camp');
+    });
 });

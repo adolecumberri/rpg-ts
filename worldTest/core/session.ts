@@ -75,6 +75,9 @@ export type CombatEndContext = {
     // pass this: a manualId fight leaves the player's party out, so it
     // earns nothing). Defaults to the active party.
     participants?: Character[];
+    // Where a defeat returns the party (reprisal battles override the
+    // act-start teleport).
+    returnPlaceId?: string;
     // When the battle came from a FIGHTS constant: the fight that was
     // fought and the mission that triggered it (outcome hooks run).
     fightId?: string;
@@ -218,6 +221,7 @@ export class WorldSession {
         fightId: string;
         placeId: string;
         missionTransport: boolean;
+        reprisalPlaceId?: string;
     } | null = null;
     // Places the story events hid (showPlace/hidePlace effects): they
     // behave exactly like hiddenUntilFlag places until shown again.
@@ -504,7 +508,7 @@ export class WorldSession {
         if (reprisal) {
             this.pendingReprisalId = reprisal.reprisalId;
             if (reprisal.battleId) {
-                this.requestMissionBattle(reprisal.battleId, to, false);
+                this.requestMissionBattle(reprisal.battleId, to, false, to);
                 this.reprisals.consume(reprisal.reprisalId);
                 this.pendingReprisalId = null;
             }
@@ -1251,14 +1255,20 @@ export class WorldSession {
         return result;
     }
 
-    requestMissionBattle(fightId: string, placeId: string, missionTransport = true): void {
-        this.missionBattleRequest = { fightId, placeId, missionTransport };
+    requestMissionBattle(
+        fightId: string,
+        placeId: string,
+        missionTransport = true,
+        reprisalPlaceId?: string,
+    ): void {
+        this.missionBattleRequest = { fightId, placeId, missionTransport, reprisalPlaceId };
     }
 
     takeMissionBattleRequest(): {
         fightId: string;
         placeId: string;
         missionTransport: boolean;
+        reprisalPlaceId?: string;
     } | null {
         const request = this.missionBattleRequest;
         this.missionBattleRequest = null;
@@ -1267,6 +1277,11 @@ export class WorldSession {
 
     isOnMission(characterId: string): boolean {
         return this.missionReserved.has(characterId);
+    }
+
+    applyReprisalLoss(placeId: string): void {
+        this.team.gold = Math.max(0, this.team.gold - 200);
+        this.currentPlaceId = placeId;
     }
 
     canSave(): boolean {
@@ -1816,7 +1831,7 @@ export class WorldSession {
         failedMissionTitles: string[],
         report?: BattleReport,
     ): CombatEndResult {
-        this.currentPlaceId = ACT1.startPlaceId;
+        this.currentPlaceId = context.returnPlaceId ?? ACT1.startPlaceId;
         for (const member of this.team.getAll()) {
             member.stats.hp = 1;
             member.stats.isAlive = 1;

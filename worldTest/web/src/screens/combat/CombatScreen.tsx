@@ -124,12 +124,16 @@ export function CombatScreen({ battle, onEnd }: { battle: PendingBattle; onEnd: 
                 placeId: battle.placeId,
                 fightId: battle.fightId,
                 fight,
+                returnPlaceId: battle.reprisalPlaceId,
                 missionId: battle.missionId,
                 kills: killsRef.current,
                 fighters,
                 participants: setup.allies,
                 tracker: trackerRef.current,
             });
+            if (battle.reprisalPlaceId && result === 'lost') {
+                session.applyReprisalLoss(battle.reprisalPlaceId);
+            }
         }
         setLog(outcome.message);
         // The modal takes over; Continue hands control back to the
