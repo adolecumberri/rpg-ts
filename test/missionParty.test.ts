@@ -1,5 +1,6 @@
 import { Character, Stats } from '../src';
 import { MissionParty } from '../worldTest/core/missions/transport/party';
+import { settleMissionBattle } from '../worldTest/core/missions/transport/settlement';
 
 function character(id: string, hp: number, totalHp = 100): Character {
     return new Character({ id, stats: new Stats({ hp, totalHp, mana: 5, totalMana: 30 }) });
@@ -63,5 +64,48 @@ describe('mission party vitals', () => {
 
         b.stats.hp = 0;
         expect(party.allDown()).toBe(true);
+    });
+});
+
+describe('mission battle settlement', () => {
+    it('a full wipe fails before any revive', () => {
+        const player = character('player', 100);
+        const npc = character('npc', 100);
+        const party = new MissionParty([
+            { character: player, owner: 'player' },
+            { character: npc, owner: 'missionNpc' },
+        ]);
+        party.start();
+        player.stats.hp = 0;
+        npc.stats.hp = 0;
+
+        const result = settleMissionBattle(party, 'lost');
+        expect(result.wiped).toBe(true);
+        expect(player.stats.hp).toBe(0);
+    });
+
+    it('revives only downed players when the party survived', () => {
+        const player = character('player', 100);
+        const npc = character('npc', 100);
+        const party = new MissionParty([
+            { character: player, owner: 'player' },
+            { character: npc, owner: 'missionNpc' },
+        ]);
+        party.start();
+        player.stats.hp = 0;
+
+        const result = settleMissionBattle(party, 'won');
+        expect(result).toEqual({ wiped: false, fled: false, revivedPlayers: 1 });
+        expect(player.stats.hp).toBe(25);
+    });
+
+    it('fleeing never revives the party', () => {
+        const player = character('player', 100);
+        const party = new MissionParty([{ character: player, owner: 'player' }]);
+        party.start();
+        player.stats.hp = 0;
+
+        expect(settleMissionBattle(party, 'fled')).toMatchObject({ fled: true, revivedPlayers: 0 });
+        expect(player.stats.hp).toBe(0);
     });
 });

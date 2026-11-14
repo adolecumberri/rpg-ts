@@ -1,0 +1,38 @@
+import type { MissionParty } from './party';
+
+// ---------------------------------------------------------------------------
+// Mission battle policy. This intentionally never touches the world team,
+// encounter tracker, loot, faints or the world post-battle rest. It only
+// resolves the temporary party's own casualties.
+// ---------------------------------------------------------------------------
+
+export type MissionBattleOutcome = 'won' | 'lost' | 'fled';
+
+export type MissionBattleSettlement = {
+    wiped: boolean;
+    fled: boolean;
+    revivedPlayers: number;
+};
+
+export function settleMissionBattle(
+    party: MissionParty,
+    outcome: MissionBattleOutcome,
+): MissionBattleSettlement {
+    if (outcome === 'fled') {
+        return { wiped: false, fled: true, revivedPlayers: 0 };
+    }
+
+    // A wipe is decided before the post-battle revive, or a full party
+    // wipe could never fail the mission.
+    if (party.allDown()) {
+        return { wiped: true, fled: false, revivedPlayers: 0 };
+    }
+
+    let revivedPlayers = 0;
+    for (const member of party.all()) {
+        if (member.owner !== 'player') continue;
+        if (member.character.stats.hp <= 0) revivedPlayers += 1;
+    }
+    party.revivePlayers();
+    return { wiped: false, fled: false, revivedPlayers };
+}
