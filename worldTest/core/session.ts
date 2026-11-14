@@ -44,6 +44,7 @@ import { ShopService } from './shopService';
 import { TransportMissionService } from './missions/transport/service';
 import { ReprisalRegistry } from './missions/transport/reprisal';
 import { MissionParty } from './missions/transport/party';
+import { settleMissionBattle } from './missions/transport/settlement';
 import { TRANSPORT_MISSIONS } from './constants/transportMissions';
 import { GameCalendar, seasonNameForMonth } from './calendar';
 import { FlagRegistry } from './flagRegistry';
@@ -1157,6 +1158,15 @@ export class WorldSession {
         return run;
     }
 
+    settleTransportBattle(outcome: 'won' | 'lost' | 'fled') {
+        const run = this.activeTransportRun();
+        if (!run || !this.activeTransportParty) return undefined;
+        const result = settleMissionBattle(this.activeTransportParty, outcome);
+        if (result.wiped) this.cancelTransportMission(run.instanceId, 'failed');
+        else if (result.fled) this.cancelTransportMission(run.instanceId, 'fled');
+        return result;
+    }
+
     activeTransportPartyMembers() {
         return this.activeTransportParty?.all() ?? [];
     }
@@ -1191,7 +1201,7 @@ export class WorldSession {
         return result;
     }
 
-    cancelTransportMission(instanceId: string, outcome: 'fled' | 'cancelled' = 'cancelled') {
+    cancelTransportMission(instanceId: string, outcome: 'fled' | 'cancelled' | 'failed' = 'cancelled') {
         const instance = this.transportMissions.instance(instanceId);
         const definition = instance ? this.transportMissions.mission(instance.missionId) : undefined;
         const cancelled = this.transportMissions.cancel(instanceId, outcome);

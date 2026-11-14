@@ -196,6 +196,20 @@ describe('transport mission persistence', () => {
         expect(player.stats.hp).toBe(50 + Math.ceil(player.stats.totalHp * 0.1));
     });
 
+    it('a mission wipe settles the run and returns the player to the origin', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        session.team.gold = 100;
+        session.acceptTransportMission('camp_north_supplies');
+        session.enterTransportMissionHere();
+        for (const character of session.team.getAll()) character.stats.hp = 0;
+
+        const result = session.settleTransportBattle('lost');
+        expect(result?.wiped).toBe(true);
+        expect(session.activeTransportRun()).toBeUndefined();
+        expect(session.currentPlaceId).toBe('camp');
+        expect(session.activeTransportPartyMembers()).toHaveLength(0);
+    });
+
     it('round-trips an accepted mission through the session save', () => {
         const session = new WorldSession({ random: () => 0.5 });
         session.team.gold = 100;

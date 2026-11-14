@@ -222,7 +222,7 @@ export class TransportMissionService {
         return { ok: true, instance, delivery, jobLevelUps };
     }
 
-    cancel(instanceId: string, outcome: 'fled' | 'cancelled' = 'cancelled'): boolean {
+    cancel(instanceId: string, outcome: 'fled' | 'cancelled' | 'failed' = 'cancelled'): boolean {
         const instance = this.instances.get(instanceId);
         if (!instance || instance.status === 'finished') return false;
         const definition = this.definitions.get(instance.missionId);
