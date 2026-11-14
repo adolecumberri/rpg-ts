@@ -14,5 +14,7 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         cargo: { maxQuantity: 10 },
         rewards: { perfect: 120, good: 80, bad: 40 },
         commission: 20,
+        npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, attack: 8, defence: 4, speed: 9 }],
+        escorts: 1,
     },
 ];

@@ -180,7 +180,10 @@ describe('transport mission persistence', () => {
         session.acceptTransportMission('camp_north_supplies');
         const run = session.enterTransportMissionHere()!;
 
-        expect(session.activeTransportPartyMembers().length).toBe(session.team.getAll().length);
+        const party = session.activeTransportPartyMembers();
+        expect(party.length).toBe(session.team.getAll().length + 2);
+        expect(party.filter((member) => member.owner === 'missionNpc')).toHaveLength(1);
+        expect(party.filter((member) => member.owner === 'escort')).toHaveLength(1);
         expect(player.stats.hp).toBe(player.stats.totalHp);
 
         session.advanceTransportMission(run.instanceId);
@@ -206,7 +209,7 @@ describe('transport mission persistence', () => {
         session.team.gold = 100;
         session.acceptTransportMission('camp_north_supplies');
         session.enterTransportMissionHere();
-        for (const character of session.team.getAll()) character.stats.hp = 0;
+        for (const member of session.activeTransportPartyMembers()) member.character.stats.hp = 0;
 
         const result = session.settleTransportBattle('lost');
         expect(result?.wiped).toBe(true);

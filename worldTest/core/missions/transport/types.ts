@@ -27,6 +27,15 @@ export type TransportRewards = {
     bad: number;
 };
 
+export type TransportNpcDefinition = {
+    id: string;
+    name: string;
+    hp: number;
+    attack?: number;
+    defence?: number;
+    speed?: number;
+};
+
 export type TransportWaypointEvent = {
     cargo?: { integrity?: number; quantity?: number };
     message?: string;
@@ -44,6 +53,9 @@ export type TransportMissionDefinition = {
     sequence: TransportSequenceKey[];
     // Optional authored cargo/message effects keyed by waypoint id.
     events?: Record<string, TransportWaypointEvent>;
+    // Fixed mission NPCs and ephemeral escorts that travel with the party.
+    npcs?: TransportNpcDefinition[];
+    escorts?: number;
     cargo: TransportCargoDefinition;
     rewards: TransportRewards;
     // Gold paid when accepting.

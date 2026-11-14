@@ -300,6 +300,14 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
     if (!Number.isInteger(definition.cargo.maxQuantity) || definition.cargo.maxQuantity <= 0) {
         issues.push('cargo.maxQuantity must be a positive integer');
     }
+    if (definition.escorts !== undefined && (!Number.isInteger(definition.escorts) || definition.escorts < 0)) {
+        issues.push('escorts must be a non-negative integer');
+    }
+    for (const npc of definition.npcs ?? []) {
+        if (!npc.id || !npc.name || !Number.isInteger(npc.hp) || npc.hp <= 0) {
+            issues.push(`invalid npc '${npc.id || '?'}'`);
+        }
+    }
     for (const waypointId of Object.keys(definition.events ?? {})) {
         if (definition.waypoints.indexOf(waypointId) === -1) {
             issues.push(`event '${waypointId}' is not a waypoint`);

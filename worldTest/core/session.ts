@@ -1150,9 +1150,41 @@ export class WorldSession {
         const run = this.transportMissions.enterHeadAt(placeId);
         if (run) {
             this.activeTransportInstanceId = run.instanceId;
-            this.activeTransportParty = new MissionParty(
-                this.team.getAll().map((character) => ({ character, owner: 'player' as const })),
-            );
+            const definition = this.transportMissions.mission(run.missionId);
+            const members: Array<{
+                character: Character;
+                owner: 'player' | 'missionNpc' | 'escort';
+            }> = this.team.getAll().map((character) => ({
+                character,
+                owner: 'player' as const,
+            }));
+            for (const npc of definition?.npcs ?? []) {
+                members.push({
+                    character: new Character({
+                        id: npc.id,
+                        name: npc.name,
+                        stats: new Stats({
+                            hp: npc.hp,
+                            totalHp: npc.hp,
+                            attack: npc.attack ?? 8,
+                            defence: npc.defence ?? 4,
+                            speed: npc.speed ?? 9,
+                        }),
+                    }),
+                    owner: 'missionNpc' as const,
+                });
+            }
+            for (let index = 0; index < (definition?.escorts ?? 0); index += 1) {
+                members.push({
+                    character: new Character({
+                        id: `${run.instanceId}:escort:${index}`,
+                        name: `Escort ${index + 1}`,
+                        stats: new Stats({ hp: 30, totalHp: 30, attack: 5, defence: 3, speed: 8 }),
+                    }),
+                    owner: 'escort' as const,
+                });
+            }
+            this.activeTransportParty = new MissionParty(members);
             this.activeTransportParty.start();
         }
         return run;
