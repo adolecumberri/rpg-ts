@@ -1,0 +1,139 @@
+import { TransportMissionService } from '../worldTest/core/missions/transport/service';
+import { applyCargoDelta, gradeCargo } from '../worldTest/core/missions/transport/delivery';
+import type {
+    TransportCargoState,
+    TransportMissionDefinition,
+} from '../worldTest/core/missions/transport/types';
+
+function mission(overrides: Partial<TransportMissionDefinition> = {}): TransportMissionDefinition {
+    return {
+        id: 'run',
+        title: 'Run',
+        originPlaceId: 'camp',
+        destinationPlaceId: 'north',
+        waypoints: ['wp_1'],
+        sequence: ['nada'],
+        cargo: { maxQuantity: 10 },
+        rewards: { perfect: 120, good: 80, bad: 40 },
+        commission: 20,
+        ...overrides,
+    };
+}
+
+function serviceFor(...missions: TransportMissionDefinition[]): {
+    service: TransportMissionService;
+    gold: () => number;
+} {
+    let gold = 100;
+    const service = new TransportMissionService({
+        gold: () => gold,
+        spendGold: (amount) => {
+            if (gold < amount) return false;
+            gold -= amount;
+            return true;
+        },
+        day: () => 3,
+    });
+    for (const entry of missions) service.register(entry);
+    return { service, gold: () => gold };
+}
+
+describe('transport mission engine', () => {
+    it('rejects a sequence whose length does not match the waypoints', () => {
+        const { service } = serviceFor();
+        expect(() => service.register(mission({ sequence: [] }))).toThrow('sequence length');
+    });
+
+    it('charges the commission once and refuses a second accept', () => {
+        const { service, gold } = serviceFor(mission());
+        expect(service.accept('run').ok).toBe(true);
+        expect(gold()).toBe(80);
+        expect(service.accept('run').ok).toBe(false);
+        expect(gold()).toBe(80);
+    });
+
+    it('fires only the FIFO head per origin', () => {
+        const { service } = serviceFor(
+            mission({ id: 'first' }),
+            mission({ id: 'second' }),
+        );
+        service.accept('first');
+        service.accept('second');
+
+        expect(service.headAt('camp')?.missionId).toBe('first');
+        expect(service.pendingAt('camp').map((entry) => entry.missionId)).toEqual(['first', 'second']);
+        expect(service.enterHeadAt('camp')?.missionId).toBe('first');
+        expect(service.headAt('camp')?.missionId).toBe('second');
+    });
+
+    it('walks one waypoint and delivers a perfect load', () => {
+        const { service } = serviceFor(mission());
+        service.accept('run');
+        const instance = service.enterHeadAt('camp')!;
+
+        expect(service.advance(instance.instanceId)).toMatchObject({ ok: true, done: true });
+        const delivered = service.deliver(instance.instanceId);
+        expect(delivered.ok).toBe(true);
+        if (!delivered.ok) return;
+        expect(delivered.delivery).toEqual({
+            grade: 'perfect',
+            completed: true,
+            rewardGold: 120,
+        });
+        expect(service.accept('run').ok).toBe(true); // repeatable after finish
+    });
+
+    it('grades good, deficient and failed cargo at their boundaries', () => {
+        const rewards = { perfect: 120, good: 80, bad: 40 };
+        const cargo = (integrity: number, quantity: number): TransportCargoState => ({
+            integrity,
+            quantity,
+            maxQuantity: 10,
+        });
+
+        expect(gradeCargo(cargo(90, 10), rewards).grade).toBe('perfect');
+        expect(gradeCargo(cargo(70, 8), rewards).grade).toBe('good');
+        expect(gradeCargo(cargo(70, 7), rewards).grade).toBe('deficient');
+        expect(gradeCargo(cargo(49, 10), rewards).grade).toBe('failed');
+        expect(gradeCargo(cargo(100, 4), rewards).grade).toBe('failed');
+    });
+
+    it('clamps cargo deltas to the authored bounds', () => {
+        const cargo = { integrity: 95, quantity: 9, maxQuantity: 10 };
+        expect(applyCargoDelta(cargo, { integrity: 20, quantity: 20 })).toEqual({
+            integrity: 100,
+            quantity: 10,
+            maxQuantity: 10,
+        });
+        expect(applyCargoDelta(cargo, { integrity: -200, quantity: -200 })).toEqual({
+            integrity: 0,
+            quantity: 0,
+            maxQuantity: 10,
+        });
+    });
+
+    it('cancel returns the instance to finished and frees the mission', () => {
+        const { service } = serviceFor(mission());
+        service.accept('run');
+        const instance = service.enterHeadAt('camp')!;
+        expect(service.cancel(instance.instanceId, 'fled')).toBe(true);
+        expect(service.instance(instance.instanceId)?.outcome).toBe('fled');
+        expect(service.headAt('camp')).toBeUndefined();
+        expect(service.accept('run').ok).toBe(true);
+    });
+
+    it('delivers failed cargo without a payout', () => {
+        const { service } = serviceFor(mission());
+        service.accept('run');
+        const instance = service.enterHeadAt('camp')!;
+        instance.cargo = applyCargoDelta(instance.cargo, { integrity: -60 });
+        service.advance(instance.instanceId);
+
+        const delivered = service.deliver(instance.instanceId);
+        expect(delivered.ok).toBe(true);
+        if (!delivered.ok) return;
+        expect(delivered.delivery.grade).toBe('failed');
+        expect(delivered.delivery.rewardGold).toBe(0);
+        expect(delivered.instance.outcome).toBe('failed');
+    });
+});
