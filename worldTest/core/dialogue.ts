@@ -8,6 +8,10 @@ import type { StoryCondition, StoryEffect } from './story';
 // One selectable option of a dialogue line.
 export type DialogueChoice = {
     label: string;
+    // The option is shown disabled with this reason until the
+    // condition holds.
+    requires?: StoryCondition;
+    disabledReason?: string;
     // What choosing this option does: set flags, start missions or
     // fights, move people... applied through the session.
     effects: StoryEffect[];

@@ -301,6 +301,11 @@ export class WorldSession {
     }
 
     /** Whether a story condition holds right now (dialogue gating). */
+    conditionHolds(condition: StoryCondition): boolean {
+        return this.storyConditionHolds(condition);
+    }
+
+    /** Whether a story condition holds right now (dialogue gating). */
     private storyConditionHolds(condition: StoryCondition): boolean {
         return evaluateStoryCondition(condition, this.storyContext());
     }

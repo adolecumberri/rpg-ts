@@ -173,12 +173,17 @@ export function MessageBox({
     const bar = hasChoices ? (
         <OptionsBar
             size="lg"
-            options={line.choices!.map((choice, index) => ({
-                id: `choice_${index}`,
-                label: choice.label,
-                icon: choiceIconOf(choice),
-                onClick: () => choose(choice),
-            }))}
+            options={line.choices!.map((choice, index) => {
+                const locked = choice.requires ? !api.session.conditionHolds(choice.requires) : false;
+                return {
+                    id: `choice_${index}`,
+                    label: choice.label,
+                    icon: choiceIconOf(choice),
+                    disabled: locked,
+                    disabledReason: locked ? (choice.disabledReason ?? 'Requirement not met.') : undefined,
+                    onClick: () => choose(choice),
+                };
+            })}
         />
     ) : (
         <OptionsBar

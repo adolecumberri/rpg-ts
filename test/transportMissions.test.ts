@@ -377,3 +377,11 @@ describe('transport mission persistence', () => {
         expect(restored.team.gold).toBe(80);
     });
 });
+
+describe('dialogue conditions', () => {
+    it('exposes the session story-condition evaluation for dialogue choices', () => {
+        const session = new WorldSession({ random: () => 0.5 });
+        expect(session.conditionHolds({ day: { over: -1 } })).toBe(true);
+        expect(session.conditionHolds({ day: { over: 9999 } })).toBe(false);
+    });
+});
