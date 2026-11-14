@@ -1,3 +1,4 @@
+import { Team } from '../../../../src';
 import type { Character } from '../../../../src';
 import type { TeamPosition } from '../../../../src';
 
@@ -21,9 +22,14 @@ export type MissionPartyMember = {
 
 export class MissionParty {
     private readonly members: MissionPartyMember[];
+    // A throwaway Team for the mission screen and combat. It is never
+    // registered in the roster, so it cannot leak into the world save.
+    readonly team: Team;
 
     constructor(members: MissionPartyMember[]) {
         this.members = members.map((member) => ({ ...member }));
+        for (const member of this.members) member.character.missionRole = member.owner;
+        this.team = new Team({ id: 'mission', members: this.members.map((member) => member.character) });
     }
 
     all(): MissionPartyMember[] {

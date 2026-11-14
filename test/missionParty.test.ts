@@ -19,6 +19,18 @@ describe('mission party vitals', () => {
         expect(player.stats.hp).toBe(40);
     });
 
+    it('exposes a throwaway Team and stamps the hidden role', () => {
+        const player = character('player', 100);
+        const npc = character('npc', 100);
+        const party = new MissionParty([
+            { character: player, owner: 'player' },
+            { character: npc, owner: 'missionNpc' },
+        ]);
+        expect(party.team.getAll()).toHaveLength(2);
+        expect(player.missionRole).toBe('player');
+        expect(npc.missionRole).toBe('missionNpc');
+    });
+
     it('revives a downed mission NPC at 25% at the waypoint', () => {
         const npc = character('npc', 100);
         const party = new MissionParty([{ character: npc, owner: 'missionNpc' }]);

@@ -27,6 +27,8 @@ type CharacterConstructor = {
 export class Character {
     id: string;
     name: string;
+    // Runtime-only role for travel missions: never serialized.
+    missionRole?: 'player' | 'missionNpc' | 'escort';
     stats: Stats;
     equipment: EquipmentManager;
     inventory: Inventory;
