@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { EquipmentSection } from '@core';
-import { Icon } from '../chrome/Icon';
+import type { IconId } from '../chrome/Icon';
+import { Button } from '../../ui/buttons/Button';
 
 // The equipment sections in tab order (the picker shows one at a time).
 export const ALL_SECTIONS: EquipmentSection[] = [
@@ -13,7 +14,7 @@ export const ALL_SECTIONS: EquipmentSection[] = [
     'accesorios',
 ];
 
-export const SECTION_META: Record<EquipmentSection, { label: string; icon: string }> = {
+export const SECTION_META: Record<EquipmentSection, { label: string; icon: IconId }> = {
     espadas: { label: 'Armas de filo', icon: 'espada' },
     varas: { label: 'Armas contundentes', icon: 'vara' },
     arcos: { label: 'Armas arrojadizas', icon: 'arco' },
@@ -42,7 +43,7 @@ export function EquipPicker<Section extends string>({
 }: {
     title: string;
     sections: readonly Section[];
-    sectionMeta: Record<Section, { label: string; icon: string }>;
+    sectionMeta: Record<Section, { label: string; icon: IconId }>;
     activeSection: Section;
     onSectionChange: (section: Section) => void;
     // Shown instead of the table when the active section has no rows.
@@ -61,16 +62,16 @@ export function EquipPicker<Section extends string>({
                     {sections.map((section) => {
                         const meta = sectionMeta[section];
                         return (
-                            <button
+                            <Button
                                 key={section}
-                                type="button"
-                                title={meta.label}
-                                aria-label={meta.label}
-                                className={`inv-tab pixel-btn${activeSection === section ? ' pixel-btn--primary' : ''}`}
+                                className="inv-tab"
+                                height="sm"
+                                label={meta.label}
+                                icon={meta.icon}
+                                iconOnly
+                                selected={activeSection === section}
                                 onClick={() => onSectionChange(section)}
-                            >
-                                <Icon id={meta.icon} size={4} />
-                            </button>
+                            />
                         );
                     })}
                 </div>

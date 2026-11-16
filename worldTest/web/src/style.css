@@ -1973,26 +1973,9 @@ f2ca50 // acento
     margin-bottom: var(--s2);
 }
 
-/* Icon-only tab buttons: fixed size, left-justified. */
+/* The inventory section tabs are Button icon-only cells. */
 .inv-tab {
     flex: none;
-    width: var(--s6);
-    height: var(--s8);
-    padding: 0;
-    font-size: var(--text-xl);
-    box-shadow: none;
-    border: none;
-    background: none;
-}
-
-/* Inactive tabs read muted; the active one stays crisp and keeps the
-   pixel-btn inset shadow. */
-.inv-tab:not(.pixel-btn--primary) {
-    filter: grayscale(0.6);
-}
-
-.inv-tab.pixel-btn--primary {
-    filter: none;
 }
 
 /* The centered full-width modal (the equipment picker). Full canvas
@@ -3893,3 +3876,10 @@ f2ca50 // acento
 }
 
 
+
+/* The header menu keeps its 8u square even though the legacy .pixel-btn
+   base sets width: 100%. */
+.newui-header-menu.pixel-btn {
+    width: var(--s8);
+    height: var(--s8);
+}

@@ -5,6 +5,7 @@ import { useGame } from '../../ui/GameContext';
 import { statsOfItems } from '../../ui/equipmentStats';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { Icon } from '../../components/chrome/Icon';
+import type { IconId } from '../../components/chrome/Icon';
 import { StatsColumn } from '../../components/character/StatsColumn';
 import { ALL_SECTIONS, EquipPicker, SECTION_META } from '../../components/character/EquipPicker';
 
@@ -12,7 +13,7 @@ import { ALL_SECTIONS, EquipPicker, SECTION_META } from '../../components/charac
 // else the player owns (wood, hay, consumables...).
 const INVENTORY_SECTIONS = [...ALL_SECTIONS, 'otros'] as const;
 type InventorySection = typeof INVENTORY_SECTIONS[number];
-const INVENTORY_META: Record<InventorySection, { label: string; icon: string }> = {
+const INVENTORY_META: Record<InventorySection, { label: string; icon: IconId }> = {
     ...SECTION_META,
     otros: { label: 'Otros', icon: 'default' },
 };
