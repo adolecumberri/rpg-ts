@@ -56,4 +56,16 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         }],
         escorts: 1,
     },
+    {
+        id: 'ai_trial',
+        title: 'AI Trial',
+        originPlaceId: 'camp',
+        destinationPlaceId: 'fergel_north_settlement',
+        waypoints: ['wp_1'],
+        sequence: ['batalla_ai_showcase'],
+        cargo: { maxQuantity: 1 },
+        party: { playerSlots: 2 },
+        rewards: { perfect: 0, good: 0, bad: 0 },
+        commission: 0,
+    },
 ];
