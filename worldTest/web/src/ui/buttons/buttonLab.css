@@ -1,13 +1,12 @@
 .button-lab {
     min-height: 100vh;
-    padding: 48px 24px;
+    padding: 40px 24px;
     background: #2b1e16;
     color: var(--text-cream, #f4e4c1);
 }
 
-.button-lab-header,
-.button-lab-section {
-    width: min(720px, 100%);
+.button-lab-header {
+    width: min(680px, 100%);
     margin: 0 auto 32px;
 }
 
@@ -39,45 +38,73 @@
     color: var(--text-cream, #f4e4c1);
 }
 
-.button-lab-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    padding: 20px;
-    border: 2px solid #3a2a1d;
-    background: #21160f;
-}
-
-.button-lab-readout {
-    margin-bottom: 12px;
-    color: var(--text-cream, #f4e4c1);
-}
-
-.button-lab-panel {
+.button-lab-views {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--s1);
+    grid-template-columns: repeat(2, 320px);
+    gap: 24px;
+    justify-content: center;
+    align-items: start;
+}
+
+/* One simulated game view: nav, content container, bottom button panel. */
+.button-lab-view {
+    display: flex;
+    flex-direction: column;
     width: 320px;
-    max-width: 100%;
-    padding: var(--s1);
-    margin-bottom: 12px;
-    background: var(--bg-darker, #170c05);
+    height: 640px;
+    overflow: hidden;
+    background: var(--bg, #4c1a12);
     border: 1px solid #5a2e2e;
     box-shadow: 0 0 0 1px #100604, 0 2px 0 0 #100604;
 }
 
-.button-lab-panel .button {
-    width: 100%;
+.button-lab-view-nav {
+    display: flex;
+    justify-content: space-between;
+    flex: none;
+    height: var(--s8);
+    padding: 0 var(--s2);
+    align-items: center;
+    background: var(--bg-darker, #170c05);
+    border-bottom: 1px solid var(--border, #100604);
+    color: var(--accent, #f7b750);
+    font-size: var(--text-md, 10px);
+    letter-spacing: 1px;
 }
 
-.button-lab-panel .button--icon {
-    width: var(--button-height);
+.button-lab-view-content {
+    flex: 1;
+    min-height: 0;
+    padding: var(--s3);
 }
 
-.button-lab-panel--widths {
+.button-lab-view-content h2 {
+    margin-top: 0;
+}
+
+.button-lab-view-button-panel {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    width: 320px;
+    flex: none;
+    height: calc(var(--u) * 48);
+    gap: var(--s1);
+    padding: var(--s2) var(--s1);
+    background: var(--bg-darker, #170c05);
+    box-shadow: inset 0 var(--s1) 0 var(--border, #100604);
+}
+
+.button-lab-button-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s1);
+}
+
+.button-lab-button-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+}
+
+.button-lab-readout {
+    color: var(--text-cream, #f4e4c1);
 }
