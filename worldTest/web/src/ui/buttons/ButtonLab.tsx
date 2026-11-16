@@ -90,6 +90,29 @@ export function ButtonLab() {
                     </div>
                 </article>
             </section>
+
+            <section className="button-lab-more">
+                <article className="button-lab-view">
+                    <header className="button-lab-view-nav">
+                        <span>NAV</span>
+                        <span>LARGE ACTIONS</span>
+                    </header>
+                    <div className="button-lab-view-content">
+                        <h2>Large actions</h2>
+                        <p>Six lg buttons in the real 2-column action panel.</p>
+                    </div>
+                    <div className="button-lab-view-button-panel">
+                        <div className="button-lab-button-grid button-lab-button-grid--large">
+                            <Button size="lg" label="Attack" value="12" icon="espada" onClick={press} />
+                            <Button size="lg" label="Defend" value="4" icon="escudo" onClick={press} />
+                            <Button size="lg" label="Skill" value="8" icon="poderMagico" onClick={press} />
+                            <Button size="lg" label="Item" value="3" icon="mana" onClick={press} />
+                            <Button size="lg" label="Wait" icon="turn" onClick={press} />
+                            <Button size="lg" label="Flee" icon="atras" onClick={press} />
+                        </div>
+                    </div>
+                </article>
+            </section>
         </main>
     );
 }
