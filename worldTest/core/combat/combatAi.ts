@@ -1,5 +1,6 @@
 import type { Character, CharacterAiProfile } from '../../../src';
 import type { SkillSpec, SkillTag } from '../skills';
+import { BEHAVIOR_PROFILES } from './behaviors';
 
 export type { CharacterAiProfile };
 
@@ -94,18 +95,21 @@ export function rankSkillsForAi(
 export const BRUTE_AI: CharacterAiProfile = {
     id: 'brute',
     role: 'brute',
+    behaviors: BEHAVIOR_PROFILES.adc.behaviors,
     weights: { damage: 5, execute: 3, control: 1 },
 };
 
 export const HEXER_AI: CharacterAiProfile = {
     id: 'hexer',
     role: 'hexer',
+    behaviors: BEHAVIOR_PROFILES.controller.behaviors,
     weights: { debuff: 5, control: 3, damage: 1 },
 };
 
 export const GUARDIAN_AI: CharacterAiProfile = {
     id: 'guardian',
     role: 'guardian',
+    behaviors: BEHAVIOR_PROFILES.tank.behaviors,
     weights: { buff: 4, tank: 4, heal: 2, damage: 1 },
 };
 

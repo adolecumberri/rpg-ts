@@ -12,6 +12,8 @@ import type { CombatVitals } from './Combat/Vitals';
 export type CharacterAiProfile = {
     id: string;
     role: 'brute' | 'hexer' | 'guardian' | string;
+    // Ordered behaviors (see core/combat/behaviors).
+    behaviors?: string[];
     // Tag -> weight. Higher means the character prefers those actions.
     weights: Record<string, number>;
 };

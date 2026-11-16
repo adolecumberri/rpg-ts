@@ -5,6 +5,8 @@ import { intervalFromSpeed } from '../config/speed';
 import { MANA } from '../config/mana';
 import { planAutoAction } from './autoSkills';
 import { rankSkillsForAi } from './combatAi';
+import { selectBehaviorAction } from './behaviorSelector';
+import type { BehaviorProfile } from './behaviors';
 import type { AutoSkillCooldowns, AutoSkillMeters } from './autoSkills';
 import { syncAuras } from './aura';
 import { pickSkillTargets } from './autoSkills';
@@ -498,9 +500,26 @@ export class HybridCombat {
         const allies = this.alliesOf(actor).map((entry) => entry.character);
         const enemies = this.enemiesOf(actor).map((entry) => entry.character);
         const available = this.affordableSkillsOf(actor);
-        const skills = actor.character.ai ?
-            rankSkillsForAi(actor.character.ai, available, allies, enemies) :
-            available;
+        const ai = actor.character.ai;
+        const aiProfile = ai && ai.behaviors && ai.behaviors.length > 0 ? {
+            id: ai.id,
+            label: ai.role,
+            behaviors: ai.behaviors,
+        } as unknown as BehaviorProfile : undefined;
+        const preferred = aiProfile ?
+            selectBehaviorAction(aiProfile, actor.character, allies, enemies, available) :
+            undefined;
+        if (preferred?.kind === 'attack') {
+            const target = this.enemiesOf(actor).find(
+                (entry) => entry.character.id === preferred.targetId,
+            );
+            if (target) return this.performAttack(actor, target);
+        }
+        const skills = preferred?.kind === 'skill' ?
+            [preferred.spec, ...available.filter((spec) => spec.id !== preferred.spec.id)] :
+            ai ?
+                rankSkillsForAi(ai, available, allies, enemies) :
+                available;
         const plan = planAutoAction({
             actor: actor.character,
             allies,
@@ -519,7 +538,10 @@ export class HybridCombat {
             if (!target) return null;
             return this.performAttack(actor, target);
         }
-        return this.performSkill(actor, plan.spec, plan.targetIds);
+        const targetIds = preferred?.kind === 'skill' && plan.spec.id === preferred.spec.id ?
+            preferred.targetIds :
+            plan.targetIds;
+        return this.performSkill(actor, plan.spec, targetIds);
     }
 
     /**

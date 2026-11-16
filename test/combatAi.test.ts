@@ -51,6 +51,14 @@ describe('combat AI profiles', () => {
     });
 });
 
+describe('AI profile behavior wiring', () => {
+    it('exposes ordered behaviors on the baseline profiles', () => {
+        expect(BRUTE_AI.behaviors).toEqual(['self_setup', 'damage_physical', 'damage_best']);
+        expect(HEXER_AI.behaviors).toEqual(['debuff', 'buff', 'damage_best']);
+        expect(GUARDIAN_AI.behaviors).toEqual(['tank', 'self_setup', 'damage_best']);
+    });
+});
+
 describe('character presets', () => {
     it('builds the hexer mage with its secondary job and AI', () => {
         const character = characterGenerator(CHARACTER_PRESETS.hexer_mage.build);
