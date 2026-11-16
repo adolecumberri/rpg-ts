@@ -12,3 +12,4 @@ export * from './cover';
 export * from './aura';
 export * from './combatAi';
 export * from './behaviors';
+export * from './behaviorSelector';
