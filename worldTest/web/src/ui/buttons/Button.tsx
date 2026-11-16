@@ -1,34 +1,44 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-export type ButtonVariant = 'default' | 'primary' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-    variant?: ButtonVariant;
+export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
+    label: string;
+    sublabel?: string;
+    // Optional leading icon. The icon is the caller's node; the button
+    // only owns its slot.
+    icon?: ReactNode;
+    // Square button with no text; `label` becomes the accessible name.
+    iconOnly?: boolean;
     size?: ButtonSize;
-    loading?: boolean;
-    children: ReactNode;
+    // The game's only semantic state: this button is the selected one.
+    selected?: boolean;
 };
 
 /**
- * The single button primitive. Visual chrome comes from the shared
- * `.button` class; callers choose only variant/size and native button
- * behaviour (click, disabled, form, aria).
+ * The game button primitive.
+ *
+ * Sizes match the three action-bar rows (sm 8u, md 10u, lg 12u); text
+ * buttons fill their panel cell and icon-only buttons are square. There
+ * are no primary/danger variants: colour communicates state, not role.
  */
 export function Button({
-    variant = 'default',
+    label,
+    sublabel,
+    icon,
+    iconOnly = false,
     size = 'md',
-    loading = false,
+    selected = false,
     disabled = false,
     className = '',
-    children,
     type = 'button',
     ...rest
 }: ButtonProps) {
     const classes = [
         'button',
         `button--${size}`,
-        variant !== 'default' ? `button--${variant}` : '',
+        iconOnly ? 'button--icon' : '',
+        selected ? 'button--selected' : '',
         className,
     ].filter(Boolean).join(' ');
 
@@ -37,11 +47,18 @@ export function Button({
             {...rest}
             type={type}
             className={classes}
-            disabled={disabled || loading}
-            aria-busy={loading || undefined}
+            disabled={disabled}
+            aria-label={iconOnly ? label : undefined}
+            aria-pressed={selected || undefined}
+            title={iconOnly ? label : rest.title}
         >
-            {children}
-            {loading ? <span className="button-loading" aria-hidden="true">…</span> : null}
+            {icon ? <span className="button-icon">{icon}</span> : null}
+            {iconOnly ? null : (
+                <span className="button-content">
+                    <span className="button-label">{label}</span>
+                    {sublabel ? <span className="button-sublabel">{sublabel}</span> : null}
+                </span>
+            )}
         </button>
     );
 }

@@ -53,3 +53,23 @@
     margin-bottom: 12px;
     color: var(--text-cream, #f4e4c1);
 }
+
+.button-lab-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s1);
+    width: 320px;
+    max-width: 100%;
+    padding: var(--s1);
+    margin-bottom: 12px;
+    background: var(--bg-darker, #170c05);
+    border: 1px solid var(--border, #100604);
+}
+
+.button-lab-panel .button {
+    width: 100%;
+}
+
+.button-lab-panel .button--icon {
+    width: var(--button-height);
+}

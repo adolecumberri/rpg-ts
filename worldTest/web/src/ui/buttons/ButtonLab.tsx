@@ -4,11 +4,12 @@ import './buttonLab.css';
 
 /**
  * Standalone button workbench. Open it with ?ui=buttons to inspect the
- * single button primitive before rolling it into the rest of the app.
+ * game button primitive at real panel widths before rolling it into the
+ * rest of the app.
  */
 export function ButtonLab() {
     const [clicks, setClicks] = useState(0);
-    const [loading, setLoading] = useState(false);
+    const [selected, setSelected] = useState('missions');
 
     const press = () => setClicks((value) => value + 1);
 
@@ -17,50 +18,74 @@ export function ButtonLab() {
             <header className="button-lab-header">
                 <p className="button-lab-kicker">RPG-TS · UI LAB</p>
                 <h1>Buttons</h1>
-                <p>One component, one class: <code>.button</code>.</p>
+                <p>
+                    One component, one class: <code>.button</code>. Sizes are the
+                    action-bar rows: sm 8u, md 10u, lg 12u.
+                </p>
             </header>
 
             <section className="button-lab-section">
-                <h2>Variants</h2>
-                <div className="button-lab-row">
-                    <Button onClick={press}>Default</Button>
-                    <Button variant="primary" onClick={press}>Primary</Button>
-                    <Button variant="danger" onClick={press}>Danger</Button>
+                <h2>Panel widths · 2-column grid</h2>
+                {(['sm', 'md', 'lg'] as const).map((size) => (
+                    <div key={size} className={`button-lab-panel button-lab-panel--${size}`}>
+                        <Button size={size} label="Missions" sublabel="Accepted" onClick={press} />
+                        <Button size={size} label="Inventory" onClick={press} />
+                        <Button
+                            size={size}
+                            icon={<span aria-hidden="true">⚔</span>}
+                            label="Attack"
+                            onClick={press}
+                        />
+                        <Button
+                            size={size}
+                            icon={<span aria-hidden="true">☰</span>}
+                            label="Menu"
+                            iconOnly
+                            onClick={press}
+                        />
+                    </div>
+                ))}
+            </section>
+
+            <section className="button-lab-section">
+                <h2>Content</h2>
+                <div className="button-lab-panel">
+                    <Button label="Label only" onClick={press} />
+                    <Button label="Label" sublabel="Sublabel" onClick={press} />
+                    <Button icon={<span aria-hidden="true">✦</span>} label="Icon + label" onClick={press} />
+                    <Button icon={<span aria-hidden="true">✦</span>} label="Icon only" iconOnly onClick={press} />
                 </div>
             </section>
 
             <section className="button-lab-section">
-                <h2>Sizes</h2>
-                <div className="button-lab-row">
-                    <Button size="sm" onClick={press}>Small</Button>
-                    <Button size="md" onClick={press}>Medium</Button>
-                    <Button size="lg" onClick={press}>Large</Button>
+                <h2>Game states</h2>
+                <div className="button-lab-panel">
+                    <Button label="Normal" onClick={press} />
+                    <Button label="Selected" selected onClick={press} />
+                    <Button label="Disabled" disabled />
+                    <Button icon={<span aria-hidden="true">✦</span>} label="Selected icon" iconOnly selected />
                 </div>
             </section>
 
             <section className="button-lab-section">
-                <h2>States</h2>
-                <div className="button-lab-row">
-                    <Button disabled>Disabled</Button>
-                    <Button loading>Loading</Button>
-                    <Button
-                        variant="primary"
-                        loading={loading}
-                        onClick={() => {
-                            setLoading(true);
-                            window.setTimeout(() => setLoading(false), 1200);
-                        }}
-                    >
-                        Run action
-                    </Button>
-                </div>
-            </section>
-
-            <section className="button-lab-section">
-                <h2>Behavior</h2>
+                <h2>Selection behavior</h2>
                 <p className="button-lab-readout">Clicks: {clicks}</p>
-                <div className="button-lab-row">
-                    <Button variant="primary" onClick={press}>Count a click</Button>
+                <div className="button-lab-panel">
+                    <Button
+                        label="Missions"
+                        selected={selected === 'missions'}
+                        onClick={() => setSelected('missions')}
+                    />
+                    <Button
+                        label="Inventory"
+                        selected={selected === 'inventory'}
+                        onClick={() => setSelected('inventory')}
+                    />
+                    <Button
+                        label="Team"
+                        selected={selected === 'team'}
+                        onClick={() => setSelected('team')}
+                    />
                 </div>
             </section>
         </main>

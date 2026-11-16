@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   pixelUI.css — the pixel-art design system.
+   style.css — the curated pixel-art UI system.
    Everything here is designed against the fixed 320x640 canvas and sized
    in UI units: 1 unit (--u) = 4 canvas pixels, and the whole canvas is
    multiplied by the live --ui-scale.
@@ -363,7 +363,14 @@ f2ca50 // acento
     transition: none;
     cursor: pointer;
     user-select: none;
-    padding: calc(var(--s1) / 2) var(--s2);
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    width: 100%;
+    min-width: 0;
+    height: var(--button-height, var(--s10));
+    text-align: left;
+    padding: 0 var(--s2);
 }
 
 /* .pixel-btn:hover:not(:disabled) {
@@ -389,8 +396,84 @@ f2ca50 // acento
     cursor: default;
 }
 
+/* Game button states: selected is the only "meaning" variant. */
+.button--selected {
+    border-color: var(--accent);
+    box-shadow:
+        inset 2px 2px 0 0 #8a6a3a,
+        inset -2px -2px 0 0 #1a0a0a,
+        0 0 0 1px var(--accent);
+}
+
+/* Size ladder comes straight from the action-bar rows:
+   sm = 8u, md = 10u, lg = 12u. */
+.button--sm {
+    --button-height: var(--s8);
+    padding: 0 var(--s1);
+    font-size: var(--text-md);
+}
+
+.button--md {
+    --button-height: var(--s10);
+    padding: 0 var(--s2);
+    font-size: var(--text-lg);
+}
+
+.button--lg {
+    --button-height: var(--s12);
+    padding: 0 var(--s2);
+    font-size: var(--text-2xl);
+}
+
+.button--icon {
+    width: var(--button-height);
+    flex: none;
+    justify-content: center;
+    padding: 0;
+}
+
+.button-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--s4);
+    height: var(--s4);
+    flex: none;
+    overflow: hidden;
+}
+
+.button--icon .button-icon {
+    width: var(--s6);
+    height: var(--s6);
+}
+
+.button-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    width: 100%;
+    line-height: 1;
+}
+
+.button-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.button-sublabel {
+    max-width: 100%;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-dim);
+    font-size: var(--text-md);
+}
+
 /* Primary: the "work" green bevel (the design's Chop Wood button). */
-.button--primary,
 .pixel-btn--primary {
     background: #2a3a1f;
     border-color: #4a6635;
@@ -400,12 +483,10 @@ f2ca50 // acento
         0 0 0 1px var(--hairline);
 }
 
-.button--primary:hover:not(:disabled),
 .pixel-btn--primary:hover:not(:disabled) {
     background: #344826;
 }
 
-.button--primary:active:not(:disabled),
 .pixel-btn--primary:active:not(:disabled) {
     background: #1b2613;
     box-shadow:
@@ -415,7 +496,6 @@ f2ca50 // acento
 }
 
 /* Danger: a hot red bevel. */
-.button--danger,
 .pixel-btn--danger {
     background: #3d1616;
     border-color: #6a2a2a;
@@ -425,13 +505,11 @@ f2ca50 // acento
         0 0 0 1px var(--hairline);
 }
 
-.button--danger:hover:not(:disabled),
 .pixel-btn--danger:hover:not(:disabled) {
     background: #4a1c1c;
     border-color: #7c3434;
 }
 
-.button--danger:active:not(:disabled),
 .pixel-btn--danger:active:not(:disabled) {
     background: #251010;
     box-shadow:
