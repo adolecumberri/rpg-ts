@@ -111,14 +111,14 @@ export function ActionButton({
             label={label}
             sublabel={sub}
             iconNode={iconNode}
-            size={size}
+            height={size}
             selected={selected}
             mark={mark}
             badge={badge}
             tip={tip}
             gridSlot={slot}
             wide={wide}
-            accent={accent}
+            accentColor={accent}
             disabled={disabled}
             onClick={onClick}
             className={toneClass}

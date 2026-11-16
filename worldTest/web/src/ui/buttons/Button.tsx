@@ -2,7 +2,30 @@ import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { Icon } from '../../components/chrome/Icon';
 import type { IconId } from '../../components/chrome/Icon';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonHeight = 'sm' | 'md' | 'lg';
+
+// The semantic accent palette. Any other colour must use accentColor
+// as a deliberate legacy escape hatch.
+export type ButtonAccent =
+    | 'physical'
+    | 'magical'
+    | 'impact'
+    | 'gold'
+    | 'danger'
+    | 'heal'
+    | 'info'
+    | 'muted';
+
+const ACCENT_VAR: Record<ButtonAccent, string> = {
+    'physical': 'var(--def-physical)',
+    'magical': 'var(--def-magical)',
+    'impact': 'var(--def-impact)',
+    'gold': 'var(--gold)',
+    'danger': 'var(--danger)',
+    'heal': 'var(--heal)',
+    'info': 'var(--info)',
+    'muted': 'var(--text-dim)',
+};
 export type ButtonWidth =
     | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
     | 'full' | 'two-thirds' | 'half' | 'third' | 'quarter';
@@ -16,7 +39,7 @@ const WIDTH_COLUMNS: Record<string, number> = {
 };
 
 // The action-bar icon scale, in UI units (1u = 4px): 14 / 18 / 22px.
-const ICON_SIZE: Record<ButtonSize, number> = {
+const ICON_SIZE: Record<ButtonHeight, number> = {
     sm: 3.5,
     md: 4.5,
     lg: 5.5,
@@ -33,16 +56,18 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'childre
     iconNode?: ReactNode;
     // Square button with no text; `label` becomes the accessible name.
     iconOnly?: boolean;
-    size?: ButtonSize;
+    height?: ButtonHeight;
     // 12-column width split, relative to the button's panel.
     width?: ButtonWidth;
     // The game's only semantic state: this button is selected.
     selected?: boolean;
+    accent?: ButtonAccent;
+    // Raw-colour escape hatch for legacy action-bar cells.
+    accentColor?: string;
     // Action-bar layout additions.
     actionBar?: boolean;
     gridSlot?: number;
     wide?: boolean;
-    accent?: string;
     badge?: ReactNode;
     mark?: ReactNode;
     tip?: string;
@@ -63,7 +88,7 @@ export function Button({
     icon,
     iconNode,
     iconOnly = false,
-    size = 'md',
+    height = 'md',
     width = 12,
     selected = false,
     disabled = false,
@@ -71,6 +96,7 @@ export function Button({
     gridSlot,
     wide = false,
     accent,
+    accentColor,
     badge,
     mark,
     tip,
@@ -82,12 +108,12 @@ export function Button({
     const columns = typeof width === 'number' ? width : WIDTH_COLUMNS[width];
     const classes = [
         'button',
-        `button--${size}`,
+        `button--${height}`,
         iconOnly ? 'button--icon' : `button--w-${columns}`,
         selected ? 'button--selected' : '',
-        accent ? 'button--accent' : '',
+        accent || accentColor ? 'button--accent' : '',
         actionBar ? 'action-btn' : '',
-        actionBar ? `action-btn--${size}` : '',
+        actionBar ? `action-btn--${height}` : '',
         actionBar && selected ? 'action-btn--selected' : '',
         className,
     ].filter(Boolean).join(' ');
@@ -97,13 +123,14 @@ export function Button({
         style.gridRow = Math.ceil(gridSlot / 2);
         style.gridColumn = wide ? '1 / span 2' : ((gridSlot - 1) % 2) + 1;
     }
-    if (accent) {
-        (style as CSSProperties & { '--button-accent'?: string })['--button-accent'] = accent;
+    const accentValue = accent ? ACCENT_VAR[accent] : accentColor;
+    if (accentValue) {
+        (style as CSSProperties & { '--button-accent'?: string })['--button-accent'] = accentValue;
     }
 
     const iconContent = iconNode ?? (icon ?
-        <Icon id={icon} size={ICON_SIZE[size]} /> :
-        actionBar ? <Icon id="default" size={ICON_SIZE[size]} /> : null);
+        <Icon id={icon} size={ICON_SIZE[height]} /> :
+        actionBar ? <Icon id="default" size={ICON_SIZE[height]} /> : null);
 
     const checkNode = actionBar && (selected || mark) ?
         <span className="action-btn-check">{mark ?? '✓'}</span> : null;

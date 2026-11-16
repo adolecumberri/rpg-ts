@@ -38,26 +38,26 @@ export function ButtonLab() {
                     </div>
                     <div className="button-lab-view-button-panel">
                         <div className="button-lab-button-grid">
-                            <Button size="sm" label="Missions" value={3} icon="default" onClick={press} />
-                            <Button size="sm" label="Inventory" value={12} icon="escudo" accent="#ff8c34" onClick={press} />
+                            <Button height="sm" label="Missions" value={3} icon="default" onClick={press} />
+                            <Button height="sm" label="Inventory" value={12} icon="escudo" accent="physical" onClick={press} />
                             <Button
-                                size="md"
+                                height="md"
                                 label="Missions"
                                 sublabel="Accepted"
                                 value={3}
                                 icon="default"
                                 onClick={press}
                             />
-                            <Button size="md" label="Attack" value={12} icon="espada" accent="#7a6dff" onClick={press} />
+                            <Button height="md" label="Attack" value={12} icon="espada" accent="magical" onClick={press} />
                             <Button
-                                size="lg"
+                                height="lg"
                                 label="Missions"
                                 sublabel="Accepted"
                                 value={3}
                                 icon="default"
                                 onClick={press}
                             />
-                            <Button size="lg" label="Menu" icon="atras" iconOnly onClick={press} />
+                            <Button height="lg" label="Menu" icon="atras" iconOnly onClick={press} />
                         </div>
                     </div>
                 </article>
@@ -73,19 +73,19 @@ export function ButtonLab() {
                     </div>
                     <div className="button-lab-view-button-panel">
                         <div className="button-lab-button-stack">
-                            <Button size="sm" width="full" label="Full" value="12/12" onClick={press} />
-                            <Button size="sm" width="half" label="Half" value="6/12" onClick={press} />
-                            <Button size="sm" width="third" label="Third" value="4/12" onClick={press} />
-                            <Button size="sm" width="quarter" label="Quarter" value="3/12" onClick={press} />
+                            <Button height="sm" width="full" label="Full" value="12/12" onClick={press} />
+                            <Button height="sm" width="half" label="Half" value="6/12" onClick={press} />
+                            <Button height="sm" width="third" label="Third" value="4/12" onClick={press} />
+                            <Button height="sm" width="quarter" label="Quarter" value="3/12" onClick={press} />
                         </div>
                         <div className="button-lab-button-grid">
                             <Button
-                                size="sm"
+                                height="sm"
                                 label="Selected"
                                 selected={selected === 'missions'}
                                 onClick={() => setSelected('missions')}
                             />
-                            <Button size="sm" label="Disabled" disabled />
+                            <Button height="sm" label="Disabled" disabled />
                         </div>
                     </div>
                 </article>
@@ -103,12 +103,12 @@ export function ButtonLab() {
                     </div>
                     <div className="button-lab-view-button-panel">
                         <div className="button-lab-button-grid button-lab-button-grid--large">
-                            <Button size="lg" label="Attack" value="12" icon="espada" onClick={press} />
-                            <Button size="lg" label="Defend" value="4" icon="escudo" onClick={press} />
-                            <Button size="lg" label="Skill" value="8" icon="poderMagico" onClick={press} />
-                            <Button size="lg" label="Item" value="3" icon="mana" onClick={press} />
-                            <Button size="lg" label="Wait" icon="turn" onClick={press} />
-                            <Button size="lg" label="Flee" icon="atras" onClick={press} />
+                            <Button height="lg" label="Attack" value="12" icon="espada" onClick={press} />
+                            <Button height="lg" label="Defend" value="4" icon="escudo" onClick={press} />
+                            <Button height="lg" label="Skill" value="8" icon="poderMagico" onClick={press} />
+                            <Button height="lg" label="Item" value="3" icon="mana" onClick={press} />
+                            <Button height="lg" label="Wait" icon="turn" onClick={press} />
+                            <Button height="lg" label="Flee" icon="atras" onClick={press} />
                         </div>
                     </div>
                 </article>
@@ -123,24 +123,24 @@ export function ButtonLab() {
                     </div>
                     <div className="button-lab-view-button-panel">
                         <div className="button-lab-icon-grid">
-                            <Button size="lg" label="Sword" icon="espada" iconOnly onClick={press} />
-                            <Button size="lg" label="Shield" icon="escudo" iconOnly onClick={press} />
-                            <Button size="lg" label="Magic" icon="poderMagico" iconOnly onClick={press} />
-                            <Button size="lg" label="Mana" icon="mana" iconOnly onClick={press} />
-                            <Button size="lg" label="Helmet" icon="casco" iconOnly onClick={press} />
-                            <Button size="lg" label="Boots" icon="bota" iconOnly onClick={press} />
-                            <Button size="lg" label="Eye" icon="eye" iconOnly onClick={press} />
-                            <Button size="lg" label="Turn" icon="turn" iconOnly onClick={press} />
-                            <Button size="lg" label="Phys attack" icon="atqFisico" iconOnly onClick={press} />
-                            <Button size="lg" label="Defence" icon="defence" iconOnly onClick={press} />
-                            <Button size="lg" label="Magic defence" icon="defensaMagica" iconOnly onClick={press} />
-                            <Button size="lg" label="Speed" icon="speed" iconOnly onClick={press} />
-                            <Button size="lg" label="Crit chance" icon="critChance" iconOnly onClick={press} />
-                            <Button size="lg" label="Crit multiplier" icon="critMultiplier" iconOnly onClick={press} />
-                            <Button size="lg" label="Bow" icon="arco" iconOnly onClick={press} />
-                            <Button size="lg" label="Staff" icon="vara" iconOnly onClick={press} />
-                            <Button size="lg" label="Armor" icon="armadura" iconOnly onClick={press} />
-                            <Button size="lg" label="Back" icon="atras" iconOnly onClick={press} />
+                            <Button height="lg" label="Sword" icon="espada" iconOnly onClick={press} />
+                            <Button height="lg" label="Shield" icon="escudo" iconOnly onClick={press} />
+                            <Button height="lg" label="Magic" icon="poderMagico" iconOnly onClick={press} />
+                            <Button height="lg" label="Mana" icon="mana" iconOnly onClick={press} />
+                            <Button height="lg" label="Helmet" icon="casco" iconOnly onClick={press} />
+                            <Button height="lg" label="Boots" icon="bota" iconOnly onClick={press} />
+                            <Button height="lg" label="Eye" icon="eye" iconOnly onClick={press} />
+                            <Button height="lg" label="Turn" icon="turn" iconOnly onClick={press} />
+                            <Button height="lg" label="Phys attack" icon="atqFisico" iconOnly onClick={press} />
+                            <Button height="lg" label="Defence" icon="defence" iconOnly onClick={press} />
+                            <Button height="lg" label="Magic defence" icon="defensaMagica" iconOnly onClick={press} />
+                            <Button height="lg" label="Speed" icon="speed" iconOnly onClick={press} />
+                            <Button height="lg" label="Crit chance" icon="critChance" iconOnly onClick={press} />
+                            <Button height="lg" label="Crit multiplier" icon="critMultiplier" iconOnly onClick={press} />
+                            <Button height="lg" label="Bow" icon="arco" iconOnly onClick={press} />
+                            <Button height="lg" label="Staff" icon="vara" iconOnly onClick={press} />
+                            <Button height="lg" label="Armor" icon="armadura" iconOnly onClick={press} />
+                            <Button height="lg" label="Back" icon="atras" iconOnly onClick={press} />
                         </div>
                     </div>
                 </article>
