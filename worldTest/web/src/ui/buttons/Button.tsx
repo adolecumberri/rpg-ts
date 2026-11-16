@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { Icon } from '../../components/chrome/Icon';
 import type { IconId } from '../../components/chrome/Icon';
 
@@ -26,37 +26,56 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'childre
     sublabel?: string;
     // A game value shown at the right edge of the label row.
     value?: string | number;
-    // Icon dictionary id from the icon sheet (not an emoji).
+    // Icon dictionary id from the icon sheet, or an already-built icon
+    // node (the action bar uses the latter).
     icon?: IconId;
+    iconNode?: ReactNode;
     // Square button with no text; `label` becomes the accessible name.
     iconOnly?: boolean;
     size?: ButtonSize;
     // 12-column width split, relative to the button's panel.
     width?: ButtonWidth;
-    // The game's only semantic state: this button is the selected one.
+    // The game's only semantic state: this button is selected.
     selected?: boolean;
+    // Action-bar layout additions.
+    actionBar?: boolean;
+    gridSlot?: number;
+    wide?: boolean;
+    accent?: string;
+    badge?: ReactNode;
+    mark?: ReactNode;
+    tip?: string;
 };
 
 /**
- * The game button primitive.
+ * The game button primitive shared by the UI lab and the action bar.
  *
- * Sizes match the three action-bar rows (sm 8u, md 10u, lg 12u); width
- * uses a 12-column split of the parent panel. Text buttons fill their
- * assigned columns, icon-only buttons are square. There are no
- * primary/danger variants: colour communicates state, not role.
+ * Sizes match the action-bar rows (sm 8u, md 10u, lg 12u); width uses a
+ * 12-column split of the parent panel. Text buttons fill their assigned
+ * columns, icon-only buttons are square. `actionBar` switches the inner
+ * class names/layout to the bottom-panel chrome.
  */
 export function Button({
     label,
     sublabel,
     value,
     icon,
+    iconNode,
     iconOnly = false,
     size = 'md',
     width = 12,
     selected = false,
     disabled = false,
+    actionBar = false,
+    gridSlot,
+    wide = false,
+    accent,
+    badge,
+    mark,
+    tip,
     className = '',
     type = 'button',
+    style: styleProp,
     ...rest
 }: ButtonProps) {
     const columns = typeof width === 'number' ? width : WIDTH_COLUMNS[width];
@@ -65,25 +84,55 @@ export function Button({
         `button--${size}`,
         iconOnly ? 'button--icon' : `button--w-${columns}`,
         selected ? 'button--selected' : '',
+        actionBar ? 'action-btn' : '',
+        actionBar ? `action-btn--${size}` : '',
+        actionBar && selected ? 'action-btn--selected' : '',
         className,
     ].filter(Boolean).join(' ');
+
+    const style: CSSProperties = { ...styleProp };
+    if (actionBar && gridSlot) {
+        style.gridRow = Math.ceil(gridSlot / 2);
+        style.gridColumn = wide ? '1 / span 2' : ((gridSlot - 1) % 2) + 1;
+    }
+    if (accent) style.borderLeft = `3px solid ${accent}`;
+
+    const iconContent = iconNode ?? (icon ?
+        <Icon id={icon} size={iconOnly ? ICON_SIZE[size] + 1 : ICON_SIZE[size]} /> :
+        actionBar ? <Icon id="default" size={ICON_SIZE[size] + 1} /> : null);
+
+    const checkNode = actionBar && (selected || mark) ?
+        <span className="action-btn-check">{mark ?? '✓'}</span> : null;
+    const badgeNode = actionBar && badge ?
+        <span className="action-btn-badge" title="Level up available">{badge}</span> : null;
 
     return (
         <button
             {...rest}
             type={type}
             className={classes}
+            style={style}
             disabled={disabled}
             aria-label={iconOnly ? label : undefined}
             aria-pressed={selected || undefined}
             title={iconOnly ? label : rest.title}
         >
-            {icon ? (
-                <span className="button-icon">
-                    <Icon id={icon} size={iconOnly ? ICON_SIZE[size] + 1 : ICON_SIZE[size]} />
+            {iconContent ? (
+                <span className={actionBar ? 'action-btn-slot' : 'button-icon'}>
+                    {iconContent}
                 </span>
             ) : null}
-            {iconOnly ? null : (
+
+            {iconOnly ? null : actionBar ? (
+                <span className="action-btn-text">
+                    <span className="action-btn-label action-btn-title">
+                        <span className="action-btn-label-text">{label}</span>
+                        {badgeNode}
+                        {checkNode}
+                    </span>
+                    {sublabel ? <span className="action-btn-caption">{sublabel}</span> : null}
+                </span>
+            ) : (
                 <span className="button-content">
                     <span className="button-label-row">
                         <span className="button-label">{label}</span>
@@ -94,6 +143,8 @@ export function Button({
                     {sublabel ? <span className="button-sublabel">{sublabel}</span> : null}
                 </span>
             )}
+
+            {tip ? <span className="ui-tooltip">{tip}</span> : null}
         </button>
     );
 }

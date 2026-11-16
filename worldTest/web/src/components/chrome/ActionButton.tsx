@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import type { ActionBarCell } from './ActionBar';
+import { Button } from '../../ui/buttons/Button';
 
 /**
  * The icon of an action button: a single character (emoji, '✓'), an
@@ -35,9 +36,9 @@ export type ActionButtonProps = Omit<ActionBarCell, 'id' | 'custom' | 'onClick'>
 };
 
 /**
- * One cell of the action bar: a button component (not raw HTML) that
- * receives its presentation through props. The bar decides the grid
- * slot, size mode, tone and variant.
+ * Action-bar adapter over the shared Button primitive. All visual and
+ * interactive behavior comes from Button; this wrapper only maps the
+ * action-bar cell (icon node, tone, slot) into Button props.
  */
 export function ActionButton({
     label,
@@ -55,20 +56,7 @@ export function ActionButton({
     tip,
     onClick,
 }: ActionButtonProps) {
-    const toneClass = tone === 'primary' ?
-        'button--primary' :
-        tone === 'danger' ? 'button--danger' : '';
-
-    const style: CSSProperties = {};
-    if (slot) {
-        style.gridRow = Math.ceil(slot / 2);
-        style.gridColumn = wide ? '1 / span 2' : ((slot - 1) % 2) + 1;
-    }
-    if (accent) {
-        style.borderLeft = `3px solid ${accent}`;
-    }
-
-    let iconNode: ReactNode = null;
+    let iconNode: ReactNode;
     if (icon) {
         if (typeof icon === 'string') {
             iconNode = <span className="action-btn-icon">{icon}</span>;
@@ -106,44 +94,34 @@ export function ActionButton({
             iconNode = <Icon id={icon.icon} size={icon.size ?? ICON_SIZES[size]} />;
         }
     } else {
-        // No icon: fall back to the default pixel icon of the system
-        // (never an empty slot).
+        // No icon: fall back to the default pixel icon of the system.
         iconNode = <Icon id="default" size={ICON_SIZES[size]} />;
     }
 
-    const checkNode = selected || mark ? (
-        <span className="action-btn-check">{mark ?? '✓'}</span>
-    ) : null;
-
-    const badgeNode = badge ? (
-        <span className="action-btn-badge" title="Level up available">{badge}</span>
-    ) : null;
+    // Legacy tones are kept as class names while the remaining screens
+    // migrate to the game Button; the new Button itself has no
+    // primary/danger variants.
+    const toneClass = tone === 'primary' ?
+        'pixel-btn--primary' :
+        tone === 'danger' ? 'pixel-btn--danger' : '';
 
     return (
-        <button
-            type="button"
-            className={[
-                'action-btn',
-                `action-btn--${size}`,
-                'button',
-                `button--${size}`,
-                toneClass,
-                selected ? 'action-btn--selected' : '',
-            ].join(' ')}
+        <Button
+            actionBar
+            label={label}
+            sublabel={sub}
+            iconNode={iconNode}
+            size={size}
+            selected={selected}
+            mark={mark}
+            badge={badge}
+            tip={tip}
+            gridSlot={slot}
+            wide={wide}
+            accent={accent}
             disabled={disabled}
-            style={style}
             onClick={onClick}
-        >
-            {iconNode ? <span className="action-btn-slot">{iconNode}</span> : null}
-            <span className="action-btn-text">
-                <span className="action-btn-label action-btn-title">
-                    <span className="action-btn-label-text">{label}</span>
-                    {badgeNode}
-                    {checkNode}
-                </span>
-                {sub ? <span className="action-btn-caption">{sub}</span> : null}
-            </span>
-            {tip ? <span className="ui-tooltip">{tip}</span> : null}
-        </button>
+            className={toneClass}
+        />
     );
 }
