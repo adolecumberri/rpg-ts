@@ -139,7 +139,7 @@
 
 .button-lab-icon-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: var(--s1);
     align-content: center;
     justify-items: center;

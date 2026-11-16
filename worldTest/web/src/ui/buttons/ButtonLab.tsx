@@ -134,6 +134,16 @@ export function ButtonLab() {
                             <Button size="lg" label="Boots" icon="bota" iconOnly onClick={press} />
                             <Button size="lg" label="Eye" icon="eye" iconOnly onClick={press} />
                             <Button size="lg" label="Turn" icon="turn" iconOnly onClick={press} />
+                            <Button size="lg" label="Phys attack" icon="atqFisico" iconOnly onClick={press} />
+                            <Button size="lg" label="Defence" icon="defence" iconOnly onClick={press} />
+                            <Button size="lg" label="Magic defence" icon="defensaMagica" iconOnly onClick={press} />
+                            <Button size="lg" label="Speed" icon="speed" iconOnly onClick={press} />
+                            <Button size="lg" label="Crit chance" icon="critChance" iconOnly onClick={press} />
+                            <Button size="lg" label="Crit multiplier" icon="critMultiplier" iconOnly onClick={press} />
+                            <Button size="lg" label="Bow" icon="arco" iconOnly onClick={press} />
+                            <Button size="lg" label="Staff" icon="vara" iconOnly onClick={press} />
+                            <Button size="lg" label="Armor" icon="armadura" iconOnly onClick={press} />
+                            <Button size="lg" label="Back" icon="atras" iconOnly onClick={press} />
                         </div>
                     </div>
                 </article>
