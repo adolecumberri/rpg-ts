@@ -369,6 +369,7 @@ f2ca50 // acento
     width: 100%;
     min-width: 0;
     height: var(--button-height, var(--s10));
+    --button-column: calc(100% / 12);
     text-align: left;
     padding: 0 var(--s2);
 }
@@ -432,6 +433,19 @@ f2ca50 // acento
     padding: 0;
 }
 
+.button--w-1 { width: calc(var(--button-column) * 1); }
+.button--w-2 { width: calc(var(--button-column) * 2); }
+.button--w-3 { width: calc(var(--button-column) * 3); }
+.button--w-4 { width: calc(var(--button-column) * 4); }
+.button--w-5 { width: calc(var(--button-column) * 5); }
+.button--w-6 { width: calc(var(--button-column) * 6); }
+.button--w-7 { width: calc(var(--button-column) * 7); }
+.button--w-8 { width: calc(var(--button-column) * 8); }
+.button--w-9 { width: calc(var(--button-column) * 9); }
+.button--w-10 { width: calc(var(--button-column) * 10); }
+.button--w-11 { width: calc(var(--button-column) * 11); }
+.button--w-12 { width: 100%; }
+
 .button-icon {
     display: flex;
     align-items: center;
@@ -454,6 +468,21 @@ f2ca50 // acento
     min-width: 0;
     width: 100%;
     line-height: 1;
+}
+
+.button-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s1);
+    width: 100%;
+    min-width: 0;
+}
+
+.button-value {
+    flex: none;
+    color: var(--accent);
+    font-size: var(--text-md);
 }
 
 .button-label {

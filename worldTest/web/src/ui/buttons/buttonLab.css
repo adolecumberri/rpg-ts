@@ -73,3 +73,10 @@
 .button-lab-panel .button--icon {
     width: var(--button-height);
 }
+
+.button-lab-panel--widths {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 320px;
+}
