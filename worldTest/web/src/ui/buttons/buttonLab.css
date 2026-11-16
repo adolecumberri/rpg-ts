@@ -59,7 +59,8 @@
     display: flex;
     flex-direction: column;
     width: 320px;
-    height: 100%;
+    height: 640px;
+    flex: none;
     overflow: hidden;
     background: var(--bg, #4c1a12);
     border: 1px solid #5a2e2e;
@@ -148,4 +149,25 @@
 
 .button-lab-views--more {
     margin-top: 24px;
+}
+
+.button-lab-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+}
+
+.button-lab-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 320px;
+    max-width: 100%;
+    gap: var(--s1);
+    margin-top: var(--s2);
+}
+
+.button-lab-icon-grid--compact {
+    grid-template-columns: repeat(4, 1fr);
 }
