@@ -56,8 +56,8 @@ export function ActionButton({
     onClick,
 }: ActionButtonProps) {
     const toneClass = tone === 'primary' ?
-        'pixel-btn--primary' :
-        tone === 'danger' ? 'pixel-btn--danger' : '';
+        'button--primary' :
+        tone === 'danger' ? 'button--danger' : '';
 
     const style: CSSProperties = {};
     if (slot) {
@@ -125,7 +125,8 @@ export function ActionButton({
             className={[
                 'action-btn',
                 `action-btn--${size}`,
-                'pixel-btn',
+                'button',
+                `button--${size}`,
                 toneClass,
                 selected ? 'action-btn--selected' : '',
             ].join(' ')}

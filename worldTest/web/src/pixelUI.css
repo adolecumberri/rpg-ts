@@ -344,7 +344,9 @@ f2ca50 // acento
 
 /* The tactical bevel button (google-stitch recipe): a double 2px/3px
    inset bevel over a dark red base, with hover and press states. */
-.pixel-btn {
+.button,
+.pixel-btn,
+.action-btn {
     position: relative;
     background: #3b1c1c;
     border: 2px solid #5a2e2e;
@@ -369,7 +371,9 @@ f2ca50 // acento
     border-color: #723c3c;
 } */
 
-.pixel-btn:active:not(:disabled) {
+.button:active:not(:disabled),
+.pixel-btn:active:not(:disabled),
+.action-btn:active:not(:disabled) {
     background: #251010;
     transform: translate(1px, 2px);
     box-shadow:
@@ -378,12 +382,15 @@ f2ca50 // acento
         0 0 0 1px var(--hairline);
 }
 
-.pixel-btn:disabled {
+.button:disabled,
+.pixel-btn:disabled,
+.action-btn:disabled {
     opacity: 0.5;
     cursor: default;
 }
 
 /* Primary: the "work" green bevel (the design's Chop Wood button). */
+.button--primary,
 .pixel-btn--primary {
     background: #2a3a1f;
     border-color: #4a6635;
@@ -393,10 +400,12 @@ f2ca50 // acento
         0 0 0 1px var(--hairline);
 }
 
+.button--primary:hover:not(:disabled),
 .pixel-btn--primary:hover:not(:disabled) {
     background: #344826;
 }
 
+.button--primary:active:not(:disabled),
 .pixel-btn--primary:active:not(:disabled) {
     background: #1b2613;
     box-shadow:
@@ -406,6 +415,7 @@ f2ca50 // acento
 }
 
 /* Danger: a hot red bevel. */
+.button--danger,
 .pixel-btn--danger {
     background: #3d1616;
     border-color: #6a2a2a;
@@ -415,11 +425,13 @@ f2ca50 // acento
         0 0 0 1px var(--hairline);
 }
 
+.button--danger:hover:not(:disabled),
 .pixel-btn--danger:hover:not(:disabled) {
     background: #4a1c1c;
     border-color: #7c3434;
 }
 
+.button--danger:active:not(:disabled),
 .pixel-btn--danger:active:not(:disabled) {
     background: #251010;
     box-shadow:

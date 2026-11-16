@@ -1,0 +1,55 @@
+.button-lab {
+    min-height: 100vh;
+    padding: 48px 24px;
+    background: #17100c;
+    color: var(--text-cream, #f4e4c1);
+}
+
+.button-lab-header,
+.button-lab-section {
+    width: min(720px, 100%);
+    margin: 0 auto 32px;
+}
+
+.button-lab-kicker {
+    margin: 0 0 8px;
+    color: var(--accent, #f7b750);
+    letter-spacing: 3px;
+    font-size: 10px;
+}
+
+.button-lab h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+}
+
+.button-lab h2 {
+    margin: 0 0 12px;
+    color: var(--accent, #f7b750);
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.button-lab p {
+    margin: 0;
+    color: var(--muted, #b9a58a);
+}
+
+.button-lab code {
+    color: var(--text-cream, #f4e4c1);
+}
+
+.button-lab-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 20px;
+    border: 2px solid #3a2a1d;
+    background: #21160f;
+}
+
+.button-lab-readout {
+    margin-bottom: 12px;
+    color: var(--text-cream, #f4e4c1);
+}

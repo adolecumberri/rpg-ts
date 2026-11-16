@@ -1,6 +1,7 @@
-﻿import { GameProvider } from './ui/GameContext';
+import { GameProvider } from './ui/GameContext';
 import { useUiScale } from './ui/uiScale';
 import { NewUiRouter } from './screens/app/NewUiRouter';
+import { ButtonLab } from './ui/buttons/ButtonLab';
 import type { ReactNode } from 'react';
 
 /**
@@ -8,6 +9,11 @@ import type { ReactNode } from 'react';
  * NewUiRouter is the only UI (the legacy screens were removed).
  */
 export default function App() {
+    const params = new URLSearchParams(window.location.search);
+    const buttonLab = params.get('ui') === 'buttons' ||
+        window.location.pathname.endsWith('/ui/buttons');
+    if (buttonLab) return <ButtonLab />;
+
     return (
         <GameProvider>
             <GameCanvas>
