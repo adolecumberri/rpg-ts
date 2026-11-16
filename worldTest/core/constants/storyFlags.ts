@@ -22,14 +22,7 @@ export const FLAGS = {
     BRANCH_ARCHER: 'branch_archer',
     BRANCH_SOLDIER: 'branch_soldier',
     BRANCH_MAGE: 'branch_mage',
-    // The map opens once the training proves the recruit.
     MAP_UNLOCKED: 'map_unlocked',
-    // One flag per won sparring match (the training outcome memory).
-    TRAINING_WON_SOLDIER: 'training_won_soldier',
-    TRAINING_WON_MAGE: 'training_won_mage',
-    TRAINING_WON_ARCHER: 'training_won_archer',
-    TRAINING_WON_CAPTAIN: 'training_won_captain',
-    TRAINING_COMPLETED: 'training_completed',
     CAZA_COMPLETED: 'caza_completed',
     // The Pirate job exists only after its discovery mission.
     PIRATE_KNOWN: 'pirate_known',

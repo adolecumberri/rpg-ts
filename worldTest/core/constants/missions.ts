@@ -13,91 +13,10 @@ import { FLAGS } from './storyFlags';
 
 export const MISSIONS = {
     // ------------------------------------------------------------------
-    // Act 1 story: the sparring trail and the east field hunt.
+    // Act 1 story: the east field hunt.
     // ------------------------------------------------------------------
 
-    // The training trail, now TWO missions: the opening SPARRING — the
-    // whole starting squad (the recruit + the two teammates) fights one
-    // Order soldier, one archer and one mage together (losing still
-    // completes it; each class defeated leaves its win flag) — and then
-    // the captain. The captain's reward opens the map and the east
-    // field.
-    sparring: {
-        id: 'sparring',
-        title: 'Sparring',
-        level: 1,
-        commission: 0,
-        description: 'The starting squad spars against an Order soldier, an archer and a mage.',
-        availableAt: ['camp'],
-        requiredFlags: [FLAGS.BRANCH_CHOSEN],
-        details: {
-            description: 'Captain Rodrigo wants to see what\n' +
-                'the recruit is made of.\n' +
-                '\n' +
-                'The whole squad takes the field against an Order\n' +
-                'soldier, an Order archer and an Order mage.\n' +
-                '\n' +
-                'Losing costs nothing but pride.\n' +
-                'A win is remembered.',
-            requiredItems: [],
-            jobXp: 60,
-            expedition: { members: 3 },
-            cancelable: false,
-            placeId: 'camp',
-        },
-        steps: [
-            {
-                id: 'vs_squad',
-                kind: 'wait_battle',
-                completeOn: ['won', 'lost', 'fled'],
-                battle: { fightId: 'sparring_squad', placeId: 'camp' },
-                lines: [{ speaker: 'Captain Rodrigo', text: 'Three of them: soldier, archer and mage. Fight as one.' }],
-            },
-        ],
-    },
-
-    // The final sparring mission: the captain himself. Only offered once
-    // the opening Sparring is done; the reward opens the map and the
-    // east field.
-    spar_with_captain: {
-        id: 'spar_with_captain',
-        title: 'Sparring with the Captain',
-        level: 1,
-        commission: 0,
-        description: 'The Sparring is done: now Captain Rodrigo himself.',
-        availableAt: ['camp'],
-        requires: ['sparring'],
-        details: {
-            description: 'The captain is the last test.\n' +
-                '\n' +
-                'Beat him — or lose with honor —\n' +
-                'the training is over: the map and\n' +
-                'the east field open.',
-            requiredItems: [],
-            rewards: [{ itemId: 'wood', quantity: 2 }],
-            rewardGold: 20,
-            jobXp: 60,
-            expedition: { members: 1 },
-            cancelable: false,
-            placeId: 'camp',
-        },
-        steps: [
-            {
-                id: 'vs_captain',
-                kind: 'wait_battle',
-                completeOn: ['won', 'lost', 'fled'],
-                battle: { fightId: 'sparring_captain', placeId: 'camp' },
-                lines: [{ speaker: 'Captain Rodrigo', text: 'Now me. Show me what the Sparring taught you.' }],
-            },
-            {
-                id: 'reward',
-                kind: 'reward',
-                flags: [FLAGS.TRAINING_COMPLETED, FLAGS.MAP_UNLOCKED, FLAGS.EAST_FIELD_UNLOCKED],
-            },
-        ],
-    },
-
-    // The first real hunt: the squad of five (the recruit + four) takes
+    // The east field hunt: the squad of five (the recruit + four) takes
     // the east field, fights three boars and then four more with no
     // healing between the battles. The spectral boar appears: the squad
     // votes (2 leave, 2 fight) and the recruit breaks the tie. The
@@ -110,7 +29,6 @@ export const MISSIONS = {
         commission: 0,
         description: 'The east field is open: hunt the boar packs, then answer the squad\'s vote.',
         availableAt: ['camp'],
-        requires: ['spar_with_captain'],
         details: {
             description: 'The east field runs wild with boars.\n' +
                 '\n' +

@@ -5,10 +5,8 @@ import { FIGHTS } from '../worldTest/core/config/fights';
 import { equippedItemsOf } from '../worldTest/core/equipment/loadout';
 
 // ---------------------------------------------------------------------------
-// Act 1 as data: the opening (captain's welcome + branch choice), the
-// sparring trail (three single matches, then the captain — win flags,
-// map unlock) and the caza menor (boar packs, the squad vote and the
-// spectral boar).
+// Act 1 as data: the opening (captain's welcome + branch choice) and
+// the caza menor (boar packs, the squad vote and the spectral boar).
 // ---------------------------------------------------------------------------
 
 function freshSession(): WorldSession {
@@ -74,119 +72,19 @@ describe('the act 1 opening', () => {
     });
 });
 
-describe('the sparring trail', () => {
-    // The current trail: the opening squad spar, then the captain.
-    const OPENING = { missionId: 'sparring', fightId: 'sparring_squad' };
-    const CAPTAIN = { missionId: 'spar_with_captain', fightId: 'sparring_captain' };
-
-    function winMission(session: WorldSession, match: { missionId: string; fightId: string }): void {
-        expect(session.startMission(match.missionId)).toBe(true);
-        expect(session.missionBattleReady(match.missionId, 'camp')).toBe(true);
-        expect(session.startMissionBattle(match.missionId)).toBe(true);
-        expect(session.pendingBattle()?.fightId).toBe(match.fightId);
-        session.consumePendingBattle();
-        session.finishCombat('won', { fightId: match.fightId, missionId: match.missionId, placeId: 'camp' });
-    }
-
-    it('is only offered once the branch is chosen', () => {
-        const session = freshSession();
-        expect(session.missions.newMissions('camp').map((mission) => mission.id)).not.toContain('sparring');
-        expect(session.startMission('sparring')).toBe(false);
-
-        session.beginStory();
-        pickBranch(session, 2); // Mage
-        const offered = session.missions.newMissions('camp').map((mission) => mission.id);
-        expect(offered).toContain('sparring');
-        // The captain only appears once the opening spar is done.
-        expect(offered).not.toContain('spar_with_captain');
-        expect(session.startMission('sparring')).toBe(true);
-    });
-
-    it('offers the waiting fight as a place option', () => {
-        const session = freshSession();
-        session.beginStory();
-        pickBranch(session, 0); // Soldier
-
-        expect(session.battleReadyMissionsAt('camp')).toEqual([]);
-        expect(session.startMission('sparring')).toBe(true);
-        expect(session.battleReadyMissionsAt('camp')).toEqual([
-            { missionId: 'sparring', title: 'Sparring' },
-        ]);
-        expect(session.battleReadyMissionsAt('farm')).toEqual([]);
-    });
-
-    it('a loss still completes the opening spar', () => {
-        const session = freshSession();
-        session.beginStory();
-        pickBranch(session, 0); // Soldier
-
-        expect(session.startMission('sparring')).toBe(true);
-        expect(session.missionBattleReady('sparring', 'camp')).toBe(true);
-        expect(session.missionBattleReady('sparring', 'farm')).toBe(false);
-        session.startMissionBattle('sparring');
-        expect(session.pendingBattle()?.fightId).toBe('sparring_squad');
-        session.consumePendingBattle();
-        session.finishCombat('lost', { fightId: 'sparring_squad', missionId: 'sparring', placeId: 'camp' });
-
-        expect(session.missions.isCompleted('sparring')).toBe(true);
-        expect(session.pendingBattle()).toBeNull();
-        // The captain is already offered on the board.
-        expect(session.missions.newMissions('camp').map((mission) => mission.id)).toContain('spar_with_captain');
-    });
-
-    it('a win leaves the three class flags and unlocks the captain', () => {
-        const session = freshSession();
-        session.beginStory();
-        pickBranch(session, 0); // Soldier
-
-        winMission(session, OPENING);
-
-        expect(session.hasFlag(FLAGS.TRAINING_WON_SOLDIER)).toBe(true);
-        expect(session.hasFlag(FLAGS.TRAINING_WON_ARCHER)).toBe(true);
-        expect(session.hasFlag(FLAGS.TRAINING_WON_MAGE)).toBe(true);
-        expect(session.missions.isCompleted('sparring')).toBe(true);
-        expect(session.missions.newMissions('camp').map((mission) => mission.id)).toContain('spar_with_captain');
-    });
-
-    it("the captain's reward opens the map and the east field", () => {
-        const session = freshSession();
-        session.beginStory();
-        pickBranch(session, 0); // Soldier
-        winMission(session, OPENING);
-        winMission(session, CAPTAIN);
-
-        expect(session.hasFlag(FLAGS.TRAINING_WON_CAPTAIN)).toBe(true);
-        expect(session.missions.isCompleted('spar_with_captain')).toBe(true);
-        expect(session.hasFlag(FLAGS.TRAINING_COMPLETED)).toBe(true);
-        expect(session.hasFlag(FLAGS.MAP_UNLOCKED)).toBe(true);
-        expect(session.hasFlag(FLAGS.EAST_FIELD_UNLOCKED)).toBe(true);
-        expect(session.travel('east_field').ok).toBe(true);
-    });
-});
-
 describe('caza menor', () => {
-    function trainedSession(): WorldSession {
+    function readySession(): WorldSession {
         const session = freshSession();
         session.beginStory();
         pickBranch(session, 0); // Soldier
-        const sparring = [
-            { missionId: 'sparring', fightId: 'sparring_squad' },
-            { missionId: 'spar_with_captain', fightId: 'sparring_captain' },
-        ];
-        for (const match of sparring) {
-            session.startMission(match.missionId);
-            session.startMissionBattle(match.missionId);
-            session.consumePendingBattle();
-            session.finishCombat('won', { fightId: match.fightId, missionId: match.missionId, placeId: 'camp' });
-        }
         return session;
     }
 
-    it('requires the captain mission and its arrival starts the first boar pack', () => {
+    it('is available from the start and its arrival starts the first boar pack', () => {
         const session = freshSession();
-        expect(session.missions.newMissions('camp').map((mission) => mission.id)).not.toContain('caza_menor');
+        expect(session.missions.newMissions('camp').map((mission) => mission.id)).toContain('caza_menor');
 
-        const trained = trainedSession();
+        const trained = readySession();
         expect(trained.startMission('caza_menor')).toBe(true);
         expect(trained.missionIsActive('caza_menor')).toBe(true);
 
@@ -200,7 +98,7 @@ describe('caza menor', () => {
     });
 
     it('chains the packs and opens the squad vote', () => {
-        const session = trainedSession();
+        const session = readySession();
         session.startMission('caza_menor');
         session.travel('east_field');
         session.consumePendingBattle();
@@ -224,7 +122,7 @@ describe('caza menor', () => {
     });
 
     it('voting to leave completes the mission without a fight', () => {
-        const session = trainedSession();
+        const session = readySession();
         session.startMission('caza_menor');
         session.travel('east_field');
         session.consumePendingBattle();
@@ -241,7 +139,7 @@ describe('caza menor', () => {
     });
 
     it('voting to fight queues the doomed battle; fleeing it wins and leaves the corpses in the east field', () => {
-        const session = trainedSession();
+        const session = readySession();
         session.startMission('caza_menor');
         session.travel('east_field');
         session.consumePendingBattle();
@@ -277,7 +175,7 @@ describe('caza menor', () => {
     });
 
     it('losing the spectral boar fails the mission (it is not winnable)', () => {
-        const session = trainedSession();
+        const session = readySession();
         session.startMission('caza_menor');
         session.travel('east_field');
         session.consumePendingBattle();
@@ -304,6 +202,7 @@ describe('caza menor', () => {
         expect(session.missionIsActive('caza_menor')).toBe(false);
         expect(session.missions.isCompleted('caza_menor')).toBe(false);
         // The failed hunt returns to the board (re-acceptable).
-        expect(session.missions.newMissions('camp').map((mission) => mission.id)).toContain('caza_menor');
+        expect(session.missions.newMissions(session.currentPlaceId).map((mission) => mission.id))
+            .toContain('caza_menor');
     });
 });

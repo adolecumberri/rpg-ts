@@ -148,7 +148,7 @@ describe('mission board', () => {
         // Month 0 is primavera: the spring encargo is in season and the
         // free mission is always open.
         expect(session.missions.availableMissions('camp').map((mission) => mission.id)).toEqual([
-            'board_mission', 'spring_seasonal',
+            'caza_menor', 'board_mission', 'spring_seasonal',
         ]);
         expect(session.hasFlag('east_field_unlocked')).toBe(false);
     });
@@ -180,7 +180,7 @@ describe('mission board', () => {
         session.missions.startUnchecked('board_mission');
 
         expect(session.missions.availableMissions('camp').map((mission) => mission.id)).toEqual([
-            'spring_seasonal',
+            'caza_menor', 'spring_seasonal',
         ]);
         expect(session.missions.activeMissions().map((runner) => runner.missionId())).toEqual([
             'board_mission',
@@ -199,7 +199,7 @@ describe('mission board', () => {
         expect(session.missions.activeMissions()).toEqual([]);
         // The mission returns to the board.
         expect(session.missions.availableMissions('camp').map((mission) => mission.id)).toEqual([
-            'board_mission', 'spring_seasonal',
+            'caza_menor', 'board_mission', 'spring_seasonal',
         ]);
 
         expect(session.cancelMission('board_mission')).toBe(false); // not accepted anymore

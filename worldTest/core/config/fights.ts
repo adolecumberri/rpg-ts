@@ -4,12 +4,55 @@
 import { characterGenerator } from '../generators/characterGenerator';
 import { CREATURES } from '../constants/creatures';
 import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB } from '../constants/jobs';
-import { FLAGS } from '../constants/storyFlags';
+import { BRUTE_AI, GUARDIAN_AI, HEALER_AI, HEXER_AI } from '../combat/combatAi';
 
 export type { FightDefinition, FightMission } from '../combat/fightTypes';
 import type { FightDefinition } from '../combat/fightTypes';
 
 export const FIGHTS: Record<string, FightDefinition> = {
+    // AI showcase: one enemy for each authored combat personality. The
+    // explicit skill lists make the behavior selection visible (debuff,
+    // cover, heal, physical damage).
+    ai_showcase: {
+        id: 'ai_showcase',
+        mode: 'turn',
+        placeId: 'camp',
+        enemies: () => [
+            characterGenerator({
+                job: SOLDIER_JOB,
+                level: 3,
+                id: 'ai_brute',
+                name: 'Brute',
+                ai: BRUTE_AI,
+                skills: ['stand', 'derribo', 'shield_bash'],
+            }),
+            characterGenerator({
+                job: HEALER_JOB,
+                level: 3,
+                id: 'ai_hexer',
+                name: 'Hexer',
+                ai: HEXER_AI,
+                skills: ['escorbuto', 'perno_magico', 'healing_whispers'],
+            }),
+            characterGenerator({
+                job: SOLDIER_JOB,
+                level: 3,
+                id: 'ai_guardian',
+                name: 'Guardian',
+                ai: GUARDIAN_AI,
+                skills: ['stand', 'cover', 'shield_bash'],
+            }),
+            characterGenerator({
+                job: HEALER_JOB,
+                level: 3,
+                id: 'ai_healer',
+                name: 'Healer',
+                ai: HEALER_AI,
+                skills: ['healing_whispers', 'nature_salve', 'cure'],
+            }),
+        ],
+    },
+
     // The authored mission battle used by the transport vertical slice.
     camp_ambush: {
         id: 'camp_ambush',
@@ -38,69 +81,6 @@ export const FIGHTS: Record<string, FightDefinition> = {
     // Losing carries no penalty; a WIN leaves the class flags in the
     // story memory.
     // ------------------------------------------------------------------
-    sparring_squad: {
-        id: 'sparring_squad',
-        mode: 'turn',
-        placeId: 'camp',
-        enemies: () => [
-            characterGenerator({ job: SOLDIER_JOB, level: 3, id: 'sparring_soldier', name: 'Order Soldier' }),
-            characterGenerator({ job: ARCHER_JOB, level: 3, id: 'sparring_archer', name: 'Order Archer' }),
-            characterGenerator({ job: HEALER_JOB, level: 3, id: 'sparring_mage', name: 'Order Mage' }),
-        ],
-        onWin: (mission) => {
-            mission?.takeFlag(FLAGS.TRAINING_WON_SOLDIER);
-            mission?.takeFlag(FLAGS.TRAINING_WON_ARCHER);
-            mission?.takeFlag(FLAGS.TRAINING_WON_MAGE);
-        },
-    },
-
-    sparring_soldier: {
-        id: 'sparring_soldier',
-        mode: 'turn',
-        placeId: 'camp',
-        enemies: () => [
-            characterGenerator({ job: SOLDIER_JOB, level: 2, id: 'sparring_soldier', name: 'Order Soldier' }),
-        ],
-        enemyIds: ['soldier_0'],
-        onWin: (mission) => mission?.takeFlag(FLAGS.TRAINING_WON_SOLDIER),
-    },
-    sparring_mage: {
-        id: 'sparring_mage',
-        mode: 'turn',
-        placeId: 'camp',
-        enemies: () => [
-            characterGenerator({ job: HEALER_JOB, level: 2, id: 'sparring_mage', name: 'Order Mage' }),
-        ],
-        enemyIds: ['healer_0'],
-        onWin: (mission) => mission?.takeFlag(FLAGS.TRAINING_WON_MAGE),
-    },
-    sparring_archer: {
-        id: 'sparring_archer',
-        mode: 'turn',
-        placeId: 'camp',
-        enemies: () => [
-            characterGenerator({ job: ARCHER_JOB, level: 2, id: 'sparring_archer', name: 'Order Archer' }),
-        ],
-        enemyIds: ['archer_0'],
-        onWin: (mission) => mission?.takeFlag(FLAGS.TRAINING_WON_ARCHER),
-    },
-    sparring_captain: {
-        id: 'sparring_captain',
-        mode: 'turn',
-        placeId: 'camp',
-        enemies: () => [
-            characterGenerator({
-                job: SOLDIER_JOB,
-                level: 4,
-                id: 'sparring_captain',
-                name: 'Captain Rodrigo',
-                // The captain's passive: applied as a status at battle start.
-                skills: ['captain_discipline'],
-            }),
-        ],
-        onWin: (mission) => mission?.takeFlag(FLAGS.TRAINING_WON_CAPTAIN),
-    },
-
     // ------------------------------------------------------------------
     // Act 1 · "Caza menor": the east field packs (3 cows, then 4 more
     // with no healing between the hunts) and the spectral boar nobody

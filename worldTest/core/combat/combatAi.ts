@@ -107,6 +107,13 @@ export const HEXER_AI: CharacterAiProfile = {
     weights: { debuff: 5, control: 3, damage: 1 },
 };
 
+export const HEALER_AI: CharacterAiProfile = {
+    id: 'healer',
+    role: 'healer',
+    behaviors: BEHAVIOR_PROFILES.healer_support.behaviors,
+    weights: { heal: 5, buff: 2, damage: 1 },
+};
+
 export const GUARDIAN_AI: CharacterAiProfile = {
     id: 'guardian',
     role: 'guardian',
@@ -118,4 +125,5 @@ export const AI_PROFILES: Record<string, CharacterAiProfile> = {
     brute: BRUTE_AI,
     hexer: HEXER_AI,
     guardian: GUARDIAN_AI,
+    healer: HEALER_AI,
 };

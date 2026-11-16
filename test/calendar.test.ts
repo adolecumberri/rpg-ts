@@ -124,7 +124,7 @@ describe('calendar in the session', () => {
     it('does not pass a day on a blocked travel', () => {
         const session = new WorldSession({ random: () => 0.5 });
 
-        expect(session.travel('east_field').ok).toBe(false); // flag locked
+        expect(session.travel('south_beach').ok).toBe(false); // flag locked
         expect(session.calendar.totalDays()).toBe(0);
     });
 

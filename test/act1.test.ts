@@ -127,11 +127,10 @@ describe('act 1 world', () => {
     it('registers the current missions and their places', () => {
         const session = new WorldSession({ random: () => 0.5 });
 
-        // The old farm-era encargos were removed: only the act-1 story
-        // missions remain (the three sparring matches, the captain and
-        // the caza menor).
-        expect(session.missions.mission('sparring')).toBeDefined();
-        expect(session.missions.mission('spar_with_captain')).toBeDefined();
+        // The old farm-era encargos and the sparring trail were removed:
+        // only the caza menor remains.
+        expect(session.missions.mission('sparring')).toBeUndefined();
+        expect(session.missions.mission('spar_with_captain')).toBeUndefined();
         expect(session.missions.mission('spar_with_soldier')).toBeUndefined();
         expect(session.missions.mission('spar_with_mage')).toBeUndefined();
         expect(session.missions.mission('spar_with_archer')).toBeUndefined();

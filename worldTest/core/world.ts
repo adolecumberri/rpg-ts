@@ -160,11 +160,8 @@ export const PLACES: Place[] = [
         id: 'east_field',
         name: 'East Field',
         emoji: '🌾',
-        description: 'The eastern fields, closed while the farm suffers.',
+        description: 'The eastern fields, open from the start.',
         regionId: 'fergel_este',
-        // The training's reward opens it: a locked place, visible but
-        // closed until then.
-        lockedByFlag: FLAGS.EAST_FIELD_UNLOCKED,
         actions: [{ id: 'east_look', label: 'Look around', kind: 'look_around', icon: '🔍' }],
         connections: [],
         npcs: [],

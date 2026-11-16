@@ -439,6 +439,9 @@ export class WorldSession {
      */
     beginStory(): void {
         this.applyStoryEffect({ kind: 'setFlag', flag: FLAGS.NEW_GAME });
+        // The map is available from the start now that the sparring trail
+        // is gone.
+        this.applyStoryEffect({ kind: 'setFlag', flag: FLAGS.MAP_UNLOCKED });
     }
 
     get currentPlace(): Place {
