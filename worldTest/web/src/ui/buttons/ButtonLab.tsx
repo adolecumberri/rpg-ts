@@ -55,6 +55,12 @@ const ACCENTS: ButtonAccent[] = [
 
 const ICON_STATES: IconState[] = ['normal', 'selected', 'disabled'];
 
+// 0-based slots. Slot 4 is the fifth button in the grid, so Back is
+// always in the fifth place while the other icons stay movable.
+const FIXED_SLOTS: Record<number, IconId> = { 4: 'atras' };
+
+const ICON_BY_ID = new Map(ICON_POOL.map((item) => [item.id, item]));
+
 const TAB_COPY: Record<DemoTab, { title: string; text: string }> = {
     sizes: {
         title: 'Sizes',
@@ -70,7 +76,7 @@ const TAB_COPY: Record<DemoTab, { title: string; text: string }> = {
     },
     icons: {
         title: 'Icons',
-        text: 'Random icons and states. Pick a width to fill the button panel.',
+        text: 'Random icons/states. Back is pinned to slot 05; pick a width to see several per row.',
     },
 };
 
@@ -83,7 +89,10 @@ export function ButtonLab() {
     const [clicks, setClicks] = useState(0);
     const [selected, setSelected] = useState('missions');
     const [tab, setTab] = useState<DemoTab>('sizes');
-    const [icons, setIcons] = useState(ICON_POOL);
+    const [icons, setIcons] = useState(() => {
+        const movable = ICON_POOL.filter((item) => !Object.values(FIXED_SLOTS).includes(item.id));
+        return ICON_POOL.map((_, index) => FIXED_SLOTS[index] ? ICON_BY_ID.get(FIXED_SLOTS[index])! : movable.shift()!);
+    });
     const [iconStates, setIconStates] = useState<IconState[]>(
         ICON_POOL.map(() => 'normal'),
     );
@@ -94,14 +103,15 @@ export function ButtonLab() {
     const press = () => setClicks((value) => value + 1);
 
     const randomizeIcons = () => {
-        setIcons((current) => {
-            const next = [...current];
-            for (let i = next.length - 1; i > 0; i -= 1) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [next[i], next[j]] = [next[j], next[i]];
-            }
-            return next;
-        });
+        const fixedIds = new Set(Object.values(FIXED_SLOTS));
+        const movable = ICON_POOL.filter((item) => !fixedIds.has(item.id));
+        for (let i = movable.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [movable[i], movable[j]] = [movable[j], movable[i]];
+        }
+        setIcons(ICON_POOL.map((_, index) => (
+            FIXED_SLOTS[index] ? ICON_BY_ID.get(FIXED_SLOTS[index])! : movable.shift()!
+        )));
         setIconStates(ICON_POOL.map(() => (
             ICON_STATES[Math.floor(Math.random() * ICON_STATES.length)]
         )));
@@ -148,11 +158,17 @@ export function ButtonLab() {
     const panel = () => {
         if (tab === 'widths') {
             return (
-                <div className="button-lab-button-stack">
-                    <Button height="sm" width={width} label="Action 1" value={width} onClick={press} />
-                    <Button height="sm" width={width} label="Action 2" value={width} onClick={press} />
-                    <Button height="sm" width={width} label="Action 3" value={width} onClick={press} />
-                    <Button height="sm" width={width} label="Action 4" value={width} onClick={press} />
+                <div className="button-lab-width-row">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                        <Button
+                            key={n}
+                            height="sm"
+                            width={width}
+                            label={`Action ${n}`}
+                            value={width}
+                            onClick={press}
+                        />
+                    ))}
                 </div>
             );
         }
@@ -195,7 +211,7 @@ export function ButtonLab() {
             }
 
             return (
-                <div className="button-lab-icon-stack">
+                <div className="button-lab-width-row">
                     {icons.slice(0, 5).map((item, index) => iconButton(item, iconStates[index], true))}
                 </div>
             );

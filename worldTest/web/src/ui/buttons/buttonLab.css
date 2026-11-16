@@ -190,10 +190,12 @@
     grid-template-columns: repeat(5, 1fr);
 }
 
-.button-lab-icon-stack {
+.button-lab-width-row {
     display: flex;
-    flex-direction: column;
-    gap: var(--s1);
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: var(--s1);
+    column-gap: 0;
+    width: 100%;
     height: 100%;
-    justify-content: center;
 }
