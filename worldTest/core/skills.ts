@@ -96,9 +96,16 @@ export type AutoUsePolicy = {
  */
 export type SkillTag =
     | 'damage'
+    | 'damage_physical'
+    | 'damage_magical'
     | 'debuff'
     | 'buff'
     | 'heal'
+    | 'regen'
+    | 'barrier'
+    | 'cover'
+    | 'support'
+    | 'taunt'
     | 'tank'
     | 'control'
     | 'cleanse'

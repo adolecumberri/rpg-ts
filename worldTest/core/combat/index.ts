@@ -11,3 +11,4 @@ export * from './range';
 export * from './cover';
 export * from './aura';
 export * from './combatAi';
+export * from './behaviors';

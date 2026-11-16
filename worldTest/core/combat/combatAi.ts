@@ -6,19 +6,32 @@ export type { CharacterAiProfile };
 /** What a skill does, when the authored spec does not tag it explicitly. */
 export function inferSkillTags(spec: SkillSpec): SkillTag[] {
     const tags: SkillTag[] = [];
-    if (spec.damage || spec.damageFor) tags.push('damage');
-    if (spec.heal || spec.healFor) tags.push('heal');
+    const add = (tag: SkillTag) => {
+        if (tags.indexOf(tag) === -1) tags.push(tag);
+    };
+    if (spec.damage || spec.damageFor) add('damage');
+    if (spec.heal || spec.healFor) {
+        add('heal'); add('support');
+    }
     if (spec.statusOnTargets) {
-        tags.push(spec.statusOnTargets.polarity === 'negative' ? 'debuff' : 'buff');
+        add(spec.statusOnTargets.polarity === 'negative' ? 'debuff' : 'buff');
     }
     for (const status of spec.statusesOnTargets ?? []) {
-        tags.push(status.polarity === 'negative' ? 'debuff' : 'buff');
+        add(status.polarity === 'negative' ? 'debuff' : 'buff');
     }
-    if (spec.statusOnSelf) tags.push('buff');
-    if (spec.barrier || spec.barrierSelf) tags.push('tank');
-    if (spec.cover) tags.push('tank');
-    if (spec.dispel) tags.push('cleanse');
-    if (spec.disarmWeapon) tags.push('control');
+    if (spec.statusOnSelf) {
+        add('buff'); add('support');
+    }
+    if (spec.barrier || spec.barrierSelf) {
+        add('barrier'); add('tank'); add('support');
+    }
+    if (spec.cover) {
+        add('cover'); add('tank'); add('support');
+    }
+    if (spec.dispel) {
+        add('cleanse'); add('support');
+    }
+    if (spec.disarmWeapon) add('control');
     return tags;
 }
 
