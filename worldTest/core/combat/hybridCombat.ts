@@ -4,6 +4,7 @@ import { intervalDamageResolver } from '../damage/general';
 import { intervalFromSpeed } from '../config/speed';
 import { MANA } from '../config/mana';
 import { planAutoAction } from './autoSkills';
+import { rankSkillsForAi } from './combatAi';
 import type { AutoSkillCooldowns, AutoSkillMeters } from './autoSkills';
 import { syncAuras } from './aura';
 import { pickSkillTargets } from './autoSkills';
@@ -494,11 +495,17 @@ export class HybridCombat {
         // Automatic fighter: the skill planner decides (skills first,
         // basic attack as the fallback). Unaffordable skills never
         // reach the planner: it may only pick what the fighter can pay.
+        const allies = this.alliesOf(actor).map((entry) => entry.character);
+        const enemies = this.enemiesOf(actor).map((entry) => entry.character);
+        const available = this.affordableSkillsOf(actor);
+        const skills = actor.character.ai ?
+            rankSkillsForAi(actor.character.ai, available, allies, enemies) :
+            available;
         const plan = planAutoAction({
             actor: actor.character,
-            allies: this.alliesOf(actor).map((entry) => entry.character),
-            enemies: this.enemiesOf(actor).map((entry) => entry.character),
-            skills: this.affordableSkillsOf(actor),
+            allies,
+            enemies,
+            skills,
             cooldowns: this.cooldownsOf(actor.character.id),
             meters: this.metersOf(actor.character.id),
             sharedCooldowns: this.sharedCooldownsOf(actor.side),

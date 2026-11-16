@@ -16,6 +16,7 @@ export * from './config';
 export * from './constants/storyFlags';
 export * from './constants/items';
 export * from './constants/creatures';
+export * from './constants/characterPresets';
 export * from './constants/missions';
 export * from './constants/categories';
 export * from './constants/equipmentSlots';

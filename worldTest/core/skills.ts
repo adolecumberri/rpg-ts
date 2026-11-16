@@ -94,6 +94,16 @@ export type AutoUsePolicy = {
  * Feature-level skill specification. The web layer resolves these
  * specs through the compound damage composer and the status system.
  */
+export type SkillTag =
+    | 'damage'
+    | 'debuff'
+    | 'buff'
+    | 'heal'
+    | 'tank'
+    | 'control'
+    | 'cleanse'
+    | 'execute';
+
 export type SkillSpec = {
     id: string;
     name: string;
@@ -165,6 +175,9 @@ export type SkillSpec = {
     hideWhenStatus?: string;
     // Reactive behavior when the bearer is attacked (autofights).
     reaction?: ReactionSpec;
+    // AI-facing tags: what the skill is FOR. Omitted = inferred from
+    // the effect fields by the combat AI.
+    tags?: SkillTag[];
     // Automatic use policy in the auto battles.
     auto?: AutoUsePolicy;
     // Impact pipeline: counter-driven effects the bearer's hits run

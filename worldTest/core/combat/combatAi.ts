@@ -1,0 +1,103 @@
+import type { Character, CharacterAiProfile } from '../../../src';
+import type { SkillSpec, SkillTag } from '../skills';
+
+export type { CharacterAiProfile };
+
+/** What a skill does, when the authored spec does not tag it explicitly. */
+export function inferSkillTags(spec: SkillSpec): SkillTag[] {
+    const tags: SkillTag[] = [];
+    if (spec.damage || spec.damageFor) tags.push('damage');
+    if (spec.heal || spec.healFor) tags.push('heal');
+    if (spec.statusOnTargets) {
+        tags.push(spec.statusOnTargets.polarity === 'negative' ? 'debuff' : 'buff');
+    }
+    for (const status of spec.statusesOnTargets ?? []) {
+        tags.push(status.polarity === 'negative' ? 'debuff' : 'buff');
+    }
+    if (spec.statusOnSelf) tags.push('buff');
+    if (spec.barrier || spec.barrierSelf) tags.push('tank');
+    if (spec.cover) tags.push('tank');
+    if (spec.dispel) tags.push('cleanse');
+    if (spec.disarmWeapon) tags.push('control');
+    return tags;
+}
+
+function tagsOf(spec: SkillSpec): SkillTag[] {
+    return spec.tags && spec.tags.length > 0 ? spec.tags : inferSkillTags(spec);
+}
+
+function hasNegativeStatus(character: Character): boolean {
+    for (const status of character.statusManager.statuses.values()) {
+        if (status.definition.polarity === 'negative') return true;
+    }
+    return false;
+}
+
+/**
+ * First AI layer: reorder the available skills by what the character is
+ * FOR (tags) plus the current battle situation. The existing auto planner
+ * then consumes this order, so cooldowns/patience stay in one place.
+ *
+ * Second layer (who to hit) is still the skill's auto target policy; the
+ * ranking gives situational bonuses when the best target is obvious.
+ */
+export function rankSkillsForAi(
+    profile: CharacterAiProfile,
+    skills: SkillSpec[],
+    allies: Character[],
+    enemies: Character[],
+): SkillSpec[] {
+    const score = (spec: SkillSpec): number => {
+        const tags = tagsOf(spec);
+        let value = 0;
+        for (const tag of tags) value += profile.weights[tag] ?? 0;
+
+        if (tags.indexOf('heal') !== -1 && allies.some((ally) => ally.stats.hp < ally.stats.totalHp * 0.5)) {
+            value += 8;
+        }
+        if (tags.indexOf('debuff') !== -1 && enemies.some((enemy) => !hasNegativeStatus(enemy))) {
+            value += 6;
+        }
+        if (tags.indexOf('buff') !== -1 && allies.some((ally) => ally.statusManager.statuses.size === 0)) {
+            value += 4;
+        }
+        if (tags.indexOf('execute') !== -1 && enemies.some((enemy) => enemy.stats.hp < enemy.stats.totalHp * 0.25)) {
+            value += 10;
+        }
+        return value;
+    };
+
+    return [...skills]
+        .map((spec, index) => ({ spec, index, score: score(spec) }))
+        .sort((left, right) => right.score - left.score || left.index - right.index)
+        .map((entry) => entry.spec);
+}
+
+// ---------------------------------------------------------------------------
+// The three authored baseline profiles. Specific characters may override
+// the weights, but the role names stay stable.
+// ---------------------------------------------------------------------------
+
+export const BRUTE_AI: CharacterAiProfile = {
+    id: 'brute',
+    role: 'brute',
+    weights: { damage: 5, execute: 3, control: 1 },
+};
+
+export const HEXER_AI: CharacterAiProfile = {
+    id: 'hexer',
+    role: 'hexer',
+    weights: { debuff: 5, control: 3, damage: 1 },
+};
+
+export const GUARDIAN_AI: CharacterAiProfile = {
+    id: 'guardian',
+    role: 'guardian',
+    weights: { buff: 4, tank: 4, heal: 2, damage: 1 },
+};
+
+export const AI_PROFILES: Record<string, CharacterAiProfile> = {
+    brute: BRUTE_AI,
+    hexer: HEXER_AI,
+    guardian: GUARDIAN_AI,
+};

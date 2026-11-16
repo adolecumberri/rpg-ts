@@ -10,3 +10,4 @@ export * from './ramp';
 export * from './range';
 export * from './cover';
 export * from './aura';
+export * from './combatAi';

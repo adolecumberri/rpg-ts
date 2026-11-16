@@ -34,6 +34,7 @@ export function serializeCharacter(character: Character): SavedCharacter {
         level: character.experience.level,
         currentXp: character.experience.currentXp,
         jobId: character.jobId,
+        aiId: character.ai?.id,
         portraitId: character.portraitId,
         // The jobs the character has held (the second-slot picker only
         // offers them) and the second slot's job.

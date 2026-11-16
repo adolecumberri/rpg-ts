@@ -27,6 +27,9 @@ export type SavedCharacter = {
     // existed load with the default job derived from the id, and its
     // stat bonuses are applied once as a self-heal).
     jobId?: string;
+    // Authored AI profile id (optional: characters without one use the
+    // default auto planner).
+    aiId?: string;
     // The jobs the character has held, in learning order (optional:
     // saves made before the second skill slot load with only the held
     // job remembered).

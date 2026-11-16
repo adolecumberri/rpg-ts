@@ -1,5 +1,6 @@
 import { Character, Experience, Stats } from '../../../src';
 import type { TeamPosition } from '../../../src';
+import type { CharacterAiProfile } from '../../../src';
 import { DEFAULT_ITEM_TABLE } from '../items';
 import type { ItemRef } from '../constants/items';
 import type { CreatureDefinition } from '../constants/creatures';
@@ -56,6 +57,8 @@ export type CharacterGeneratorConfig = {
     // Explicit five-hole loadout: hole index -> item id.
     loadout?: { hole: number; itemId: string }[];
     position?: TeamPosition;
+    // Authored combat personality (brute/hexer/guardian or custom).
+    ai?: CharacterAiProfile;
 };
 
 export function characterGenerator(config: CharacterGeneratorConfig): Character {
@@ -145,6 +148,7 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     }
     if (config.passiveSlots) character.passiveSlots = [...config.passiveSlots];
     if (config.position) character.position = config.position;
+    if (config.ai) character.ai = { ...config.ai, weights: { ...config.ai.weights } };
 
     // Equipment: the five-hole loadout is the canonical home; items it
     // cannot hold (untyped weapons like the stick or the sickle) fall
