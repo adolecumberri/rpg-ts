@@ -6,7 +6,7 @@
 
    CSS ownership rule:
    - A class used by TWO OR MORE components lives here (the design
-     system: variables, reset, .pixel-btn, .inv-item-row, .ui-tooltip,
+     system: variables, reset, .button, .inv-item-row, .ui-tooltip,
      the action-bar chrome...).
    - A class used by ONE component lives in a .css file next to that
      component (CombatForecast.css, StatusChips.css, SkillInfo.css,

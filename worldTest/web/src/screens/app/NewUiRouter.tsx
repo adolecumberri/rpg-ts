@@ -21,7 +21,7 @@ import { reportError } from '../../ui/reportError';
 /**
  * The main UI router: a clean-room shell for the pixel-art design. It
  * renders inside the same scaled canvas but shares nothing with the
- * legacy app chrome (no old header/shell) — only pixelUI.css classes.
+ * legacy app chrome (no old header/shell) — only style.css classes.
  * The header menu opens a tactical overlay listing the game pages; the
  * dev/test screens live in their own submenu (google-stitch view 3).
  */
