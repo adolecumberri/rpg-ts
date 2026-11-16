@@ -113,6 +113,31 @@ export function ButtonLab() {
                     </div>
                 </article>
             </section>
+
+            <section className="button-lab-more">
+                <article className="button-lab-view">
+                    <header className="button-lab-view-nav">
+                        <span>NAV</span>
+                        <span>ICONS</span>
+                    </header>
+                    <div className="button-lab-view-content">
+                        <h2>Icon grid</h2>
+                        <p>Only square icon buttons, no text.</p>
+                    </div>
+                    <div className="button-lab-view-button-panel">
+                        <div className="button-lab-icon-grid">
+                            <Button size="lg" label="Sword" icon="espada" iconOnly onClick={press} />
+                            <Button size="lg" label="Shield" icon="escudo" iconOnly onClick={press} />
+                            <Button size="lg" label="Magic" icon="poderMagico" iconOnly onClick={press} />
+                            <Button size="lg" label="Mana" icon="mana" iconOnly onClick={press} />
+                            <Button size="lg" label="Helmet" icon="casco" iconOnly onClick={press} />
+                            <Button size="lg" label="Boots" icon="bota" iconOnly onClick={press} />
+                            <Button size="lg" label="Eye" icon="eye" iconOnly onClick={press} />
+                            <Button size="lg" label="Turn" icon="turn" iconOnly onClick={press} />
+                        </div>
+                    </div>
+                </article>
+            </section>
         </main>
     );
 }

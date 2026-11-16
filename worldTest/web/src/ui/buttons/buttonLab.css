@@ -120,7 +120,9 @@
 
 .button-lab-more {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
     width: 100%;
     margin: 24px auto 0;
     padding-bottom: 32px;
@@ -132,5 +134,14 @@
 
 .button-lab-button-grid--large {
     align-content: center;
+    height: 100%;
+}
+
+.button-lab-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s1);
+    align-content: center;
+    justify-items: center;
     height: 100%;
 }
