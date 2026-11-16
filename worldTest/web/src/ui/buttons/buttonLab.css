@@ -145,3 +145,7 @@
     justify-items: center;
     height: 100%;
 }
+
+.button-lab-views--more {
+    margin-top: 24px;
+}

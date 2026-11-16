@@ -91,7 +91,7 @@ export function ButtonLab() {
                 </article>
             </section>
 
-            <section className="button-lab-more">
+            <section className="button-lab-views button-lab-views--more">
                 <article className="button-lab-view">
                     <header className="button-lab-view-nav">
                         <span>NAV</span>
@@ -112,9 +112,6 @@ export function ButtonLab() {
                         </div>
                     </div>
                 </article>
-            </section>
-
-            <section className="button-lab-more">
                 <article className="button-lab-view">
                     <header className="button-lab-view-nav">
                         <span>NAV</span>
