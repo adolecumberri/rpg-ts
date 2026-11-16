@@ -3578,3 +3578,318 @@ f2ca50 // acento
     right: auto;
     z-index: auto;
 }
+/* ---------------------------------------------------------------------------
+   Legacy button chrome (.pixel-btn / .action-btn) and the shared tooltip.
+   Kept here only while old screens migrate to Button.
+--------------------------------------------------------------------------- */
+
+.pixel-btn,
+.action-btn {
+    position: relative;
+    background: #3b1c1c;
+    border: 2px solid #5a2e2e;
+    /* Buttons do not inherit color from their parent in every browser
+       (the UA button colour is black), so the kit owns its label colour. */
+    color: var(--text-cream);
+    box-shadow:
+        inset 2px 2px 0 0 #703d3d,
+        inset -2px -2px 0 0 #1a0a0a,
+        inset 3px 3px 0 0 rgba(255, 255, 255, 0.08),
+        inset -3px -3px 0 0 rgba(0, 0, 0, 0.6),
+        0 0 0 1px var(--hairline);
+    image-rendering: pixelated;
+    transition: none;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    width: 100%;
+    min-width: 0;
+    height: var(--button-height, var(--s10));
+    --button-column: calc(100% / 12);
+    text-align: left;
+    padding: 0 var(--s2);
+}
+
+.pixel-btn:active:not(:disabled),
+.action-btn:active:not(:disabled) {
+    background: #251010;
+    transform: translate(1px, 2px);
+    box-shadow:
+        inset -2px -2px 0 0 #613333,
+        inset 2px 2px 0 0 #0e0505,
+        0 0 0 1px var(--hairline);
+}
+
+.pixel-btn:disabled,
+.action-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Primary: the "work" green bevel (the design's Chop Wood button). */
+.pixel-btn--primary {
+    background: #2a3a1f;
+    border-color: #4a6635;
+    box-shadow:
+        inset 2px 2px 0 0 #638c45,
+        inset -2px -2px 0 0 #111a0c,
+        0 0 0 1px var(--hairline);
+}
+
+.pixel-btn--primary:hover:not(:disabled) {
+    background: #344826;
+}
+
+.pixel-btn--primary:active:not(:disabled) {
+    background: #1b2613;
+    box-shadow:
+        inset -2px -2px 0 0 #527538,
+        inset 2px 2px 0 0 #090e06,
+        0 0 0 1px var(--hairline);
+}
+
+/* Danger: a hot red bevel. */
+.pixel-btn--danger {
+    background: #3d1616;
+    border-color: #6a2a2a;
+    box-shadow:
+        inset 2px 2px 0 0 #8a4444,
+        inset -2px -2px 0 0 #180707,
+        0 0 0 1px var(--hairline);
+}
+
+.pixel-btn--danger:hover:not(:disabled) {
+    background: #4a1c1c;
+    border-color: #7c3434;
+}
+
+.pixel-btn--danger:active:not(:disabled) {
+    background: #251010;
+    box-shadow:
+        inset -2px -2px 0 0 #613333,
+        inset 2px 2px 0 0 #0e0505,
+        0 0 0 1px var(--hairline);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Action-bar button layout
+--------------------------------------------------------------------------- */
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s2);
+    padding: var(--s1) var(--s2);
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+}
+
+.action-btn--sm {
+    font-size: var(--text-md);
+}
+
+.action-btn--md {
+    font-size: var(--text-lg);
+}
+
+.action-btn--lg {
+    font-size: var(--text-2xl);
+    /* No fixed height: the grid rows size the buttons (the design's
+       tray lets the row own the height). */
+}
+
+/* The shared hover tooltip: floats over its anchor's top edge (action
+   buttons show skill stat changes; the arena status chips show the
+   same text). Disabled buttons show it too. */
+.ui-tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(2px);
+    max-width: 200px;
+    background: #17100a;
+    border: 1px solid var(--gold);
+    padding: var(--s1) var(--s2);
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    line-height: 1.15;
+    text-align: center;
+    color: var(--gold-bright);
+    white-space: normal;
+    text-transform: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
+    z-index: 40;
+}
+
+.action-btn:hover .ui-tooltip,
+.action-btn:focus-visible .ui-tooltip {
+    opacity: 1;
+}
+
+/* The arena's single overlay instance: positioned by inline styles,
+   never inside a tier-scaled entity, so it always reads undistorted. */
+.ui-tooltip--shown {
+    opacity: 1;
+}
+
+/* The boxed icon slot (google-stitch): a dark inset square holding the
+   icon, left of the text column. The design's slot is 26px. */
+.action-btn-slot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--u) * 6.5);
+    height: calc(var(--u) * 6.5);
+    background: #1a0c0c;
+    border: var(--s1) solid #522929;
+    box-shadow: inset 0 0 0 calc(var(--s1) / 2) rgba(0, 0, 0, 0.6);
+}
+
+.action-btn--sm .action-btn-slot,
+.action-btn--md .action-btn-slot {
+    width: var(--s6);
+    height: var(--s6);
+}
+
+.action-btn--sm .action-btn-icon {
+    font-size: var(--text-md);
+}
+
+.action-btn--md .action-btn-icon {
+    font-size: var(--text-xl);
+}
+
+.action-btn--lg .action-btn-icon {
+    font-size: var(--text-xl);
+}
+
+/* The text column: main label + muted sub-label. */
+.action-btn-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.action-btn-label {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    width: 100%;
+}
+
+/* The label text ellipsizes instead of overflowing the button. */
+.action-btn-label-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The button text typography (google-stitch): a big amber title and a
+   small uppercase caption under it, in the VT323 terminal font. */
+.action-btn-title {
+    font-family: var(--font-body);
+    font-size: var(--text-xl);
+    line-height: 1;
+    color: var(--text-warm-bright);
+}
+
+.action-btn:hover:not(:disabled) .action-btn-title {
+    color: #fcd34d;
+}
+
+.action-btn--sm .action-btn-title {
+    font-size: var(--text-md);
+}
+
+.action-btn--md .action-btn-title {
+    font-size: var(--text-lg);
+}
+
+.action-btn-caption {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: rgba(253, 230, 138, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.action-btn--sm .action-btn-caption {
+    font-size: var(--text-xs);
+}
+
+/* The icon box: a fixed 1em square so characters (emoji, â€¹, â€º) and
+   future sprite images share the same centered baseline and never
+   overflow the button vertically. */
+.action-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    flex: none;
+}
+
+.action-btn-icon--img {
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* The flat vector icon from the design (16px inside the slot). */
+.action-btn-svg {
+    width: var(--s4);
+    height: var(--s4);
+    flex: none;
+}
+
+/* A picked multi-select target. */
+.action-btn--selected {
+    background: var(--accent);
+    color: #201703;
+}
+
+.action-btn-check {
+    font-size: var(--text-xs);
+    margin-left: auto;
+}
+
+/* The gold ↑ level-up chip on a bar option: guides the player to the
+   entry that resolves the pending pick (same look as the card badge). */
+.action-btn-badge {
+    flex: none;
+    margin-left: 6px;
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: var(--display-xs);
+    color: var(--bg-darker);
+    background: var(--accent);
+    border: 2px solid #000;
+    box-shadow: 0 0 6px rgba(242, 202, 80, 0.8);
+    animation: team-card-badge-pulse 1.4s infinite ease-in-out alternate;
+}
+
+
