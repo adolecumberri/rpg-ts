@@ -83,7 +83,7 @@ export function Button({
     iconNode,
     iconOnly = false,
     height = 'md',
-    width = 12,
+    width,
     selected = false,
     disabled = false,
     actionBar = false,
@@ -99,11 +99,12 @@ export function Button({
     style: styleProp,
     ...rest
 }: ButtonProps) {
-    const columns = typeof width === 'number' ? width : WIDTH_COLUMNS[width];
+    const columns = typeof width === 'number' ? width : width ? WIDTH_COLUMNS[width] : 12;
     const classes = [
         'button',
         `button--${height}`,
-        iconOnly ? 'button--icon' : `button--w-${columns}`,
+        iconOnly ? 'button--icon' : '',
+        iconOnly && width === undefined ? '' : `button--w-${columns}`,
         selected ? 'button--selected' : '',
         accent || accentColor ? 'button--accent' : '',
         actionBar ? 'action-btn' : '',

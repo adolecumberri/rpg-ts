@@ -1,16 +1,30 @@
 import { useState } from 'react';
 import { Button } from './Button';
-import type { ButtonAccent } from './Button';
+import type { ButtonAccent, ButtonWidth } from './Button';
 import type { IconId } from '../../components/chrome/Icon';
 import './buttonLab.css';
 
 type DemoTab = 'sizes' | 'widths' | 'states' | 'icons';
+type IconState = 'normal' | 'selected' | 'disabled';
+type IconWidth = ButtonWidth | 'square';
 
 const DEMO_TABS: { id: DemoTab; label: string }[] = [
     { id: 'sizes', label: 'Sizes' },
     { id: 'widths', label: 'Widths' },
     { id: 'states', label: 'States' },
     { id: 'icons', label: 'Icons' },
+];
+
+const WIDTH_OPTIONS: { value: ButtonWidth; label: string }[] = [
+    { value: 'full', label: 'Full' },
+    { value: 'half', label: 'Half' },
+    { value: 'third', label: 'Third' },
+    { value: 'quarter', label: 'Quarter' },
+];
+
+const ICON_WIDTH_OPTIONS: { value: IconWidth; label: string }[] = [
+    { value: 'square', label: 'Square' },
+    ...WIDTH_OPTIONS,
 ];
 
 const ICON_POOL: { id: IconId; label: string }[] = [
@@ -39,6 +53,8 @@ const ACCENTS: ButtonAccent[] = [
     'danger', 'heal', 'info', 'muted',
 ];
 
+const ICON_STATES: IconState[] = ['normal', 'selected', 'disabled'];
+
 const TAB_COPY: Record<DemoTab, { title: string; text: string }> = {
     sizes: {
         title: 'Sizes',
@@ -46,7 +62,7 @@ const TAB_COPY: Record<DemoTab, { title: string; text: string }> = {
     },
     widths: {
         title: 'Widths',
-        text: 'The 12-column split: full, half, third and quarter.',
+        text: 'Pick a width in the body; the bottom panel follows it.',
     },
     states: {
         title: 'States',
@@ -54,7 +70,7 @@ const TAB_COPY: Record<DemoTab, { title: string; text: string }> = {
     },
     icons: {
         title: 'Icons',
-        text: 'Eighteen icon-only square buttons, 6 × 3.',
+        text: 'Random icons and states. Pick a width to fill the button panel.',
     },
 };
 
@@ -68,7 +84,12 @@ export function ButtonLab() {
     const [selected, setSelected] = useState('missions');
     const [tab, setTab] = useState<DemoTab>('sizes');
     const [icons, setIcons] = useState(ICON_POOL);
+    const [iconStates, setIconStates] = useState<IconState[]>(
+        ICON_POOL.map(() => 'normal'),
+    );
     const [iconAccent, setIconAccent] = useState<ButtonAccent>('gold');
+    const [width, setWidth] = useState<ButtonWidth>('full');
+    const [iconWidth, setIconWidth] = useState<IconWidth>('square');
 
     const press = () => setClicks((value) => value + 1);
 
@@ -81,17 +102,57 @@ export function ButtonLab() {
             }
             return next;
         });
+        setIconStates(ICON_POOL.map(() => (
+            ICON_STATES[Math.floor(Math.random() * ICON_STATES.length)]
+        )));
         setIconAccent(ACCENTS[Math.floor(Math.random() * ACCENTS.length)]);
     };
+
+    const widthPicker = (
+        options: { value: ButtonWidth | IconWidth; label: string }[],
+        value: ButtonWidth | IconWidth,
+        onChange: (next: ButtonWidth | IconWidth) => void,
+    ) => (
+        <div className={`button-lab-widths button-lab-widths--${options.length}`}>
+            {options.map((option) => (
+                <Button
+                    key={String(option.value)}
+                    height="sm"
+                    label={option.label}
+                    selected={value === option.value}
+                    onClick={() => onChange(option.value)}
+                />
+            ))}
+        </div>
+    );
+
+    const iconButton = (
+        item: { id: IconId; label: string },
+        state: IconState,
+        useWidth: boolean,
+    ) => (
+        <Button
+            key={item.id}
+            height={useWidth ? 'sm' : 'lg'}
+            width={useWidth ? (iconWidth as ButtonWidth) : undefined}
+            label={item.label}
+            icon={item.id}
+            iconOnly
+            accent={iconAccent}
+            selected={state === 'selected'}
+            disabled={state === 'disabled'}
+            onClick={press}
+        />
+    );
 
     const panel = () => {
         if (tab === 'widths') {
             return (
                 <div className="button-lab-button-stack">
-                    <Button height="sm" width="full" label="Full" value="12/12" onClick={press} />
-                    <Button height="sm" width="half" label="Half" value="6/12" onClick={press} />
-                    <Button height="sm" width="third" label="Third" value="4/12" onClick={press} />
-                    <Button height="sm" width="quarter" label="Quarter" value="3/12" onClick={press} />
+                    <Button height="sm" width={width} label="Action 1" value={width} onClick={press} />
+                    <Button height="sm" width={width} label="Action 2" value={width} onClick={press} />
+                    <Button height="sm" width={width} label="Action 3" value={width} onClick={press} />
+                    <Button height="sm" width={width} label="Action 4" value={width} onClick={press} />
                 </div>
             );
         }
@@ -113,19 +174,29 @@ export function ButtonLab() {
         }
 
         if (tab === 'icons') {
+            if (iconWidth === 'square') {
+                return (
+                    <div className="button-lab-icon-grid">
+                        {icons.map((item, index) => (
+                            <Button
+                                key={item.id}
+                                height="lg"
+                                label={item.label}
+                                icon={item.id}
+                                iconOnly
+                                accent={iconAccent}
+                                selected={iconStates[index] === 'selected'}
+                                disabled={iconStates[index] === 'disabled'}
+                                onClick={press}
+                            />
+                        ))}
+                    </div>
+                );
+            }
+
             return (
-                <div className="button-lab-icon-grid">
-                    {icons.map((item) => (
-                        <Button
-                            key={item.id}
-                            height="lg"
-                            label={item.label}
-                            icon={item.id}
-                            iconOnly
-                            accent={iconAccent}
-                            onClick={press}
-                        />
-                    ))}
+                <div className="button-lab-icon-stack">
+                    {icons.slice(0, 5).map((item, index) => iconButton(item, iconStates[index], true))}
                 </div>
             );
         }
@@ -203,10 +274,26 @@ export function ButtonLab() {
                         <h2>{TAB_COPY[tab].title}</h2>
                         <p>{TAB_COPY[tab].text}</p>
                         <p className="button-lab-readout">Clicks: {clicks}</p>
-                        {tab === 'icons' ? (
+
+                        {tab === 'widths' ? (
                             <div className="button-lab-randomize">
-                                <Button height="sm" label="Randomize icons" onClick={randomizeIcons} />
+                                {widthPicker(WIDTH_OPTIONS, width, (next) => setWidth(next as ButtonWidth))}
                             </div>
+                        ) : null}
+
+                        {tab === 'icons' ? (
+                            <>
+                                <div className="button-lab-randomize">
+                                    {widthPicker(
+                                        ICON_WIDTH_OPTIONS,
+                                        iconWidth,
+                                        (next) => setIconWidth(next as IconWidth),
+                                    )}
+                                </div>
+                                <div className="button-lab-randomize">
+                                    <Button height="sm" label="Randomize icons" onClick={randomizeIcons} />
+                                </div>
+                            </>
                         ) : null}
                     </div>
                     <div className="button-lab-view-button-panel">
