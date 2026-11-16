@@ -1,7 +1,7 @@
 .button-lab {
     min-height: 100vh;
     padding: 48px 24px;
-    background: #17100c;
+    background: #2b1e16;
     color: var(--text-cream, #f4e4c1);
 }
 
@@ -63,7 +63,8 @@
     padding: var(--s1);
     margin-bottom: 12px;
     background: var(--bg-darker, #170c05);
-    border: 1px solid var(--border, #100604);
+    border: 1px solid #5a2e2e;
+    box-shadow: 0 0 0 1px #100604, 0 2px 0 0 #100604;
 }
 
 .button-lab-panel .button {
