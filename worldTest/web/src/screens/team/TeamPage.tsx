@@ -598,7 +598,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                                     onClick={() => setPreviewItem(slot.item)}
                                 >
                                     <span className="inv-item-icon">
-                                        <Icon id={slot.item.definition.icon ?? 'default'} size={4} />
+                                        <Icon id={slot.item.definition.icon ?? 'default'} size="m" />
                                     </span>
                                     <span className="inv-item-info">
                                         <span className="inv-item-name">{slot.item.name}</span>
@@ -638,7 +638,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                             {holeRows.map((row) => (
                                 <div key={row.key} className="equip-line">
                                     <span className="inv-item-icon">
-                                        <Icon id={row.icon} size={4} />
+                                        <Icon id={row.icon} size="m" />
                                     </span>
                                     <span className={row.item ? 'equip-line-item' : 'equip-line-empty'}>
                                         {row.item ? row.item.name : 'Vacío'}
@@ -748,7 +748,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                                                 aria-label={`Details of ${row.name}`}
                                                 onClick={() => setJobSkillInfoId(row.baseId)}
                                             >
-                                                <Icon id="eye" size={4} />
+                                                <Icon id="eye" size="m" />
                                             </button>
                                         ) : null}
                                     </div>
@@ -767,7 +767,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                     {jobCompareRows(selected, jobTarget).map((row) => (
                         <div className="job-compare-row" key={row.key}>
                             <span className="job-compare-label">
-                                <Icon id={row.icon} size={4} />
+                                <Icon id={row.icon} size="m" />
                                 {row.label}
                             </span>
                             <span className="job-compare-before">{row.before}</span>

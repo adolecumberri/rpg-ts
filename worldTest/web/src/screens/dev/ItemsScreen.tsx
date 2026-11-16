@@ -63,7 +63,7 @@ export function ItemsScreen() {
                         {section.rows.map((entry) => (
                             <div key={entry.id} className="item-page-row">
                                 <span className="item-page-icon" aria-hidden="true">
-                                    <Icon id={(entry.icon ?? 'default') as IconId} size={4} />
+                                    <Icon id={(entry.icon ?? 'default') as IconId} size="m" />
                                 </span>
                                 <span className="item-page-info">
                                     <span className="item-page-name">{entry.name}</span>

@@ -1049,7 +1049,7 @@ export function JrpgArena({
                                         {statRows.map((row) => (
                                             <span key={row.key} className="jrpg-party-stat">
                                                 <span className="jrpg-party-stat-icon">
-                                                    <Icon id={row.icon} size={3} />
+                                                    <Icon id={row.icon} size="s" />
                                                 </span>
                                                 <span className="jrpg-party-stat-label">{row.label}</span>
                                                 <span className="jrpg-party-stat-value">{row.value}</span>

@@ -1,6 +1,7 @@
 import { Component, useEffect, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { useGame } from '../../ui/GameContext';
+import { Icon } from '../../components/chrome/Icon';
 import { PlacePage } from '../place/PlacePage';
 import { TeamPage } from '../team/TeamPage';
 import { WorldMapScreen } from '../map/WorldMapScreen';
@@ -239,7 +240,7 @@ export function NewUiRouter() {
             onClick={onOpen}
         >
             <span className="tactical-icon-frame" aria-hidden="true">
-                <span className="material-symbol">{entry.symbol}</span>
+                <Icon source={{ symbol: entry.symbol }} size="s" />
             </span>
             <span className="tactical-menu-text">
                 <span className="tactical-menu-title-line">

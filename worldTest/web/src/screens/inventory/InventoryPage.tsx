@@ -45,7 +45,7 @@ export function InventoryPage({ onBack }: { onBack?: () => void }) {
                 onClick={() => setSelectedId(slot.item.id)}
             >
                 <span className="inv-item-icon">
-                    <Icon id={slot.item.definition.icon ?? 'default'} size={4} />
+                    <Icon id={slot.item.definition.icon ?? 'default'} size="m" />
                 </span>
                 <span className="inv-item-info">
                     <span className="inv-item-name">{slot.item.name}</span>

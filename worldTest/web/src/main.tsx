@@ -6,6 +6,7 @@ import App from './App';
 // are migrated to the new `.button` primitives.
 import './ui/buttons/Button.css';
 import './style.css';
+import './ui/icons/icons.css';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>

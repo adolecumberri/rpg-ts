@@ -20,7 +20,7 @@ function EffectSummary({ text }: { text: string }) {
                         {index > 0 ? <span className="skill-info-effect-sep"> · </span> : null}
                         {turns ? (
                             <>
-                                <Icon id="turn" size={3} />
+                                <Icon id="turn" size="s" />
                                 <span>{turns[1]}</span>
                             </>
                         ) : part}
@@ -49,7 +49,7 @@ function SkillBlock({ spec }: { spec: SkillSpec }) {
                 <span className="skill-info-cost-inline">
                     {mana > 0 || spec.hpCostPercent || spec.requiresShield ? (
                         <>
-                            <Icon id="mana" size={4} />
+                            <Icon id="mana" size="m" />
                             <span className="skill-info-mana">{mana}</span>
                             {spec.hpCostPercent ? (
                                 <span> · {spec.hpCostPercent}% HP</span>

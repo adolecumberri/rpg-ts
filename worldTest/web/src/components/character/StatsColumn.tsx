@@ -24,7 +24,7 @@ export function StatsColumn({ rows }: { rows: StatRow[] }) {
             {rows.map((row) => (
                 <div key={row.label} className="team-stat-line">
                     <span className="team-stat-icon">
-                        <Icon id={row.icon} size={4} />
+                        <Icon id={row.icon} size="m" />
                     </span>
                     <span className="team-stat-name">{row.label}</span>
                     <span className={`team-stat-value${row.value === '-' ? ' team-stat-value--flat' : ''}`}>

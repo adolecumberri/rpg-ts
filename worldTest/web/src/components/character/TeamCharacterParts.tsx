@@ -44,14 +44,14 @@ export function TeamGear({
                 showNames ? (
                     <div key={line.key} className="equip-line">
                         <span className="inv-item-icon">
-                            <Icon id={line.icon} size={4} />
+                            <Icon id={line.icon} size="m" />
                         </span>
                         <span className={line.item ? 'equip-line-item' : 'equip-line-empty'}>
                             {line.item ? line.item.name : 'Empty'}
                         </span>
                     </div>
                 ) : (
-                    <Icon key={line.key} id={line.icon} size={4} />
+                    <Icon key={line.key} id={line.icon} size="m" />
                 )
             ))}
         </>

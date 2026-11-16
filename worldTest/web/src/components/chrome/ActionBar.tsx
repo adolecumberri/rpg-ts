@@ -10,49 +10,14 @@ export type ActionIcon =
     | { svg: string; color?: string }
     | { symbol: string; color?: string };
 
-const ICON_SIZES: Record<'sm' | 'md' | 'lg', number> = {
-    sm: 3.5,
-    md: 4.5,
-    lg: 5.5,
-};
-
 function iconNodeOf(icon: ActionIcon | undefined, size: 'sm' | 'md' | 'lg'): ReactNode {
-    if (!icon) return <Icon id="default" size={ICON_SIZES[size]} />;
-    if (typeof icon === 'string') return <span className="action-btn-icon">{icon}</span>;
-    if ('src' in icon) {
-        return (
-            <img
-                className="action-btn-icon action-btn-icon--img"
-                src={icon.src}
-                alt={icon.alt ?? ''}
-            />
-        );
-    }
-    if ('svg' in icon) {
-        return (
-            <svg
-                className="action-btn-svg"
-                viewBox="0 0 16 16"
-                fill="currentColor"
-                style={{ color: icon.color ?? 'currentColor' }}
-                aria-hidden="true"
-            >
-                <path d={icon.svg} />
-            </svg>
-        );
-    }
-    if ('symbol' in icon) {
-        return (
-            <span
-                className="action-btn-icon action-btn-symbol material-symbol"
-                style={{ color: icon.color ?? 'currentColor' }}
-                aria-hidden="true"
-            >
-                {icon.symbol}
-            </span>
-        );
-    }
-    return <Icon id={icon.icon} size={icon.size ?? ICON_SIZES[size]} />;
+    const iconSize = size === 'sm' ? 's' : size === 'md' ? 'm' : 'l';
+    if (!icon) return <Icon id="default" size={iconSize} />;
+    if (typeof icon === 'string') return <Icon source={{ text: icon }} size={iconSize} />;
+    if ('src' in icon) return <Icon source={{ src: icon.src, alt: icon.alt }} size={iconSize} />;
+    if ('svg' in icon) return <Icon source={{ svg: icon.svg, color: icon.color }} size={iconSize} />;
+    if ('symbol' in icon) return <Icon source={{ symbol: icon.symbol, color: icon.color }} size={iconSize} />;
+    return <Icon id={icon.icon} size={icon.size ?? iconSize} />;
 }
 
 /**

@@ -39,12 +39,6 @@ const WIDTH_COLUMNS: Record<string, number> = {
 };
 
 // The action-bar icon scale, in UI units (1u = 4px): 14 / 18 / 22px.
-const ICON_SIZE: Record<ButtonHeight, number> = {
-    sm: 3.5,
-    md: 4.5,
-    lg: 5.5,
-};
-
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
     label: string;
     sublabel?: string;
@@ -128,9 +122,10 @@ export function Button({
         (style as CSSProperties & { '--button-accent'?: string })['--button-accent'] = accentValue;
     }
 
+    const iconSize = height === 'sm' ? 's' : height === 'md' ? 'm' : 'l';
     const iconContent = iconNode ?? (icon ?
-        <Icon id={icon} size={ICON_SIZE[height]} /> :
-        actionBar ? <Icon id="default" size={ICON_SIZE[height]} /> : null);
+        <Icon id={icon} size={iconSize} /> :
+        actionBar ? <Icon id="default" size={iconSize} /> : null);
 
     const checkNode = actionBar && (selected || mark) ?
         <span className="action-btn-check">{mark ?? '✓'}</span> : null;
