@@ -867,6 +867,49 @@ const RAW_SKILLS = {
     },
 } satisfies Record<string, SkillSpec>;
 
+// Authored AI tags per skill. Rank variants inherit their base id's tags.
+const SKILL_AI_TAGS: Record<string, SkillTag[]> = {
+    spike_shield: ['damage_physical', 'tank'],
+    parry: ['tank'],
+    haste: ['buff'],
+    rage: ['buff'],
+    fire_breath: ['damage_magical', 'damage'],
+    rest: ['support'],
+    open_gate: ['buff'],
+    boss_regen: ['heal', 'support'],
+    fast_draw: ['buff'],
+    perception: ['buff'],
+    disarm: ['debuff', 'control'],
+    stand: ['buff', 'tank'],
+    foot_shot: ['debuff', 'control'],
+    concentration: ['buff'],
+    perno_magico: ['damage_magical', 'damage'],
+    healing_whispers: ['heal', 'support'],
+    astra: ['buff', 'support'],
+    derribo: ['damage_physical', 'damage'],
+    shield_bash: ['damage_physical', 'damage', 'control', 'tank'],
+    nature_salve: ['cleanse', 'support'],
+    focus_the_eyes: ['debuff', 'control'],
+    double_strike: ['damage_magical', 'damage'],
+    weak_point: ['debuff', 'control'],
+    dispel: ['cleanse', 'support'],
+    cure: ['heal', 'support'],
+    impetu: ['buff'],
+    first_aid: ['heal', 'support'],
+    cover: ['cover', 'support', 'tank'],
+    silver_bolts: ['damage'],
+    captain_discipline: ['buff', 'support'],
+    knife_mastery: ['support'],
+    disarm_weapon: ['control', 'debuff'],
+    escorbuto: ['debuff', 'control'],
+    crew: ['support'],
+};
+
+for (const [id, tags] of Object.entries(SKILL_AI_TAGS)) {
+    const spec = (RAW_SKILLS as Record<string, SkillSpec>)[id];
+    if (spec) spec.tags = tags;
+}
+
 // ---------------------------------------------------------------------------
 // Skill levels: one definition per skill. The rank entries in the raw
 // dictionary (disarm_2, disarm_3...) are folded into `levels` (index 0 =
@@ -900,6 +943,15 @@ const RANK_FAMILIES: Record<string, string[]> = {
     astra: ['astra', 'astra_2', 'astra_3'],
     double_strike: ['double_strike', 'double_strike_2', 'double_strike_3'],
 };
+
+for (const [baseId, rankIds] of Object.entries(RANK_FAMILIES)) {
+    const tags = SKILL_AI_TAGS[baseId];
+    if (!tags) continue;
+    for (const rankId of rankIds) {
+        const spec = (RAW_SKILLS as Record<string, SkillSpec>)[rankId];
+        if (spec) spec.tags = tags;
+    }
+}
 
 // The legacy rank ids resolve to (base id, level).
 export const LEGACY_SKILL_ALIASES: Record<string, { id: string; level: number }> = {};

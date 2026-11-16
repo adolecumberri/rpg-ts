@@ -1,4 +1,5 @@
 import type { Character, CharacterAiProfile } from '../../../src';
+import '../config/damage';
 import type { SkillSpec, SkillTag } from '../skills';
 import { BEHAVIOR_PROFILES } from './behaviors';
 
