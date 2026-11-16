@@ -85,6 +85,7 @@ export function Button({
         `button--${size}`,
         iconOnly ? 'button--icon' : `button--w-${columns}`,
         selected ? 'button--selected' : '',
+        accent ? 'button--accent' : '',
         actionBar ? 'action-btn' : '',
         actionBar ? `action-btn--${size}` : '',
         actionBar && selected ? 'action-btn--selected' : '',
@@ -96,7 +97,9 @@ export function Button({
         style.gridRow = Math.ceil(gridSlot / 2);
         style.gridColumn = wide ? '1 / span 2' : ((gridSlot - 1) % 2) + 1;
     }
-    if (accent) style.borderLeft = `3px solid ${accent}`;
+    if (accent) {
+        (style as CSSProperties & { '--button-accent'?: string })['--button-accent'] = accent;
+    }
 
     const iconContent = iconNode ?? (icon ?
         <Icon id={icon} size={ICON_SIZE[size]} /> :

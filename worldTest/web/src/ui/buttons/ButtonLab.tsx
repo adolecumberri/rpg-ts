@@ -33,13 +33,13 @@ export function ButtonLab() {
                     </header>
                     <div className="button-lab-view-content">
                         <h2>Sizes & content</h2>
-                        <p>Buttons rendered at the real action-bar heights.</p>
+                        <p>Buttons rendered at the real action-bar heights. Coloured left border via the accent prop.</p>
                         <p className="button-lab-readout">Clicks: {clicks}</p>
                     </div>
                     <div className="button-lab-view-button-panel">
                         <div className="button-lab-button-grid">
                             <Button size="sm" label="Missions" value={3} icon="default" onClick={press} />
-                            <Button size="sm" label="Inventory" value={12} icon="escudo" onClick={press} />
+                            <Button size="sm" label="Inventory" value={12} icon="escudo" accent="#ff8c34" onClick={press} />
                             <Button
                                 size="md"
                                 label="Missions"
@@ -48,7 +48,7 @@ export function ButtonLab() {
                                 icon="default"
                                 onClick={press}
                             />
-                            <Button size="md" label="Attack" value={12} icon="espada" onClick={press} />
+                            <Button size="md" label="Attack" value={12} icon="espada" accent="#7a6dff" onClick={press} />
                             <Button
                                 size="lg"
                                 label="Missions"

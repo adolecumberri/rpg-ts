@@ -398,6 +398,10 @@ f2ca50 // acento
 }
 
 /* Game button states: selected is the only "meaning" variant. */
+.button--accent {
+    border-left: 3px solid var(--button-accent, var(--accent));
+}
+
 .button--selected {
     border-color: var(--accent);
     box-shadow:
