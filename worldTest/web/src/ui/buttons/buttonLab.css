@@ -171,3 +171,7 @@
 .button-lab-icon-grid--compact {
     grid-template-columns: repeat(4, 1fr);
 }
+
+.button-lab-randomize {
+    margin-top: var(--s2);
+}

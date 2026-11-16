@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Button } from './Button';
+import type { ButtonAccent } from './Button';
+import type { IconId } from '../../components/chrome/Icon';
 import './buttonLab.css';
 
 type DemoTab = 'sizes' | 'widths' | 'states' | 'icons';
@@ -9,6 +11,32 @@ const DEMO_TABS: { id: DemoTab; label: string }[] = [
     { id: 'widths', label: 'Widths' },
     { id: 'states', label: 'States' },
     { id: 'icons', label: 'Icons' },
+];
+
+const ICON_POOL: { id: IconId; label: string }[] = [
+    { id: 'espada', label: 'Sword' },
+    { id: 'escudo', label: 'Shield' },
+    { id: 'poderMagico', label: 'Magic' },
+    { id: 'mana', label: 'Mana' },
+    { id: 'casco', label: 'Helmet' },
+    { id: 'bota', label: 'Boots' },
+    { id: 'eye', label: 'Eye' },
+    { id: 'turn', label: 'Turn' },
+    { id: 'atqFisico', label: 'Phys attack' },
+    { id: 'defence', label: 'Defence' },
+    { id: 'defensaMagica', label: 'Magic defence' },
+    { id: 'speed', label: 'Speed' },
+    { id: 'critChance', label: 'Crit chance' },
+    { id: 'critMultiplier', label: 'Crit multiplier' },
+    { id: 'arco', label: 'Bow' },
+    { id: 'vara', label: 'Staff' },
+    { id: 'armadura', label: 'Armor' },
+    { id: 'atras', label: 'Back' },
+];
+
+const ACCENTS: ButtonAccent[] = [
+    'physical', 'magical', 'impact', 'gold',
+    'danger', 'heal', 'info', 'muted',
 ];
 
 const TAB_COPY: Record<DemoTab, { title: string; text: string }> = {
@@ -39,8 +67,22 @@ export function ButtonLab() {
     const [clicks, setClicks] = useState(0);
     const [selected, setSelected] = useState('missions');
     const [tab, setTab] = useState<DemoTab>('sizes');
+    const [icons, setIcons] = useState(ICON_POOL);
+    const [iconAccent, setIconAccent] = useState<ButtonAccent>('gold');
 
     const press = () => setClicks((value) => value + 1);
+
+    const randomizeIcons = () => {
+        setIcons((current) => {
+            const next = [...current];
+            for (let i = next.length - 1; i > 0; i -= 1) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [next[i], next[j]] = [next[j], next[i]];
+            }
+            return next;
+        });
+        setIconAccent(ACCENTS[Math.floor(Math.random() * ACCENTS.length)]);
+    };
 
     const panel = () => {
         if (tab === 'widths') {
@@ -73,24 +115,17 @@ export function ButtonLab() {
         if (tab === 'icons') {
             return (
                 <div className="button-lab-icon-grid">
-                    <Button height="lg" label="Sword" icon="espada" iconOnly onClick={press} />
-                    <Button height="lg" label="Shield" icon="escudo" iconOnly onClick={press} />
-                    <Button height="lg" label="Magic" icon="poderMagico" iconOnly onClick={press} />
-                    <Button height="lg" label="Mana" icon="mana" iconOnly onClick={press} />
-                    <Button height="lg" label="Helmet" icon="casco" iconOnly onClick={press} />
-                    <Button height="lg" label="Boots" icon="bota" iconOnly onClick={press} />
-                    <Button height="lg" label="Eye" icon="eye" iconOnly onClick={press} />
-                    <Button height="lg" label="Turn" icon="turn" iconOnly onClick={press} />
-                    <Button height="lg" label="Phys attack" icon="atqFisico" iconOnly onClick={press} />
-                    <Button height="lg" label="Defence" icon="defence" iconOnly onClick={press} />
-                    <Button height="lg" label="Magic defence" icon="defensaMagica" iconOnly onClick={press} />
-                    <Button height="lg" label="Speed" icon="speed" iconOnly onClick={press} />
-                    <Button height="lg" label="Crit chance" icon="critChance" iconOnly onClick={press} />
-                    <Button height="lg" label="Crit multiplier" icon="critMultiplier" iconOnly onClick={press} />
-                    <Button height="lg" label="Bow" icon="arco" iconOnly onClick={press} />
-                    <Button height="lg" label="Staff" icon="vara" iconOnly onClick={press} />
-                    <Button height="lg" label="Armor" icon="armadura" iconOnly onClick={press} />
-                    <Button height="lg" label="Back" icon="atras" iconOnly onClick={press} />
+                    {icons.map((item) => (
+                        <Button
+                            key={item.id}
+                            height="lg"
+                            label={item.label}
+                            icon={item.id}
+                            iconOnly
+                            accent={iconAccent}
+                            onClick={press}
+                        />
+                    ))}
                 </div>
             );
         }
@@ -168,6 +203,11 @@ export function ButtonLab() {
                         <h2>{TAB_COPY[tab].title}</h2>
                         <p>{TAB_COPY[tab].text}</p>
                         <p className="button-lab-readout">Clicks: {clicks}</p>
+                        {tab === 'icons' ? (
+                            <div className="button-lab-randomize">
+                                <Button height="sm" label="Randomize icons" onClick={randomizeIcons} />
+                            </div>
+                        ) : null}
                     </div>
                     <div className="button-lab-view-button-panel">
                         {panel()}
