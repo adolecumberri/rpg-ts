@@ -456,6 +456,21 @@ f2ca50 // acento
     overflow: hidden;
 }
 
+.button--sm .button-icon {
+    width: var(--s4);
+    height: var(--s4);
+}
+
+.button--md .button-icon {
+    width: var(--s5);
+    height: var(--s5);
+}
+
+.button--lg .button-icon {
+    width: calc(var(--u) * 6.5);
+    height: calc(var(--u) * 6.5);
+}
+
 .button--icon .button-icon {
     width: var(--s6);
     height: var(--s6);
