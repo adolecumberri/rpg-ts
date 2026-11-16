@@ -1,7 +1,59 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { ActionButton } from './ActionButton';
-import type { ActionIcon } from './ActionButton';
+import { Button } from '../../ui/buttons/Button';
+import { Icon } from './Icon';
+
+export type ActionIcon =
+    | string
+    | { src: string; alt?: string }
+    | { icon: string; size?: number }
+    | { svg: string; color?: string }
+    | { symbol: string; color?: string };
+
+const ICON_SIZES: Record<'sm' | 'md' | 'lg', number> = {
+    sm: 3.5,
+    md: 4.5,
+    lg: 5.5,
+};
+
+function iconNodeOf(icon: ActionIcon | undefined, size: 'sm' | 'md' | 'lg'): ReactNode {
+    if (!icon) return <Icon id="default" size={ICON_SIZES[size]} />;
+    if (typeof icon === 'string') return <span className="action-btn-icon">{icon}</span>;
+    if ('src' in icon) {
+        return (
+            <img
+                className="action-btn-icon action-btn-icon--img"
+                src={icon.src}
+                alt={icon.alt ?? ''}
+            />
+        );
+    }
+    if ('svg' in icon) {
+        return (
+            <svg
+                className="action-btn-svg"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                style={{ color: icon.color ?? 'currentColor' }}
+                aria-hidden="true"
+            >
+                <path d={icon.svg} />
+            </svg>
+        );
+    }
+    if ('symbol' in icon) {
+        return (
+            <span
+                className="action-btn-icon action-btn-symbol material-symbol"
+                style={{ color: icon.color ?? 'currentColor' }}
+                aria-hidden="true"
+            >
+                {icon.symbol}
+            </span>
+        );
+    }
+    return <Icon id={icon.icon} size={icon.size ?? ICON_SIZES[size]} />;
+}
 
 /**
  * One cell the bar renders. The bar is a pure chrome engine: it knows
@@ -182,20 +234,19 @@ export function ActionBar({
             continue;
         }
         rendered.push(
-            <ActionButton
+            <Button actionBar
                 key={cell.id}
                 label={cell.label}
-                icon={cell.icon}
-                size={size}
-                tone={cell.tone}
-                accent={cell.accent}
+                iconNode={iconNodeOf(cell.icon, size)}
+                height={size}
+                accentColor={cell.accent}
                 disabled={cell.disabled}
                 selected={cell.selected}
                 mark={cell.mark}
                 badge={cell.badge}
-                sub={cell.sub}
+                sublabel={cell.sub}
                 tip={cell.tip}
-                slot={cell.slot}
+                gridSlot={cell.slot}
                 wide={cell.wide}
                 onClick={() => press(cell)}
             />,
@@ -207,13 +258,13 @@ export function ActionBar({
     const nextSlot = pages > 1 && page < pages - 1 && !pinned ? mode.capacity : undefined;
     if (nextSlot !== undefined) {
         rendered.push(
-            <ActionButton
+            <Button actionBar
                 key="nav-next"
                 label="More"
-                icon={{ symbol: 'chevron_right', color: 'var(--accent)' }}
-                size={size}
-                slot={nextSlot}
-                sub="Next page"
+                iconNode={iconNodeOf({ symbol: 'chevron_right', color: 'var(--accent)' }, size)}
+                height={size}
+                gridSlot={nextSlot}
+                sublabel="Next page"
                 onClick={() => setPage((p) => p + 1)}
             />,
         );
@@ -221,17 +272,16 @@ export function ActionBar({
 
     if (pinned) {
         rendered.push(
-            <ActionButton
+            <Button actionBar
                 key={`pinned-${pinned.id}`}
                 label={pinned.label}
-                icon={pinned.icon}
-                size={size}
-                tone={pinned.tone}
-                accent={pinned.accent}
+                iconNode={iconNodeOf(pinned.icon, size)}
+                height={size}
+                accentColor={pinned.accent}
                 disabled={pinned.disabled}
                 selected={pinned.selected}
                 mark={pinned.mark}
-                slot={mode.capacity}
+                gridSlot={mode.capacity}
                 onClick={() => press(pinned)}
             />,
         );
@@ -241,25 +291,25 @@ export function ActionBar({
     // the later ones.
     if (page === 0 && back) {
         rendered.push(
-            <ActionButton
+            <Button actionBar
                 key="cancel"
                 label={back.label ?? 'Cancel'}
-                icon={back.icon ?? { icon: 'atras' }}
-                size={size}
-                slot={mode.capacity - 1}
+                iconNode={iconNodeOf(back.icon ?? { icon: 'atras' }, size)}
+                height={size}
+                gridSlot={mode.capacity - 1}
                 wide={back.wide}
                 onClick={back.onClick}
             />,
         );
     } else if (page > 0) {
         rendered.push(
-            <ActionButton
+            <Button actionBar
                 key="nav-back"
                 label="Back"
-                icon={{ symbol: 'chevron_left', color: 'var(--accent)' }}
-                size={size}
-                slot={mode.capacity - 1}
-                sub="Previous page"
+                iconNode={iconNodeOf({ symbol: 'chevron_left', color: 'var(--accent)' }, size)}
+                height={size}
+                gridSlot={mode.capacity - 1}
+                sublabel="Previous page"
                 onClick={() => setPage((p) => p - 1)}
             />,
         );
@@ -269,11 +319,11 @@ export function ActionBar({
         <div className={`action-bar action-bar--${size}`}>
             {accept ? (
                 <div className="action-bar-accept">
-                    <ActionButton
+                    <Button actionBar
                         label={accept.label ?? 'Accept'}
-                        icon="✓"
-                        size="md"
-                        tone="primary"
+                        iconNode={iconNodeOf('✓', size)}
+                        height="md"
+                        accent="gold"
                         onClick={accept.onClick}
                     />
                 </div>

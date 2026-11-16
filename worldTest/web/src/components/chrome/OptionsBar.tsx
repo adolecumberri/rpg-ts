@@ -1,6 +1,6 @@
 import { ActionBar } from './ActionBar';
 import type { ActionBarCell, ActionBarSize } from './ActionBar';
-import type { ActionIcon } from './ActionButton';
+import type { ActionIcon } from './ActionBar';
 import type { ReactNode } from 'react';
 
 /**
