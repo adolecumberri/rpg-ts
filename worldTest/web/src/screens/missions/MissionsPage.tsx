@@ -3,6 +3,8 @@ import { PLACES_BY_ID, seasonNameForMonth } from '@core';
 import type { Mission, MissionRunner } from '@core';
 import { useGame } from '../../ui/GameContext';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
+import { Button } from '../../ui/buttons/Button';
+import { MissionView } from '../../components/missions/MissionView';
 import { MissionTable } from '../../components/missions/MissionTable';
 import { TransportMissionsPanel } from './TransportMissionsPanel';
 import type { MissionTableRow } from '../../components/missions/MissionTable';
@@ -147,8 +149,7 @@ export function MissionsPage({
                     style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
                 >
                     <div className="team-main">
-                        <div className="pixel-panel dlg-library-panel">
-                            <div className="pixel-title">{mission.title}</div>
+                        <MissionView title={mission.title}>
                             <div className="mission-detail-desc">
                                 {wrapDescription(details?.description ?? mission.description ?? '').map(
                                     (line, index) => (
@@ -208,7 +209,7 @@ export function MissionsPage({
                                     {memberIcons}
                                 </div>
                             </div>
-                        </div>
+                        </MissionView>
                     </div>
 
                     <OptionsBar
@@ -267,14 +268,13 @@ export function MissionsPage({
                     {!ownedOnly ? (
                         <div className="mission-tabs">
                             {boardTabs.map((entry) => (
-                                <button
+                                <Button
                                     key={entry.id}
-                                    type="button"
-                                    className={`pixel-btn${activeTab === entry.id ? ' pixel-btn--primary' : ''}`}
+                                    height="sm"
+                                    label={entry.label}
+                                    selected={activeTab === entry.id}
                                     onClick={() => setTab(entry.id)}
-                                >
-                                    {entry.label}
-                                </button>
+                                />
                             ))}
                         </div>
                     ) : null}

@@ -16,6 +16,34 @@ export type MissionTableRow = {
     repeat?: boolean;
 };
 
+export function MissionRow({
+    row,
+    onSelect,
+}: {
+    row: MissionTableRow;
+    onSelect?: (id: string) => void;
+}) {
+    return (
+        <button
+            type="button"
+            className="mission-row"
+            onClick={() => onSelect?.(row.id)}
+        >
+            <span className="mission-cell mission-cell--title">
+                {row.repeat ? (
+                    <span className="mission-check" aria-hidden="true">✓</span>
+                ) : null}
+                <span className="mission-title-text">{row.title}</span>
+            </span>
+            <span className="mission-cell mission-cell--num">{row.level}</span>
+            <span className="mission-cell mission-cell--num">{row.days}</span>
+            <span className="mission-cell mission-cell--num mission-cell--gold">
+                {row.commission}
+            </span>
+        </button>
+    );
+}
+
 export function MissionTable({
     rows,
     onSelect,
@@ -35,24 +63,7 @@ export function MissionTable({
                 <div className="mission-table-empty">No missions here.</div>
             ) : (
                 rows.map((row) => (
-                    <button
-                        key={row.id}
-                        type="button"
-                        className="mission-row"
-                        onClick={() => onSelect?.(row.id)}
-                    >
-                        <span className="mission-cell mission-cell--title">
-                            {row.repeat ? (
-                                <span className="mission-check" aria-hidden="true">✓</span>
-                            ) : null}
-                            <span className="mission-title-text">{row.title}</span>
-                        </span>
-                        <span className="mission-cell mission-cell--num">{row.level}</span>
-                        <span className="mission-cell mission-cell--num">{row.days}</span>
-                        <span className="mission-cell mission-cell--num mission-cell--gold">
-                            {row.commission}
-                        </span>
-                    </button>
+                    <MissionRow key={row.id} row={row} onSelect={onSelect} />
                 ))
             )}
         </div>

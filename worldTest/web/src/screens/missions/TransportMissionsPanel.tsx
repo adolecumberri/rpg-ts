@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { useGame } from '../../ui/GameContext';
 import { RewardModal } from '../../components/combat/RewardModal';
 import { TeamCard } from '../../components/character/TeamCard';
+import { Button } from '../../ui/buttons/Button';
+import { MissionTable } from '../../components/missions/MissionTable';
+import type { MissionTableRow } from '../../components/missions/MissionTable';
+import { MissionView } from '../../components/missions/MissionView';
 
 /**
  * Minimal transport-mission board and run controls. This is the first
@@ -14,6 +18,7 @@ export function TransportMissionsPanel() {
     const missions = api.session.transportMissionsList();
     const run = api.session.activeTransportRun();
     const [previewId, setPreviewId] = useState<string | null>(null);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [dialogueIndex, setDialogueIndex] = useState(0);
     const [inspectId, setInspectId] = useState<string | null>(null);
@@ -27,6 +32,15 @@ export function TransportMissionsPanel() {
         skippedLoot: string[];
     } | null>(null);
     const runMission = run ? missions.find((mission) => mission.id === run.missionId) : undefined;
+    const selectedMission = selectedId ? missions.find((mission) => mission.id === selectedId) : undefined;
+    const selectedInstance = selectedMission ? api.session.transportMissionInstance(selectedMission.id) : undefined;
+    const transportRows: MissionTableRow[] = missions.map((mission) => ({
+        id: mission.id,
+        title: `${mission.title} · ${mission.originPlaceId} → ${mission.destinationPlaceId}`,
+        level: 1,
+        days: '—',
+        commission: mission.commission,
+    }));
 
     if (missions.length === 0) return null;
 
@@ -254,7 +268,7 @@ export function TransportMissionsPanel() {
                     onContinue={() => setReward(null)}
                 />
             ) : null}
-            <div className="pixel-panel" style={{ marginTop: 'var(--s2)' }}>
+            <div className="mission-transport">
                 <div className="pixel-title">Transporte</div>
                 {api.session.reprisals.pending().length > 0 ? (
                     <div className="fight-end-row fight-end-row--gold">
@@ -265,9 +279,9 @@ export function TransportMissionsPanel() {
                     </div>
                 ) : null}
                 {run ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
+                    <MissionView title={runMission?.title ?? 'Transporte en curso'}>
                         {runMission ? (
-                            <div style={{ fontSize: '0.85em', opacity: 0.9 }}>
+                            <div className="mission-detail-text">
                                 {runMission.originPlaceId}
                                 {runMission.waypoints.map((waypoint, index) => (
                                     <span key={waypoint}>
@@ -278,53 +292,57 @@ export function TransportMissionsPanel() {
                                 {' → '}{runMission.destinationPlaceId}
                             </div>
                         ) : null}
-                        <div>
-                        Ruta: waypoint{' '}
+                        <div className="mission-detail-text">
+                            Ruta: waypoint{' '}
                             {Math.min(run.cursor + 1, runMission?.waypoints.length ?? 1)}/
                             {runMission?.waypoints.length ?? 1} ·{' '}
-                        integridad {run.cargo.integrity} · cantidad {run.cargo.quantity}/{run.cargo.maxQuantity}
+                            integridad {run.cargo.integrity} · cantidad {run.cargo.quantity}/{run.cargo.maxQuantity}
                         </div>
-                        <div>
+                        <div className="mission-detail-text">
                             {api.session.activeTransportPartyMembers().map((member) => {
                                 const tag = member.owner === 'missionNpc' ? 'NPC ' : member.owner === 'escort' ? 'Escolta ' : '';
                                 return `${tag}${member.character.name} ${member.character.stats.hp}/${member.character.stats.totalHp}`;
                             }).join(' · ')}
                         </div>
-                        <div style={{ display: 'flex', gap: 'var(--s1)', flexWrap: 'wrap' }}>
-                            <button type="button" className="pixel-btn" onClick={advance}>Avanzar</button>
-                            <button type="button" className="pixel-btn" onClick={deliver}>Entregar</button>
-                            <button type="button" className="pixel-btn pixel-btn--danger" onClick={flee}>Huir</button>
+                        <div className="mission-detail-actions">
+                            <Button height="sm" label="Avanzar" onClick={advance} />
+                            <Button height="sm" label="Entregar" onClick={deliver} />
+                            <Button height="sm" label="Huir" accent="danger" onClick={flee} />
                         </div>
-                    </div>
+                    </MissionView>
+                ) : selectedMission ? (
+                    <MissionView title={selectedMission.title}>
+                        <div className="mission-detail-text">
+                            {selectedMission.originPlaceId} → {selectedMission.destinationPlaceId}
+                        </div>
+                        <div className="mission-detail-section">
+                            <div className="mission-detail-label">COMISIÓN</div>
+                            <div className="mission-detail-item mission-detail-gold">
+                                {selectedMission.commission} G
+                            </div>
+                        </div>
+                        <div className="mission-detail-text">
+                            Party: {selectedMission.party?.playerSlots ?? 0} personajes.
+                        </div>
+                        <div className="mission-detail-actions">
+                            {!selectedInstance ? (
+                                <Button
+                                    height="sm"
+                                    label="Aceptar"
+                                    onClick={() => accept(selectedMission.id)}
+                                />
+                            ) : selectedMission.originPlaceId === api.session.currentPlaceId ? (
+                                <Button
+                                    height="sm"
+                                    label="Entrar"
+                                    onClick={() => enter(selectedMission.id)}
+                                />
+                            ) : null}
+                            <Button height="sm" label="Volver" onClick={() => setSelectedId(null)} />
+                        </div>
+                    </MissionView>
                 ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s1)' }}>
-                        {missions.map((mission) => {
-                            const instance = api.session.transportMissionInstance(mission.id);
-                            return (
-                                <div
-                                    key={mission.id}
-                                    style={{ display: 'flex', alignItems: 'center', gap: 'var(--s2)' }}
-                                >
-                                    <span style={{ flex: 1 }}>
-                                        {mission.title} · {mission.originPlaceId} → {mission.destinationPlaceId}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        className="pixel-btn"
-                                        disabled={Boolean(instance)}
-                                        onClick={() => accept(mission.id)}
-                                    >
-                                        {instance ? 'Aceptada' : `Aceptar (${mission.commission}g)`}
-                                    </button>
-                                    {instance && mission.originPlaceId === api.session.currentPlaceId ? (
-                                        <button type="button" className="pixel-btn" onClick={() => enter(mission.id)}>
-                                            Entrar
-                                        </button>
-                                    ) : null}
-                                </div>
-                            );
-                        })}
-                    </div>
+                    <MissionTable rows={transportRows} onSelect={setSelectedId} />
                 )}
             </div>
         </>

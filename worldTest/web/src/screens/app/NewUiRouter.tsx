@@ -315,9 +315,7 @@ export function NewUiRouter() {
                         aria-expanded={menuOpen}
                         onClick={toggleMenu}
                     >
-                        <span className="newui-header-menu-bar" />
-                        <span className="newui-header-menu-bar" />
-                        <span className="newui-header-menu-bar" />
+                        <Icon source={{ symbol: 'menu' }} size="m" />
                     </button>
                 )}
                 {combat ? (

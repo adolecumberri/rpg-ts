@@ -91,7 +91,7 @@ export const PLACES: Place[] = [
         regionId: 'fergel_este',
         position: { x: 120, y: 260 },
         actions: [
-            { id: 'camp_board', label: "The General's Orders", kind: 'mission_board', icon: '' },
+            { id: 'camp_board', label: 'Missions', kind: 'mission_board', icon: '' },
             { id: 'camp_look', label: 'Look around', kind: 'look_around', icon: '' },
         ],
         connections: [{ label: "The Lord's Farm", to: 'farm', icon: '' }],

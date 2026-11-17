@@ -2509,6 +2509,7 @@ f2ca50 // acento
     margin-bottom: var(--s2);
 }
 
+.mission-tabs .button,
 .mission-tabs .pixel-btn {
     flex: 1;
     justify-content: center;
@@ -3813,4 +3814,23 @@ f2ca50 // acento
 .newui-header-menu.pixel-btn {
     width: var(--s8);
     height: var(--s8);
+}
+
+/* The mission board and the transport board share the same table/view. */
+.mission-transport {
+    margin-top: var(--s3);
+}
+
+.mission-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1);
+    margin-top: var(--s2);
+}
+
+.mission-transport .dlg-library-panel {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
 }
