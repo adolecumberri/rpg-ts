@@ -118,12 +118,10 @@ export function MissionsPage({
     if (selectedTransportId) {
         return (
             <div className="pixel-font" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <div className="team-main">
-                    <EscortMissionView
-                        missionId={selectedTransportId}
-                        onBack={() => setSelectedTransportId(null)}
-                    />
-                </div>
+                <EscortMissionView
+                    missionId={selectedTransportId}
+                    onBack={() => setSelectedTransportId(null)}
+                />
             </div>
         );
     }

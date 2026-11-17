@@ -4,6 +4,7 @@ import { useGame } from '../../ui/GameContext';
 import { RewardModal } from '../combat/RewardModal';
 import { TeamCard } from '../character/TeamCard';
 import { Button } from '../../ui/buttons/Button';
+import { OptionsBar } from '../chrome/OptionsBar';
 import { MissionView } from './MissionView';
 
 /**
@@ -254,86 +255,110 @@ export function EscortMissionView({
                 />
             ) : null}
 
-            <MissionView title={mission.title}>
-                <div className="mission-detail-desc">
-                    <div className="mission-detail-line">
+            <div className="team-main">
+                <MissionView title={mission.title}>
+                    <div className="mission-detail-desc">
+                        <div className="mission-detail-line">
                         Escolta la caravana desde {placeName(mission.originPlaceId)} hasta{' '}
-                        {placeName(mission.destinationPlaceId)}.
-                    </div>
-                </div>
-
-                <div className="mission-detail-section">
-                    <div className="mission-detail-label">RECOMPENSA</div>
-                    <div className="mission-detail-item">Comisión: {mission.commission} G</div>
-                    <div className="mission-detail-item">
-                        Entrega perfecta: {mission.rewards.perfect} G
-                    </div>
-                    <div className="mission-detail-item">
-                        Buena entrega: {mission.rewards.good} G
-                    </div>
-                    <div className="mission-detail-item">
-                        Entrega mala: {mission.rewards.bad} G
-                    </div>
-                    {(mission.loot ?? []).map((entry) => (
-                        <div key={entry.itemId} className="mission-detail-item">
-                            {entry.quantity}× {api.session.itemTable.get(entry.itemId)?.name ?? entry.itemId}
+                            {placeName(mission.destinationPlaceId)}.
                         </div>
-                    ))}
-                </div>
-
-                <div className="mission-detail-section">
-                    <div className="mission-detail-label">LUGAR</div>
-                    <div className="mission-detail-text">
-                        {placeName(mission.originPlaceId)} → {placeName(mission.destinationPlaceId)}
                     </div>
-                    {mission.waypoints.length > 0 ? (
-                        <div className="mission-detail-text">
-                            Ruta: {mission.waypoints.map(placeName).join(' → ')}
-                        </div>
-                    ) : null}
-                </div>
 
-                <div className="mission-detail-section">
-                    <div className="mission-detail-label">EXPEDICIÓN</div>
-                    <div className="mission-detail-text">
-                        Puedes enviar una expedición de {mission.party?.playerSlots ?? 0} personajes.
-                    </div>
-                    {(mission.escorts ?? 0) > 0 ? (
-                        <div className="mission-detail-text">Escoltas: {mission.escorts}</div>
-                    ) : null}
-                    {(mission.npcs ?? []).map((npc) => (
-                        <div key={npc.id} className="mission-detail-item">NPC · {npc.name}</div>
-                    ))}
-                </div>
-
-                {activeRun ? (
                     <div className="mission-detail-section">
-                        <div className="mission-detail-label">EN CURSO</div>
-                        <div className="mission-detail-text">
-                            Waypoint {Math.min(activeRun.cursor + 1, mission.waypoints.length || 1)}/
-                            {mission.waypoints.length || 1} · integridad {activeRun.cargo.integrity}
-                            {' '}· cantidad {activeRun.cargo.quantity}/{activeRun.cargo.maxQuantity}
+                        <div className="mission-detail-label">RECOMPENSA</div>
+                        <div className="mission-detail-item">Comisión: {mission.commission} G</div>
+                        <div className="mission-detail-item">
+                        Entrega perfecta: {mission.rewards.perfect} G
                         </div>
-                        <div className="mission-detail-actions">
-                            <Button height="sm" label="Avanzar" onClick={advance} />
-                            <Button height="sm" label="Entregar" onClick={deliver} />
-                            <Button height="sm" label="Huir" accent="danger" onClick={flee} />
+                        <div className="mission-detail-item">
+                        Buena entrega: {mission.rewards.good} G
                         </div>
+                        <div className="mission-detail-item">
+                        Entrega mala: {mission.rewards.bad} G
+                        </div>
+                        {(mission.loot ?? []).map((entry) => (
+                            <div key={entry.itemId} className="mission-detail-item">
+                                {entry.quantity}× {api.session.itemTable.get(entry.itemId)?.name ?? entry.itemId}
+                            </div>
+                        ))}
                     </div>
-                ) : (
-                    <div className="mission-detail-actions">
-                        {!instance ? (
-                            <Button height="sm" label="Aceptar" onClick={accept} />
-                        ) : mission.originPlaceId === api.session.currentPlaceId ? (
-                            <Button height="sm" label="Entrar" onClick={enter} />
+
+                    <div className="mission-detail-section">
+                        <div className="mission-detail-label">LUGAR</div>
+                        <div className="mission-detail-text">
+                            {placeName(mission.originPlaceId)} → {placeName(mission.destinationPlaceId)}
+                        </div>
+                        {mission.waypoints.length > 0 ? (
+                            <div className="mission-detail-text">
+                            Ruta: {mission.waypoints.map(placeName).join(' → ')}
+                            </div>
                         ) : null}
                     </div>
-                )}
 
-                <div className="mission-detail-actions">
-                    <Button height="sm" label="Volver" onClick={onBack} />
-                </div>
-            </MissionView>
+                    <div className="mission-detail-section">
+                        <div className="mission-detail-label">EXPEDICIÓN</div>
+                        <div className="mission-detail-text">
+                        Puedes enviar una expedición de {mission.party?.playerSlots ?? 0} personajes.
+                        </div>
+                        {(mission.escorts ?? 0) > 0 ? (
+                            <div className="mission-detail-text">Escoltas: {mission.escorts}</div>
+                        ) : null}
+                        {(mission.npcs ?? []).map((npc) => (
+                            <div key={npc.id} className="mission-detail-item">NPC · {npc.name}</div>
+                        ))}
+                    </div>
+
+                    {activeRun ? (
+                        <div className="mission-detail-section">
+                            <div className="mission-detail-label">EN CURSO</div>
+                            <div className="mission-detail-text">
+                            Waypoint {Math.min(activeRun.cursor + 1, mission.waypoints.length || 1)}/
+                                {mission.waypoints.length || 1} · integridad {activeRun.cargo.integrity}
+                                {' '}· cantidad {activeRun.cargo.quantity}/{activeRun.cargo.maxQuantity}
+                            </div>
+
+                        </div>
+                    ) : null}
+                </MissionView>
+            </div>
+            <OptionsBar
+                options={activeRun ? [
+                    {
+                        id: 'advance',
+                        label: 'Avanzar',
+                        icon: { symbol: 'map', color: '#f2ca50' },
+                        onClick: advance,
+                    },
+                    {
+                        id: 'deliver',
+                        label: 'Entregar',
+                        icon: { symbol: 'inventory_2', color: '#f2ca50' },
+                        onClick: deliver,
+                    },
+                    {
+                        id: 'flee',
+                        label: 'Huir',
+                        icon: { symbol: 'directions_run', color: '#f2ca50' },
+                        tone: 'danger',
+                        onClick: flee,
+                    },
+                ] : !instance ? [
+                    {
+                        id: 'accept',
+                        label: 'Aceptar',
+                        icon: { symbol: 'check', color: '#f2ca50' },
+                        onClick: accept,
+                    },
+                ] : mission.originPlaceId === api.session.currentPlaceId ? [
+                    {
+                        id: 'enter',
+                        label: 'Entrar',
+                        icon: { symbol: 'login', color: '#f2ca50' },
+                        onClick: enter,
+                    },
+                ] : []}
+                back={{ label: 'Volver', wide: true, onClick: onBack }}
+            />
         </>
     );
 }
