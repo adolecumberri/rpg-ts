@@ -52,11 +52,18 @@
 }
 
 .button--selected {
+    background: var(--accent);
+    color: #1a0d0a;
     border-color: var(--accent);
     box-shadow:
-        inset 2px 2px 0 0 #8a6a3a,
-        inset -2px -2px 0 0 #1a0a0a,
+        inset 2px 2px 0 0 #ffe39a,
+        inset -2px -2px 0 0 #8a6a3a,
         0 0 0 1px var(--accent);
+}
+
+.button--selected .button-value,
+.button--selected .button-sublabel {
+    color: #3a2506;
 }
 
 /* Size ladder comes straight from the action-bar rows:

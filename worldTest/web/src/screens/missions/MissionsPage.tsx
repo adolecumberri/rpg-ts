@@ -6,7 +6,7 @@ import { OptionsBar } from '../../components/chrome/OptionsBar';
 import { Button } from '../../ui/buttons/Button';
 import { MissionView } from '../../components/missions/MissionView';
 import { MissionTable } from '../../components/missions/MissionTable';
-import { TransportMissionsPanel } from './TransportMissionsPanel';
+import { EscortMissionView } from '../../components/missions/EscortMissionView';
 import type { MissionTableRow } from '../../components/missions/MissionTable';
 import { wrapDescription } from './descriptionWrap';
 
@@ -44,6 +44,7 @@ export function MissionsPage({
     const [tab, setTab] = useState<MissionTabId>(ownedOnly ? 'accepted' : initialTab);
     // The mission whose details are open (null = the board).
     const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [selectedTransportId, setSelectedTransportId] = useState<string | null>(null);
 
     // The tabs the header offers: the board shows Nuevas and Otras (the
     // accepted missions belong to the party view only).
@@ -51,6 +52,8 @@ export function MissionsPage({
     const activeTab: MissionTabId = ownedOnly ? 'accepted' : tab;
 
     const placeId = api.session.currentPlaceId;
+    const transportMissions = api.session.transportMissionsList();
+    const transportIds = new Set(transportMissions.map((mission) => mission.id));
     const today = api.session.calendar.totalDays();
 
     // The Days cell of an offered mission: the deadline window the
@@ -86,6 +89,14 @@ export function MissionsPage({
         };
     };
 
+    const transportRowOf = (mission: (typeof transportMissions)[number]): MissionTableRow => ({
+        id: mission.id,
+        title: mission.title,
+        level: 1,
+        days: '—',
+        commission: mission.commission,
+    });
+
     const itemName = (itemId: string): string =>
         api.session.itemTable.get(itemId)?.name ?? itemId;
 
@@ -104,6 +115,19 @@ export function MissionsPage({
     // ------------------------------------------------------------------
     // The details view.
     // ------------------------------------------------------------------
+    if (selectedTransportId) {
+        return (
+            <div className="pixel-font" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                <div className="team-main">
+                    <EscortMissionView
+                        missionId={selectedTransportId}
+                        onBack={() => setSelectedTransportId(null)}
+                    />
+                </div>
+            </div>
+        );
+    }
+
     if (selectedId) {
         const mission = api.session.missions.mission(selectedId);
         if (!mission) {
@@ -249,15 +273,33 @@ export function MissionsPage({
     // ------------------------------------------------------------------
     // The board.
     // ------------------------------------------------------------------
+    const openTransportMissions = transportMissions.filter((mission) => (
+        !api.session.transportMissionInstance(mission.id) &&
+        mission.originPlaceId === placeId
+    ));
+    const acceptedTransport = transportMissions.filter((mission) => (
+        Boolean(api.session.transportMissionInstance(mission.id))
+    ));
+
     const rows: MissionTableRow[] = activeTab === 'new' ?
-        api.session.missions.newMissions(placeId).map((mission) => rowOf(mission, 'new')) :
+        [
+            ...api.session.missions.newMissions(placeId).map((mission) => rowOf(mission, 'new')),
+            ...openTransportMissions.map(transportRowOf),
+        ] :
         activeTab === 'accepted' ?
-            api.session.missions.ownedMissions().map(ownedRowOf) :
+            [
+                ...api.session.missions.ownedMissions().map(ownedRowOf),
+                ...acceptedTransport.map(transportRowOf),
+            ] :
             api.session.missions.otherMissions(placeId).map((mission) => rowOf(mission, 'other'));
 
     // Opening the details keeps the mission where it is: Nuevas holds
     // every mission currently available, Otras the out-of-season ones.
     const openDetails = (id: string) => {
+        if (transportIds.has(id)) {
+            setSelectedTransportId(id);
+            return;
+        }
         setSelectedId(id);
     };
 
@@ -279,7 +321,6 @@ export function MissionsPage({
                         </div>
                     ) : null}
                     <MissionTable rows={rows} onSelect={openDetails} />
-                    <TransportMissionsPanel />
                 </div>
             </div>
             <OptionsBar

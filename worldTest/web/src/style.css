@@ -3834,3 +3834,7 @@ f2ca50 // acento
     box-shadow: none;
     padding: 0;
 }
+
+.mission-tabs .button--selected {
+    color: #1a0d0a;
+}
