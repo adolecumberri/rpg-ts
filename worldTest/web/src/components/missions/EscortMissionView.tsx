@@ -266,15 +266,8 @@ export function EscortMissionView({
 
                     <div className="mission-detail-section">
                         <div className="mission-detail-label">RECOMPENSA</div>
-                        <div className="mission-detail-item">Comisión: {mission.commission} G</div>
-                        <div className="mission-detail-item">
-                        Entrega perfecta: {mission.rewards.perfect} G
-                        </div>
-                        <div className="mission-detail-item">
-                        Buena entrega: {mission.rewards.good} G
-                        </div>
-                        <div className="mission-detail-item">
-                        Entrega mala: {mission.rewards.bad} G
+                        <div className="mission-detail-item mission-detail-gold">
+                            Entrega: {mission.rewards.good} G
                         </div>
                         {(mission.loot ?? []).map((entry) => (
                             <div key={entry.itemId} className="mission-detail-item">
@@ -285,12 +278,11 @@ export function EscortMissionView({
 
                     <div className="mission-detail-section">
                         <div className="mission-detail-label">LUGAR</div>
-                        <div className="mission-detail-text">
-                            {placeName(mission.originPlaceId)} → {placeName(mission.destinationPlaceId)}
-                        </div>
+                        <div className="mission-detail-text">Desde: {placeName(mission.originPlaceId)}</div>
+                        <div className="mission-detail-text">Hasta: {placeName(mission.destinationPlaceId)}</div>
                         {mission.waypoints.length > 0 ? (
                             <div className="mission-detail-text">
-                            Ruta: {mission.waypoints.map(placeName).join(' → ')}
+                                Ruta: {mission.waypoints.map(placeName).join(' → ')}
                             </div>
                         ) : null}
                     </div>
@@ -298,11 +290,30 @@ export function EscortMissionView({
                     <div className="mission-detail-section">
                         <div className="mission-detail-label">EXPEDICIÓN</div>
                         <div className="mission-detail-text">
-                        Puedes enviar una expedición de {mission.party?.playerSlots ?? 0} personajes.
+                            Equipo temporal: {mission.party?.playerSlots ?? 0} huecos de jugador
+                            {(mission.escorts ?? 0) > 0 ? ' · ' + mission.escorts + ' escorts' : ''}
+                            {(mission.npcs?.length ?? 0) > 0 ? ' · ' + (mission.npcs?.length ?? 0) + ' NPC' : ''}
                         </div>
-                        {(mission.escorts ?? 0) > 0 ? (
-                            <div className="mission-detail-text">Escoltas: {mission.escorts}</div>
-                        ) : null}
+                        <div className="mission-members">
+                            {Array.from({ length: (mission.npcs?.length ?? 0) + (mission.escorts ?? 0) }, (_entry, index) => (
+                                <span
+                                    key={'npc-' + index}
+                                    className="mission-member-icon mission-member-icon--npc material-symbol"
+                                    aria-hidden="true"
+                                >
+                                    person
+                                </span>
+                            ))}
+                            {Array.from({ length: mission.party?.playerSlots ?? 0 }, (_entry, index) => (
+                                <span
+                                    key={'slot-' + index}
+                                    className="mission-member-icon material-symbol"
+                                    aria-hidden="true"
+                                >
+                                    person
+                                </span>
+                            ))}
+                        </div>
                         {(mission.npcs ?? []).map((npc) => (
                             <div key={npc.id} className="mission-detail-item">NPC · {npc.name}</div>
                         ))}
@@ -347,6 +358,8 @@ export function EscortMissionView({
                         id: 'accept',
                         label: 'Aceptar',
                         icon: { symbol: 'check', color: '#f2ca50' },
+                        slot: 3,
+                        wide: true,
                         onClick: accept,
                     },
                 ] : mission.originPlaceId === api.session.currentPlaceId ? [
@@ -354,6 +367,8 @@ export function EscortMissionView({
                         id: 'enter',
                         label: 'Entrar',
                         icon: { symbol: 'login', color: '#f2ca50' },
+                        slot: 3,
+                        wide: true,
                         onClick: enter,
                     },
                 ] : []}

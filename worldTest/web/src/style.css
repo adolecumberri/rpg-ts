@@ -3838,3 +3838,7 @@ f2ca50 // acento
 .mission-tabs .button--selected {
     color: #1a0d0a;
 }
+
+.mission-member-icon--npc {
+    color: var(--text-dim);
+}
