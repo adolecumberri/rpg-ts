@@ -1,4 +1,4 @@
-import { Character, Stats, Team } from '../../src';
+import { Character, Team } from '../../src';
 import type { NPC, NPCDefinition, Place } from './types';
 import type { Mission } from './missions';
 import { ACT1 } from './config/act1';
@@ -8,7 +8,6 @@ import { MISSIONS } from './constants/missions';
 import { farmerNameFor } from './names';
 import { applyJobBonuses, jobOfCharacter } from './jobs';
 import { characterGenerator } from './generators/characterGenerator';
-import { DEFAULT_BASE, applyGrowthProfile } from './config/growth';
 import { equipInto, migrateLegacyEquipment } from './equipment/loadout';
 
 // The Order Army recruits: the fourteen farmers were recruited and now
@@ -209,36 +208,46 @@ export function buildNpcsFromPlaces(places: Place[]): {
     for (const place of places) {
         const list: NPC[] = [];
         for (const def of place.npcs) {
-            const character = new Character({
-                id: def.id,
-                name: def.name,
-                stats: new Stats(def.stats),
-            });
-            // The default job: its stat bonuses are applied straight to
-            // the stats (plain numbers, no statuses).
             const defaultJob = jobOfCharacter(def.id);
-            if (defaultJob) {
-                character.jobId = defaultJob.id;
-            }
-            // Hand-written stats are authoritative: an NPC with an
-            // explicit `stats` block keeps exactly those numbers. Only
-            // characters WITHOUT hand-written stats grow through their
-            // job's ratios up to their level, from the common base (the
-            // level itself always travels along either way). The job's
-            // own base arrives right after as its stat bonuses.
             const level = def.level ?? 1;
-            character.experience.level = level;
-            if (!def.stats && defaultJob?.growth) {
-                applyGrowthProfile(character, DEFAULT_BASE, defaultJob.growth, level);
-            }
-            if (defaultJob) {
+            // The generator owns the character construction: level, base,
+            // growth and (when a job is passed) the job identity/bonuses.
+            // Hand-written stats are authoritative, so they travel as a
+            // raw profile with NO growth; the job still adds its bonuses
+            // afterwards, exactly like the old inline build.
+            const character = def.stats ?
+                characterGenerator({
+                    profile: { base: def.stats, ratios: {} },
+                    level,
+                    id: def.id,
+                    name: def.name,
+                    portrait: def.portrait,
+                }) :
+                defaultJob ?
+                    characterGenerator({
+                        job: defaultJob,
+                        level,
+                        id: def.id,
+                        name: def.name,
+                        portrait: def.portrait,
+                    }) :
+                    characterGenerator({
+                        profile: { base: {}, ratios: {} },
+                        level,
+                        id: def.id,
+                        name: def.name,
+                        portrait: def.portrait,
+                    });
+
+            if (def.stats && defaultJob) {
+                // The raw profile path does not carry a job, so attach it
+                // and apply its bonuses on top of the authored stats.
+                character.jobId = defaultJob.id;
+                character.heldJobs = [defaultJob.id];
                 applyJobBonuses(character, defaultJob);
+                character.position = defaultJob.position;
             }
-            // The picture override: stamped once at world build, never
-            // re-derived from the job.
-            if (def.portrait) {
-                character.portraitId = def.portrait;
-            }
+
             // Starting equipment (the recruits wear their class weapons).
             for (const itemId of def.equipment ?? []) {
                 if (!DEFAULT_ITEM_TABLE.has(itemId)) continue;
