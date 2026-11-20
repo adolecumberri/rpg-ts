@@ -1,0 +1,30 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "rootDir": "..",
+        "paths": {
+            "@rpg": [
+                "../src"
+            ],
+            "@rpg/*": [
+                "../src/*"
+            ],
+            "@core": [
+                "./core"
+            ],
+            "@core/*": [
+                "./core/*"
+            ]
+        }
+    },
+    "include": [
+        "./**/*",
+        "../src/**/*"
+    ],
+    "exclude": [
+        "../node_modules",
+        "../dist",
+        "**/*.spec.ts"
+    ]
+}

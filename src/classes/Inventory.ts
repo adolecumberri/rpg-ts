@@ -1,6 +1,6 @@
 import { uniqueId } from '../helpers/common.helpers';
 import type { Character } from './Character';
-import { isEquippableCategory, Item } from './items/Item';
+import { Item } from './items/Item';
 
 export type InventorySlot = {
     // Instance id for display/selection; the slots map is keyed by item.id.
@@ -35,7 +35,7 @@ export class Inventory {
         }
 
         this.slots.set(item.id, {
-            id: isEquippableCategory(item.category) ? uniqueId() : item.id,
+            id: item.id ?? uniqueId(),
             item,
             quantity,
             totalQuantity: quantity,
@@ -61,17 +61,18 @@ export class Inventory {
         return this.slots.get(itemId);
     }
 
-    getAllItemsSortedByCategory(): { [category: string]: InventorySlot[] } {
-        const sorted: { [category: string]: InventorySlot[] } = {};
-        for (const slot of this.getAllItems()) {
-            const category = slot.item.category ?? 'equipment';
-            if (!sorted[category]) {
-                sorted[category] = [];
-            }
-            sorted[category].push(slot);
-        }
-        return sorted;
-    }
+    //TODO: pending update the inventory.
+    // getAllItemsSortedByCategory(): { [category: string]: InventorySlot[] } {
+    //     const sorted: { [category: string]: InventorySlot[] } = {};
+    //     for (const slot of this.getAllItems()) {
+    //         const category = slot.item.category ?? 'equipment';
+    //         if (!sorted[category]) {
+    //             sorted[category] = [];
+    //         }
+    //         sorted[category].push(slot);
+    //     }
+    //     return sorted;
+    // }
 
     hasItemByDefinitionId(itemId: string): boolean {
         return this.getAllItems().some(
@@ -141,7 +142,7 @@ export class Inventory {
         const owner = this.requireOwner();
         const slot = this.slots.get(itemId);
 
-        if (!slot || !isEquippableCategory(slot.item.category) || slot.quantity <= 0) {
+        if (!slot || slot.quantity <= 0) {
             return false;
         }
 

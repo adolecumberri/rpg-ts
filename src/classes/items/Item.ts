@@ -23,12 +23,10 @@ export type ItemElement = {
 };
 
 export interface ItemDefinition {
-    id?: string | number;
+    id: string;
 
     name: string;
     description?: string;
-
-    category?: ItemCategory;
 
     buyValue?: number;
     sellValue?: number;
@@ -46,32 +44,12 @@ export interface ItemDefinition {
     ) => boolean;
 } // TODO: añadir condicionante.
 
-export type ItemCategory =
-    | 'equipment'
-    | 'weapon'
-    | 'magic_weapon'
-    | 'ranged_weapon'
-    | 'armor'
-    | 'consumable'
-    | 'quest'
-    | 'key'
-    | 'utility';
-
-// Categories that can be equipped by a character.
-export function isEquippableCategory(category: ItemCategory): boolean {
-    return category === 'equipment' ||
-        category === 'weapon' ||
-        category === 'magic_weapon' ||
-        category === 'ranged_weapon' ||
-        category === 'armor';
-}
 
 export class Item {
     id: string;
     readonly definition: ItemDefinition;
     name: string;
     description?: string;
-    category: ItemCategory;
     ownerId?: string;
     equipped: boolean;
 
@@ -83,7 +61,6 @@ export class Item {
         this.id = String(definition.id ?? uniqueId());
         this.name = definition.name;
         this.description = definition.description;
-        this.category = definition.category ?? 'equipment';
         this.equipped = false;
         this.buyValue = definition.buyValue ?? 0;
         this.sellValue = definition.sellValue ?? 0;

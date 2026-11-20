@@ -1,5 +1,6 @@
 import type { Character, Item } from '../../src';
 import type { DropTable } from './loot/dropTable';
+import { JobsId } from './types/jobs';
 
 /**
  * One result shape for player-facing session mutations. Predicates
@@ -40,7 +41,6 @@ export type PlaceAction =
 export type PlaceConnection = {
     label: string;
     to: string;
-    icon?: string;
     requiredFlag?: string;
     // The connection is locked until this mission is active (or
     // completed): places only open when the story allows them.
@@ -52,7 +52,6 @@ export type Place = {
     id: string;
     name: string;
     description: string;
-    emoji: string;
     // The region the place belongs to (string ids shared with the map).
     // Same-region travel needs no road: any open place of the region is
     // a direct destination. Crossing regions needs a border connection.
@@ -128,6 +127,7 @@ export type NPCDefinition = {
     respawns?: boolean;
     // When true the character joins the player's roster at world start.
     inRoster?: boolean;
+    jobId?: JobsId;
 };
 
 // A live npc instance in the session (built from an NPCDefinition).
@@ -154,3 +154,5 @@ export type ShopEntry = {
     buyPrice: number;
     sellPrice: number;
 };
+
+

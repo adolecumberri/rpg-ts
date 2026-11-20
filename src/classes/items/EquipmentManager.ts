@@ -1,7 +1,5 @@
 import type { Character } from '../Character';
-import { isEquippableCategory, Item } from './Item';
-
-export type EquipmentSlot =
+import { Item } from './Item'; export type EquipmentSlot =
     | 'weapon'
     | 'armor'
     | 'accessory'
@@ -11,11 +9,9 @@ export class EquipmentManager {
     private slots: Partial<Record<EquipmentSlot, Item>> = {};
 
     private slotFor(item: Item): EquipmentSlot {
-        if (!isEquippableCategory(item.category)) {
-            throw new Error(
-                `${item.name} cannot be equipped`,
-            );
-        }
+
+        // controlar que el item es equipable
+
         const slot = item.definition.slot;
         if (!slot) {
             throw new Error(

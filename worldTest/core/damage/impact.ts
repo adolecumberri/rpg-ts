@@ -1,5 +1,5 @@
 import type { Character } from '../../../src';
-import { DAMAGE_TYPES, MAGICAL_ELEMENTS, PHYSICAL_ELEMENTS } from '../config/damage';
+import { DAMAGE_TYPES, MAGICAL_ELEMENTS, PHYSICAL_ELEMENTS } from '../constants/damage';
 import type { ImpactHitContext, ImpactProc } from './contracts';
 export type { ImpactHitContext, ImpactProc } from './contracts';
 import { equippedItemsOf } from '../equipment/loadout';

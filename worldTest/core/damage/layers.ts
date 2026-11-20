@@ -2,7 +2,7 @@ import type { Character } from '../../../src';
 import { DEFAULT_ELEMENTS } from './elements';
 import type { DamageComponent, DefenceLayer } from './composer';
 import type { ElementId } from './elements';
-import { kindOfElement } from '../config/damage';
+import { kindOfElement } from '../constants/damage';
 import { equippedItemsOf } from '../equipment/loadout';
 
 /**
@@ -14,13 +14,13 @@ import { equippedItemsOf } from '../equipment/loadout';
  */
 export function attackComponentsOf(character: Character): DamageComponent[] {
     const baseAttack = character.getStat('attack');
-    const equipped = equippedItemsOf(character);
+    const equippedItems = equippedItemsOf(character);
 
     const components: DamageComponent[] = [
         { kind: 'physical', element: 'physical', amount: baseAttack, label: 'Attack', onHit: true },
     ];
 
-    for (const item of equipped) {
+    for (const item of equippedItems) {
         for (const element of item.definition.elements ?? []) {
             if (!element.attackValue) continue;
             components.push({

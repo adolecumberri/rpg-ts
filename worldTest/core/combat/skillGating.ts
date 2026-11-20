@@ -8,7 +8,7 @@ import { loadoutOf } from '../equipment/loadout';
 // (resolveManualSkill keeps the engine honest) and the auto planner's
 // affordability filter. Costs: mana (flat) and an hp share (a percent
 // of the user's TOTAL hp, at least 1). Requirements: a shield in the
-// offhand slot.
+// shield slot.
 // ---------------------------------------------------------------------------
 
 /** The hp a skill costs its user right now (0 = no hp cost). */
@@ -18,10 +18,10 @@ export function hpCostOf(spec: SkillSpec, character: Character): number {
     return Math.max(1, Math.round((percent / 100) * character.stats.totalHp));
 }
 
-/** Whether the bearer wears a shield (an item in the offhand slot). */
+/** Whether the bearer wears a shield. */
 export function wearsShield(character: Character): boolean {
     return loadoutOf(character).holes.some(
-        (item) => item?.definition.loadoutSlot === 'offhand',
+        (item) => item?.definition.loadoutSlot === 'shield',
     );
 }
 

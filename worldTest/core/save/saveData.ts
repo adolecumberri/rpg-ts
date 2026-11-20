@@ -4,6 +4,7 @@ import type { FaintedEntry } from '../fainting';
 import type { StorySnapshot } from '../story';
 import type { SavedTransportInstance } from '../missions/transport/types';
 import type { Reprisal } from '../missions/transport/reprisal';
+import { JobsId } from '@core/types/jobs';
 
 export const SAVE_VERSION = 2;
 
@@ -26,7 +27,7 @@ export type SavedCharacter = {
     // The Job the character holds (optional: saves made before jobs
     // existed load with the default job derived from the id, and its
     // stat bonuses are applied once as a self-heal).
-    jobId?: string;
+    jobId?: JobsId;
     // Authored AI profile id (optional: characters without one use the
     // default auto planner).
     aiId?: string;

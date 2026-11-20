@@ -1,23 +1,18 @@
-import type { Character } from '../../../src';
-import type {
-    DamageComponent,
-    ImpactProc,
-    ItemAttackContext,
-    ItemHitContext,
-    ReactionHandler,
-} from '../damage/contracts';
-import type { GrowthProfile } from './growth';
-import type { RangeOf } from '../constants/ranges';
+import { RangeOf } from '../combat';
+import { DamageComponent, ItemAttackContext, ItemHitContext, ReactionHandler } from '../damage';
 
-// ---------------------------------------------------------------------------
-// Interface enhancement (type level only).
-//
-// The library now owns the Statistics fields and their defaults; this
-// module only widens item and character definitions with the game-layer
-// behavior hooks.
-// ---------------------------------------------------------------------------
+import { ItemDefinition, Character, StatusDefinition } from '@rpg';
+import { ImpactProc } from '../damage/impact';
+import { CharacterLoadout, EquipmentPolicy, EquipmentSection, LoadoutSlot } from '../equipment/loadout';
+import { GrowthProfile } from '../config';
+import { JobProgressState } from '../jobs';
+import { JobsId } from './jobs';
+import { AnyEquipmentType } from './weapons';
+import { CATEGORIES, ItemId } from '@core';
+
 declare module '@rpg' {
     interface ItemDefinition {
+
         // worldTest extension: hook run by the general attack resolver
         // every time the bearer attacks. It may inspect the attacker's
         // and the defender's stats and return the (possibly modified)
@@ -31,9 +26,7 @@ declare module '@rpg' {
         // The attack reach the weapon grants its bearer (overrides the
         // character's own rangeOf).
         rangeOf?: RangeOf;
-        // The weapon triangle type (sword/bow/staff/knife): jobs declare
-        // which types they may wield.
-        weaponType?: 'sword' | 'bow' | 'staff' | 'knife';
+        itemType: AnyEquipmentType;
         // Bags add inventory slots to the party capacity.
         bagSlots?: number;
         // Impact pipeline: damage added once per impact hit the bearer's
@@ -45,6 +38,16 @@ declare module '@rpg' {
         // The skills the item carries (the inventory's data panel shows
         // them, LoL-tooltip style): declarative display data.
         skills?: Array<{ name: string; description: string }>;
+        loadoutSlot?: LoadoutSlot;
+        // How many hands the item occupies: 1 = one-handed, 2 = two-handed.
+        hands?: 1 | 2;
+        // The icon dictionary id the item renders with (web assets/icons).
+        icon?: string;
+
+
+        // TODO: check duplicated values
+        section: EquipmentSection; //PURE UI.
+        ShopCategory: typeof CATEGORIES[keyof typeof CATEGORIES]; //PURE UI.
     }
 
     interface Character {
@@ -62,7 +65,7 @@ declare module '@rpg' {
         // worldTest extension: the Job the character currently holds
         // (its stat bonuses and skill kit). Undefined = the default job
         // derived from the character id.
-        jobId?: string;
+        jobId?: JobsId;
         // worldTest extension: the growth ratios the character levels
         // with (set by the character generator; falls back to the held
         // job's ratios).
@@ -81,7 +84,7 @@ declare module '@rpg' {
         blocksBadStatuses?: boolean;
         // Job progression: one bucket per job id (xp, enhancement
         // picks, mastery). The jobs/progression helpers own it.
-        jobProgress?: Record<string, import('../jobs/Job').JobProgressState>;
+        jobProgress?: Record<string, JobProgressState>;
         // worldTest extension: every job the character has held, in
         // learning order (the current one included). The second skill
         // slot only offers jobs from this list.
@@ -89,23 +92,19 @@ declare module '@rpg' {
         // worldTest extension: the job whose ladder feeds the second
         // skill slot (undefined = empty slot). Its skills are the ones
         // that job taught the character while it was held.
-        secondaryJobId?: string;
+        secondaryJobId?: JobsId;
         // worldTest extension: the two passive slots (the 3rd and 4th
         // skill slots). Passive skills equipped there are always on, even
         // when the job that teaches them is not held.
         passiveSlots?: Array<string | null>;
-    }
-}
 
-// The library now ships the enhanced stat defaults, so this module only
-// widens the TypeScript interfaces below.
-// ---------------------------------------------------------------------------
-// Status enhancement (type level only): a status may grant skills while
-// it is active. The skill lists of the battles derive the granted
-// skills from the bearer's live statuses, so the moment the status is
-// removed (battle-end cleanup) the skills disappear too.
-// ---------------------------------------------------------------------------
-declare module '@rpg/classes/StatusInstance' {
+        // The five-hole loadout (undefined until the character equips).
+        loadout?: CharacterLoadout;
+        // The character's own equippability policy (abilities set it);
+        // unset fields inherit from the held job.
+        equipmentPolicy?: EquipmentPolicy;
+    }
+
     interface StatusDefinition {
         // Skill ids the bearer knows while this status is active.
         grantsSkills?: string[];
@@ -139,66 +138,7 @@ declare module '@rpg/classes/StatusInstance' {
         // keeps using the internal duration ticks.
         turns?: number;
     }
+
 }
 
-// ---------------------------------------------------------------------------
-// Fixed values of the damage system.
-// ---------------------------------------------------------------------------
 
-export const DAMAGE_TYPES = {
-    PHYSICAL: 'physical',
-    MAGICAL: 'magical',
-    // True damage ignores defence, resistances and affinities entirely:
-    // 10 true damage deals 10.
-    TRUE: 'true',
-} as const;
-
-export type DamageKind = typeof DAMAGE_TYPES[keyof typeof DAMAGE_TYPES];
-
-// Element ids per kind. Ids match the worldTest element registry;
-// `normal` physical damage keeps the historic 'physical' id and the
-// magical `normal` element is the 'arcane' id.
-export const PHYSICAL_ELEMENTS = {
-    NORMAL: 'physical',
-    PIERCE: 'pierce',
-    BLUNT: 'blunt',
-} as const;
-
-export const MAGICAL_ELEMENTS = {
-    NORMAL: 'arcane',
-    FIRE: 'fire',
-    ICE: 'ice',
-} as const;
-
-// Which kind each element deals. Elements outside these lists
-// (lightning, poison...) default to magical.
-export const ELEMENT_KINDS: Record<string, DamageKind> = {
-    [PHYSICAL_ELEMENTS.NORMAL]: DAMAGE_TYPES.PHYSICAL,
-    [PHYSICAL_ELEMENTS.PIERCE]: DAMAGE_TYPES.PHYSICAL,
-    [PHYSICAL_ELEMENTS.BLUNT]: DAMAGE_TYPES.PHYSICAL,
-    [MAGICAL_ELEMENTS.NORMAL]: DAMAGE_TYPES.MAGICAL,
-    [MAGICAL_ELEMENTS.FIRE]: DAMAGE_TYPES.MAGICAL,
-    [MAGICAL_ELEMENTS.ICE]: DAMAGE_TYPES.MAGICAL,
-    [DAMAGE_TYPES.TRUE]: DAMAGE_TYPES.TRUE,
-};
-
-export function kindOfElement(element: string): DamageKind {
-    return ELEMENT_KINDS[element] ?? DAMAGE_TYPES.MAGICAL;
-}
-
-export const CRIT_DEFAULTS = {
-    // Crits multiply the component damage by this value.
-    multiplier: 2,
-    // Base crit chance percent. The actual roll reads the character's
-    // critChance stat (seeded from this default).
-    chancePercent: 10,
-} as const;
-
-export const MITIGATION = {
-    // Multiplicative defence formula: incoming damage of a kind is
-    // multiplied by constant / (constant + defence stat). 50 defence
-    // halves the damage, and the planned level-100 cap of 80 defence
-    // would reduce it to ~38%. Affinities apply on top, and true damage
-    // skips the formula entirely.
-    constant: 50,
-} as const;

@@ -1,4 +1,4 @@
-import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB } from './jobs';
+import { ARCHER_JOB, MAGE_JOB, SOLDIER_JOB } from './jobs';
 import type { CharacterGeneratorConfig } from '../generators/characterGenerator';
 import { BRUTE_AI, GUARDIAN_AI, HEXER_AI } from '../combat/combatAi';
 
@@ -42,7 +42,7 @@ export const CHARACTER_PRESETS: Record<string, CharacterPreset> = {
         build: {
             id: 'hexer_mage',
             name: 'Hexer Mage',
-            job: HEALER_JOB,
+            job: MAGE_JOB,
             level: 3,
             jobLevel: 3,
             jobSkillLevels: { perno_magico: 2, healing_whispers: 2, astra: 1 },
@@ -64,7 +64,7 @@ export const CHARACTER_PRESETS: Record<string, CharacterPreset> = {
             level: 4,
             jobLevel: 4,
             jobSkillLevels: { disarm: 1, stand: 3, shield_bash: 2 },
-            secondaryJobId: HEALER_JOB.id,
+            secondaryJobId: MAGE_JOB.id,
             secondaryJobLevel: 2,
             secondaryJobSkillLevels: { healing_whispers: 1 },
             passiveSlots: ['captain_discipline', null],

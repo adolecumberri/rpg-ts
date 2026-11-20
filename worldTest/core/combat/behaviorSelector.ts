@@ -1,5 +1,5 @@
 import type { Character } from '../../../src';
-import '../config/damage';
+import '../constants/damage';
 import type { SkillSpec, SkillTag } from '../skills';
 import { inferSkillTags } from './combatAi';
 import { BEHAVIORS } from './behaviors';
@@ -66,21 +66,21 @@ export function estimateSkillDamage(spec: SkillSpec, actor: Character): number {
 function skillScore(spec: SkillSpec, behavior: BehaviorId, actor: Character): number {
     const own = tagsOf(spec);
     switch (behavior) {
-    case 'healer':
-        return (spec.heal ?? 0) + (spec.barrier ?? 0) + (spec.barrierSelf ?? 0);
-    case 'shield':
-        return (spec.barrier ?? 0) + (spec.barrierSelf ?? 0);
-    case 'debuff':
-        return (spec.statusOnTargets ? 1 : 0) + (spec.statusesOnTargets?.length ?? 0);
-    case 'buff':
-    case 'self_setup':
-        return (spec.statusOnSelf ? 1 : 0) + (spec.statusesOnTargets?.length ?? 0);
-    case 'damage_physical':
-    case 'damage_magical':
-    case 'damage_best':
-        return estimateSkillDamage(spec, actor);
-    default:
-        return own.length;
+        case 'healer':
+            return (spec.heal ?? 0) + (spec.barrier ?? 0) + (spec.barrierSelf ?? 0);
+        case 'shield':
+            return (spec.barrier ?? 0) + (spec.barrierSelf ?? 0);
+        case 'debuff':
+            return (spec.statusOnTargets ? 1 : 0) + (spec.statusesOnTargets?.length ?? 0);
+        case 'buff':
+        case 'self_setup':
+            return (spec.statusOnSelf ? 1 : 0) + (spec.statusesOnTargets?.length ?? 0);
+        case 'damage_physical':
+        case 'damage_magical':
+        case 'damage_best':
+            return estimateSkillDamage(spec, actor);
+        default:
+            return own.length;
     }
 }
 
@@ -96,41 +96,41 @@ function targetFor(
     const pick = (side: Character[]): Character[] => lowestHp(side, count);
 
     switch (spec.targeting) {
-    case 'SELF':
-        return [actor.id];
-    case 'ALL_ALLIES':
-        return living(allies).map((entry) => entry.id);
-    case 'ALL_ENEMIES':
-        return living(enemies).map((entry) => entry.id);
-    case 'ENEMY': {
-        const alive = living(enemies);
-        if (alive.length === 0) return undefined;
-        if (definition.target === 'enemy_threat') {
-            return [...alive]
-                .sort((left, right) => threatScore(right) - threatScore(left))
-                .slice(0, count)
-                .map((entry) => entry.id);
-        }
-        return pick(alive).map((entry) => entry.id);
-    }
-    case 'ALLY': {
-        const alive = living(allies);
-        if (alive.length === 0) return undefined;
-        switch (definition.target) {
-        case 'ally_missing_buff':
-            return pick(alive.filter((entry) => positiveCount(entry) === 0)).map((entry) => entry.id);
-        case 'ally_with_debuff':
-            return pick(alive.filter((entry) => negativeCount(entry) > 0)).map((entry) => entry.id);
-        default:
+        case 'SELF':
+            return [actor.id];
+        case 'ALL_ALLIES':
+            return living(allies).map((entry) => entry.id);
+        case 'ALL_ENEMIES':
+            return living(enemies).map((entry) => entry.id);
+        case 'ENEMY': {
+            const alive = living(enemies);
+            if (alive.length === 0) return undefined;
+            if (definition.target === 'enemy_threat') {
+                return [...alive]
+                    .sort((left, right) => threatScore(right) - threatScore(left))
+                    .slice(0, count)
+                    .map((entry) => entry.id);
+            }
             return pick(alive).map((entry) => entry.id);
         }
-    }
-    case 'ANY':
-        return definition.target.startsWith('ally') ?
-            pick(living(allies)).map((entry) => entry.id) :
-            pick(living(enemies)).map((entry) => entry.id);
-    default:
-        return undefined;
+        case 'ALLY': {
+            const alive = living(allies);
+            if (alive.length === 0) return undefined;
+            switch (definition.target) {
+                case 'ally_missing_buff':
+                    return pick(alive.filter((entry) => positiveCount(entry) === 0)).map((entry) => entry.id);
+                case 'ally_with_debuff':
+                    return pick(alive.filter((entry) => negativeCount(entry) > 0)).map((entry) => entry.id);
+                default:
+                    return pick(alive).map((entry) => entry.id);
+            }
+        }
+        case 'ANY':
+            return definition.target.startsWith('ally') ?
+                pick(living(allies)).map((entry) => entry.id) :
+                pick(living(enemies)).map((entry) => entry.id);
+        default:
+            return undefined;
     }
 }
 

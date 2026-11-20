@@ -1,6 +1,8 @@
 import type { Character } from '../../../../src';
 import type { StoryCondition } from '../../story';
 import type { GeneratedBattleSpec } from '../../generators/battleGenerator';
+import { JobsId } from '@core/types/jobs';
+import { ItemId } from '@core/constants/items';
 
 // ---------------------------------------------------------------------------
 // Transport mission definitions and run state.
@@ -53,12 +55,12 @@ export type TransportNpcDefinition = {
     name: string;
     hp: number;
     level?: number;
-    jobId?: string;
+    jobId?: JobsId;
     equipment?: {
-        hand?: string;
-        offhand?: string;
-        armor?: string;
-        accessories?: string[];
+        hand?: ItemId;
+        offhand?: ItemId;
+        armor?: ItemId;
+        accessories?: ItemId[];
     };
     attack?: number;
     defence?: number;
@@ -67,14 +69,14 @@ export type TransportNpcDefinition = {
 
 export type TransportEventRequirement = {
     minPlayers?: number;
-    item?: { itemId: string; quantity: number };
+    item?: { itemId: ItemId; quantity: number };
 };
 
 export type TransportWaypointEvent = {
     requires?: TransportEventRequirement;
     cargo?: { integrity?: number; quantity?: number };
     gold?: number;
-    items?: { itemId: string; quantity: number }[];
+    items?: { itemId: ItemId; quantity: number }[];
     // Extra waypoints to move forward after this event.
     skip?: number;
     message?: string;

@@ -1,25 +1,22 @@
 import type { Character } from '../../../src';
-import type { Job, JobStatKey } from './Job';
+import type { Job } from './Job';
 import type { GrowthProfile } from '../config/growth';
 import { DEFAULT_BASE, STAT_KEYS, resolveGrowth } from '../config/growth';
 // The merged Character.jobId field and the widened Statistics shape
 // (magic, speed...) must be visible here for the bonus helpers.
-import '../config/damage';
-import { ADVENTURER_JOB, ARCHER_JOB, HEALER_JOB, PIRATE_JOB, SOLDIER_JOB } from '../constants/jobs';
+import '../constants/damage';
+import { ADVENTURER_JOB, ARCHER_JOB, MAGE_JOB, PIRATE_JOB, SOLDIER_JOB } from '../constants/jobs';
+import { JOBS_ID, JobsId } from '@core/types/jobs';
+import { JobStatKey } from '@core/constants/JobStatsLabels';
 
-const JOBS_BY_ID: Record<string, Job> = [
-    SOLDIER_JOB,
-    ARCHER_JOB,
-    HEALER_JOB,
-    PIRATE_JOB,
-    ADVENTURER_JOB,
-].reduce(
-    (acc: Record<string, Job>, job) => {
-        acc[job.id] = job;
-        return acc;
-    },
-    {},
-);
+const JOBS_BY_ID: Record<JobsId, Job> = {
+    [JOBS_ID.SOLDIER_JOB]: SOLDIER_JOB,
+    [JOBS_ID.ARCHER_JOB]: ARCHER_JOB,
+    [JOBS_ID.MAGE_JOB]: MAGE_JOB,
+    [JOBS_ID.PIRATE_JOB]: PIRATE_JOB,
+    [JOBS_ID.ADVENTURER_JOB]: ADVENTURER_JOB,
+}
+
 
 /**
  * The job a character holds right now: the jobId assigned through
@@ -31,21 +28,8 @@ export function heldJobOf(character: Character): Job | undefined {
         const held = JOBS_BY_ID[character.jobId];
         if (held) return held;
     }
-    return jobOfCharacter(character.id);
 }
 
-/**
- * The default job of a character, derived from its id (the recruit ids
- * carry their class). Undefined for characters without a job.
- */
-export function jobOfCharacter(characterId: string): Job | undefined {
-    if (characterId === 'player') return SOLDIER_JOB;
-    if (characterId === 'general') return SOLDIER_JOB; // Captain Rodrigo
-    if (characterId === 'arturo' || characterId === 'healer_0') return HEALER_JOB;
-    if (characterId.indexOf('archer_') === 0) return ARCHER_JOB;
-    if (characterId.indexOf('soldier_') === 0) return SOLDIER_JOB;
-    return undefined;
-}
 
 /**
  * The growth ratios the character levels with: the HELD job's (so
@@ -86,49 +70,10 @@ export function wireCharacterGrowth(character: Character): void {
 }
 
 /** The job with the given id, if it exists. */
-export function jobById(jobId: string): Job | undefined {
+export function jobById(jobId: JobsId): Job | undefined {
     return JOBS_BY_ID[jobId];
 }
 
-const STAT_LABELS: Record<JobStatKey, string> = {
-    attack: 'Atq. físico',
-    defence: 'Def. física',
-    magicDefence: 'Def. mágica',
-    critChance: 'Crit.',
-    critMultiplier: 'Crit. Mult.',
-    speed: 'Rapidez',
-    magic: 'Poder mágico',
-    hp: 'HP',
-    totalHp: 'Max HP',
-    taunt: 'Taunt',
-};
-
-// The bonus keys in a stable order, so the helpers below iterate the
-// typed statistics directly — no casts to records. hp and totalHp ride
-// along: the job's base IS its stat bonuses.
-const JOB_STAT_KEYS: JobStatKey[] = [
-    'attack',
-    'defence',
-    'magicDefence',
-    'critChance',
-    'critMultiplier',
-    'speed',
-    'magic',
-    'hp',
-    'totalHp',
-    'taunt',
-];
-
-/** The stat bonuses of a job as display lines, e.g. "+3 ⚔️ attack". */
-export function jobBonusText(job: Job): string {
-    const lines: string[] = [];
-    for (const stat of JOB_STAT_KEYS) {
-        const value = job.statBonuses[stat];
-        if (value === undefined || value === 0) continue;
-        lines.push(`${value > 0 ? '+' : ''}${value} ${STAT_LABELS[stat]}`);
-    }
-    return lines.length > 0 ? lines.join(' · ') : 'No stat bonuses';
-}
 
 /**
  * Adds the job's stat bonuses straight to the character stats (plain
@@ -137,10 +82,13 @@ export function jobBonusText(job: Job): string {
  */
 export function applyJobBonuses(character: Character, job: Job): void {
     const stats = character.stats;
-    for (const stat of JOB_STAT_KEYS) {
-        const value = job.statBonuses[stat];
-        if (value === undefined) continue;
-        stats[stat] = (stats[stat] ?? 0) + value;
+
+    for (const stat in job.statBonuses) {
+        const bonus = job.statBonuses[stat as JobStatKey];
+
+        if (bonus === undefined) continue;
+
+        stats[stat as JobStatKey] = (stats[stat as JobStatKey] ?? 0) + bonus;
     }
 }
 
@@ -150,9 +98,12 @@ export function applyJobBonuses(character: Character, job: Job): void {
  */
 export function removeJobBonuses(character: Character, job: Job): void {
     const stats = character.stats;
-    for (const stat of JOB_STAT_KEYS) {
-        const value = job.statBonuses[stat];
-        if (value === undefined) continue;
-        stats[stat] = (stats[stat] ?? 0) - value;
+
+    for (const stat in job.statBonuses) {
+        const bonus = job.statBonuses[stat as JobStatKey];
+
+        if (bonus === undefined) continue;
+
+        stats[stat as JobStatKey] = (stats[stat as JobStatKey] ?? 0) - bonus;
     }
 }

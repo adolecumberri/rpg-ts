@@ -1,16 +1,12 @@
 import { Job } from '../../jobs/Job';
-import { WEAPON_TYPES } from '../weaponTypes';
 import { FLAGS } from '../storyFlags';
 
-// The Pirate: a knife fighter that disrupts enemy gear and sails with a
-// crew. First pass: four skills, none enhancable yet (maxLevel 1), no
-// growth values. The job exists only after its discovery mission flag.
+
 export const PIRATE_JOB = new Job(
-    'pirate',
+    'PIRATE_JOB',
     'Pirate',
-    [WEAPON_TYPES.knife],
+    ["knife", "head_band", "tunic", "sword", "leader_armor"],
     { hp: 22, totalHp: 22, attack: 8, defence: 5, speed: 5 },
-    false,
     { attack: 1.2, defence: 0.9, speed: 1.3, hp: 1.2, totalHp: 1.2 },
     {
         skills: [
@@ -23,9 +19,7 @@ export const PIRATE_JOB = new Job(
         masteryTitle: 'Master Pirate',
     },
     {
-        // Revealed by the pirate discovery mission; requirements to be
-        // decided with the mission content.
-        knownBy: FLAGS.PIRATE_KNOWN,
+        knownBy: FLAGS["job:unlocked:pirate"],
     },
     'front',
 );

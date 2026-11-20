@@ -1,5 +1,5 @@
 import type { ComponentLine } from './composer';
-import { kindOfElement } from '../config/damage';
+import { kindOfElement } from '../constants/damage';
 
 export type DamageKindTotals = {
     physical: number;

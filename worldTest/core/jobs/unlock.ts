@@ -1,6 +1,7 @@
+import { JobsId } from '@core/types/jobs';
 import type { Character } from '../../../src';
 import type { Job, JobRequirement } from './Job';
-import { ORDER_JOB_LADDER } from './Job';
+
 import { heldJobsOf, jobLevelOf, jobProgressOf } from './progression';
 
 // ---------------------------------------------------------------------------
@@ -28,21 +29,15 @@ export type JobUnlockState = {
 /** The display text of one requirement ('Soldier Lv.5', 'Master Soldier'...). */
 function requirementTextOf(
     requirement: JobRequirement,
-    jobTitleOf: (jobId: string) => string,
+    jobTitleOf: (jobId: JobsId) => string,
 ): string {
     switch (requirement.kind) {
-    case 'jobLevel':
-        return `${jobTitleOf(requirement.jobId)} Lv.${requirement.level}`;
-    case 'jobMastered':
-        return `Master ${jobTitleOf(requirement.jobId)}`;
-    case 'orderLadder': {
-        const ladder = ORDER_JOB_LADDER
-            .map((levels) => levels.map((level) => `Lv.${level}`).join(' + '))
-            .join(', then ');
-        return `${ladder} in any job`;
-    }
-    default:
-        return '';
+        case 'jobLevel':
+            return `${jobTitleOf(requirement.jobId)} Lv.${requirement.level}`;
+        case 'jobMastered':
+            return `Master ${jobTitleOf(requirement.jobId)}`;
+        default:
+            return '';
     }
 }
 
@@ -51,7 +46,7 @@ export function jobUnlockState(
     character: Character,
     job: Job,
     isFlagSet: (flag: string) => boolean,
-    jobTitleOf: (jobId: string) => string = (jobId) => jobId,
+    jobTitleOf: (jobId: JobsId) => string = (jobId) => jobId,
 ): JobUnlockState {
     const visible = !job.unlock?.knownBy || isFlagSet(job.unlock.knownBy);
     const held = heldJobsOf(character);
@@ -67,11 +62,6 @@ export function jobUnlockState(
     }
 
     const requirementText = (() => {
-        const ladder = requirements.some((requirement) => requirement.kind === 'orderLadder');
-        if (ladder) {
-            const need = ORDER_JOB_LADDER[held.length - 1];
-            if (need) return `${need.map((level) => `Lv.${level}`).join(' + ')} in any job`;
-        }
         return requirements
             .map((requirement) => requirementTextOf(requirement, jobTitleOf))
             .join(' + ');
@@ -97,17 +87,7 @@ export function jobUnlockState(
                 reason: `Requires ${requirementTextOf(requirement, jobTitleOf)}.`,
             };
         }
-        if (requirement.kind === 'orderLadder') {
-            const need = ORDER_JOB_LADDER[held.length - 1];
-            if (need && !need.every((level, index) => (levels[index] ?? 0) >= level)) {
-                return {
-                    visible,
-                    ok: false,
-                    requirementText,
-                    reason: `Requires ${requirementText}.`,
-                };
-            }
-        }
+
     }
 
     return { visible, ok: true, requirementText, reason: '' };

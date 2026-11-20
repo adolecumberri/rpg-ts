@@ -1,7 +1,7 @@
 export * from './characters';
 export * from './intervalBattle';
 export * from './intervalStressTest';
-export * from './damage';
+export * from '../constants/damage';
 export * from './speed';
 export * from './growth';
 export * from './roster';
@@ -11,7 +11,7 @@ export * from './fights';
 export * from './calendar';
 export * from './conditions';
 export * from './shops';
-export * from './act1';
+export * from './start_config';
 export * from './acts';
 export * from './mana';
 export * from './generatedFights';

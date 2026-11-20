@@ -1,3 +1,4 @@
+import { PLACE_IDS } from '@core';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import mapaSrc from '../../../../assets/maps/mapa.webp';
@@ -171,7 +172,7 @@ export function MapEditorScreen() {
         const viewport = viewportRef.current;
         if (!viewport) return;
         const rect = viewport.getBoundingClientRect();
-        const camp = placePoint('camp') ?? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 };
+        const camp = placePoint(PLACE_IDS.CAMP) ?? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 };
         const startZoom = 0.45;
         setZoom(startZoom);
         setPan({
@@ -656,7 +657,7 @@ export function MapEditorScreen() {
                         >
                             +
                         </button>
-                        <button type="button" className="pixel-btn" onClick={() => centerOn('camp')}>
+                        <button type="button" className="pixel-btn" onClick={() => centerOn(PLACE_IDS.CAMP)}>
                             Center camp
                         </button>
                     </div>

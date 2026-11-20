@@ -1,91 +1,21 @@
+import { PLACE_IDS } from './constants/placeIds';
 import { Character, Team } from '../../src';
 import type { NPC, NPCDefinition, Place } from './types';
 import type { Mission } from './missions';
-import { ACT1 } from './config/act1';
 import { DEFAULT_ITEM_TABLE } from './items';
 import { FLAGS } from './constants/storyFlags';
 import { MISSIONS } from './constants/missions';
 import { farmerNameFor } from './names';
-import { applyJobBonuses, jobOfCharacter } from './jobs';
+import { ADVENTURER_JOB, applyJobBonuses, jobById } from './jobs';
 import { characterGenerator } from './generators/characterGenerator';
 import { equipInto, migrateLegacyEquipment } from './equipment/loadout';
 
-// The Order Army recruits: the fourteen farmers were recruited and now
-// serve with a CONSTANT class composition (ACT1.roster: 4 archers, 2
-// healers — Arturo among them — and 8 soldiers). They live in the camp
-// and are the player's roster. Their stats are NOT declared: they grow
-// from their job's profile up to their level.
-const RECRUIT_NPCS: NPCDefinition[] = [
-    // The healers: Arturo leads them, the rest follow his count.
-    // The first of each class starts at level 5 (the player's opening
-    // squad); the rest of the camp trains at level 3.
-    {
-        id: 'arturo',
-        name: 'Arturo',
-        talk: '"The Order needs steady hands."',
-        group: 'The Order',
-        level: 5,
-        inRoster: true,
-        equipment: ['staff'],
-    },
-    ...Array.from({ length: ACT1.roster.healers - 1 }, (_, index) => {
-        const id = `healer_${index}`;
-        return {
-            id,
-            name: farmerNameFor(id, 'female'),
-            talk: '"Hold still, I will patch you up."',
-            group: 'The Order',
-            level: 3,
-            inRoster: true,
-            equipment: ['staff'],
-        };
-    }),
-    ...Array.from({ length: ACT1.roster.archers }, (_, index) => {
-        const id = `archer_${index}`;
-        return {
-            id,
-            name: farmerNameFor(id, index % 2 === 0 ? 'male' : 'female'),
-            talk: '"My bow is ready."',
-            group: 'The Order',
-            level: index === 0 ? 5 : 3,
-            inRoster: true,
-            equipment: ['bow'],
-        };
-    }),
-    ...Array.from({ length: ACT1.roster.soldiers }, (_, index) => {
-        const id = `soldier_${index}`;
-        return {
-            id,
-            name: farmerNameFor(id, index % 2 === 0 ? 'male' : 'female'),
-            talk: '"For the Order!"',
-            group: 'The Order',
-            level: index === 0 ? 5 : 3,
-            inRoster: true,
-            equipment: ['sword'],
-        };
-    }),
-];
 
-// The camp's commanding officer: gives the missions and forms the
-// squad. He is part of the roster — the captain the recruit spars
-// against in the sparring finale. A veteran soldier (level 13) whose
-// stats come from the soldier job's growth.
-const GENERAL_NPC: NPCDefinition = {
-    id: 'general',
-    name: 'Captain Rodrigo',
-    talk: '"Report to the board for your orders."',
-    group: 'The Command',
-    portrait: 'captain',
-    level: 13,
-    inRoster: true,
-    respawns: true,
-};
 
 export const PLACES: Place[] = [
     {
-        id: 'camp',
+        id: PLACE_IDS.CAMP,
         name: 'Order Camp',
-        emoji: '🏕️',
         description: 'The Order Army camp: you were recruited here with eleven other farmers.',
         regionId: 'fergel_este',
         position: { x: 120, y: 260 },
@@ -93,13 +23,12 @@ export const PLACES: Place[] = [
             { id: 'camp_board', label: 'Missions', kind: 'mission_board', icon: '' },
             { id: 'camp_look', label: 'Look around', kind: 'look_around', icon: '' },
         ],
-        connections: [{ label: "The Lord's Farm", to: 'farm', icon: '' }],
-        npcs: [GENERAL_NPC, ...RECRUIT_NPCS],
+        connections: [{ label: "The Lord's Farm", to: PLACE_IDS.FARM, }],
+        npcs: [],
     },
     {
-        id: 'farm',
+        id: PLACE_IDS.FARM,
         name: "The Lord's Farm",
-        emoji: '',
         subtitle: 'Barony Domain',
         description: 'A farm in El Fergel, a southern country. You were bought by the lord and work his land.',
         regionId: 'fergel_este',
@@ -108,22 +37,21 @@ export const PLACES: Place[] = [
         lockedByFlag: FLAGS.FARM_UNLOCKED,
         actions: [],
         connections: [
-            { label: 'Hay Field', to: 'hay_field', icon: '🌾' },
-            { label: 'Order Camp', to: 'camp', icon: '🏕️' },
+            { label: 'Hay Field', to: PLACE_IDS.HAY_FIELD, },
+            { label: 'Order Camp', to: PLACE_IDS.CAMP, },
         ],
         npcs: [],
     },
     {
-        id: 'hay_field',
+        id: PLACE_IDS.HAY_FIELD,
         name: 'Hay Field',
-        emoji: '',
         description: 'Golden fields where the hay grows. Arturo works here.',
         regionId: 'fergel_este',
         position: { x: 600, y: 260 },
         // Locked by default: its own flag opens it.
         lockedByFlag: FLAGS.HAY_FIELD_UNLOCKED,
         actions: [{ id: 'hay_look', label: 'Look around', kind: 'look_around', icon: '🔍' }],
-        connections: [{ label: "The Lord's Farm", to: 'farm', icon: '' }],
+        connections: [{ label: "The Lord's Farm", to: PLACE_IDS.FARM, }],
         npcs: [],
         menu: false,
     },
@@ -133,9 +61,8 @@ export const PLACES: Place[] = [
     // one); the faro is the future border crossing to Islas.
     // ------------------------------------------------------------------
     {
-        id: 'fergel_north_settlement',
+        id: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
         name: 'North Settlement',
-        emoji: '🏘️',
         description: 'The northern settlement of El Fergel.',
         regionId: 'fergel_este',
         lockedByFlag: FLAGS.NORTH_SETTLEMENT_UNLOCKED,
@@ -144,9 +71,8 @@ export const PLACES: Place[] = [
         npcs: [],
     },
     {
-        id: 'playa_sur',
+        id: PLACE_IDS.PLAYA_SUR,
         name: 'Playa Sur',
-        emoji: '🏖️',
         description: 'The southern beach of the region.',
         regionId: 'fergel_este',
         // Locked by default: its own flag opens it.
@@ -156,9 +82,8 @@ export const PLACES: Place[] = [
         npcs: [],
     },
     {
-        id: 'east_field',
+        id: PLACE_IDS.EAST_FIELD,
         name: 'East Field',
-        emoji: '🌾',
         description: 'The eastern fields, open from the start.',
         regionId: 'fergel_este',
         actions: [{ id: 'east_look', label: 'Look around', kind: 'look_around', icon: '🔍' }],
@@ -168,9 +93,8 @@ export const PLACES: Place[] = [
         arrival: { missionId: 'caza_menor', chatId: 'caza_arrival', fightId: 'boar_trio' },
     },
     {
-        id: 'fergel_faro',
+        id: PLACE_IDS.FERGEL_FARO,
         name: 'Faro',
-        emoji: '🗼',
         description: 'The lighthouse on the region border. Ships leave from here.',
         regionId: 'fergel_este',
         // A locked place: visible on the map but closed until its own
@@ -182,100 +106,103 @@ export const PLACES: Place[] = [
     },
 ];
 
+// TODO: esto puede sustituirse por mapeo del array.
 export const PLACES_BY_ID: Record<string, Place> = PLACES.reduce((acc: Record<string, Place>, place) => {
     acc[place.id] = place;
     return acc;
 }, {});
 
-/** Content ids of every npc that starts in a place, for save diffs. */
-export const PLACE_NPC_IDS: string[] = PLACES.reduce<string[]>(
-    (ids, place) => ids.concat(place.npcs.map((npc) => npc.id)),
-    [],
-);
+export type BuiltNpcs = {
+    npcs: Map<string, NPC[]>;
+    rosterCharacters: Character[];
+};
 
 /**
  * Builds the live npcs of every place from their stored definitions,
  * and collects the characters that join the player's roster.
  */
-
-export function buildNpcsFromPlaces(places: Place[]): {
-    npcs: Map<string, NPC[]>;
-    rosterCharacters: Character[];
-} {
+export function buildNpcsFromPlaces(places: Place[]): BuiltNpcs {
     const npcs = new Map<string, NPC[]>();
     const rosterCharacters: Character[] = [];
+    const seenIds = new Set<string>();
 
     for (const place of places) {
         const list: NPC[] = [];
+
         for (const def of place.npcs) {
-            const defaultJob = jobOfCharacter(def.id);
-            const level = def.level ?? 1;
-            // The generator owns the character construction: level, base,
-            // growth and (when a job is passed) the job identity/bonuses.
-            // Hand-written stats are authoritative, so they travel as a
-            // raw profile with NO growth; the job still adds its bonuses
-            // afterwards, exactly like the old inline build.
-            const character = def.stats ?
-                characterGenerator({
-                    profile: { base: def.stats, ratios: {} },
-                    level,
-                    id: def.id,
-                    name: def.name,
-                    portrait: def.portrait,
-                }) :
-                defaultJob ?
-                    characterGenerator({
-                        job: defaultJob,
-                        level,
-                        id: def.id,
-                        name: def.name,
-                        portrait: def.portrait,
-                    }) :
-                    characterGenerator({
-                        profile: { base: {}, ratios: {} },
-                        level,
-                        id: def.id,
-                        name: def.name,
-                        portrait: def.portrait,
-                    });
-
-            if (def.stats && defaultJob) {
-                // The raw profile path does not carry a job, so attach it
-                // and apply its bonuses on top of the authored stats.
-                character.jobId = defaultJob.id;
-                character.heldJobs = [defaultJob.id];
-                applyJobBonuses(character, defaultJob);
-                character.position = defaultJob.position;
+            if (seenIds.has(def.id)) {
+                console.warn(`Duplicate NPC id "${def.id}" in place "${place.id}"`);
             }
+            seenIds.add(def.id);
 
-            // Starting equipment (the recruits wear their class weapons).
-            for (const itemId of def.equipment ?? []) {
-                if (!DEFAULT_ITEM_TABLE.has(itemId)) continue;
-                character.equipment.equipOrReplace(DEFAULT_ITEM_TABLE.createItem(itemId), character);
-            }
-            // The new UI shows the five-hole loadout: move any gear the
-            // loadout supports out of the legacy manager so roster
-            // members display it (the sickles stay legacy).
-            migrateLegacyEquipment(character);
-            list.push({
-                id: def.id,
-                character,
-                talk: def.talk,
-                xpReward: def.xpReward ?? 0,
-                goldReward: def.goldReward ?? 0,
-                level: def.level,
-                customXp: def.customXp,
-                recruitOnDefeat: def.recruitOnDefeat,
-                dropTable: def.dropTable,
-                respawns: def.respawns,
-                group: def.group,
-            });
+            const character = buildCharacter(def);
+            list.push(toNpc(def, character));
             if (def.inRoster) rosterCharacters.push(character);
         }
+
         npcs.set(place.id, list);
     }
 
     return { npcs, rosterCharacters };
+}
+
+/**
+ * The generator owns the construction: level, base, growth and (when a
+ * job is passed) the job identity, bonuses and battle row.
+ *
+ * Hand-written stats are authoritative: they are passed as overrides,
+ * applied on top of the leveled profile, and the job bonuses then stack
+ * on top of them, same as before.
+ */
+function buildCharacter(def: NPCDefinition): Character {
+    const job = def.jobId ? jobById(def.jobId) : undefined;
+    if (def.jobId && !job) {
+        console.warn(`NPC "${def.id}": unknown job "${def.jobId}"`);
+    }
+
+    const character = characterGenerator({
+        id: def.id,
+        name: def.name,
+        portrait: def.portrait,
+        level: def.level ?? 1,
+        stats: def.stats,
+        ...(job ? { job } : { profile: { base: {}, ratios: {} } }),
+    });
+
+    equipStarterGear(character, def);
+    return character;
+}
+
+/** Starting equipment (the recruits wear their class weapons). */
+function equipStarterGear(character: Character, def: NPCDefinition): void {
+    for (const itemId of def.equipment ?? []) {
+        if (!DEFAULT_ITEM_TABLE.has(itemId)) {
+            console.warn(`NPC "${def.id}": unknown item "${itemId}"`);
+            continue;
+        }
+        character.equipment.equipOrReplace(DEFAULT_ITEM_TABLE.createItem(itemId), character);
+    }
+    // The new UI shows the five-hole loadout: move any gear it supports
+    // out of the legacy manager so roster members display it (the
+    // sickles stay legacy).
+    migrateLegacyEquipment(character);
+}
+
+/** The live NPC record: the definition's runtime fields plus the character. */
+function toNpc(def: NPCDefinition, character: Character): NPC {
+    return {
+        id: def.id,
+        character,
+        talk: def.talk,
+        xpReward: def.xpReward ?? 0,
+        goldReward: def.goldReward ?? 0,
+        level: def.level,
+        customXp: def.customXp,
+        recruitOnDefeat: def.recruitOnDefeat,
+        dropTable: def.dropTable,
+        respawns: def.respawns,
+        group: def.group,
+    };
 }
 
 /**
@@ -295,7 +222,7 @@ export function createInitialWorld(): InitialWorld {
     // level 5 (job bonuses, growth profile and the level-up wiring all
     // come from the generator).
     const player = characterGenerator({
-        job: ACT1.recruits.soldier,
+        job: ADVENTURER_JOB,
         level: 5,
         id: 'player',
         name: 'Player',

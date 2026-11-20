@@ -4,7 +4,7 @@ import type { SkillSpec } from '../skills';
 import { DamageComposer } from '../damage/composer';
 import type { ComponentLine } from '../damage/composer';
 import { defenceLayersOf } from '../damage/layers';
-import { kindOfElement } from '../config/damage';
+import { kindOfElement } from '../constants/damage';
 import { applyCoverRedirect, kindMultiplierFor } from '../damage/general';
 import { applyCover } from './cover';
 import { gainFatigue, restoreFatigue, FATIGUE } from './fatigue';

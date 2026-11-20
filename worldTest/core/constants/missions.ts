@@ -1,3 +1,4 @@
+import { PLACE_IDS } from './placeIds';
 import type { Mission } from '../missions';
 import { FLAGS } from './storyFlags';
 
@@ -28,7 +29,7 @@ export const MISSIONS = {
         level: 1,
         commission: 0,
         description: 'The east field is open: hunt the boar packs, then answer the squad\'s vote.',
-        availableAt: ['camp'],
+        availableAt: [PLACE_IDS.CAMP],
         details: {
             description: 'The east field runs wild with boars.\n' +
                 '\n' +
@@ -47,26 +48,26 @@ export const MISSIONS = {
             jobXp: 60,
             expedition: { members: 5 },
             cancelable: false,
-            placeId: 'east_field',
+            placeId: PLACE_IDS.EAST_FIELD,
         },
         steps: [
             {
                 id: 'go',
                 kind: 'travel',
-                placeId: 'east_field',
-                allowTravelTo: ['east_field', 'camp'],
+                placeId: PLACE_IDS.EAST_FIELD,
+                allowTravelTo: [PLACE_IDS.EAST_FIELD, PLACE_IDS.CAMP],
             },
             {
                 id: 'boars_3',
                 kind: 'wait_battle',
                 completeOn: ['won', 'lost', 'fled'],
-                battle: { fightId: 'boar_trio', placeId: 'east_field' },
+                battle: { fightId: 'boar_trio', placeId: PLACE_IDS.EAST_FIELD },
             },
             {
                 id: 'boars_4',
                 kind: 'wait_battle',
                 completeOn: ['won', 'lost', 'fled'],
-                battle: { fightId: 'boar_four', placeId: 'east_field' },
+                battle: { fightId: 'boar_four', placeId: PLACE_IDS.EAST_FIELD },
                 lines: [{ speaker: 'Arturo', text: 'More of them... and nobody has bandaged a wound. Stand fast!' }],
             },
             {
@@ -87,7 +88,7 @@ export const MISSIONS = {
                                     {
                                         kind: 'startFight',
                                         fightId: 'spectral_boar',
-                                        placeId: 'east_field',
+                                        placeId: PLACE_IDS.EAST_FIELD,
                                         missionId: 'caza_menor',
                                     },
                                 ],
@@ -107,7 +108,7 @@ export const MISSIONS = {
                 id: 'spectral',
                 kind: 'wait_battle',
                 completeOn: ['fled', 'won'],
-                battle: { fightId: 'spectral_boar', placeId: 'east_field' },
+                battle: { fightId: 'spectral_boar', placeId: PLACE_IDS.EAST_FIELD },
             },
             {
                 id: 'reward',

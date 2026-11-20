@@ -18,11 +18,11 @@ export const ACTS: ActDefinition[] = [
         startWhen: { flags: { any: [FLAGS.NEW_GAME] } },
         completeWhen: { flags: { all: ['NEVER_COMPLETES'] } },
         events: [
-            {
-                id: 'act1_welcome',
-                when: { flags: { any: [FLAGS.NEW_GAME] } },
-                effects: [{ kind: 'pushChat', chatId: 'act1_intro' }],
-            },
+            // {
+            //     id: 'act1_welcome',
+            //     when: { flags: { any: [FLAGS.NEW_GAME] } },
+            //     effects: [{ kind: 'pushChat', chatId: '' }],
+            // },
         ],
         onComplete: [],
     },

@@ -32,8 +32,7 @@ function JobCard({ job }: { job: Job }) {
                 <span className="jobdev-title">{job.title}</span>
                 <span className="jobdev-id">{job.id}</span>
                 <span className="jobdev-pills">
-                    {job.weaponTypes.length > 0 ? job.weaponTypes.join(' · ') : 'no weapon'}
-                    {job.canShield ? ' · shield' : ''}
+                    {job.allowedEquipment.length > 0 ? job.allowedEquipment.join(' · ') : 'no equipment'}
                 </span>
             </header>
 

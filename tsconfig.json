@@ -15,20 +15,20 @@
     "target": "es6",
     "strict": true,
     "jsx": "react-jsx",
+    "rootDir": "./src",
     "outDir": "./dist",
-    "baseUrl": ".",
     "paths": {
       "@rpg": [
-        "src"
+        "./src"
       ],
       "@rpg/*": [
-        "src/*"
+        "./src/*"
       ],
       "@core": [
-        "worldTest/core"
+        "./worldTest/core"
       ],
       "@core/*": [
-        "worldTest/core/*"
+        "./worldTest/core/*"
       ]
     },
     "types": [
@@ -42,6 +42,7 @@
     "dist",
     "node_modules",
     "**/*.spec.ts",
-    "proyecto_viejo/**/*"
+    "proyecto_viejo/**/*",
+    "worldTest/**/*"
   ]
 }

@@ -1,3 +1,4 @@
+import { PLACE_IDS } from '@core';
 import mapCirclesSrc from '../../../../assets/maps/icons/map_circles.webp';
 import fergelLordsPlaceSrc from '../../../../assets/maps/Places/Fergel_lords_place.webp';
 import fergelFarmerCampSrc from '../../../../assets/maps/Places/fergel_farmer_camp.webp';
@@ -19,20 +20,20 @@ import type { RegionId } from './ids';
  *   undefined, no marker is drawn.
  *
  * The engine place ids live in worldTest/core/world.ts (PLACES):
- * 'farm', 'camp', 'hay_field'. Placeholder ids (north settlement,
+ * PLACE_IDS.FARM, PLACE_IDS.CAMP, PLACE_IDS.HAY_FIELD. Placeholder ids (north settlement,
  * faro) travel nowhere until the engine defines them: travel then
  * answers "You cannot travel there." on its own.
  */
 // The closed set of map place ids. Adding a place to MAP_PLACES without
 // adding its id here is a compile error (MapPlace.placeId is this union).
 export const MAP_PLACE_IDS = [
-    'farm',
-    'hay_field',
-    'camp',
-    'fergel_north_settlement',
-    'fergel_faro',
-    'playa_sur',
-    'east_field',
+    PLACE_IDS.FARM,
+    PLACE_IDS.HAY_FIELD,
+    PLACE_IDS.CAMP,
+    PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+    PLACE_IDS.FERGEL_FARO,
+    PLACE_IDS.PLAYA_SUR,
+    PLACE_IDS.EAST_FIELD,
 ] as const;
 
 export type MapPlaceId = typeof MAP_PLACE_IDS[number];
@@ -43,7 +44,7 @@ export function isMapPlaceId(value: unknown): value is MapPlaceId {
 }
 
 export type MapPlace = {
-    // The engine place id ('farm', ...) or a placeholder until it exists.
+    // The engine place id (PLACE_IDS.FARM, ...) or a placeholder until it exists.
     placeId: MapPlaceId;
     // Display name (the engine name wins when the place exists).
     name: string;
@@ -64,7 +65,7 @@ export const MARKER_SPRITE = { src: mapCirclesSrc, size: 16, unreachableX: 32 };
 
 export const MAP_PLACES: MapPlace[] = [
     {
-        placeId: 'farm',
+        placeId: PLACE_IDS.FARM,
         name: "Lord's Place",
         image: fergelLordsPlaceSrc,
         // TODO: verify this marker belongs to this place.
@@ -74,7 +75,7 @@ export const MAP_PLACES: MapPlace[] = [
         y: 1589,
     },
     {
-        placeId: 'hay_field',
+        placeId: PLACE_IDS.HAY_FIELD,
         name: 'Farmer Camp',
         image: fergelFarmerCampSrc,
         // TODO: verify this marker belongs to this place.
@@ -84,7 +85,7 @@ export const MAP_PLACES: MapPlace[] = [
         y: 1695,
     },
     {
-        placeId: 'camp',
+        placeId: PLACE_IDS.CAMP,
         name: 'Camp',
         image: fergelCampSrc,
         regionId: REGION_IDS.fergel_este,
@@ -94,7 +95,7 @@ export const MAP_PLACES: MapPlace[] = [
     },
     {
         // TODO: replace with the engine place id when it exists.
-        placeId: 'fergel_north_settlement',
+        placeId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
         name: 'North Settlement',
         image: fergelNorthSettlementSrc,
         // TODO: verify this marker belongs to this place.
@@ -105,7 +106,7 @@ export const MAP_PLACES: MapPlace[] = [
     },
     {
         // TODO: replace with the engine place id when it exists.
-        placeId: 'fergel_faro',
+        placeId: PLACE_IDS.FERGEL_FARO,
         name: 'Faro',
         image: fergelFaroSrc,
         regionId: REGION_IDS.fergel_este,
@@ -114,7 +115,7 @@ export const MAP_PLACES: MapPlace[] = [
         y: 1790,
     },
     {
-        placeId: 'playa_sur',
+        placeId: PLACE_IDS.PLAYA_SUR,
         name: 'Playa Sur',
         regionId: REGION_IDS.fergel_este,
         marker: { x: 1383, y: 1772 },
@@ -122,7 +123,7 @@ export const MAP_PLACES: MapPlace[] = [
         y: 1776,
     },
     {
-        placeId: 'east_field',
+        placeId: PLACE_IDS.EAST_FIELD,
         name: 'East Field',
         regionId: REGION_IDS.fergel_este,
         marker: { x: 1462, y: 1612 },

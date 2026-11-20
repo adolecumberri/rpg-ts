@@ -8,9 +8,11 @@ import {
     equipInto,
     equippedItemsOf,
     firstFreeHole,
+    policyOf,
     unequipHole,
 } from './equipment/loadout';
 import type { Result } from './types';
+import { JobsId } from './types/jobs';
 
 // ---------------------------------------------------------------------------
 // Job state changes: swapping jobs (and everything the swap unequips),
@@ -30,7 +32,7 @@ export type JobServiceDeps = {
 };
 
 export class JobService {
-    constructor(private readonly deps: JobServiceDeps) {}
+    constructor(private readonly deps: JobServiceDeps) { }
 
     private get team(): Team {
         return this.deps.team();
@@ -42,7 +44,7 @@ export class JobService {
      * the new job cannot wield is unequipped back into the inventory.
      * SKILL_SPECS follow the job automatically (they derive from jobOf).
      */
-    assign(characterId: string, jobId: string): Result {
+    assign(characterId: string, jobId: JobsId): Result {
         const character = this.deps.resolveCharacter(characterId);
         const job = jobById(jobId);
         if (!character || !job) {
@@ -50,7 +52,7 @@ export class JobService {
         }
 
         const previous = heldJobOf(character);
-        const jobLabel = job.id === 'adventurer' ? 'an Adventurer' : `a ${job.title}`;
+        const jobLabel = `a ${job.title}`;
         if (previous?.id === job.id) {
             return { ok: true, message: `${character.name} is already ${jobLabel}.` };
         }
@@ -60,7 +62,7 @@ export class JobService {
         applyJobBonuses(character, job);
         character.position = job.position;
 
-        const removed = this.unequipBlockedItems(character, job);
+        const removed = this.unequipBlockedItems(character);
         const removedNote = removed.length > 0 ? ` Unequipped: ${removed.join(', ')}.` : '';
         // The job change is remembered: the second skill slot may pick any
         // job the character has held, and can never repeat the held one.
@@ -77,7 +79,7 @@ export class JobService {
      * before applying it. Story effects keep using assign directly, so
      * content can create characters with any job.
      */
-    change(characterId: string, jobId: string): Result {
+    change(characterId: string, jobId: JobsId): Result {
         const character = this.deps.resolveCharacter(characterId);
         const job = jobById(jobId);
         if (!character || !job) {
@@ -104,7 +106,7 @@ export class JobService {
      * and the currently held job never does: its skills are already the
      * first slot's kit.
      */
-    setSecondaryJob(characterId: string, jobId: string | null): Result {
+    setSecondaryJob(characterId: string, jobId: JobsId | null): Result {
         const character = this.deps.resolveCharacter(characterId);
         if (!character) {
             return { ok: false, message: 'Unknown character.' };
@@ -199,17 +201,20 @@ export class JobService {
     }
 
     /** Unequips gear the new job cannot carry; returns the item names. */
-    private unequipBlockedItems(
-        character: Character,
-        job: NonNullable<ReturnType<typeof jobById>>,
-    ): string[] {
+    private unequipBlockedItems(character: Character): string[] {
         const removed: string[] = [];
+        const allowed = policyOf(character).EquipmentType;
         for (const item of equippedItemsOf(character)) {
             const kind = item.definition.loadoutSlot;
-            const weaponBlocked = (kind === 'weapon' || (kind === undefined && item.definition.slot === 'weapon')) &&
-                !job.allowsWeapon(item.definition.weaponType) &&
-                !(item.definition.weaponType && masteryAllowsWeapon(character, item.definition.weaponType));
-            const shieldBlocked = kind === 'offhand' && !job.canShield;
+            const type = item.definition.loadoutSlot === 'weapon' ? item.definition.itemType : undefined;
+            const weaponBlocked =
+                (kind === 'weapon' || (kind === undefined && item.definition.slot === 'weapon')) &&
+                Boolean(type && allowed && allowed.indexOf(type) === -1) &&
+                !(type && masteryAllowsWeapon(character, type));
+            const shieldBlocked = kind === 'shield' && (
+                !allowed ||
+                (allowed.indexOf('shield') === -1 && allowed.indexOf('large_shield') === -1)
+            );
             if (!weaponBlocked && !shieldBlocked) continue;
             const loadout = character.loadout;
             const holeIndex = loadout ?

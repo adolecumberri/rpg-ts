@@ -1,6 +1,6 @@
 import type { Character } from '../../../src';
 // Pulls in the interface merges (rangeOf on Statistics/ItemDefinition).
-import '../config/damage';
+import '../constants/damage';
 import { equippedItemsOf } from '../equipment/loadout';
 import type { RangeOf } from '../constants/ranges';
 

@@ -1,26 +1,18 @@
 import type { Character, Item, Team } from '../../../src';
 import { Item as ItemClass } from '../../../src';
 import type { EquipmentSlot } from '../../../src';
-import { WEAPON_TYPES } from '../constants/weaponTypes';
 import { LOADOUT_SLOTS } from '../constants/loadoutSlots';
 import { heldJobOf } from '../jobs';
-import type { WeaponType } from '../jobs/Job';
 import { masteryAllowsWeapon } from '../jobs/progression';
+import type { AnyEquipmentType } from '../types';
 
-// ---------------------------------------------------------------------------
-// The equipment loadout. Every character has FIVE generic holes (each
-// holds one item or nothing): the first hole may carry an accessory,
-// the next one clothes, another a weapon... The content each hole may
-// take comes from the SLOT DEFINITIONS below — the kinds an item can
-// belong to, with their global limits per character — plus the
-// equippability policy (character config + job, character priority).
-// ---------------------------------------------------------------------------
+
 
 // How many holes every character has.
 export const SLOT_COUNT = 5;
 
 // The kind an item belongs to (its definition declares loadoutSlot).
-export type LoadoutSlot = 'weapon' | 'offhand' | 'helmet' | 'clothes' | 'accessory';
+export type LoadoutSlot = 'weapon' | 'shield' | 'helmet' | 'clothes' | 'accessory';
 
 // The equipment tab pages (one section per page).
 export type EquipmentSection =
@@ -32,12 +24,25 @@ export type EquipmentSection =
     | 'escudos'
     | 'accesorios';
 
+const SECTION_BY_TYPE: Partial<Record<AnyEquipmentType, EquipmentSection>> = {
+    sword: 'espadas',
+    knife: 'espadas',
+    bow: 'arcos',
+    staff: 'varas',
+    shield: 'escudos',
+    large_shield: 'escudos',
+    helmet: 'cascos',
+    head_band: 'cascos',
+    wizard_hat: 'cascos',
+    tunic: 'ropa',
+    chestplate: 'ropa',
+    robe: 'ropa',
+};
+
 // What a bearer may equip. Every field is optional: an unset field
 // inherits from the job's policy.
 export type EquipmentPolicy = {
-    weaponTypes?: WeaponType[];
-    canShield?: boolean;
-    doubleWeapon?: boolean;
+    EquipmentType?: AnyEquipmentType[];
 };
 
 /**
@@ -54,8 +59,8 @@ export type SlotDefinition = {
 };
 
 export const SLOT_DEFINITIONS: SlotDefinition[] = [
-    { kind: 'weapon', label: 'Arma', icon: 'espada', max: 1 },
-    { kind: 'offhand', label: 'Escudo', icon: 'escudo', max: 1 },
+    { kind: 'weapon', label: 'Arma', icon: 'espada', max: 2 },
+    { kind: 'shield', label: 'Escudo', icon: 'escudo', max: 1 },
     { kind: 'helmet', label: 'Casco', icon: 'casco', max: 1 },
     { kind: 'clothes', label: 'Ropa', icon: 'armadura', max: 1 },
     { kind: 'accessory', label: 'Accesorio', icon: 'default', max: 2 },
@@ -79,24 +84,7 @@ export type CharacterLoadout = {
     holes: Array<Item | undefined>;
 };
 
-declare module '@rpg' {
-    interface ItemDefinition {
-        // Which kind the item belongs to (its definition declares it).
-        loadoutSlot?: LoadoutSlot;
-        // How many arms a weapon occupies: 1 = one-handed, 2 = two-handed.
-        arms?: 1 | 2;
-        // The icon dictionary id the item renders with (web assets/icons).
-        icon?: string;
-    }
 
-    interface Character {
-        // The five-hole loadout (undefined until the character equips).
-        loadout?: CharacterLoadout;
-        // The character's own equippability policy (abilities set it);
-        // unset fields inherit from the held job.
-        equipmentPolicy?: EquipmentPolicy;
-    }
-}
 
 export function emptyLoadout(): CharacterLoadout {
     return { holes: [undefined, undefined, undefined, undefined, undefined] };
@@ -122,9 +110,7 @@ export function policyOf(character: Character): EquipmentPolicy {
     const job = heldJobOf(character);
     const own = character.equipmentPolicy ?? {};
     return {
-        weaponTypes: own.weaponTypes ?? job?.weaponTypes,
-        canShield: own.canShield ?? job?.canShield ?? false,
-        doubleWeapon: own.doubleWeapon ?? false,
+        EquipmentType: own.EquipmentType ?? job?.allowedEquipment,
     };
 }
 
@@ -146,18 +132,13 @@ export function equippedItemsOf(character: Character): Item[] {
     return items;
 }
 
-/** The tab section an item belongs to, if any. */
 export function sectionOfItem(item: Item): EquipmentSection | undefined {
-    const type = item.definition.weaponType;
-    if (type === WEAPON_TYPES.sword) return 'espadas';
-    if (type === WEAPON_TYPES.knife) return 'espadas';
-    if (type === WEAPON_TYPES.bow) return 'arcos';
-    if (type === WEAPON_TYPES.staff) return 'varas';
-    const slot = item.definition.loadoutSlot;
-    if (slot === LOADOUT_SLOTS.offhand) return 'escudos';
-    if (slot === LOADOUT_SLOTS.helmet) return 'cascos';
-    if (slot === LOADOUT_SLOTS.clothes) return 'ropa';
-    if (slot === LOADOUT_SLOTS.accessory) return 'accesorios';
+    const type = item.definition.itemType;
+    if (type) return SECTION_BY_TYPE[type];
+
+    if (item.definition.loadoutSlot === LOADOUT_SLOTS.accessory) {
+        return 'accesorios';
+    }
     return undefined;
 }
 
@@ -204,9 +185,10 @@ export function equipRefusal(character: Character, item: Item): EquipResult {
         };
     }
     const policy = policyOf(character);
+    const allowed = policy.EquipmentType;
     if (kind === 'weapon') {
         const type = item.definition.weaponType;
-        if (type && policy.weaponTypes && policy.weaponTypes.indexOf(type) === -1) {
+        if (type && allowed && allowed.indexOf(type) === -1) {
             // Mastery passives widen the allowlist (Knife Mastery lets a
             // job wield knives it normally refuses).
             if (!masteryAllowsWeapon(character, type)) {
@@ -219,8 +201,11 @@ export function equipRefusal(character: Character, item: Item): EquipResult {
             }
         }
     }
-    if (kind === 'offhand') {
-        if (!policy.canShield) {
+    if (kind === 'shield') {
+        const canShield = !allowed ||
+            allowed.indexOf('shield') !== -1 ||
+            allowed.indexOf('large_shield') !== -1;
+        if (!canShield) {
             return {
                 ok: false,
                 code: 'job-refused',
@@ -234,10 +219,9 @@ export function equipRefusal(character: Character, item: Item): EquipResult {
 
 /**
  * Equips the item into the given hole, applying its stat effects.
- * The hole is generic (anything goes in any hole); the slot
- * definitions limit the totals per kind: one weapon, one shield, one
- * helmet, one clothes, two accessories. A two-handed weapon drops any
- * shield; a shield stands alone or beside a one-handed weapon.
+ * Hand items occupy hands: one-handed items use one, two-handed items
+ * use both and unequip whatever occupied the other hand. Non-hand
+ * kinds keep their global per-kind caps (helmet, clothes, accessories).
  */
 export function equipInto(character: Character, holeIndex: number, item: Item): EquipResult {
     if (holeIndex < 0 || holeIndex >= SLOT_COUNT) {
@@ -260,7 +244,45 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
     const current = holes[holeIndex];
     const replaced: Item[] = [];
 
-    // How many of this kind are worn in the OTHER holes.
+    const isHandItem = (entry: Item | undefined): boolean =>
+        entry?.definition.loadoutSlot === 'weapon' ||
+        entry?.definition.loadoutSlot === 'shield';
+    const handsOf = (entry: Item): number => entry.definition.hands ?? 1;
+
+    // Hands used by every OTHER hole: the item in the target hole is
+    // being replaced, so it does not count.
+    let usedHands = 0;
+    for (let index = 0; index < holes.length; index++) {
+        if (index === holeIndex) continue;
+        const entry = holes[index];
+        if (entry && isHandItem(entry)) usedHands += handsOf(entry);
+    }
+
+    const itemHands = isHandItem(item) ? handsOf(item) : 0;
+
+    if (itemHands === 2) {
+        // A two-handed item claims both hands: drop whatever occupies
+        // the other hand(s), exactly like the old two-handed weapon.
+        for (let index = 0; index < holes.length; index++) {
+            if (index === holeIndex) continue;
+            const entry = holes[index];
+            if (entry && isHandItem(entry)) {
+                entry.unequip(character);
+                holes[index] = undefined;
+                replaced.push(entry);
+            }
+        }
+        usedHands = 0;
+    } else if (itemHands === 1 && usedHands + 1 > 2) {
+        return {
+            ok: false,
+            code: 'two-hands',
+            message: 'Both hands are already occupied.',
+            replaced,
+        };
+    }
+
+    // How many of this KIND are worn in the OTHER holes.
     let worn = 0;
     for (let index = 0; index < holes.length; index++) {
         if (index !== holeIndex && holes[index]?.definition.loadoutSlot === kind) {
@@ -268,10 +290,8 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
         }
     }
 
-    // Single-max kinds REPLACE what is already worn (a new sword swaps
-    // the old one, which returns to the bag); the accessory kind fills
-    // up to its capacity and then refuses. For weapons, the double-
-    // weapon ability may allow a second one-handed weapon instead.
+    // The kind's global cap: single-max kinds replace what is already
+    // worn; multi-max kinds refuse once full (accessories, weapons).
     if (worn >= definition.max) {
         if (definition.max > 1) {
             return {
@@ -281,50 +301,13 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
                 replaced,
             };
         }
-        let allowSecond = false;
-        if (kind === 'weapon') {
-            const policy = policyOf(character);
-            const other = holes.find((entry) => entry?.definition.loadoutSlot === 'weapon');
-            const bothOneHanded = Boolean(other) &&
-                (other?.definition.arms ?? 1) === 1 &&
-                (item.definition.arms ?? 1) === 1;
-            allowSecond = Boolean(policy.doubleWeapon) && bothOneHanded;
-        }
-        if (!allowSecond) {
-            const existing = holes.findIndex((entry, index) =>
-                index !== holeIndex && entry?.definition.loadoutSlot === kind);
-            if (existing !== -1) {
-                const old = holes[existing] as Item;
-                old.unequip(character);
-                holes[existing] = undefined;
-                replaced.push(old);
-            }
-        }
-    }
-
-    if (kind === 'offhand') {
-        // The shield stands alone or beside a one-handed weapon; only
-        // a two-handed weapon occupies both hands and blocks it.
-        const weapon = holes.find((entry) => entry?.definition.loadoutSlot === 'weapon');
-        if (weapon && (weapon.definition.arms ?? 1) === 2) {
-            return {
-                ok: false,
-                code: 'two-hands',
-                message: 'The weapon occupies both hands.',
-                replaced,
-            };
-        }
-    }
-
-    if (kind === 'weapon' && (item.definition.arms ?? 1) === 2) {
-        // A two-handed weapon occupies both arms: drop any shield.
-        for (let index = 0; index < holes.length; index++) {
-            const entry = holes[index];
-            if (entry && entry.definition.loadoutSlot === 'offhand') {
-                entry.unequip(character);
-                holes[index] = undefined;
-                replaced.push(entry);
-            }
+        const existing = holes.findIndex((entry, index) =>
+            index !== holeIndex && entry?.definition.loadoutSlot === kind);
+        if (existing !== -1) {
+            const old = holes[existing] as Item;
+            old.unequip(character);
+            holes[existing] = undefined;
+            replaced.push(old);
         }
     }
 

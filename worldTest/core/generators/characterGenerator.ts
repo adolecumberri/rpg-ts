@@ -2,7 +2,6 @@ import { Character, Experience, Stats } from '../../../src';
 import type { TeamPosition } from '../../../src';
 import type { CharacterAiProfile } from '../../../src';
 import { DEFAULT_ITEM_TABLE } from '../items';
-import type { ItemRef } from '../constants/items';
 import type { CreatureDefinition } from '../constants/creatures';
 import type { Job } from '../jobs/Job';
 import type { StatBlock } from '../config/growth';
@@ -11,17 +10,10 @@ import { applyJobBonuses, wireCharacterGrowth } from '../jobs';
 import { JOB_XP_PER_LEVEL, jobProgressOf } from '../jobs/progression';
 import { equipInto, firstFreeHole } from '../equipment/loadout';
 import { XP } from '../xp/xpConfig';
+import { ItemDefinition } from '@rpg';
+import { JobsId } from '@core/types/jobs';
 
-/**
- * The character generator: builds a Character from a config object —
- * a creature constant, a job or a raw growth definition, a level, the
- * equipment references (ITEMS constants) and explicit skills. The
- * stats are a pure function of the base, the ratios and the level;
- * item and job bonuses stack on top.
- *
- *   characterGenerator({ creature: CREATURES.goblin, level: 1, hand: ITEMS.stick })
- *   characterGenerator({ job: SOLDIER_JOB, level: 3, hand: ITEMS.sword })
- */
+
 
 export type CharacterGeneratorConfig = {
     // One of the three is required: the creature, the job or a raw
@@ -36,10 +28,10 @@ export type CharacterGeneratorConfig = {
     id?: string;
     name?: string;
     // Equipment references, resolved through the ITEMS constants.
-    hand?: ItemRef;
-    offhand?: ItemRef;
-    armor?: ItemRef;
-    accessories?: ItemRef[];
+    hand?: ItemDefinition;
+    offhand?: ItemDefinition;
+    armor?: ItemDefinition;
+    accessories?: ItemDefinition[];
     // Explicit per-character skill ids (overrides the job's defaults).
     skills?: string[];
     // The picture override: special characters keep their own profile
@@ -50,7 +42,7 @@ export type CharacterGeneratorConfig = {
     // Advanced job/loadout build controls.
     jobLevel?: number;
     jobSkillLevels?: Record<string, number>;
-    secondaryJobId?: string;
+    secondaryJobId?: JobsId;
     secondaryJobLevel?: number;
     secondaryJobSkillLevels?: Record<string, number>;
     passiveSlots?: Array<string | null>;
@@ -153,7 +145,7 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     // Equipment: the five-hole loadout is the canonical home; items it
     // cannot hold (untyped weapons like the stick or the sickle) fall
     // back to the legacy manager, where combat still counts them.
-    const equip = (ref?: ItemRef) => {
+    const equip = (ref?: ItemDefinition) => {
         if (!ref || !DEFAULT_ITEM_TABLE.has(ref.id)) return;
         const item = DEFAULT_ITEM_TABLE.createItem(ref.id);
         const result = equipInto(character, firstFreeHole(character), item);

@@ -4,7 +4,7 @@
 
 export const LOADOUT_SLOTS = {
     weapon: 'weapon',
-    offhand: 'offhand',
+    shield: 'shield',
     helmet: 'helmet',
     clothes: 'clothes',
     accessory: 'accessory',

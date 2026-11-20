@@ -11,8 +11,8 @@ import type { ShopService } from '../shopService';
 import type { SpecialEncounter } from '../encounters/specialEncounter';
 import type { SkillTree } from '../skillTree/skillTree';
 import type { DialogueLine } from '../dialogue';
-import { PLACES, PLACE_NPC_IDS, buildNpcsFromPlaces, createInitialWorld } from '../world';
-import { ACT1 } from '../config/act1';
+import { PLACES, buildNpcsFromPlaces, createInitialWorld } from '../world';
+import { START_CONFIG } from '../config/start_config';
 import { SAVE_VERSION } from './saveData';
 import type { SaveData, SavedCharacter, SavedNpc } from './saveData';
 import type { SavedTransportInstance } from '../missions/transport/types';
@@ -24,7 +24,6 @@ import {
     applyJobBonuses,
     heldJobOf,
     jobById,
-    jobOfCharacter,
     wireCharacterGrowth,
 } from '../jobs';
 import {
@@ -121,11 +120,6 @@ export function exportSessionSave(peer: SessionSavePeer): SaveData {
         }
     }
 
-    // World npcs that are no longer around (recruited/defeated).
-    const removedNpcs: string[] = [];
-    for (const npcId of PLACE_NPC_IDS) {
-        if (!peer.findNpc(npcId)) removedNpcs.push(npcId);
-    }
 
     const teamIds = new Set(peer.team.getAll().map((character) => character.id));
 
@@ -152,7 +146,6 @@ export function exportSessionSave(peer: SessionSavePeer): SaveData {
             totalQuantity: slot.totalQuantity,
         })),
         npcs,
-        removedNpcs,
         encounters: peer.encounters(),
         spawnedSpecials: peer.spawnedSpecialIds(),
         skillTrees: peer.skillTreeSnapshot(),
@@ -191,7 +184,7 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
         // include its bonuses. Old saves self-heal by adopting the
         // default job and applying its bonuses once.
         const savedJob = saved.jobId ? jobById(saved.jobId) : undefined;
-        const defaultJob = jobOfCharacter(character.id);
+        const defaultJob = character.jobId ? jobById(character.jobId) : undefined;
         if (savedJob) {
             character.jobId = savedJob.id;
         } else if (defaultJob) {
@@ -273,7 +266,7 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
     // the act start instead of crashing the UI.
     peer.setCurrentPlaceId(PLACES.some((place) => place.id === data.currentPlaceId) ?
         data.currentPlaceId :
-        ACT1.startPlaceId);
+        START_CONFIG.startPlaceId);
     peer.setUnlocked(new Set(data.unlocked));
 
     // The story spine: hidden places and the engine's memory.
@@ -285,22 +278,8 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
     // removed. World npcs added after the save was made appear at full hp.
     const worldNpcs = buildNpcsFromPlaces(PLACES).npcs;
     const savedById = new Map(data.npcs.map((npc) => [npc.id, npc]));
-    const removed = new Set<string>(data.removedNpcs ?? []);
 
-    if (!data.removedNpcs) {
-        // Legacy save: removed world npcs are the ones missing from the
-        // save whose character joined the team (recruits).
-        const activeTeamIds = new Set(data.team.map((character) => character.id));
-        for (const [, list] of worldNpcs) {
-            for (const npc of list) {
-                if (!savedById.has(npc.id) && activeTeamIds.has(npc.id)) removed.add(npc.id);
-            }
-        }
-    }
 
-    for (const [placeId, list] of worldNpcs) {
-        worldNpcs.set(placeId, list.filter((npc) => !removed.has(npc.id)));
-    }
     peer.setNpcs(worldNpcs);
 
     // Applies the saved npc state: battle damage plus what the npc
@@ -339,10 +318,12 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
                 // equipment — except weapons the held job cannot wield.
                 const heldJob = heldJobOf(rosterCharacter);
                 for (const item of equippedItemsOf(npc.character)) {
+                    //TODO: la tercera comprobacion, posiblemente no sea definition.loadoutSlot.
                     if (
                         item.definition.slot === 'weapon' &&
                         heldJob &&
-                        !heldJob.allowsWeapon(item.definition.weaponType)
+                        !heldJob.allowsWeapon(item.definition.loadoutSlot === 'weapon' ? item.definition.itemType : undefined
+                        )
                     ) {
                         continue;
                     }

@@ -1,7 +1,7 @@
 import { Character, Experience } from '../../../src';
 // Type-only augmentation import: the enhanced Statistics shape, not a
 // runtime default mutation (the defaults live in the library).
-import './damage';
+import '../constants/damage';
 import { XP } from '../xp/xpConfig';
 import { characterGenerator } from '../generators/characterGenerator';
 import { DEFAULT_GROWTH_RATE, DEFAULT_MAX, LEVEL_CAP } from './growth';
@@ -74,13 +74,13 @@ export function buildEmber(): Character {
 // growth functions and other behaviors that cannot be serialized).
 export function buildCharacterById(id: string): Character | undefined {
     switch (id) {
-    case 'hero':
-        return buildHero();
-    case 'companion':
-        return buildCompanion();
-    case 'ember':
-        return buildEmber();
-    default:
-        return undefined;
+        case 'hero':
+            return buildHero();
+        case 'companion':
+            return buildCompanion();
+        case 'ember':
+            return buildEmber();
+        default:
+            return undefined;
     }
 }

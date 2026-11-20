@@ -7,7 +7,7 @@ import { resolveImpactHits } from './impact';
 import { reactionsOf } from './reactions';
 import { kindTotalsOfBreakdown } from './kinds';
 import type { DamageKindTotals } from './kinds';
-import { DAMAGE_TYPES, MITIGATION } from '../config/damage';
+import { DAMAGE_TYPES, MITIGATION } from '../constants/damage';
 import { FATIGUE, gainFatigue } from '../combat/fatigue';
 import { rampGatePower } from '../combat/ramp';
 import { consumeCover, coverOf, takeCoveredHit } from '../combat/cover';

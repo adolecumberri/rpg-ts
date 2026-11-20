@@ -11,6 +11,8 @@
 // this file only adds the spine that ties them together.
 // ---------------------------------------------------------------------------
 
+import { JobsId } from "./types/jobs";
+
 // A story condition: "did this happen?" answered against the live
 // session (the story memory, the mission states and the calendar).
 export type StoryCondition =
@@ -45,7 +47,7 @@ export type StoryEffect =
     // new job cannot wield returns to the inventory) and, when declared,
     // hands over the class weapon directly (created from the catalog,
     // never taken from the shared bag).
-    | { kind: 'setJob'; characterId: string; jobId: string; weaponItemId?: string }
+    | { kind: 'setJob'; characterId: string; jobId: JobsId; weaponItemId?: string }
     // Adds a roster character to the active party (the branch choice
     // fills the squad with the two classes the player did NOT pick).
     | { kind: 'addToTeam'; characterId: string }

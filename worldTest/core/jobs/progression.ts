@@ -3,6 +3,7 @@ import type { SkillSpec } from '../skills';
 import { definitionOf, resolveSkill, specOf } from '../skills';
 import { heldJobOf, jobById } from './rules';
 import type { Job, JobProgressState, JobSkillPlan } from './Job';
+import { JobsId } from '@core/types/jobs';
 
 // ---------------------------------------------------------------------------
 // Job progression: every character owns a progress bucket PER JOB (xp,
@@ -86,7 +87,7 @@ export function heldJobsOf(character: Character): string[] {
 /** The skills the given job has taught the character so far (the held
  *  job by default): ladder skills unlocked at the character's job level
  *  in THAT job. */
-export function ownedJobSkills(character: Character, jobId?: string): string[] {
+export function ownedJobSkills(character: Character, jobId?: JobsId): string[] {
     const job = jobId ? jobById(jobId) : heldJobOf(character);
     if (!job) return [];
     const level = jobLevelOf(character, job.id);

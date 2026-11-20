@@ -1,9 +1,10 @@
+import { PLACE_IDS } from '../constants/placeIds';
 // Fixed values of the story fights: reusable battle definitions built
 // with the character generator, plus outcome hooks that receive the
 // mission that triggered them (onLose handles the failed attempt).
 import { characterGenerator } from '../generators/characterGenerator';
 import { CREATURES } from '../constants/creatures';
-import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB } from '../constants/jobs';
+import { ARCHER_JOB, MAGE_JOB, SOLDIER_JOB } from '../constants/jobs';
 import { BRUTE_AI, GUARDIAN_AI, HEALER_AI, HEXER_AI } from '../combat/combatAi';
 
 export type { FightDefinition, FightMission } from '../combat/fightTypes';
@@ -16,7 +17,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
     ai_showcase: {
         id: 'ai_showcase',
         mode: 'turn',
-        placeId: 'camp',
+        placeId: PLACE_IDS.CAMP,
         enemies: () => [
             characterGenerator({
                 job: SOLDIER_JOB,
@@ -27,7 +28,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
                 skills: ['stand', 'derribo', 'shield_bash'],
             }),
             characterGenerator({
-                job: HEALER_JOB,
+                job: MAGE_JOB,
                 level: 3,
                 id: 'ai_hexer',
                 name: 'Hexer',
@@ -43,7 +44,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
                 skills: ['stand', 'cover', 'shield_bash'],
             }),
             characterGenerator({
-                job: HEALER_JOB,
+                job: MAGE_JOB,
                 level: 3,
                 id: 'ai_healer',
                 name: 'Healer',
@@ -57,7 +58,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
     camp_ambush: {
         id: 'camp_ambush',
         mode: 'turn',
-        placeId: 'camp',
+        placeId: PLACE_IDS.CAMP,
         enemies: () => [
             characterGenerator({ job: SOLDIER_JOB, level: 2, id: 'ambush_soldier', name: 'Road Bandit' }),
             characterGenerator({ job: ARCHER_JOB, level: 2, id: 'ambush_archer', name: 'Road Archer' }),
@@ -69,7 +70,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
     dev_dummy: {
         id: 'dev_dummy',
         mode: 'turn',
-        placeId: 'farm',
+        placeId: PLACE_IDS.FARM,
         enemies: () => [
             characterGenerator({ creature: CREATURES.dummy, level: 1, id: 'training_dummy' }),
         ],
@@ -89,7 +90,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
     boar_trio: {
         id: 'boar_trio',
         mode: 'hybrid',
-        placeId: 'east_field',
+        placeId: PLACE_IDS.EAST_FIELD,
         enemies: () => [
             characterGenerator({ creature: CREATURES.cow, level: 1, id: 'cow_a' }),
             characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_b' }),
@@ -99,7 +100,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
     boar_four: {
         id: 'boar_four',
         mode: 'hybrid',
-        placeId: 'east_field',
+        placeId: PLACE_IDS.EAST_FIELD,
         enemies: () => [
             characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_d' }),
             characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_e' }),
@@ -110,7 +111,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
     spectral_boar: {
         id: 'spectral_boar',
         mode: 'hybrid',
-        placeId: 'east_field',
+        placeId: PLACE_IDS.EAST_FIELD,
         enemies: () => [
             characterGenerator({ creature: CREATURES.spectral_boar, level: 2, id: 'spectral_boar' }),
         ],

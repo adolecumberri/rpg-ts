@@ -1,4 +1,4 @@
-import { Character, Item, Stats, Team } from '../../src';
+import { Character, Item, ItemDefinition, Stats, Team } from '../../src';
 import { PLACES, PLACES_BY_ID, createInitialMissions, createInitialWorld } from './world';
 import { applyItemOnCharacter } from './inventory';
 import { grantCombatXp } from './xp/xpSystem';
@@ -6,8 +6,7 @@ import type { SaveData } from './save/saveData';
 import { exportSessionSave, restoreSessionSave } from './save/sessionSave';
 import type { SessionSavePeer } from './save/sessionSave';
 import { DEFAULT_ITEM_TABLE } from './items';
-import { ITEMS } from './constants/items';
-import type { ItemRef } from './constants/items';
+import { ItemId, ITEMS } from './constants/items';
 import { LootRoller } from './loot/lootRoller';
 import type { LootDrop } from './loot/lootRoller';
 import type { DropTable } from './loot/dropTable';
@@ -40,7 +39,7 @@ import { ROSTER } from './config/roster';
 import { addItemCapped, canAddItem } from './inventory';
 import { MissionManager } from './missions';
 import type { Mission, MissionRunner, MissionStep } from './missions';
-import { ACT1 } from './config/act1';
+import { START_CONFIG } from './config/start_config';
 import { CHATS } from './config/chats';
 import { FIGHTS } from './config/fights';
 import type { FightDefinition } from './config/fights';
@@ -63,12 +62,12 @@ import { FlagRegistry } from './flagRegistry';
 import { FaintingService } from './faintingService';
 import { JobService } from './jobService';
 import { FLAGS } from './constants/storyFlags';
-import { ACTS } from './config/acts';
 import { StoryEngine, evaluateStoryCondition } from './story';
 import type { ActDefinition, StoryCondition, StoryContext, StoryEffect } from './story';
 import { MessageQueue } from './messages';
 import type { DialogueLine } from './dialogue';
 import type { NPC, Place, ShopEntry, Result } from './types';
+import { JobsId } from './types/jobs';
 
 export type CombatEndContext = {
     npc?: NPC;
@@ -191,7 +190,7 @@ export class WorldSession {
     // has learned (job level-ups and already-trained recruits). Persisted;
     // the job pages reveal names from it, combat ignores it.
     private knownSkillIds: Set<string> = new Set();
-    currentPlaceId: string = ACT1.startPlaceId;
+    currentPlaceId: string = START_CONFIG.startPlaceId;
     unlocked: Set<string> = new Set();
     // The story calendar: one day per travel, one day per mission.
     readonly calendar = new GameCalendar();
@@ -285,9 +284,10 @@ export class WorldSession {
             this.missions.register(mission);
         }
 
+        //TODO: BORRAR
         // The story spine: the registered acts (tests may inject their
         // own catalog).
-        this.story.register(options.acts ?? ACTS);
+        // this.story.register(options.acts ?? ACTS);
 
         for (const mission of TRANSPORT_MISSIONS) {
             if (!PLACES_BY_ID[mission.originPlaceId] || !PLACES_BY_ID[mission.destinationPlaceId]) {
@@ -332,62 +332,62 @@ export class WorldSession {
     /** The effect switch the story engine and the dialogue choices use. */
     private applyStoryEffectInternal(effect: StoryEffect): void {
         switch (effect.kind) {
-        case 'setFlag':
-            this.flags.set(effect.flag);
-            return;
-        case 'clearFlag':
-            this.flags.remove(effect.flag);
-            return;
-        case 'pushChat': {
-            const chat = CHATS[effect.chatId];
-            if (chat) this.pushStoryLines(chat.lines);
-            return;
-        }
-        case 'startMission':
-            // Story-forced starts skip gates and commissions.
-            this.activateMission(effect.missionId, 'player');
-            return;
-        case 'startFight':
-            this.pendingBattleRef = {
-                fightId: effect.fightId,
-                placeId: effect.placeId,
-                missionId: effect.missionId ?? '',
-            };
-            return;
-        case 'moveNpc':
-            this.moveNpc(effect.npcId, effect.toPlaceId);
-            return;
-        case 'showPlace':
-            this.storyHidden.delete(effect.placeId);
-            return;
-        case 'hidePlace':
-            this.storyHidden.add(effect.placeId);
-            return;
-        case 'setJob':
-            // The branch choice: the recruit re-jobs (bonuses applied,
-            // gear the new job cannot wield returns to the inventory)
-            // and receives their class weapon.
-            this.assignJob(effect.characterId, effect.jobId);
-            if (effect.weaponItemId) this.grantWeapon(effect.characterId, effect.weaponItemId);
-            return;
-        case 'addToTeam': {
-            // The branch choice fills the squad with the classes the
-            // player did NOT pick: the character joins the active party
-            // (bringing its worn items into the shared inventory, like
-            // every team member).
-            const character = this.roster.character(effect.characterId);
-            if (!character || this.team.getCharacter(effect.characterId)) return;
-            if (!this.roster.activate(effect.characterId)) return;
-            this.roster.rebuildTeam(this.team);
-            this.registerWornItems(character);
-            character.position = heldJobOf(character)?.position ?? 'front';
-            return;
-        }
-        case 'skipBattle':
-            // The vote's "leave": the current wait_battle step completes
-            // as a retreat, so the fight never happens.
-            this.retreatMissionBattle(effect.missionId);
-            return;
+            case 'setFlag':
+                this.flags.set(effect.flag);
+                return;
+            case 'clearFlag':
+                this.flags.remove(effect.flag);
+                return;
+            case 'pushChat': {
+                const chat = CHATS[effect.chatId];
+                if (chat) this.pushStoryLines(chat.lines);
+                return;
+            }
+            case 'startMission':
+                // Story-forced starts skip gates and commissions.
+                this.activateMission(effect.missionId, 'player');
+                return;
+            case 'startFight':
+                this.pendingBattleRef = {
+                    fightId: effect.fightId,
+                    placeId: effect.placeId,
+                    missionId: effect.missionId ?? '',
+                };
+                return;
+            case 'moveNpc':
+                this.moveNpc(effect.npcId, effect.toPlaceId);
+                return;
+            case 'showPlace':
+                this.storyHidden.delete(effect.placeId);
+                return;
+            case 'hidePlace':
+                this.storyHidden.add(effect.placeId);
+                return;
+            case 'setJob':
+                // The branch choice: the recruit re-jobs (bonuses applied,
+                // gear the new job cannot wield returns to the inventory)
+                // and receives their class weapon.
+                this.assignJob(effect.characterId, effect.jobId);
+                if (effect.weaponItemId) this.grantWeapon(effect.characterId, effect.weaponItemId);
+                return;
+            case 'addToTeam': {
+                // The branch choice fills the squad with the classes the
+                // player did NOT pick: the character joins the active party
+                // (bringing its worn items into the shared inventory, like
+                // every team member).
+                const character = this.roster.character(effect.characterId);
+                if (!character || this.team.getCharacter(effect.characterId)) return;
+                if (!this.roster.activate(effect.characterId)) return;
+                this.roster.rebuildTeam(this.team);
+                this.registerWornItems(character);
+                character.position = heldJobOf(character)?.position ?? 'front';
+                return;
+            }
+            case 'skipBattle':
+                // The vote's "leave": the current wait_battle step completes
+                // as a retreat, so the fight never happens.
+                this.retreatMissionBattle(effect.missionId);
+                return;
         }
     }
 
@@ -1241,8 +1241,8 @@ export class WorldSession {
                 }));
             for (const npc of definition?.npcs ?? []) {
                 const job = npc.jobId ? jobById(npc.jobId) : undefined;
-                const itemRef = (id?: string): ItemRef | undefined =>
-                    id ? (ITEMS as Record<string, ItemRef>)[id] : undefined;
+                const itemRef = (id?: ItemId): ItemDefinition | undefined =>
+                    id ? (ITEMS as Record<string, ItemDefinition>)[id] : undefined;
                 const character = job ?
                     characterGenerator({
                         job,
@@ -1255,7 +1255,7 @@ export class WorldSession {
                         armor: itemRef(npc.equipment?.armor),
                         accessories: (npc.equipment?.accessories ?? [])
                             .map((id) => itemRef(id))
-                            .filter((entry): entry is ItemRef => Boolean(entry)),
+                            .filter((entry): entry is ItemDefinition => Boolean(entry)),
                     }) :
                     new Character({
                         id: npc.id,
@@ -1474,18 +1474,18 @@ export class WorldSession {
      * the new job cannot wield is unequipped back into the inventory.
      * SKILL_SPECS follow the job automatically (they derive from jobOf).
      */
-    assignJob(characterId: string, jobId: string): Result {
+    assignJob(characterId: string, jobId: JobsId): Result {
         return this.jobs.assign(characterId, jobId);
     }
 
-    changeJob(characterId: string, jobId: string): Result {
+    changeJob(characterId: string, jobId: JobsId): Result {
         if (this.isOnMission(characterId)) {
             return { ok: false, message: 'That character is on a mission.' };
         }
         return this.jobs.change(characterId, jobId);
     }
 
-    setSecondaryJob(characterId: string, jobId: string | null): Result {
+    setSecondaryJob(characterId: string, jobId: JobsId | null): Result {
         if (this.isOnMission(characterId)) {
             return { ok: false, message: 'That character is on a mission.' };
         }
@@ -1912,7 +1912,7 @@ export class WorldSession {
         failedMissionTitles: string[],
         report?: BattleReport,
     ): CombatEndResult {
-        this.currentPlaceId = context.returnPlaceId ?? ACT1.startPlaceId;
+        this.currentPlaceId = context.returnPlaceId ?? START_CONFIG.startPlaceId;
         for (const member of this.team.getAll()) {
             member.stats.hp = 1;
             member.stats.isAlive = 1;

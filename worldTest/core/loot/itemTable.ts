@@ -31,9 +31,11 @@ export type ItemTableEntry = {
     rangeOf?: 'short' | 'long' | 'all';
     // The weapon type a Job must allow to wield this (sword/bow/staff/knife).
     weaponType?: 'sword' | 'bow' | 'staff' | 'knife';
-    // The loadout slot the item occupies (weapon/offhand/helmet/
+    // The loadout slot the item occupies (weapon/shield/helmet/
     // clothes/accessory).
-    loadoutSlot?: 'weapon' | 'offhand' | 'helmet' | 'clothes' | 'accessory';
+    loadoutSlot?: 'weapon' | 'shield' | 'helmet' | 'clothes' | 'accessory';
+    // How many hands the item occupies: 1 = one-handed, 2 = two-handed.
+    hands?: 1 | 2;
     // How many arms a weapon occupies: 1 = one-handed, 2 = two-handed.
     arms?: 1 | 2;
     // The icon dictionary id (web assets/icons.ts) the item renders

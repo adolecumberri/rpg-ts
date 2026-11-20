@@ -1,3 +1,4 @@
+import { PLACE_IDS } from '@core';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import aguaNubesSrc from '../../../../assets/maps/agua_nubes.webp';
@@ -89,7 +90,7 @@ type Camera = { x: number; y: number; zoom: number };
 
 // The player starts at the Order Camp: the camera opens on its map
 // place (data-driven, so moving the camp in mapPlaces.ts follows).
-const START_PLACE = MAP_PLACES.find((place) => place.placeId === 'camp');
+const START_PLACE = MAP_PLACES.find((place) => place.placeId === PLACE_IDS.CAMP);
 const DEFAULT_CAMERA: Camera = {
     x: START_PLACE ? START_PLACE.x : MAP_WIDTH / 2,
     y: START_PLACE ? START_PLACE.y : MAP_HEIGHT / 2,
@@ -477,7 +478,7 @@ type WorldMapProps = {
     onMapPlaceClick?: (placeId: string) => void;
     // The selected map place: highlighted on the map in #f7b750.
     selectedPlaceId?: string | null;
-    // The game place the party is in ('farm', 'camp', ...): its
+    // The game place the party is in (PLACE_IDS.FARM, PLACE_IDS.CAMP, ...): its
     // location gets the "you are here" indicator.
     currentLocationId?: string | null;
     // The places reachable from the current one: unreachable places

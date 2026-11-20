@@ -1,3 +1,4 @@
+import { PLACE_IDS } from './placeIds';
 import type { TransportMissionDefinition } from '../missions/transport/types';
 
 // The first authored transport missions. Placeholders for the vertical
@@ -7,8 +8,8 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
     {
         id: 'camp_north_supplies',
         title: 'Camp Supplies',
-        originPlaceId: 'camp',
-        destinationPlaceId: 'fergel_north_settlement',
+        originPlaceId: PLACE_IDS.CAMP,
+        destinationPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
         waypoints: ['wp_1'],
         sequence: ['nada'],
         cargo: { maxQuantity: 10 },
@@ -19,7 +20,7 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, level: 2, jobId: 'soldier' }],
         escorts: 1,
         reprisal: {
-            placeId: 'camp',
+            placeId: PLACE_IDS.CAMP,
             battle: {
                 id: 'camp_reprisal',
                 level: 1,
@@ -32,8 +33,8 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
     {
         id: 'camp_north_escort',
         title: 'Camp Escort',
-        originPlaceId: 'camp',
-        destinationPlaceId: 'fergel_north_settlement',
+        originPlaceId: PLACE_IDS.CAMP,
+        destinationPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
         waypoints: ['wp_1', 'wp_2'],
         sequence: ['batalla_camp_ambush', 'dialog_camp_ambush'],
         dialogues: {
@@ -59,8 +60,8 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
     {
         id: 'ai_trial',
         title: 'AI Trial',
-        originPlaceId: 'camp',
-        destinationPlaceId: 'fergel_north_settlement',
+        originPlaceId: PLACE_IDS.CAMP,
+        destinationPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
         waypoints: ['wp_1'],
         sequence: ['batalla_ai_showcase'],
         cargo: { maxQuantity: 1 },

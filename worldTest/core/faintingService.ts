@@ -1,3 +1,4 @@
+import { PLACE_IDS } from './constants/placeIds';
 import type { Character, Team } from '../../src';
 import { Item } from '../../src';
 import type { Roster } from './roster';
@@ -105,7 +106,7 @@ export class FaintingService {
         const candidates: Character[] = [];
         const seen = new Set<string>();
 
-        if (this.currentPlaceId === 'camp') {
+        if (this.currentPlaceId === PLACE_IDS.CAMP) {
             for (const member of this.team.getAll()) {
                 const carried = this.faints.carriedBy(member.id);
                 if (!carried) continue;
@@ -116,7 +117,7 @@ export class FaintingService {
                 }
             }
         }
-        for (const entry of this.faints.at('camp')) {
+        for (const entry of this.faints.at(PLACE_IDS.CAMP)) {
             const fallen = this.roster.character(entry.characterId);
             if (fallen && !seen.has(fallen.id)) {
                 seen.add(fallen.id);
@@ -141,8 +142,8 @@ export class FaintingService {
         if (!entry) {
             return { ok: false, message: 'Nobody by that name lies here.' };
         }
-        const carriedIn = entry.carriedBy && this.currentPlaceId === 'camp';
-        const lyingHere = !entry.carriedBy && entry.placeId === 'camp';
+        const carriedIn = entry.carriedBy && this.currentPlaceId === PLACE_IDS.CAMP;
+        const lyingHere = !entry.carriedBy && entry.placeId === PLACE_IDS.CAMP;
         if (!carriedIn && !lyingHere) {
             return { ok: false, message: 'The corpse is not at the fountain.' };
         }
