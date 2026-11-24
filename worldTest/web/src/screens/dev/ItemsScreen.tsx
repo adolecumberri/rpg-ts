@@ -1,9 +1,9 @@
 import { ITEMS } from '@core';
-import { CATEGORY_SECTIONS } from '../../ui/itemSections';
 import type { ItemTableEntry } from '@core';
 import { Icon } from '../../components/chrome/Icon';
 import type { IconId } from '../../components/chrome/Icon';
 import { highlightDefinition } from '../../ui/definitionText';
+import { CATEGORY_LABELS } from '../../ui/categoryLabels';
 
 /**
  * The items dev page: every item of the global dictionary
@@ -35,8 +35,8 @@ function statLine(entry: ItemTableEntry): string {
         parts.push(`${element.element} +${element.attackValue ?? 0}`);
     }
     if (entry.rangeOf) parts.push(`reach ${entry.rangeOf}`);
-    if (entry.weaponType) parts.push(entry.weaponType);
-    if (entry.arms) parts.push(entry.arms === 1 ? '1h' : '2h');
+    if (entry.equipmentType) parts.push(entry.equipmentType);
+    if (entry.hands) parts.push(entry.hands === 1 ? '1h' : '2h');
     if (entry.loadoutSlot) parts.push(entry.loadoutSlot);
     if (entry.bagSlots) parts.push(`+${entry.bagSlots} bag`);
     if (entry.buyValue !== undefined) parts.push(`buy ${entry.buyValue}`);
@@ -49,8 +49,8 @@ export function ItemsScreen() {
     const sections = CATEGORY_ORDER
         .map((category) => ({
             category,
-            label: CATEGORY_SECTIONS[category as keyof typeof CATEGORY_SECTIONS] ?? category,
-            rows: entries.filter((entry) => entry.category === category),
+            label: CATEGORY_LABELS[category as keyof typeof CATEGORY_LABELS] ?? category,
+            rows: entries.filter((entry) => entry.ShopCategory === category),
         }))
         .filter((section) => section.rows.length > 0);
 

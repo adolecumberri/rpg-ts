@@ -1,6 +1,6 @@
 import { ItemTable } from './loot/itemTable';
-import type { ItemTableEntry } from './loot/itemTable';
 import { ITEMS } from './constants/items';
+import type { ItemTableEntry } from './types/items';
 
 // ---------------------------------------------------------------------------
 // The global item table: the runtime dictionary every system resolves

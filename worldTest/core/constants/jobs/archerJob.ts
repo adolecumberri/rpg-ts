@@ -1,3 +1,4 @@
+import { JOBS_ID } from '@core/types/jobs';
 import { FLAGS } from '../..';
 import { Job } from '../../jobs/Job';
 
@@ -5,7 +6,7 @@ import { Job } from '../../jobs/Job';
 // level-1 identity (over the common base): +26 hp, +7 attack,
 // +9 defence, +9 magic defence, +9 speed, +10 crit.
 export const ARCHER_JOB = new Job(
-    'ARCHER_JOB',
+    JOBS_ID.ARCHER_JOB,
     'Archer',
     ["bow", "knife", "head_band", "leader_armor"],
     { hp: 26, totalHp: 26, attack: 7, defence: 9, magicDefence: 9, speed: 9, critChance: 10 },

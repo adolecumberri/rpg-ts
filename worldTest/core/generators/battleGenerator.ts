@@ -1,7 +1,7 @@
 ﻿import { Character } from '../../../src';
 import type { FightDefinition } from '../combat/fightTypes';
 import { CREATURES } from '../constants/creatures';
-import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB } from '../constants/jobs';
+import { ARCHER_JOB, SOLDIER_JOB, MAGE_JOB } from '../constants/jobs';
 import type { Job } from '../jobs/Job';
 import { characterGenerator } from './characterGenerator';
 
@@ -21,7 +21,7 @@ export type GeneratedBattleSpec = {
     onFlee?: FightDefinition['onFlee'];
 };
 
-const DEFAULT_JOBS = [SOLDIER_JOB, ARCHER_JOB, HEALER_JOB];
+const DEFAULT_JOBS = [SOLDIER_JOB, ARCHER_JOB, MAGE_JOB];
 
 /** Generate the enemy group for a battle specification. */
 export function generateBattleGroup(spec: GeneratedBattleSpec): Character[] {

@@ -3,8 +3,8 @@ import { JOBS_ID, JobsId } from '@core/types/jobs';
 import type { GrowthProfile } from '../config/growth';
 import { FlagId } from '../constants/storyFlags';
 import type { SkillId } from '../skills';
-import { AnyEquipmentType } from '@core/types/weapons';
 import { JobStatKey } from '@core/constants/JobStatsLabels';
+import { AnyEquipmentType } from '@core/types/equipment';
 
 
 export type JobPosition = 'front' | 'center' | 'back';

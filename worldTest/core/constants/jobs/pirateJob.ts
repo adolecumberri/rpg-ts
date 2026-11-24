@@ -1,9 +1,10 @@
+import { JOBS_ID } from '@core/types/jobs';
 import { Job } from '../../jobs/Job';
 import { FLAGS } from '../storyFlags';
 
 
 export const PIRATE_JOB = new Job(
-    'PIRATE_JOB',
+    JOBS_ID.PIRATE_JOB,
     'Pirate',
     ["knife", "head_band", "tunic", "sword", "leader_armor"],
     { hp: 22, totalHp: 22, attack: 8, defence: 5, speed: 5 },

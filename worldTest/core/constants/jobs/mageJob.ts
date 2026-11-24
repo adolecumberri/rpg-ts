@@ -1,8 +1,9 @@
+import { JOBS_ID } from '@core/types/jobs';
 import { FLAGS } from '../..';
 import { Job } from '../../jobs/Job';
 
 export const MAGE_JOB = new Job(
-    'MAGE_JOB',
+    JOBS_ID.MAGE_JOB,
     'Mage',
     ["staff", "robe", "wizard_hat", "leader_armor"],
     { hp: 18, totalHp: 18, defence: 4, magic: 30, magicDefence: 20, taunt: 1 },

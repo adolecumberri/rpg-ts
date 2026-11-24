@@ -1,4 +1,6 @@
 export * from './types';
+export * from './types/equipment';
+export * from './types/items';
 export * from './items';
 export * from './statuses';
 export * from './skills';
@@ -20,7 +22,6 @@ export * from './constants/creatures';
 export * from './constants/characterPresets';
 export * from './constants/missions';
 export * from './constants/categories';
-export * from './constants/equipmentSlots';
 export * from './constants/loadoutSlots';
 export * from './constants/ranges';
 export * from './save';
@@ -37,3 +38,5 @@ export * from './story';
 export * from './jobs';
 export * from './fainting';
 export * from './equipment/loadout';
+
+import './types/modules.d.ts';

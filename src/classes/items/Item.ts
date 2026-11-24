@@ -31,8 +31,8 @@ export interface ItemDefinition {
     buyValue?: number;
     sellValue?: number;
 
-    effects?: ItemEffect[];
     slot?: EquipmentSlot;
+    effects?: ItemEffect[];
     elements?: ItemElement[];
 
     onEquip?: (self: Item, target: Character) => void;

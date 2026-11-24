@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { Item } from '@rpg';
-import { sectionOfItem } from '@core';
 import { useGame } from '../../ui/GameContext';
 import { statsOfItems } from '../../ui/equipmentStats';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
@@ -37,7 +36,8 @@ export function InventoryPage({ onBack }: { onBack?: () => void }) {
     )?.item;
 
     const rows = slots
-        .filter((slot) => (sectionOfItem(slot.item) ?? 'otros') === section)
+        //TODO: this needs update.    
+        .filter((slot) => slot.item.definition.section === section)
         .map((slot) => (
             <div
                 key={slot.id}

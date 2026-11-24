@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Character } from '@rpg';
 import {
     ARCHER_JOB,
-    HEALER_JOB,
+    MAGE_JOB,
     HybridCombat,
     ITEMS,
     SOLDIER_JOB,
@@ -15,6 +15,7 @@ import {
 import type { HybridCombatant, HybridEvent, Job, SkillSpec } from '@core';
 import { restCharacters } from '@core/combat/rest';
 import './RogueliteScreen.css';
+import { JOBS_ID } from '@core/types/jobs';
 
 // The reward items are item-table entries; the dev flow only reads their
 // display text and flat effects.
@@ -37,19 +38,19 @@ const handOf = (id: string) => ITEMS[id as keyof typeof ITEMS];
 // wipes; the log keeps the whole run visible for balancing.
 // ---------------------------------------------------------------------------
 
-type Family = 'soldier' | 'archer' | 'healer';
+type Family = 'soldier' | 'archer' | 'mage';
 
 const FAMILIES: { id: Family; label: string; job: Job; weapon: string; sprite: string }[] = [
     { id: 'soldier', label: 'Soldier', job: SOLDIER_JOB, weapon: 'rogue_sword_1', sprite: '⚔' },
     { id: 'archer', label: 'Archer', job: ARCHER_JOB, weapon: 'rogue_bow_1', sprite: '🏹' },
-    { id: 'healer', label: 'Healer', job: HEALER_JOB, weapon: 'rogue_staff_1', sprite: '✦' },
+    { id: 'mage', label: 'Mage', job: MAGE_JOB, weapon: 'rogue_staff_1', sprite: '✦' },
 ];
 
 // The weapon reward pool, one family per job: the tier rises with the wave.
 const REWARD_WEAPONS: Record<Family, string[]> = {
     soldier: ['rogue_sword_1', 'rogue_sword_2', 'rogue_sword_3'],
     archer: ['rogue_bow_1', 'rogue_bow_2', 'rogue_bow_3'],
-    healer: ['rogue_staff_1', 'rogue_staff_2', 'rogue_staff_3'],
+    mage: ['rogue_staff_1', 'rogue_staff_2', 'rogue_staff_3'],
 };
 
 const MAX_HEROES = 4;
@@ -65,9 +66,9 @@ type FightResult = {
 
 const familyOf = (job: Job | undefined): Family | undefined => {
     if (!job) return undefined;
-    if (job.id === 'soldier') return 'soldier';
-    if (job.id === 'archer') return 'archer';
-    if (job.id === 'healer') return 'healer';
+    if (job.id === JOBS_ID.SOLDIER_JOB) return 'soldier';
+    if (job.id === JOBS_ID.ARCHER_JOB) return 'archer';
+    if (job.id === JOBS_ID.MAGE_JOB) return 'mage';
     return undefined;
 };
 
@@ -174,7 +175,7 @@ function pickOffers(wave: number, families: Family[]): string[] {
 
 export function RogueliteScreen() {
     const [phase, setPhase] = useState<Phase>('team');
-    const [slots, setSlots] = useState<Family[]>(['soldier', 'archer', 'healer']);
+    const [slots, setSlots] = useState<Family[]>(['soldier', 'archer', 'mage']);
     const [heroes, setHeroes] = useState<Character[]>([]);
     const [wave, setWave] = useState(1);
     const [enemies, setEnemies] = useState<Character[]>([]);

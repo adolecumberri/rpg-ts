@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Character } from '@rpg';
-import { ARCHER_JOB, HEALER_JOB, SOLDIER_JOB, characterGenerator } from '@core';
+import { ARCHER_JOB, MAGE_JOB, SOLDIER_JOB, characterGenerator } from '@core';
 import type { Job } from '@core';
 import { JrpgArena } from '../../components/battle/JrpgArena';
 import { formationFor } from '../../ui/formation';
@@ -22,7 +22,7 @@ import './JrpgBattleScreen.css';
 
 // The squad classes: soldiers, archers and healers. Job position plays no
 // part in the layout.
-const JOBS: Job[] = [SOLDIER_JOB, ARCHER_JOB, HEALER_JOB];
+const JOBS: Job[] = [SOLDIER_JOB, ARCHER_JOB, MAGE_JOB];
 const MIN_FIGHTERS = 1;
 const MAX_FIGHTERS = 12;
 

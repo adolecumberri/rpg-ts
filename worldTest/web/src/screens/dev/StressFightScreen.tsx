@@ -3,7 +3,7 @@ import type { Character } from '@rpg';
 import {
     ARCHER_JOB,
     BattleTracker,
-    HEALER_JOB,
+    MAGE_JOB,
     HybridCombat,
     ITEMS,
     SOLDIER_JOB,
@@ -55,7 +55,7 @@ function buildArmy(prefix: string): ArmyEntry[] {
             hand: ITEMS.bow,
         },
         {
-            job: HEALER_JOB,
+            job: MAGE_JOB,
             role: 'mage' as SpriteRole,
             row: 'center' as const,
             evasion: 10,

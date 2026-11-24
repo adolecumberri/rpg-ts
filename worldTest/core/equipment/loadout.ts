@@ -1,48 +1,23 @@
 import type { Character, Item, Team } from '../../../src';
 import { Item as ItemClass } from '../../../src';
 import type { EquipmentSlot } from '../../../src';
-import { LOADOUT_SLOTS } from '../constants/loadoutSlots';
 import { heldJobOf } from '../jobs';
 import { masteryAllowsWeapon } from '../jobs/progression';
-import type { AnyEquipmentType } from '../types';
-
-
+import type {
+    AnyEquipmentType,
+    LoadoutSlot,
+    WeaponType,
+} from '../types/equipment';
 
 // How many holes every character has.
 export const SLOT_COUNT = 5;
 
-// The kind an item belongs to (its definition declares loadoutSlot).
-export type LoadoutSlot = 'weapon' | 'shield' | 'helmet' | 'clothes' | 'accessory';
 
-// The equipment tab pages (one section per page).
-export type EquipmentSection =
-    | 'espadas'
-    | 'varas'
-    | 'arcos'
-    | 'cascos'
-    | 'ropa'
-    | 'escudos'
-    | 'accesorios';
-
-const SECTION_BY_TYPE: Partial<Record<AnyEquipmentType, EquipmentSection>> = {
-    sword: 'espadas',
-    knife: 'espadas',
-    bow: 'arcos',
-    staff: 'varas',
-    shield: 'escudos',
-    large_shield: 'escudos',
-    helmet: 'cascos',
-    head_band: 'cascos',
-    wizard_hat: 'cascos',
-    tunic: 'ropa',
-    chestplate: 'ropa',
-    robe: 'ropa',
-};
 
 // What a bearer may equip. Every field is optional: an unset field
 // inherits from the job's policy.
 export type EquipmentPolicy = {
-    EquipmentType?: AnyEquipmentType[];
+    equipmentType?: AnyEquipmentType[];
 };
 
 /**
@@ -110,37 +85,29 @@ export function policyOf(character: Character): EquipmentPolicy {
     const job = heldJobOf(character);
     const own = character.equipmentPolicy ?? {};
     return {
-        EquipmentType: own.EquipmentType ?? job?.allowedEquipment,
+        equipmentType: own.equipmentType ?? job?.allowedEquipment,
     };
 }
 
 /**
  * Every equipped item the character carries, legacy manager plus the
- * loadout holes (deduplicated by id). Combat reads equipment via this.
+ * loadout holes (deduplicated by instance, not by id). Combat reads equipment via this.
  */
 export function equippedItemsOf(character: Character): Item[] {
     const items = character.equipment.getEquippedItems();
     const loadout = character.loadout;
     if (!loadout) return items;
-    const seen = new Set(items.map((item) => item.id));
+    const seen = new Set<Item>(items);
     for (const item of loadout.holes) {
-        if (item && !seen.has(item.id)) {
+        if (item && !seen.has(item)) {
             items.push(item);
-            seen.add(item.id);
+            seen.add(item);
         }
     }
     return items;
 }
 
-export function sectionOfItem(item: Item): EquipmentSection | undefined {
-    const type = item.definition.itemType;
-    if (type) return SECTION_BY_TYPE[type];
 
-    if (item.definition.loadoutSlot === LOADOUT_SLOTS.accessory) {
-        return 'accesorios';
-    }
-    return undefined;
-}
 
 /**
  * The outcome of an equipment operation, machine-readable: the UI
@@ -173,7 +140,7 @@ export type UnequipResult = {
     removed: Item[];
 };
 
-/** Whether the character may wear the item at all (policy checks). */
+/** Whether the policy allows the item's equipment type. */
 export function equipRefusal(character: Character, item: Item): EquipResult {
     const kind = item.definition.loadoutSlot;
     if (!kind) {
@@ -184,28 +151,16 @@ export function equipRefusal(character: Character, item: Item): EquipResult {
             replaced: [],
         };
     }
-    const policy = policyOf(character);
-    const allowed = policy.EquipmentType;
-    if (kind === 'weapon') {
-        const type = item.definition.weaponType;
-        if (type && allowed && allowed.indexOf(type) === -1) {
-            // Mastery passives widen the allowlist (Knife Mastery lets a
-            // job wield knives it normally refuses).
-            if (!masteryAllowsWeapon(character, type)) {
-                return {
-                    ok: false,
-                    code: 'job-refused',
-                    message: 'Your job does not allow you to equip this.',
-                    replaced: [],
-                };
-            }
-        }
-    }
-    if (kind === 'shield') {
-        const canShield = !allowed ||
-            allowed.indexOf('shield') !== -1 ||
-            allowed.indexOf('large_shield') !== -1;
-        if (!canShield) {
+
+    const allowed = policyOf(character).equipmentType;
+    const type = item.definition.equipmentType;
+
+    if (type && allowed && allowed.indexOf(type) === -1) {
+        const masteryOk =
+            kind === 'weapon' &&
+            masteryAllowsWeapon(character, type as WeaponType);
+
+        if (!masteryOk) {
             return {
                 ok: false,
                 code: 'job-refused',
@@ -214,6 +169,7 @@ export function equipRefusal(character: Character, item: Item): EquipResult {
             };
         }
     }
+
     return { ok: true, code: 'ok', message: '', replaced: [] };
 }
 
@@ -245,8 +201,7 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
     const replaced: Item[] = [];
 
     const isHandItem = (entry: Item | undefined): boolean =>
-        entry?.definition.loadoutSlot === 'weapon' ||
-        entry?.definition.loadoutSlot === 'shield';
+        entry?.definition.hands !== undefined;
     const handsOf = (entry: Item): number => entry.definition.hands ?? 1;
 
     // Hands used by every OTHER hole: the item in the target hole is

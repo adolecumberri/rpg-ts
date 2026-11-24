@@ -203,40 +203,41 @@ export class JobService {
     /** Unequips gear the new job cannot carry; returns the item names. */
     private unequipBlockedItems(character: Character): string[] {
         const removed: string[] = [];
-        const allowed = policyOf(character).EquipmentType;
+        const allowed = policyOf(character).equipmentType;
+
         for (const item of equippedItemsOf(character)) {
             const kind = item.definition.loadoutSlot;
-            const type = item.definition.loadoutSlot === 'weapon' ? item.definition.itemType : undefined;
-            const weaponBlocked =
-                (kind === 'weapon' || (kind === undefined && item.definition.slot === 'weapon')) &&
+            const type = item.definition.equipmentType;
+
+            const blocked =
                 Boolean(type && allowed && allowed.indexOf(type) === -1) &&
-                !(type && masteryAllowsWeapon(character, type));
-            const shieldBlocked = kind === 'shield' && (
-                !allowed ||
-                (allowed.indexOf('shield') === -1 && allowed.indexOf('large_shield') === -1)
-            );
-            if (!weaponBlocked && !shieldBlocked) continue;
+                !(kind === 'weapon' && type && masteryAllowsWeapon(character, type));
+
+            if (!blocked) continue;
+
             const loadout = character.loadout;
             const holeIndex = loadout ?
-                loadout.holes.findIndex((entry) => entry?.id === item.id) :
+                loadout.holes.findIndex((entry) => entry === item) :
                 -1;
+
             if (holeIndex !== -1) {
                 const result = unequipHole(character, holeIndex);
-                if (result.ok) {
-                    for (const removedItem of result.removed) {
-                        this.team.inventory.returnAvailable(removedItem.id, 1);
-                    }
-                    removed.push(item.name);
+                if (!result.ok) continue;
+                for (const removedItem of result.removed) {
+                    this.team.inventory.returnAvailable(removedItem.id, 1);
                 }
-            } else {
-                const legacyWeapon = character.equipment.get('weapon');
-                if (legacyWeapon && legacyWeapon.id === item.id) {
-                    character.equipment.unequip('weapon', character);
-                    this.team.inventory.returnAvailable(legacyWeapon.id, 1);
-                    removed.push(item.name);
-                }
+                removed.push(item.name);
+                continue;
+            }
+
+            const legacyWeapon = character.equipment.get('weapon');
+            if (legacyWeapon && legacyWeapon.id === item.id) {
+                character.equipment.unequip('weapon', character);
+                this.team.inventory.returnAvailable(legacyWeapon.id, 1);
+                removed.push(item.name);
             }
         }
+
         return removed;
     }
 }

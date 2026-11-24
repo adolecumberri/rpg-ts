@@ -2,9 +2,9 @@ import { useState } from 'react';
 import type { Character, InventorySlot, Item } from '@rpg';
 import {
     applyEnhancement,
-    equipRefusal,
     enhanceableSkillsOf,
     equippedItemsOf,
+    equipRefusal,
     heldJobOf,
     heldJobsOf,
     jobById,
@@ -14,14 +14,13 @@ import {
     loadoutOf,
     ownedJobSkills,
     pendingJobPicks,
-    sectionOfItem,
     secondaryJobOf,
     specForSkill,
     specOf,
     ALL_JOBS,
     ARCHER_JOB,
-    HEALER_JOB,
     SOLDIER_JOB,
+    MAGE_JOB,
 } from '@core';
 import type { EquipmentSection, Job, SkillSpec } from '@core';
 import { useGame } from '../../ui/GameContext';
@@ -41,7 +40,7 @@ import type { StatKey } from '../../ui/statCatalog';
 import type { IconId } from '../../components/chrome/Icon';
 
 // The jobs the Oficio flow offers (archer, soldier, mage).
-const OFFERED_JOBS: Job[] = [ARCHER_JOB, SOLDIER_JOB, HEALER_JOB];
+const OFFERED_JOBS: Job[] = [ARCHER_JOB, SOLDIER_JOB, MAGE_JOB];
 
 // The stats the job comparison shows, in order: the two vitals plus
 // the shared catalog (its curated names and icons).
@@ -52,16 +51,16 @@ const JOB_COMPARE_STATS: {
     prefix?: string;
     suffix?: string;
 }[] = [
-    { key: 'hp', label: 'HP', icon: 'default' },
-    { key: 'totalHp', label: 'Max HP', icon: 'default' },
-    ...STAT_CATALOG.map((entry) => ({
-        key: entry.key,
-        label: entry.label,
-        icon: entry.icon,
-        prefix: entry.prefix,
-        suffix: entry.suffix,
-    })),
-];
+        { key: 'hp', label: 'HP', icon: 'default' },
+        { key: 'totalHp', label: 'Max HP', icon: 'default' },
+        ...STAT_CATALOG.map((entry) => ({
+            key: entry.key,
+            label: entry.label,
+            icon: entry.icon,
+            prefix: entry.prefix,
+            suffix: entry.suffix,
+        })),
+    ];
 
 /** One row of the job comparison: the value under the held job, the
  *  change the target job brings and the value under the target job. */
@@ -322,10 +321,9 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     };
 
     const openHolePicker = (hole: number) => {
-        // If the hole already holds equipment, open its own section
-        // (a helmet opens Protección cabeza); empty holes open Espadas.
-        const item = loadout ? loadout.holes[hole] : undefined;
-        setPickerSection(item ? (sectionOfItem(item) ?? 'espadas') : 'espadas');
+        const item = loadout?.holes[hole];
+
+        setPickerSection(item?.definition.section ?? 'espadas');
         setPreviewItem(null);
         setSelectedHole(hole);
     };
@@ -360,7 +358,8 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     // policy refuses them. The item's own slot decides where it goes.
     const bagSlots = api.team.inventory.getAllItems();
     const pickerSlots = bagSlots.filter(
-        (slot) => slot.quantity > 0 && sectionOfItem(slot.item) === pickerSection,
+        (slot) => slot.quantity > 0 &&
+            slot.item.definition.section === pickerSection,
     );
     // The bag slot of the previewed item (the strip's Equip equips it).
     const previewSlot = previewItem ?
@@ -774,7 +773,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                             <span
                                 className={`job-compare-delta${row.delta > 0 ? ' job-compare-delta--up' :
                                     row.delta < 0 ? ' job-compare-delta--down' : ''
-                                }`}
+                                    }`}
                             >
                                 {row.delta > 0 ? '+' : ''}{row.delta}
                             </span>

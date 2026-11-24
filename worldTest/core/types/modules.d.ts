@@ -3,51 +3,31 @@ import { DamageComponent, ItemAttackContext, ItemHitContext, ReactionHandler } f
 
 import { ItemDefinition, Character, StatusDefinition } from '@rpg';
 import { ImpactProc } from '../damage/impact';
-import { CharacterLoadout, EquipmentPolicy, EquipmentSection, LoadoutSlot } from '../equipment/loadout';
+import { CharacterLoadout, EquipmentPolicy } from '../equipment/loadout';
 import { GrowthProfile } from '../config';
 import { JobProgressState } from '../jobs';
 import { JobsId } from './jobs';
-import { AnyEquipmentType } from './weapons';
 import { CATEGORIES, ItemId } from '@core';
+import { AnyEquipmentType, EquipmentSection, LoadoutSlot } from './equipment';
 
 declare module '@rpg' {
     interface ItemDefinition {
-
-        // worldTest extension: hook run by the general attack resolver
-        // every time the bearer attacks. It may inspect the attacker's
-        // and the defender's stats and return the (possibly modified)
-        // damage component list.
-        onAttack?: (context: ItemAttackContext) => DamageComponent[];
-        // worldTest extension: hook run by the general attack resolver
-        // after a hit lands with damage > 0. Perfect blocks/parries set
-        // the damage to 0 and skip it entirely, so effects like Bleeding
-        // only apply on real hits.
-        onHit?: (context: ItemHitContext) => void;
-        // The attack reach the weapon grants its bearer (overrides the
-        // character's own rangeOf).
-        rangeOf?: RangeOf;
-        itemType: AnyEquipmentType;
-        // Bags add inventory slots to the party capacity.
-        bagSlots?: number;
-        // Impact pipeline: damage added once per impact hit the bearer's
-        // attacks apply (Guinsoo: +6 physical / +6 magical).
-        impactBonus?: { physical?: number; magical?: number };
-        // Impact pipeline: counter-driven effects the bearer's hits run
-        // while the item is equipped (Guinsoo's phantom procs).
-        impactProcs?: ImpactProc[];
-        // The skills the item carries (the inventory's data panel shows
-        // them, LoL-tooltip style): declarative display data.
-        skills?: Array<{ name: string; description: string }>;
+        // worldTest content/equipment data
+        section?: EquipmentSection;
+        ShopCategory?: typeof CATEGORIES[keyof typeof CATEGORIES];
+        equipmentType?: AnyEquipmentType;
         loadoutSlot?: LoadoutSlot;
-        // How many hands the item occupies: 1 = one-handed, 2 = two-handed.
         hands?: 1 | 2;
-        // The icon dictionary id the item renders with (web assets/icons).
         icon?: string;
+        bagSlots?: number;
+        skills?: Array<{ name: string; description: string }>;
 
-
-        // TODO: check duplicated values
-        section: EquipmentSection; //PURE UI.
-        ShopCategory: typeof CATEGORIES[keyof typeof CATEGORIES]; //PURE UI.
+        // worldTest combat data
+        onAttack?: (context: ItemAttackContext) => DamageComponent[];
+        onHit?: (context: ItemHitContext) => void;
+        rangeOf?: RangeOf;
+        impactBonus?: { physical?: number; magical?: number };
+        impactProcs?: ImpactProc[];
     }
 
     interface Character {

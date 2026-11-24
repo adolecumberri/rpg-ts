@@ -180,7 +180,7 @@ export class HybridCombat {
                 }
                 if (spec.mastery) {
                     const equippedWeaponTypes = equippedItemsOf(combatant.character)
-                        .map((item) => item.definition.weaponType)
+                        .map((item) => item.definition.equipmentType)
                         .filter((weaponType): weaponType is NonNullable<typeof weaponType> => Boolean(weaponType));
                     const fits = !spec.mastery.weaponType ||
                         (equippedWeaponTypes as string[]).indexOf(spec.mastery.weaponType) !== -1;
@@ -295,7 +295,7 @@ export class HybridCombat {
             for (let hole = 0; hole < loadout.holes.length; hole++) {
                 const item = loadout.holes[hole];
                 if (!item) continue;
-                if (item.definition.loadoutSlot === 'weapon' || item.definition.slot === 'weapon') {
+                if (item.definition.loadoutSlot === 'weapon') {
                     return { item, hole };
                 }
             }

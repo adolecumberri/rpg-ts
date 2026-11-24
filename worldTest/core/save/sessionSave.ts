@@ -318,21 +318,15 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
                 // equipment — except weapons the held job cannot wield.
                 const heldJob = heldJobOf(rosterCharacter);
                 for (const item of equippedItemsOf(npc.character)) {
-                    //TODO: la tercera comprobacion, posiblemente no sea definition.loadoutSlot.
                     if (
-                        item.definition.slot === 'weapon' &&
+                        item.definition.loadoutSlot === 'weapon' &&
                         heldJob &&
-                        !heldJob.allowsWeapon(item.definition.loadoutSlot === 'weapon' ? item.definition.itemType : undefined
-                        )
+                        !heldJob.allowsWeapon(item.definition.equipmentType)
                     ) {
                         continue;
                     }
                     const instance = peer.itemTable.createItem(item.id);
-                    if (instance.definition.slot) {
-                        rosterCharacter.equipment.equipOrReplace(instance, rosterCharacter);
-                    } else {
-                        equipInto(rosterCharacter, firstFreeHole(rosterCharacter), instance);
-                    }
+                    equipInto(rosterCharacter, firstFreeHole(rosterCharacter), instance);
                 }
                 migrateLegacyEquipment(rosterCharacter);
             }

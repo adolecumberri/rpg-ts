@@ -1,3 +1,4 @@
+import { JOBS_ID } from '@core/types/jobs';
 import { Job } from '../../jobs/Job';
 import { FLAGS } from '../storyFlags';
 
@@ -5,7 +6,7 @@ import { FLAGS } from '../storyFlags';
 // identity (over the common base): +30 hp, +9 attack, +10 defence,
 // +4 magic defence, +2 speed. Trained with the shield.
 export const SOLDIER_JOB = new Job(
-    'SOLDIER_JOB',
+    JOBS_ID.SOLDIER_JOB,
     'Soldier',
     ["chestplate", "helmet", "head_band", "sword", "shield"],
     { hp: 30, totalHp: 30, attack: 9, defence: 10, magicDefence: 4, speed: 2, taunt: 2 },
