@@ -1,7 +1,6 @@
 import type { Character, Team } from '../../../src';
 import { Item as ItemClass } from '../../../src';
 import type { WorldItem } from '../types/items';
-import type { EquipmentSlot } from '../../../src';
 import { heldJobOf } from '../jobs';
 import { masteryAllowsWeapon } from '../jobs/progression';
 import type {
@@ -93,17 +92,9 @@ export function policyOf(character: Character): EquipmentPolicy {
  * loadout holes (deduplicated by instance, not by id). Combat reads equipment via this.
  */
 export function equippedItemsOf(character: Character): WorldItem[] {
-    const items = character.equipment.getEquippedItems() as WorldItem[];
-    const loadout = character.loadout;
-    if (!loadout) return items;
-    const seen = new Set<WorldItem>(items);
-    for (const item of loadout.holes) {
-        if (item && !seen.has(item)) {
-            items.push(item);
-            seen.add(item);
-        }
-    }
-    return items;
+    return (character.loadout?.holes ?? []).filter(
+        (item): item is WorldItem => item !== undefined,
+    );
 }
 
 
@@ -328,34 +319,4 @@ export function unequipToInventory(team: Team, character: Character, holeIndex: 
         team.inventory.returnAvailable(item.id, 1);
     }
     return result;
-}
-
-/**
- * Moves loadout-compatible legacy equipment into the five-hole
- * loadout and drops it from the legacy manager. ITEMS the loadout
- * cannot hold (the bag, untyped weapons) stay in the legacy manager,
- * where combat still counts them. Used to self-heal saves and worlds
- * made before the loadout existed, so the new UI shows the gear the
- * character always carried.
- */
-export function migrateLegacyEquipment(character: Character): void {
-    const slots = character.equipment.getAllSlots();
-    for (const slot of Object.keys(slots) as EquipmentSlot[]) {
-        const item = slots[slot];
-        if (!item || !(item as WorldItem).definition.loadoutSlot) continue;
-        // The legacy manager and the loadout share one modifier source
-        // per item id: unequip first so the loadout equip re-adds it,
-        // instead of a later legacy unequip wiping the loadout's stat
-        // bonus. A refused item goes back to the legacy manager.
-        character.equipment.unequip(slot, character);
-        const hole = firstFreeHole(character);
-        if (hole === -1) {
-            character.equipment.equipOrReplace(item, character);
-            continue;
-        }
-        const result = equipInto(character, hole, item as WorldItem);
-        if (!result.ok) {
-            character.equipment.equipOrReplace(item, character);
-        }
-    }
 }

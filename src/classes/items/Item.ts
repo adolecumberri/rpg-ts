@@ -2,7 +2,6 @@ import { ModificationTypes } from '../../constants/stats.constants';
 import { uniqueId } from '../../helpers/common.helpers';
 import type { Character } from '../Character';
 import { AnyStat } from '../Stats';
-import type { EquipmentSlot } from './EquipmentManager';
 
 export interface ItemEffect {
     stat: AnyStat;
@@ -31,7 +30,6 @@ export interface ItemDefinition {
     buyValue?: number;
     sellValue?: number;
 
-    slot?: EquipmentSlot;
     effects?: ItemEffect[];
     elements?: ItemElement[];
 

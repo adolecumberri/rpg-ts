@@ -150,10 +150,7 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
         const item = DEFAULT_ITEM_TABLE.createItem(ref.id);
         const hole = firstFreeHole(character);
         if (hole === -1) return;
-        const result = equipInto(character, hole, item);
-        if (!result.ok && item.definition.slot) {
-            character.equipment.equipOrReplace(item, character);
-        }
+        equipInto(character, hole, item);
     };
     equip(config.hand);
     equip(config.offhand);

@@ -188,9 +188,6 @@ export class JobService {
         const hole = firstFreeHole(character);
         if (hole === -1) return;
         const result = equipInto(character, hole, item);
-        if (!result.ok && item.definition.loadoutSlot) {
-            character.equipment.equipOrReplace(item, character);
-        }
         // What the equipping replaced (a two-handed bow drops the
         // shield) returns to the shared bag — it must never vanish.
         for (const replacedItem of result.replaced) {
@@ -232,12 +229,6 @@ export class JobService {
                 continue;
             }
 
-            const legacyWeapon = character.equipment.get('weapon');
-            if (legacyWeapon && legacyWeapon.id === item.id) {
-                character.equipment.unequip('weapon', character);
-                this.team.inventory.returnAvailable(legacyWeapon.id, 1);
-                removed.push(item.name);
-            }
         }
 
         return removed;

@@ -2,8 +2,10 @@ import { ARCHER_JOB, MAGE_JOB, SOLDIER_JOB } from './jobs';
 import type { CharacterGeneratorConfig } from '../generators/characterGenerator';
 import { BRUTE_AI, GUARDIAN_AI, HEXER_AI } from '../combat/combatAi';
 
+export type CharacterPresetId = "brute_warrior" | "hexer_mage" | "guardian";
+
 export type CharacterPreset = {
-    id: string;
+    id: CharacterPresetId;
     name: string;
     description: string;
     build: CharacterGeneratorConfig;
@@ -15,7 +17,7 @@ export type CharacterPreset = {
  * passives and loadout are fixed here, and the combat personality is an
  * explicit AI profile.
  */
-export const CHARACTER_PRESETS: Record<string, CharacterPreset> = {
+export const CHARACTER_PRESETS: Record<CharacterPresetId, CharacterPreset> = {
     brute_warrior: {
         id: 'brute_warrior',
         name: 'Brute Warrior',

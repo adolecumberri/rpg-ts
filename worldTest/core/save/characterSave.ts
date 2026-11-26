@@ -1,4 +1,4 @@
-import type { Character, Item } from '../../../src';
+import type { Character } from '../../../src';
 import type { CharacterLoadout } from '../equipment/loadout';
 import type { SavedCharacter } from './saveData';
 
@@ -51,9 +51,6 @@ export function serializeCharacter(character: Character): SavedCharacter {
             mana: character.stats.mana,
             totalMana: character.stats.totalMana,
         },
-        equipment: Object.entries(character.equipment.getAllSlots())
-            .filter(([, item]) => Boolean(item))
-            .map(([slot, item]) => ({ slot, itemId: (item as Item).id })),
         loadout: serializeLoadout(character),
         // Job progression: every job's bucket (xp, picks, mastery).
         jobProgress: character.jobProgress ? Object.entries(character.jobProgress).map(

@@ -271,18 +271,11 @@ export class HybridCombat {
         for (const target of targets) {
             const weapon = this.primaryWeaponOf(target);
             if (!weapon) continue;
-            if (weapon.hole >= 0) {
-                const result = unequipHole(target, weapon.hole);
-                if (!result.ok) continue;
-                for (const removed of result.removed) {
-                    this.registerBattleRestore(() => {
-                        equipInto(target, weapon.hole, removed);
-                    });
-                }
-            } else {
-                target.equipment.unequip('weapon', target);
+            const result = unequipHole(target, weapon.hole);
+            if (!result.ok) continue;
+            for (const removed of result.removed) {
                 this.registerBattleRestore(() => {
-                    target.equipment.equipOrReplace(weapon.item, target);
+                    equipInto(target, weapon.hole, removed);
                 });
             }
         }
@@ -300,8 +293,6 @@ export class HybridCombat {
                 }
             }
         }
-        const legacy = character.equipment.get('weapon');
-        if (legacy) return { item: legacy, hole: -1 };
         return undefined;
     }
 

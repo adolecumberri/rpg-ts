@@ -30,7 +30,6 @@ import {
     equipInto,
     equippedItemsOf,
     firstFreeHole,
-    migrateLegacyEquipment,
 } from '../equipment/loadout';
 import { applyCarryStatus } from '../fainting';
 import { buildSpecialNpc } from '../encounters/specialEncounter';
@@ -199,11 +198,6 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
         // keep their numbers): only the growth is reattached for future
         // level-ups — the live handler adds the CURRENT job's gains.
         wireCharacterGrowth(character);
-        for (const equipment of saved.equipment) {
-            if (!peer.itemTable.has(equipment.itemId)) continue;
-            const item = peer.itemTable.createItem(equipment.itemId);
-            character.equipment.equipOrReplace(item, character);
-        }
         // The five-hole loadout (optional: saves made before it existed
         // keep their legacy equipment only; entries without a hole fill
         // the first free one).
@@ -212,11 +206,6 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
             const hole = typeof entry.hole === 'number' ? entry.hole : firstFreeHole(character);
             if (hole === -1) continue;
             equipInto(character, hole, peer.itemTable.createItem(entry.itemId));
-        }
-        // Saves made before the five-hole loadout carry their gear only
-        // in the legacy manager; migrate it so the new UI shows it.
-        if (!saved.loadout || saved.loadout.length === 0) {
-            migrateLegacyEquipment(character);
         }
         return character;
     };
@@ -330,7 +319,6 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
                     const hole = firstFreeHole(rosterCharacter);
                     if (hole !== -1) equipInto(rosterCharacter, hole, instance);
                 }
-                migrateLegacyEquipment(rosterCharacter);
             }
             npc.character = rosterCharacter;
         }

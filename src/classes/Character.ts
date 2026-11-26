@@ -4,7 +4,6 @@ import { Inventory } from './Inventory';
 import { Experience } from './Experience';
 import { EventEmitter } from './EventEmitter';
 import { StatusManager } from './StatusManager';
-import { EquipmentManager } from './items/EquipmentManager';
 import { TeamPosition } from '../constants/team.constants';
 import { EMPTY_VITALS } from './Combat/Vitals';
 import type { CombatVitals } from './Combat/Vitals';
@@ -26,7 +25,6 @@ type CharacterConstructor = {
     experience?: Experience;
     eventEmitter?: EventEmitter<any>;
     statusManager?: StatusManager;
-    equipment?: EquipmentManager;
     // Formation row inside its team: front (taunt ×3), center (×2) or
     // back (×1). Defaults to front, so untouched teams keep behaving
     // exactly like before (everyone in the same row cancels out).
@@ -41,7 +39,6 @@ export class Character {
     // Authored combat personality (never serialized).
     ai?: CharacterAiProfile;
     stats: Stats;
-    equipment: EquipmentManager;
     inventory: Inventory;
     experience: Experience;
     eventEmitter: EventEmitter<any>;
@@ -58,7 +55,6 @@ export class Character {
         this.stats = params.stats || new Stats();
         this.experience = params.experience || new Experience();
         this.eventEmitter = params.eventEmitter || new EventEmitter();
-        this.equipment = params.equipment ?? new EquipmentManager();
         this.inventory = params.inventory ?? new Inventory();
         // ensure externally provided inventories are bound to this character
 

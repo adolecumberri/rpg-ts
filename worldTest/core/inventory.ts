@@ -1,6 +1,7 @@
 import { Item } from '../../src';
 import type { Character, Inventory, Team } from '../../src';
 import { INVENTORY } from './config/inventory';
+import { equippedItemsOf } from './equipment/loadout';
 
 export function applyItemOnCharacter(team: Team, character: Character, itemId: string): boolean {
     const slot = team.inventory.getItemSlotByItemId(itemId);
@@ -23,16 +24,16 @@ export function inventorySlotCount(inventory: Inventory): number {
 }
 
 /**
- * Party-wide capacity: base slots plus every equipped bag's bonus.
- * The bagSlots field is accessed through a cast so this module never
- * depends on the augmentation being loaded in every program.
+/**
+ * Party-wide capacity: base slots plus every equipped item's bag bonus.
+ * Bags now live in the five-hole loadout like any other item.
  */
 export function inventoryCapacity(team: Team): number {
     let capacity = INVENTORY.baseSlots;
     for (const character of team.getAll()) {
-        const bag = character.equipment.get('bag');
-        const definition = bag?.definition as (Item['definition'] & { bagSlots?: number }) | undefined;
-        capacity += definition?.bagSlots ?? 0;
+        for (const item of equippedItemsOf(character)) {
+            capacity += item.definition.bagSlots ?? 0;
+        }
     }
     return capacity;
 }

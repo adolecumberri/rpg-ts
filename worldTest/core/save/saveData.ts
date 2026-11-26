@@ -53,7 +53,7 @@ export type SavedCharacter = {
         mana?: number;
         totalMana?: number;
     };
-    equipment: { slot: string; itemId: string }[];
+    equipment?: { slot: string; itemId: string }[];
     // The five-hole loadout (optional: saves made before the loadout
     // existed keep their legacy equipment and load with empty holes).
     // The hole is 0-based; entries without it (very old saves, named

@@ -7,7 +7,7 @@ import { FLAGS } from './constants/storyFlags';
 import { MISSIONS } from './constants/missions';
 import { ADVENTURER_JOB, jobById } from './jobs';
 import { characterGenerator } from './generators/characterGenerator';
-import { migrateLegacyEquipment } from './equipment/loadout';
+import { equipInto, firstFreeHole } from './equipment/loadout';
 
 
 
@@ -179,12 +179,11 @@ function equipStarterGear(character: Character, def: NPCDefinition): void {
             console.warn(`NPC "${def.id}": unknown item "${itemId}"`);
             continue;
         }
-        character.equipment.equipOrReplace(DEFAULT_ITEM_TABLE.createItem(itemId), character);
+        const hole = firstFreeHole(character);
+        if (hole === -1) continue;
+        equipInto(character, hole, DEFAULT_ITEM_TABLE.createItem(itemId));
     }
-    // The new UI shows the five-hole loadout: move any gear it supports
-    // out of the legacy manager so roster members display it (the
     // sickles stay legacy).
-    migrateLegacyEquipment(character);
 }
 
 /** The live NPC record: the definition's runtime fields plus the character. */

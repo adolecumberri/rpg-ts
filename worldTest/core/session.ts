@@ -27,7 +27,6 @@ import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import {
     equipFromInventory,
     equippedItemsOf,
-    migrateLegacyEquipment,
     unequipToInventory,
 } from './equipment/loadout';
 import type { EquipResult, UnequipResult } from './equipment/loadout';
@@ -1024,7 +1023,6 @@ export class WorldSession {
     addRosterCharacter(character: Character): void {
         // The new UI shows the five-hole loadout: recruited people wear
         // their gear there instead of the legacy manager.
-        migrateLegacyEquipment(character);
         this.roster.add(character);
         this.roster.rebuildTeam(this.team);
     }
