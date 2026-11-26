@@ -22,7 +22,8 @@ import {
     SOLDIER_JOB,
     MAGE_JOB,
 } from '@core';
-import type { EquipmentSection, Job, JobsId, SkillSpec, WorldItem } from '@core';
+import type { EquipmentSection, EquipmentSlot, Job, JobsId, SkillSpec, WorldItem } from '@core';
+import { SLOT_ORDER, slotDefinitionFor, slotItemsOf } from '@core';
 import { useGame } from '../../ui/GameContext';
 import { EQUIP_MESSAGES, messageOf } from '../../ui/equipmentMessages';
 import { statsOfItems } from '../../ui/equipmentStats';
@@ -148,7 +149,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     const [passiveJobId, setPassiveJobId] = useState<JobsId | null>(null);
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
     const [equipView, setEquipView] = useState(false);
-    const [selectedHole, setSelectedHole] = useState<number | null>(null);
+    const [selectedSlot, setSelectedSlot] = useState<{ slot: EquipmentSlot; index: number } | null>(null);
     const [pickerSection, setPickerSection] = useState<EquipmentSection>('espadas');
     // The item whose stats the column previews (tap a row to set it).
     const [previewItem, setPreviewItem] = useState<Item | null>(null);
@@ -195,14 +196,23 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     const loadout = selected ? loadoutOf(selected) : undefined;
     // The five holes: each holds an item or nothing (Vacío). Any hole
     // may take any equipable item; the engine's kind limits validate.
-    const holeRows: Array<{ key: string; hole: number; icon: string; item?: Item }> = (
-        loadout ? loadout.holes : []
-    ).map((item, index) => ({
-        key: `hole_${index}`,
-        hole: index,
-        icon: item?.definition.icon ?? 'default',
-        item,
-    }));
+    const holeRows: Array<{
+        key: string;
+        slot: EquipmentSlot;
+        index: number;
+        icon: string;
+        item?: Item;
+    }> = loadout ? SLOT_ORDER.flatMap((slot) => {
+        const definition = slotDefinitionFor(selected!, slot);
+        const items = slotItemsOf(selected!, slot);
+        return Array.from({ length: definition.capacity }, (_, index) => ({
+            key: `${slot}_${index}`,
+            slot,
+            index,
+            icon: items[index]?.definition.icon ?? definition.icon,
+            item: items[index],
+        }));
+    }) : [];
 
     // The skills slots: the held job's page (first slot), the second job
     // page (a job the character has held before) and the two passive
@@ -320,22 +330,22 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
         }
     };
 
-    const openHolePicker = (hole: number) => {
-        const item = loadout?.holes[hole];
+    const openHolePicker = (slot: EquipmentSlot, index: number) => {
+        const item = selected ? slotItemsOf(selected, slot)[index] : undefined;
 
         setPickerSection(item?.definition.section ?? 'espadas');
         setPreviewItem(null);
-        setSelectedHole(hole);
+        setSelectedSlot({ slot, index });
     };
 
     const pickItem = (bagSlot: InventorySlot) => {
-        if (!selected || selectedHole === null) return;
-        const result = api.session.equipByHole(selected.id, bagSlot.item.id, selectedHole);
+        if (!selected || selectedSlot === null) return;
+        const result = api.session.equipBySlot(selected.id, bagSlot.item.id, selectedSlot.slot);
         api.refresh();
         // No message on success: the item is equipped and the picker
         // closes instantly. Failures translate the engine's code.
         if (result.ok) {
-            setSelectedHole(null);
+            setSelectedSlot(null);
             setPreviewItem(null);
             return;
         }
@@ -343,11 +353,11 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     };
 
     const unequipCurrent = () => {
-        if (!selected || selectedHole === null) return;
-        const result = api.session.unequipHole(selected.id, selectedHole);
+        if (!selected || selectedSlot === null) return;
+        const result = api.session.unequipSlot(selected.id, selectedSlot.slot, selectedSlot.index);
         api.refresh();
         if (result.ok) {
-            setSelectedHole(null);
+            setSelectedSlot(null);
             setPreviewItem(null);
         } else {
             api.showToast(messageOf(result.code));
@@ -365,8 +375,8 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     const previewSlot = previewItem ?
         bagSlots.find((slot) => slot.item.id === previewItem.id && slot.quantity > 0) :
         undefined;
-    const slotHasItem = selected && selectedHole !== null && loadout ?
-        Boolean(loadout.holes[selectedHole]) :
+    const slotHasItem = selected && selectedSlot !== null && loadout ?
+        Boolean(slotItemsOf(selected, selectedSlot!.slot)[selectedSlot!.index]) :
         false;
 
     // The stats column: with a hole's picker open it starts EMPTY and
@@ -375,7 +385,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     const equippedStats = selected ? statsOfItems(equippedItemsOf(selected)) : [];
     const statsRows = previewItem ?
         statsOfItems([previewItem]) :
-        selectedHole !== null ? statsOfItems([]) : equippedStats;
+        selectedSlot !== null ? statsOfItems([]) : equippedStats;
 
     const content = selected ? (
         skillsView === 'hub' ? (
@@ -571,7 +581,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
             </div>
         ) : equipView ? (
             <div className="equip-view">
-                {selectedHole !== null ? (
+                {selectedSlot !== null ? (
                     <EquipPicker
                         title={SECTION_META[pickerSection].label}
                         sections={ALL_SECTIONS}
@@ -581,7 +591,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                         emptyText={EQUIP_MESSAGES['no-copies']}
                         rows={pickerSlots.map((slot) => {
                             const allowed = selected ?
-                                equipRefusal(selected, slot.item as WorldItem) :
+                                equipRefusal(selected, selectedSlot?.slot ?? 'hand', slot.item as WorldItem) :
                                 { ok: false, message: '' };
                             const inUse = slot.totalQuantity - slot.quantity;
                             const isPreview = previewItem !== null && previewItem.id === slot.item.id;
@@ -1006,7 +1016,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                 id: row.key,
                 label: row.item ? row.item.name : 'Vacío',
                 icon: { icon: row.icon },
-                onClick: () => openHolePicker(row.hole),
+                onClick: () => openHolePicker(row.slot, row.index),
             }))}
             back={{
                 label: 'Atrás',
@@ -1014,8 +1024,8 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                 // (back to the general equipment view); otherwise it
                 // leaves the equipment view.
                 onClick: () => {
-                    if (selectedHole !== null) {
-                        setSelectedHole(null);
+                    if (selectedSlot !== null) {
+                        setSelectedSlot(null);
                         setPreviewItem(null);
                     } else {
                         setEquipView(false);

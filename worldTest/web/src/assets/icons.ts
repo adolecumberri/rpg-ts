@@ -4,6 +4,9 @@ import icons2 from '../../../assets/icons/icons_2.jpg';
 import icons3 from '../../../assets/icons/icons_3.jpg';
 import icons4 from '../../../assets/icons/icons_4.jpg';
 import icons5 from '../../../assets/icons/icons_5.jpg';
+import type { IconId } from '@core/types/icons';
+export type { IconId } from '@core/types/icons';
+export { ICON_IDS, DEFAULT_ICON_ID, isIconId, resolveIconId } from '@core/types/icons';
 
 /**
  * The icon dictionary. Each sheet (icons_1..5) is 320x320 with a 10x10
@@ -22,26 +25,6 @@ const ICON_SHEETS: Record<number, string> = {
 
 const ICON_GRID = 10;
 
-export type IconId =
-    | 'atqFisico'
-    | 'defence'
-    | 'poderMagico'
-    | 'defensaMagica'
-    | 'speed'
-    | 'critChance'
-    | 'critMultiplier'
-    | 'escudo'
-    | 'casco'
-    | 'espada'
-    | 'arco'
-    | 'vara'
-    | 'armadura'
-    | 'bota'
-    | 'atras'
-    | 'eye'
-    | 'mana'
-    | 'turn'
-    | 'default';
 
 type IconRef = { sheet: number; row: number; col: number };
 

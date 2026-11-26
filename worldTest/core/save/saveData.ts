@@ -1,4 +1,5 @@
 import type { MissionSnapshot } from '../missions/mission';
+import type { EquipmentSlot } from '../types/equipment';
 import type { TeamPosition } from '../../../src';
 import type { FaintedEntry } from '../fainting';
 import type { StorySnapshot } from '../story';
@@ -58,7 +59,7 @@ export type SavedCharacter = {
     // existed keep their legacy equipment and load with empty holes).
     // The hole is 0-based; entries without it (very old saves, named
     // slots) fill the first free hole on load.
-    loadout?: { hole?: number; itemId: string }[];
+    loadout?: { slot?: EquipmentSlot; hole?: number; index?: number; itemId: string }[];
     // Job progression: one bucket per job (optional: saves made before
     // the job system existed load with fresh buckets).
     jobProgress?: Array<{

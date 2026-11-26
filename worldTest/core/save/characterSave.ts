@@ -1,4 +1,5 @@
 import type { Character } from '../../../src';
+import type { EquipmentSlot } from '../types/equipment';
 import type { CharacterLoadout } from '../equipment/loadout';
 import type { SavedCharacter } from './saveData';
 
@@ -9,14 +10,9 @@ import type { SavedCharacter } from './saveData';
 export function serializeLoadout(character: Character): SavedCharacter['loadout'] {
     const loadout: CharacterLoadout | undefined = character.loadout;
     if (!loadout) return undefined;
-    const entries: { hole: number; itemId: string }[] = [];
-    for (let index = 0; index < loadout.holes.length; index++) {
-        const item = loadout.holes[index];
-        if (item) {
-            entries.push({ hole: index, itemId: item.id });
-        }
-    }
-    return entries;
+    return Object.entries(loadout.items).flatMap(([slot, items]) =>
+        (items ?? []).map((item, index) => ({ slot: slot as EquipmentSlot, index, itemId: item.id })),
+    );
 }
 
 /** One character as save data. Pure: no session access. */

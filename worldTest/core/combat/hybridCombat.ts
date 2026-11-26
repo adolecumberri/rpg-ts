@@ -14,7 +14,7 @@ import { pickSkillTargets } from './autoSkills';
 import { resolveSkillEffect } from './skillEffects';
 import { consumeFaintTurn } from './fatigue';
 import { consumeStunTurn, applyStatus, clearStatuses, crewStatus } from '../statuses';
-import { equipInto, equippedItemsOf, unequipHole } from '../equipment/loadout';
+import { equipInto, equippedItemsOf, unequipSlot } from '../equipment/loadout';
 import { canAffordSkill, hpCostOf } from './skillGating';
 import { battleSkillSpecs } from '../skills';
 import type { SkillSpec } from '../skills';
@@ -272,27 +272,23 @@ export class HybridCombat {
         for (const target of targets) {
             const weapon = this.primaryWeaponOf(target);
             if (!weapon) continue;
-            const result = unequipHole(target, weapon.hole);
+            const result = unequipSlot(target, 'hand', weapon.index);
             if (!result.ok) continue;
             for (const removed of result.removed) {
                 this.registerBattleRestore(() => {
-                    equipInto(target, weapon.hole, removed);
+                    equipInto(target, 'hand', removed);
                 });
             }
         }
     }
 
-    /** The first wielded weapon: lowest weapon hole, then the legacy slot. */
-    private primaryWeaponOf(character: Character): { item: Item; hole: number } | undefined {
-        const loadout = character.loadout;
-        if (loadout) {
-            for (let hole = 0; hole < loadout.holes.length; hole++) {
-                const item = loadout.holes[hole];
-                if (!item) continue;
-                if (item.definition.loadoutSlot === 'hand' &&
-                    isWeaponEquipmentType(item.definition.equipmentType)) {
-                    return { item, hole };
-                }
+    /** The first wielded weapon in the hand slot. */
+    private primaryWeaponOf(character: Character): { item: Item; index: number } | undefined {
+        const items = character.loadout?.items.hand ?? [];
+        for (let index = 0; index < items.length; index++) {
+            const item = items[index];
+            if (isWeaponEquipmentType(item.definition.equipmentType)) {
+                return { item, index };
             }
         }
         return undefined;

@@ -1,4 +1,5 @@
 import { Character, Item, ItemDefinition, Stats, Team } from '../../src';
+import type { EquipmentSlot } from './types/equipment';
 import { PLACES, PLACES_BY_ID, createInitialMissions, createInitialWorld } from './world';
 import { applyItemOnCharacter } from './inventory';
 import { grantCombatXp } from './xp/xpSystem';
@@ -1434,7 +1435,7 @@ export class WorldSession {
         return this.shops.sell(itemId);
     }
 
-    equipByHole(characterId: string, itemId: string, holeIndex: number): EquipResult {
+    equipBySlot(characterId: string, itemId: string, slot: EquipmentSlot): EquipResult {
         if (this.isOnMission(characterId)) {
             return {
                 ok: false,
@@ -1447,10 +1448,10 @@ export class WorldSession {
         if (!character) {
             return { ok: false, code: 'no-copies', message: 'That character is not in the party.', replaced: [] };
         }
-        return equipFromInventory(this.team, character, itemId, holeIndex);
+        return equipFromInventory(this.team, character, itemId, slot);
     }
 
-    unequipHole(characterId: string, holeIndex: number): UnequipResult {
+    unequipSlot(characterId: string, slot: EquipmentSlot, index = 0): UnequipResult {
         if (this.isOnMission(characterId)) {
             return {
                 ok: false,
@@ -1463,7 +1464,7 @@ export class WorldSession {
         if (!character) {
             return { ok: false, code: 'empty-slot', message: 'That character is not in the party.', removed: [] };
         }
-        return unequipToInventory(this.team, character, holeIndex);
+        return unequipToInventory(this.team, character, slot, index);
     }
 
     /**

@@ -5,12 +5,14 @@ import { jobUnlockState } from './jobs/unlock';
 import { heldJobsOf, masteryAllowsWeapon } from './jobs/progression';
 import { definitionOf } from './skills';
 import {
+    defaultSlotForItem,
     equipInto,
     equippedItemsOf,
-    firstFreeHole,
     policyOf,
-    unequipHole,
+    slotItemsOf,
+    unequipSlot,
 } from './equipment/loadout';
+import { SLOT_ORDER } from './types/equipment';
 import type { Result } from './types';
 import { equipmentTypeMatches, isWeaponEquipmentType } from './types/equipment';
 import { JobsId } from './types/jobs';
@@ -186,9 +188,8 @@ export class JobService {
         }
         if (!this.deps.itemTable.has(itemId)) return;
         const item = this.deps.itemTable.createItem(itemId);
-        const hole = firstFreeHole(character);
-        if (hole === -1) return;
-        const result = equipInto(character, hole, item);
+        const slot = defaultSlotForItem(character, item) ?? 'hand';
+        const result = equipInto(character, slot, item);
         // What the equipping replaced (a two-handed bow drops the
         // shield) returns to the shared bag — it must never vanish.
         for (const replacedItem of result.replaced) {
@@ -214,20 +215,15 @@ export class JobService {
 
             if (!blocked) continue;
 
-            const loadout = character.loadout;
-            const holeIndex = loadout ?
-                loadout.holes.findIndex((entry) => entry === item) :
-                -1;
-
-            if (holeIndex !== -1) {
-                const result = unequipHole(character, holeIndex);
-                if (!result.ok) continue;
-                for (const removedItem of result.removed) {
-                    this.team.inventory.returnAvailable(removedItem.id, 1);
-                }
-                removed.push(item.name);
-                continue;
+            const slot = SLOT_ORDER.find((entry) => slotItemsOf(character, entry).includes(item));
+            if (!slot) continue;
+            const index = slotItemsOf(character, slot).indexOf(item);
+            const result = unequipSlot(character, slot, index);
+            if (!result.ok) continue;
+            for (const removedItem of result.removed) {
+                this.team.inventory.returnAvailable(removedItem.id, 1);
             }
+            removed.push(item.name);
 
         }
 

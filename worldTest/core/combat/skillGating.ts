@@ -21,9 +21,8 @@ export function hpCostOf(spec: SkillSpec, character: Character): number {
 
 /** Whether the bearer wears a shield. */
 export function wearsShield(character: Character): boolean {
-    return loadoutOf(character).holes.some(
-        (item) => item?.definition.loadoutSlot === 'hand' &&
-            isShieldEquipmentType(item.definition.equipmentType),
+    return (loadoutOf(character).items.hand ?? []).some(
+        (item) => isShieldEquipmentType(item.definition.equipmentType),
     );
 }
 

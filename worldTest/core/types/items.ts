@@ -1,9 +1,9 @@
 import type { Item, ItemDefinition } from '@rpg';
+import type { IconId } from './icons';
 import type { CategoryId } from '../constants/categories';
 import type {
     AnyEquipmentType,
     EquipmentSection,
-    LoadoutSlot,
 } from './equipment';
 import type { DamageComponent } from '@core/damage/composer';
 import type { ItemAttackContext, ItemHitContext } from '@core/damage/general';
@@ -18,9 +18,8 @@ export type WorldItemDefinition = ItemDefinition & {
     id: string;
     section: EquipmentSection;
     equipmentType: AnyEquipmentType;
-    loadoutSlot?: LoadoutSlot;
     hands?: 1 | 2;
-    icon?: string;
+    icon?: IconId;
     bagSlots?: number;
     skills?: Array<{ name: string; description: string }>;
     ShopCategory?: CategoryId;

@@ -7,7 +7,7 @@ import { FLAGS } from './constants/storyFlags';
 import { MISSIONS } from './constants/missions';
 import { ADVENTURER_JOB, jobById } from './jobs';
 import { characterGenerator } from './generators/characterGenerator';
-import { equipInto, firstFreeHole } from './equipment/loadout';
+import { defaultSlotForItem, equipInto } from './equipment/loadout';
 
 
 
@@ -179,9 +179,10 @@ function equipStarterGear(character: Character, def: NPCDefinition): void {
             console.warn(`NPC "${def.id}": unknown item "${itemId}"`);
             continue;
         }
-        const hole = firstFreeHole(character);
-        if (hole === -1) continue;
-        equipInto(character, hole, DEFAULT_ITEM_TABLE.createItem(itemId));
+        const item = DEFAULT_ITEM_TABLE.createItem(itemId);
+        const slot = defaultSlotForItem(character, item);
+        if (!slot) continue;
+        equipInto(character, slot, item);
     }
     // sickles stay legacy).
 }

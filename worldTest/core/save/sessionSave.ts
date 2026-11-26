@@ -28,9 +28,9 @@ import {
     wireCharacterGrowth,
 } from '../jobs';
 import {
+    defaultSlotForItem,
     equipInto,
     equippedItemsOf,
-    firstFreeHole,
 } from '../equipment/loadout';
 import { applyCarryStatus } from '../fainting';
 import { buildSpecialNpc } from '../encounters/specialEncounter';
@@ -204,9 +204,9 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
         // the first free one).
         for (const entry of saved.loadout ?? []) {
             if (!peer.itemTable.has(entry.itemId)) continue;
-            const hole = typeof entry.hole === 'number' ? entry.hole : firstFreeHole(character);
-            if (hole === -1) continue;
-            equipInto(character, hole, peer.itemTable.createItem(entry.itemId));
+            const item = peer.itemTable.createItem(entry.itemId);
+            const slot = entry.slot ?? defaultSlotForItem(character, item);
+            if (slot) equipInto(character, slot, item);
         }
         return character;
     };
@@ -310,7 +310,6 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
                 const heldJob = heldJobOf(rosterCharacter);
                 for (const item of equippedItemsOf(npc.character)) {
                     if (
-                        item.definition.loadoutSlot === 'hand' &&
                         isWeaponEquipmentType(item.definition.equipmentType) &&
                         heldJob &&
                         !heldJob.allowsWeapon(item.definition.equipmentType)
@@ -318,8 +317,8 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
                         continue;
                     }
                     const instance = peer.itemTable.createItem(item.id);
-                    const hole = firstFreeHole(rosterCharacter);
-                    if (hole !== -1) equipInto(rosterCharacter, hole, instance);
+                    const slot = defaultSlotForItem(rosterCharacter, instance);
+                    if (slot) equipInto(rosterCharacter, slot, instance);
                 }
             }
             npc.character = rosterCharacter;

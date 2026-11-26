@@ -8,7 +8,8 @@ import type { StatBlock } from '../config/growth';
 import { DEFAULT_BASE, statBlockAtLevel } from '../config/growth';
 import { applyJobBonuses, wireCharacterGrowth } from '../jobs';
 import { JOB_XP_PER_LEVEL, jobProgressOf } from '../jobs/progression';
-import { equipInto, firstFreeHole } from '../equipment/loadout';
+import { defaultSlotForItem, equipInto } from '../equipment/loadout';
+import type { EquipmentSlot } from '../types/equipment';
 import { XP } from '../xp/xpConfig';
 import { ItemDefinition } from '@rpg';
 import { JobsId } from '@core/types/jobs';
@@ -47,7 +48,7 @@ export type CharacterGeneratorConfig = {
     secondaryJobSkillLevels?: Record<string, number>;
     passiveSlots?: Array<string | null>;
     // Explicit five-hole loadout: hole index -> item id.
-    loadout?: { hole: number; itemId: string }[];
+    loadout?: { slot: EquipmentSlot; itemId: string }[];
     position?: TeamPosition;
     // Authored combat personality (brute/hexer/guardian or custom).
     ai?: CharacterAiProfile;
@@ -145,22 +146,22 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     // Equipment: the five-hole loadout is the canonical home; items it
     // cannot hold (untyped weapons like the stick or the sickle) fall
     // back to the legacy manager, where combat still counts them.
-    const equip = (ref?: ItemDefinition) => {
+    const equip = (ref?: ItemDefinition, preferredSlot?: EquipmentSlot) => {
         if (!ref || !DEFAULT_ITEM_TABLE.has(ref.id)) return;
         const item = DEFAULT_ITEM_TABLE.createItem(ref.id);
-        const hole = firstFreeHole(character);
-        if (hole === -1) return;
-        equipInto(character, hole, item);
+        const slot = preferredSlot ?? defaultSlotForItem(character, item);
+        if (!slot) return;
+        equipInto(character, slot, item);
     };
-    equip(config.hand);
-    equip(config.secondHand);
-    equip(config.armor);
+    equip(config.hand, 'hand');
+    equip(config.secondHand, 'hand');
+    equip(config.armor, 'armor');
     for (const accessory of config.accessories ?? []) {
-        equip(accessory);
+        equip(accessory, 'accessory');
     }
     for (const entry of config.loadout ?? []) {
         if (!DEFAULT_ITEM_TABLE.has(entry.itemId)) continue;
-        equipInto(character, entry.hole, DEFAULT_ITEM_TABLE.createItem(entry.itemId));
+        equipInto(character, entry.slot, DEFAULT_ITEM_TABLE.createItem(entry.itemId));
     }
 
     // SKILL_SPECS: the explicit kit travels with the character (no global

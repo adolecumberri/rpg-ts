@@ -1,3 +1,5 @@
+import type { IconId } from './icons';
+
 // The equipment tab pages (one section per page).
 export type EquipmentSection =
     | 'espadas'
@@ -8,8 +10,7 @@ export type EquipmentSection =
     | 'escudos'
     | 'accesorios';
 
-// The kind an item belongs to (its definition declares loadoutSlot).
-export type LoadoutSlot = 'hand' | 'helmet' | 'clothes' | 'accessory';
+export type EquipmentSlot = 'hand' | 'hat' | 'armor' | 'accessory';
 
 /**
  * The single source for equipment types and their wildcards.
@@ -122,4 +123,56 @@ export function isWeaponEquipmentType(type: AnyEquipmentType | undefined): boole
 /** Shield equipment types. */
 export function isShieldEquipmentType(type: AnyEquipmentType | undefined): boolean {
     return type !== undefined && groupContains('shield', type);
+}
+
+/** One standard equipment slot. capacity is a cost budget: hand
+ *  items spend their hands, every other item spends 1. */
+export type SlotDefinition = {
+    kind: EquipmentSlot;
+    label: string;
+    icon: IconId;
+    accepts: AnyEquipmentType[];
+    capacity: number;
+};
+
+export const DEFAULT_LOADOUT: Record<EquipmentSlot, SlotDefinition> = {
+    hand: {
+        kind: 'hand',
+        label: 'Manos',
+        icon: 'espada',
+        accepts: [EQUIPMENT_TYPES.weapon.any, EQUIPMENT_TYPES.shield.any],
+        capacity: 2,
+    },
+    hat: {
+        kind: 'hat',
+        label: 'Cabeza',
+        icon: 'casco',
+        accepts: [EQUIPMENT_TYPES.hat.any, EQUIPMENT_TYPES.accessory.any],
+        capacity: 1,
+    },
+    armor: {
+        kind: 'armor',
+        label: 'Armadura',
+        icon: 'armadura',
+        accepts: [EQUIPMENT_TYPES.armor.any, EQUIPMENT_TYPES.accessory.any],
+        capacity: 1,
+    },
+    accessory: {
+        kind: 'accessory',
+        label: 'Accesorio',
+        icon: 'default',
+        accepts: [EQUIPMENT_TYPES.accessory.any],
+        capacity: 1,
+    },
+};
+
+export const EQUIPMENT_SLOT_RULES = DEFAULT_LOADOUT;
+
+export const SLOT_ORDER: EquipmentSlot[] = ['hand', 'hat', 'armor', 'accessory'];
+
+export function slotDefinitionOf(
+    slot: EquipmentSlot,
+    loadout: Record<EquipmentSlot, SlotDefinition> = DEFAULT_LOADOUT,
+): SlotDefinition {
+    return loadout[slot];
 }

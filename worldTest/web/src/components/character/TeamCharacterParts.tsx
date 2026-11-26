@@ -1,5 +1,5 @@
 import type { Character, Item } from '@rpg';
-import { loadoutOf } from '@core';
+import { SLOT_ORDER, slotDefinitionFor, slotItemsOf } from '@core';
 import { portraitIdOf, portraitUrl } from '../../constants/portraits';
 import { Icon } from '../chrome/Icon';
 
@@ -31,12 +31,15 @@ export function TeamGear({
     character: Character;
     showNames?: boolean;
 }) {
-    const loadout = loadoutOf(character);
-    const lines: Array<{ key: string; icon: string; item?: Item }> = loadout.holes.map((item, index) => ({
-        key: `hole_${index}`,
-        icon: item?.definition.icon ?? 'default',
-        item,
-    }));
+    const lines: Array<{ key: string; icon: string; item?: Item }> = SLOT_ORDER.flatMap((slot) => {
+        const definition = slotDefinitionFor(character, slot);
+        const items = slotItemsOf(character, slot);
+        return Array.from({ length: definition.capacity }, (_, index) => ({
+            key: `${slot}_${index}`,
+            icon: items[index]?.definition.icon ?? definition.icon,
+            item: items[index],
+        }));
+    });
 
     return (
         <>

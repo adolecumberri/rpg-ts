@@ -2,7 +2,6 @@
 import { applyStatus, bleedingStatus, phantomStrikeStatus } from '../statuses';
 import { assignReactiveSkill, removeReactiveSkill } from '../skills';
 import { CATEGORIES } from './categories';
-import { LOADOUT_SLOTS } from './loadoutSlots';
 import { EQUIPMENT_TYPES } from '../types/equipment';
 import { RANGES } from './ranges';
 import type { ItemTableEntry } from '../types/items';
@@ -20,7 +19,6 @@ export const ITEMS = {
         equipmentType: EQUIPMENT_TYPES.weapon.knife,
         ShopCategory: CATEGORIES.weapon,
         section: "accesorios",
-        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'espada',
         description: 'A pirate knife. +3 attack, +2 speed. Short reach.',
@@ -55,7 +53,6 @@ export const ITEMS = {
         equipmentType: EQUIPMENT_TYPES.weapon.sword,
         ShopCategory: CATEGORIES.weapon,
         section: "accesorios",
-        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'espada',
         description: "An Order soldier's blade. +4 attack. Short reach.",
@@ -69,7 +66,6 @@ export const ITEMS = {
         equipmentType: EQUIPMENT_TYPES.weapon.bow,
         ShopCategory: CATEGORIES.weapon,
         section: "arcos",
-        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 2,
         icon: 'arco',
         description: "An archer's bow. +3 attack. Long reach: every row.",
@@ -82,7 +78,6 @@ export const ITEMS = {
         section: "varas",
         equipmentType: EQUIPMENT_TYPES.weapon.staff,
         ShopCategory: CATEGORIES.weapon,
-        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'vara',
         description: "A healer's focus. +1 attack and +5 magic. Long reach.",
@@ -97,7 +92,6 @@ export const ITEMS = {
         id: 'helmet',
         name: 'Helmet',
         ShopCategory: CATEGORIES.armor,
-        loadoutSlot: LOADOUT_SLOTS.helmet,
         icon: 'casco',
         description: 'A simple iron cap. +1 defence.',
         effects: [{ stat: 'defence', typeOfModification: 'BUFF_FIXED', value: 1 }],
@@ -110,7 +104,6 @@ export const ITEMS = {
         id: 'shield',
         name: 'Shield',
         ShopCategory: CATEGORIES.armor,
-        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'escudo',
         description: 'A wooden round shield. +3 defence. Needs a one-handed weapon.',
@@ -124,7 +117,6 @@ export const ITEMS = {
         id: 'spike_shield',
         name: 'Spike Shield',
         ShopCategory: CATEGORIES.armor,
-        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'escudo',
         description: 'Answers every [impact]impact hit[/impact] received with a counter-attack of ' +
@@ -154,7 +146,6 @@ export const ITEMS = {
         id: 'necklace',
         name: 'Necklace',
         ShopCategory: CATEGORIES.equipment,
-        loadoutSlot: LOADOUT_SLOTS.accessory,
         icon: 'default',
         description: 'A lucky charm. +1 defence.',
         effects: [{ stat: 'defence', typeOfModification: 'BUFF_FIXED', value: 1 }],
@@ -167,7 +158,6 @@ export const ITEMS = {
         id: 'guinsoo_rageblade',
         name: 'Guinsoo Rageblade',
         ShopCategory: CATEGORIES.weapon,
-        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'espada',
         rangeOf: RANGES.short,

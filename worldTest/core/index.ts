@@ -23,7 +23,6 @@ export * from './constants/creatures';
 export * from './constants/characterPresets';
 export * from './constants/missions';
 export * from './constants/categories';
-export * from './constants/loadoutSlots';
 export * from './constants/ranges';
 export * from './save';
 export * from './roster';

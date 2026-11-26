@@ -2,6 +2,7 @@ import { ReactionHandler } from '../damage';
 
 import { ItemDefinition, Character, StatusDefinition } from '@rpg';
 import { CharacterLoadout, EquipmentPolicy } from '../equipment/loadout';
+import type { EquipmentSlot, SlotDefinition } from './equipment';
 import { GrowthProfile } from '../config';
 import { JobProgressState } from '../jobs';
 import { JobsId } from './jobs';
@@ -58,6 +59,8 @@ declare module '@rpg' {
 
         // The five-hole loadout (undefined until the character equips).
         loadout?: CharacterLoadout;
+        // Per-character slot rules; unset = DEFAULT_LOADOUT.
+        loadoutSlots?: Record<EquipmentSlot, SlotDefinition>;
         // The character's own equippability policy (abilities set it);
         // unset fields inherit from the held job.
         equipmentPolicy?: EquipmentPolicy;

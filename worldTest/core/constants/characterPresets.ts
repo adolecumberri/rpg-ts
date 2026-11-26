@@ -33,7 +33,7 @@ export const CHARACTER_PRESETS: Record<CharacterPresetId, CharacterPreset> = {
             secondaryJobLevel: 2,
             secondaryJobSkillLevels: { foot_shot: 1 },
             passiveSlots: [null, null],
-            loadout: [{ hole: 0, itemId: 'sword' }],
+            loadout: [{ slot: 'hand', itemId: 'sword' }],
             ai: BRUTE_AI,
         },
     },
@@ -71,7 +71,7 @@ export const CHARACTER_PRESETS: Record<CharacterPresetId, CharacterPreset> = {
             secondaryJobSkillLevels: { healing_whispers: 1 },
             passiveSlots: ['captain_discipline', null],
             loadout: [
-                { hole: 0, itemId: 'sword' },
+                { slot: 'hand', itemId: 'sword' },
             ],
             ai: GUARDIAN_AI,
         },

@@ -37,7 +37,6 @@ function statLine(entry: ItemTableEntry): string {
     if (entry.rangeOf) parts.push(`reach ${entry.rangeOf}`);
     if (entry.equipmentType) parts.push(entry.equipmentType);
     if (entry.hands) parts.push(entry.hands === 1 ? '1h' : '2h');
-    if (entry.loadoutSlot) parts.push(entry.loadoutSlot);
     if (entry.bagSlots) parts.push(`+${entry.bagSlots} bag`);
     if (entry.buyValue !== undefined) parts.push(`buy ${entry.buyValue}`);
     if (entry.sellValue !== undefined) parts.push(`sell ${entry.sellValue}`);
