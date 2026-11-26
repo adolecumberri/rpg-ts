@@ -3,6 +3,7 @@ import { applyStatus, bleedingStatus, phantomStrikeStatus } from '../statuses';
 import { assignReactiveSkill, removeReactiveSkill } from '../skills';
 import { CATEGORIES } from './categories';
 import { LOADOUT_SLOTS } from './loadoutSlots';
+import { EQUIPMENT_TYPES } from '../types/equipment';
 import { RANGES } from './ranges';
 import type { ItemTableEntry } from '../types/items';
 
@@ -16,10 +17,10 @@ export const ITEMS = {
         id: 'knife',
         name: 'Knife',
 
-        equipmentType: 'any',
+        equipmentType: EQUIPMENT_TYPES.weapon.knife,
         ShopCategory: CATEGORIES.weapon,
         section: "accesorios",
-        loadoutSlot: LOADOUT_SLOTS.weapon,
+        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'espada',
         description: 'A pirate knife. +3 attack, +2 speed. Short reach.',
@@ -35,7 +36,7 @@ export const ITEMS = {
         id: 'sickle',
         name: 'Sickle',
 
-        equipmentType: 'any_weapon',
+        equipmentType: EQUIPMENT_TYPES.weapon.sword,
         ShopCategory: CATEGORIES.weapon,
         section: "accesorios",
         icon: 'espada',
@@ -51,10 +52,10 @@ export const ITEMS = {
         id: 'sword',
         name: 'Sword',
 
-        equipmentType: 'any_weapon',
+        equipmentType: EQUIPMENT_TYPES.weapon.sword,
         ShopCategory: CATEGORIES.weapon,
         section: "accesorios",
-        loadoutSlot: LOADOUT_SLOTS.weapon,
+        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'espada',
         description: "An Order soldier's blade. +4 attack. Short reach.",
@@ -65,10 +66,10 @@ export const ITEMS = {
         id: 'bow',
         name: 'Bow',
 
-        equipmentType: 'any_weapon',
+        equipmentType: EQUIPMENT_TYPES.weapon.bow,
         ShopCategory: CATEGORIES.weapon,
         section: "arcos",
-        loadoutSlot: LOADOUT_SLOTS.weapon,
+        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 2,
         icon: 'arco',
         description: "An archer's bow. +3 attack. Long reach: every row.",
@@ -79,9 +80,9 @@ export const ITEMS = {
         id: 'staff',
         name: 'Mage Staff',
         section: "varas",
-        equipmentType: 'any',
+        equipmentType: EQUIPMENT_TYPES.weapon.staff,
         ShopCategory: CATEGORIES.weapon,
-        loadoutSlot: LOADOUT_SLOTS.weapon,
+        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'vara',
         description: "A healer's focus. +1 attack and +5 magic. Long reach.",
@@ -102,28 +103,28 @@ export const ITEMS = {
         effects: [{ stat: 'defence', typeOfModification: 'BUFF_FIXED', value: 1 }],
         buyValue: 20,
         sellValue: 10,
-        equipmentType: 'any_armor',
+        equipmentType: EQUIPMENT_TYPES.hat.helmet,
         section: "cascos",
     },
     shield: {
         id: 'shield',
         name: 'Shield',
         ShopCategory: CATEGORIES.armor,
-        loadoutSlot: LOADOUT_SLOTS.shield,
+        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'escudo',
         description: 'A wooden round shield. +3 defence. Needs a one-handed weapon.',
         effects: [{ stat: 'defence', typeOfModification: 'BUFF_FIXED', value: 3 }],
         buyValue: 25,
         sellValue: 12,
-        equipmentType: 'shield',
+        equipmentType: EQUIPMENT_TYPES.shield.shield,
         section: "escudos",
     },
     spike_shield: {
         id: 'spike_shield',
         name: 'Spike Shield',
         ShopCategory: CATEGORIES.armor,
-        loadoutSlot: LOADOUT_SLOTS.shield,
+        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'escudo',
         description: 'Answers every [impact]impact hit[/impact] received with a counter-attack of ' +
@@ -146,7 +147,7 @@ export const ITEMS = {
         ],
         buyValue: 300,
         sellValue: 150,
-        equipmentType: 'shield',
+        equipmentType: EQUIPMENT_TYPES.shield.shield,
         section: "escudos",
     },
     necklace: {
@@ -159,14 +160,14 @@ export const ITEMS = {
         effects: [{ stat: 'defence', typeOfModification: 'BUFF_FIXED', value: 1 }],
         buyValue: 15,
         sellValue: 7,
-        equipmentType: 'accessory',
+        equipmentType: EQUIPMENT_TYPES.accessory.accessory,
         section: "accesorios",
     },
     guinsoo_rageblade: {
         id: 'guinsoo_rageblade',
         name: 'Guinsoo Rageblade',
         ShopCategory: CATEGORIES.weapon,
-        loadoutSlot: LOADOUT_SLOTS.weapon,
+        loadoutSlot: LOADOUT_SLOTS.hand,
         hands: 1,
         icon: 'espada',
         rangeOf: RANGES.short,
@@ -214,7 +215,7 @@ export const ITEMS = {
         buyValue: 1200,
         sellValue: 600,
         section: "espadas",
-        equipmentType: 'any',
+        equipmentType: EQUIPMENT_TYPES.weapon.sword,
     },
 } satisfies Record<string, ItemTableEntry>;
 

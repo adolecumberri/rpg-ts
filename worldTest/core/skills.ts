@@ -133,7 +133,7 @@ export type SkillSpec = {
     // TOTAL hp, at least 1). Paid together with the mana cost; the
     // fighter must survive the payment (at least 1 hp left).
     hpCostPercent?: number;
-    // Only usable while the bearer wears a shield (the offhand slot):
+    // Only usable while the bearer wears a shield:
     // the UI disables it and the engine refuses it otherwise.
     requiresShield?: boolean;
     // Attack reach of the skill. Spells default to 'all' (every row).

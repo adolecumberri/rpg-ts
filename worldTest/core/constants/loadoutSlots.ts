@@ -3,8 +3,7 @@
 // them only through these constants.
 
 export const LOADOUT_SLOTS = {
-    weapon: 'weapon',
-    shield: 'shield',
+    hand: 'hand',
     helmet: 'helmet',
     clothes: 'clothes',
     accessory: 'accessory',

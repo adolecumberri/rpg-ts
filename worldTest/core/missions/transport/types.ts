@@ -58,7 +58,7 @@ export type TransportNpcDefinition = {
     jobId?: JobsId;
     equipment?: {
         hand?: ItemId;
-        offhand?: ItemId;
+        secondHand?: ItemId;
         armor?: ItemId;
         accessories?: ItemId[];
     };

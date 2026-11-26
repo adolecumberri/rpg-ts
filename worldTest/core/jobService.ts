@@ -12,6 +12,7 @@ import {
     unequipHole,
 } from './equipment/loadout';
 import type { Result } from './types';
+import { equipmentTypeMatches, isWeaponEquipmentType } from './types/equipment';
 import { JobsId } from './types/jobs';
 
 // ---------------------------------------------------------------------------
@@ -205,12 +206,11 @@ export class JobService {
         const allowed = policyOf(character).equipmentTypes;
 
         for (const item of equippedItemsOf(character)) {
-            const kind = item.definition.loadoutSlot;
             const type = item.definition.equipmentType;
 
             const blocked =
-                Boolean(type && allowed && allowed.indexOf(type) === -1) &&
-                !(kind === 'weapon' && type && masteryAllowsWeapon(character, type));
+                Boolean(type && allowed && !equipmentTypeMatches(allowed, type)) &&
+                !(isWeaponEquipmentType(type) && type && masteryAllowsWeapon(character, type));
 
             if (!blocked) continue;
 

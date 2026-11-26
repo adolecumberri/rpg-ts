@@ -8,6 +8,7 @@ import type {
     LoadoutSlot,
     WeaponType,
 } from '../types/equipment';
+import { equipmentTypeMatches, isWeaponEquipmentType } from '../types/equipment';
 
 // How many holes every character has.
 export const SLOT_COUNT = 5;
@@ -34,8 +35,7 @@ export type SlotDefinition = {
 };
 
 export const SLOT_DEFINITIONS: SlotDefinition[] = [
-    { kind: 'weapon', label: 'Arma', icon: 'espada', max: 2 },
-    { kind: 'shield', label: 'Escudo', icon: 'escudo', max: 1 },
+    { kind: 'hand', label: 'Mano', icon: 'espada', max: 2 },
     { kind: 'helmet', label: 'Casco', icon: 'casco', max: 1 },
     { kind: 'clothes', label: 'Ropa', icon: 'armadura', max: 1 },
     { kind: 'accessory', label: 'Accesorio', icon: 'default', max: 2 },
@@ -145,9 +145,9 @@ export function equipRefusal(character: Character, item: WorldItem): EquipResult
     const allowed = policyOf(character).equipmentTypes;
     const type = item.definition.equipmentType;
 
-    if (type && allowed && allowed.indexOf(type) === -1) {
+    if (type && allowed && !equipmentTypeMatches(allowed, type)) {
         const masteryOk =
-            kind === 'weapon' &&
+            isWeaponEquipmentType(type) &&
             masteryAllowsWeapon(character, type as WeaponType);
 
         if (!masteryOk) {
@@ -191,7 +191,7 @@ export function equipInto(character: Character, holeIndex: number, item: WorldIt
     const replaced: WorldItem[] = [];
 
     const isHandItem = (entry: WorldItem | undefined): boolean =>
-        entry?.definition.hands !== undefined;
+        entry?.definition.loadoutSlot === 'hand';
     const handsOf = (entry: WorldItem): number => entry.definition.hands ?? 1;
 
     // Hands used by every OTHER hole: the item in the target hole is
@@ -237,7 +237,7 @@ export function equipInto(character: Character, holeIndex: number, item: WorldIt
 
     // The kind's global cap: single-max kinds replace what is already
     // worn; multi-max kinds refuse once full (accessories, weapons).
-    if (worn >= definition.max) {
+    if (kind !== 'hand' && worn >= definition.max) {
         if (definition.max > 1) {
             return {
                 ok: false,

@@ -1,3 +1,4 @@
+import { isWeaponEquipmentType } from '../types/equipment';
 import { Character, Team } from '../../../src';
 import type { ItemTable } from '../loot/itemTable';
 import type { NPC } from '../types';
@@ -309,7 +310,8 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
                 const heldJob = heldJobOf(rosterCharacter);
                 for (const item of equippedItemsOf(npc.character)) {
                     if (
-                        item.definition.loadoutSlot === 'weapon' &&
+                        item.definition.loadoutSlot === 'hand' &&
+                        isWeaponEquipmentType(item.definition.equipmentType) &&
                         heldJob &&
                         !heldJob.allowsWeapon(item.definition.equipmentType)
                     ) {

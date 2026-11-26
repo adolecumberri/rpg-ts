@@ -1,6 +1,7 @@
 import type { Character } from '../../../src';
 import type { SkillSpec } from '../skills';
 import { loadoutOf } from '../equipment/loadout';
+import { isShieldEquipmentType } from '../types/equipment';
 
 // ---------------------------------------------------------------------------
 // Skill gating: what a fighter must pay or wear to use a skill, shared
@@ -21,7 +22,8 @@ export function hpCostOf(spec: SkillSpec, character: Character): number {
 /** Whether the bearer wears a shield. */
 export function wearsShield(character: Character): boolean {
     return loadoutOf(character).holes.some(
-        (item) => item?.definition.loadoutSlot === 'shield',
+        (item) => item?.definition.loadoutSlot === 'hand' &&
+            isShieldEquipmentType(item.definition.equipmentType),
     );
 }
 

@@ -1249,7 +1249,7 @@ export class WorldSession {
                         name: npc.name,
                         stats: { hp: npc.hp, totalHp: npc.hp },
                         hand: itemRef(npc.equipment?.hand),
-                        offhand: itemRef(npc.equipment?.offhand),
+                        secondHand: itemRef(npc.equipment?.secondHand),
                         armor: itemRef(npc.equipment?.armor),
                         accessories: (npc.equipment?.accessories ?? [])
                             .map((id) => itemRef(id))

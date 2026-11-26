@@ -1,6 +1,7 @@
 import { JOBS_ID } from '@core/types/jobs';
 import { FLAGS } from '../..';
 import { Job } from '../../jobs/Job';
+import { EQUIPMENT_TYPES } from '../../types/equipment';
 
 // The Order archer: harasses from every row with the bow. The job's
 // level-1 identity (over the common base): +26 hp, +7 attack,
@@ -8,7 +9,7 @@ import { Job } from '../../jobs/Job';
 export const ARCHER_JOB = new Job(
     JOBS_ID.ARCHER_JOB,
     'Archer',
-    ["bow", "knife", "head_band", "leader_armor"],
+    [EQUIPMENT_TYPES.weapon.bow, EQUIPMENT_TYPES.weapon.knife, EQUIPMENT_TYPES.hat.head_band, EQUIPMENT_TYPES.armor.leader_armor],
     { hp: 26, totalHp: 26, attack: 7, defence: 9, magicDefence: 9, speed: 9, critChance: 10 },
     { attack: 1.4, defence: 0.8, magicDefence: 1, magic: 0.8, speed: 1.6, critChance: 1.4 },
     {

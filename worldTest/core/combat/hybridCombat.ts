@@ -1,6 +1,7 @@
 import type { Character, IntervalDamageResolver, Item } from '../../../src';
 import { applyDamage, applyRegen, resetVitals, tickBarrier } from '../../../src';
 import { intervalDamageResolver } from '../damage/general';
+import { isWeaponEquipmentType } from '../types/equipment';
 import { intervalFromSpeed } from '../config/speed';
 import { MANA } from '../config/mana';
 import { planAutoAction } from './autoSkills';
@@ -288,7 +289,8 @@ export class HybridCombat {
             for (let hole = 0; hole < loadout.holes.length; hole++) {
                 const item = loadout.holes[hole];
                 if (!item) continue;
-                if (item.definition.loadoutSlot === 'weapon') {
+                if (item.definition.loadoutSlot === 'hand' &&
+                    isWeaponEquipmentType(item.definition.equipmentType)) {
                     return { item, hole };
                 }
             }

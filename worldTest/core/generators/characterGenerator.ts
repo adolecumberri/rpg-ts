@@ -29,7 +29,7 @@ export type CharacterGeneratorConfig = {
     name?: string;
     // Equipment references, resolved through the ITEMS constants.
     hand?: ItemDefinition;
-    offhand?: ItemDefinition;
+    secondHand?: ItemDefinition;
     armor?: ItemDefinition;
     accessories?: ItemDefinition[];
     // Explicit per-character skill ids (overrides the job's defaults).
@@ -153,7 +153,7 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
         equipInto(character, hole, item);
     };
     equip(config.hand);
-    equip(config.offhand);
+    equip(config.secondHand);
     equip(config.armor);
     for (const accessory of config.accessories ?? []) {
         equip(accessory);

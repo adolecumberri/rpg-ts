@@ -4,7 +4,7 @@ import type { GrowthProfile } from '../config/growth';
 import { FlagId } from '../constants/storyFlags';
 import type { SkillId } from '../skills';
 import { JobStatKey } from '@core/constants/JobStatsLabels';
-import { AnyEquipmentType } from '@core/types/equipment';
+import { AnyEquipmentType, equipmentTypeMatches } from '@core/types/equipment';
 
 
 export type JobPosition = 'front' | 'center' | 'back';
@@ -96,6 +96,6 @@ export class Job {
      *  items (bags, outfits...) are always allowed. */
     allowsWeapon(weaponType: AnyEquipmentType | undefined): boolean {
         if (!weaponType) return true;
-        return this.allowedEquipment.indexOf(weaponType) !== -1;
+        return equipmentTypeMatches(this.allowedEquipment, weaponType);
     }
 }
