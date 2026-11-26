@@ -2,7 +2,7 @@
 // Unknown or missing ids fall back to the warrior portrait (the
 // default profile picture).
 import type { Character } from '@rpg';
-import { heldJobOf } from '@core';
+import { heldJobOf, JOBS_ID } from '@core';
 import archerPortrait from '../../../assets/portraits/archer.webp';
 import magePortrait from '../../../assets/portraits/mage.webp';
 import soldierPortrait from '../../../assets/portraits/soldier.webp';
@@ -30,8 +30,8 @@ export function portraitUrl(id?: string): string {
 export function portraitIdOf(character: Character): string {
     if (character.portraitId) return character.portraitId;
     const jobId = heldJobOf(character)?.id;
-    if (jobId === 'archer') return 'archer';
-    if (jobId === 'healer') return 'mage';
+    if (jobId === JOBS_ID.ARCHER_JOB) return 'archer';
+    if (jobId === JOBS_ID.MAGE_JOB) return 'mage';
     return 'warrior';
 }
 

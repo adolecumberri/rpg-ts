@@ -210,6 +210,7 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
         for (const entry of saved.loadout ?? []) {
             if (!peer.itemTable.has(entry.itemId)) continue;
             const hole = typeof entry.hole === 'number' ? entry.hole : firstFreeHole(character);
+            if (hole === -1) continue;
             equipInto(character, hole, peer.itemTable.createItem(entry.itemId));
         }
         // Saves made before the five-hole loadout carry their gear only
@@ -326,7 +327,8 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
                         continue;
                     }
                     const instance = peer.itemTable.createItem(item.id);
-                    equipInto(rosterCharacter, firstFreeHole(rosterCharacter), instance);
+                    const hole = firstFreeHole(rosterCharacter);
+                    if (hole !== -1) equipInto(rosterCharacter, hole, instance);
                 }
                 migrateLegacyEquipment(rosterCharacter);
             }

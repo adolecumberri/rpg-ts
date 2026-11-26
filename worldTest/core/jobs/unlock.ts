@@ -66,7 +66,6 @@ export function jobUnlockState(
             .map((requirement) => requirementTextOf(requirement, jobTitleOf))
             .join(' + ');
     })();
-    const levels = held.map((id) => jobLevelOf(character, id)).sort((a, b) => b - a);
 
     for (const requirement of requirements) {
         if (requirement.kind === 'jobLevel' &&

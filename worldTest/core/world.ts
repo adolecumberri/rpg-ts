@@ -5,10 +5,9 @@ import type { Mission } from './missions';
 import { DEFAULT_ITEM_TABLE } from './items';
 import { FLAGS } from './constants/storyFlags';
 import { MISSIONS } from './constants/missions';
-import { farmerNameFor } from './names';
-import { ADVENTURER_JOB, applyJobBonuses, jobById } from './jobs';
+import { ADVENTURER_JOB, jobById } from './jobs';
 import { characterGenerator } from './generators/characterGenerator';
-import { equipInto, migrateLegacyEquipment } from './equipment/loadout';
+import { migrateLegacyEquipment } from './equipment/loadout';
 
 
 
@@ -207,7 +206,7 @@ function toNpc(def: NPCDefinition, character: Character): NPC {
 
 /**
  * A fresh Act 1 world: the recruit (generated with the soldier job at
- * level 5 — the branch choice may re-job them), a sack and the outfit,
+ * level 5 — the branch choice may re-job them),
  * no weapon and no items; the camp people and the missions.
  */
 export type InitialWorld = {
@@ -228,11 +227,7 @@ export function createInitialWorld(): InitialWorld {
         name: 'Player',
     });
     team.addCharacter(player);
-    // The player's starting kit: the sack on the bag slot and the
-    // farmer outfit in the second loadout hole. No weapon and no items:
-    // the branch choice grants the class weapon and the bag starts empty.
-    player.equipment.equipOrReplace(DEFAULT_ITEM_TABLE.createItem('sack'), player);
-    equipInto(player, 1, DEFAULT_ITEM_TABLE.createItem('farmer_outfit'));
+
     team.gold = 10;
 
     const { npcs, rosterCharacters } = buildNpcsFromPlaces(PLACES);

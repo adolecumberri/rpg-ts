@@ -1,5 +1,5 @@
 
-import { JOBS_ID, JobsId } from '@core/types/jobs';
+import type { JobsId } from '@core/types/jobs';
 import type { GrowthProfile } from '../config/growth';
 import { FlagId } from '../constants/storyFlags';
 import type { SkillId } from '../skills';

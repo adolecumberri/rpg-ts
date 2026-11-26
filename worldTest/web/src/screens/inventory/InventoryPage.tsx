@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Item } from '@rpg';
+import type { WorldItem } from '@core';
 import { useGame } from '../../ui/GameContext';
 import { statsOfItems } from '../../ui/equipmentStats';
 import { OptionsBar } from '../../components/chrome/OptionsBar';
@@ -31,13 +31,13 @@ export function InventoryPage({ onBack }: { onBack?: () => void }) {
     const slots = api.team.inventory
         .getAllItems()
         .filter((slot) => slot.totalQuantity > 0);
-    const selected: Item | undefined = slots.find(
+    const selected: WorldItem | undefined = slots.find(
         (slot) => slot.item.id === selectedId,
-    )?.item;
+    )?.item as WorldItem | undefined;
 
     const rows = slots
         //TODO: this needs update.    
-        .filter((slot) => slot.item.definition.section === section)
+        .filter((slot) => (slot.item as WorldItem).definition.section === section)
         .map((slot) => (
             <div
                 key={slot.id}
@@ -45,7 +45,7 @@ export function InventoryPage({ onBack }: { onBack?: () => void }) {
                 onClick={() => setSelectedId(slot.item.id)}
             >
                 <span className="inv-item-icon">
-                    <Icon id={slot.item.definition.icon ?? 'default'} size="m" />
+                    <Icon id={(slot.item as WorldItem).definition.icon ?? 'default'} size="m" />
                 </span>
                 <span className="inv-item-info">
                     <span className="inv-item-name">{slot.item.name}</span>

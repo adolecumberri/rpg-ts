@@ -12,15 +12,13 @@ export class EquipmentManager {
 
         // controlar que el item es equipable
 
-        const kind = item.definition.loadoutSlot;
-        if (!kind) {
+        const slot = item.definition.slot;
+        if (!slot) {
             throw new Error(
                 `${item.name} has no equipment slot`,
             );
         }
-        if (kind === 'weapon') return 'weapon';
-        if (kind === 'accessory') return 'accessory';
-        return 'armor';
+        return slot;
     }
 
     equipOrReplace(item: Item, target: Character) {

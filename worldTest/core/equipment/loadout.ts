@@ -1,5 +1,6 @@
-import type { Character, Item, Team } from '../../../src';
+import type { Character, Team } from '../../../src';
 import { Item as ItemClass } from '../../../src';
+import type { WorldItem } from '../types/items';
 import type { EquipmentSlot } from '../../../src';
 import { heldJobOf } from '../jobs';
 import { masteryAllowsWeapon } from '../jobs/progression';
@@ -17,7 +18,7 @@ export const SLOT_COUNT = 5;
 // What a bearer may equip. Every field is optional: an unset field
 // inherits from the job's policy.
 export type EquipmentPolicy = {
-    equipmentType?: AnyEquipmentType[];
+    equipmentTypes?: AnyEquipmentType[];
 };
 
 /**
@@ -56,7 +57,7 @@ export function slotDefinitionOf(kind: LoadoutSlot): SlotDefinition {
 
 /** A character's loadout: its five holes, each with one item or none. */
 export type CharacterLoadout = {
-    holes: Array<Item | undefined>;
+    holes: Array<WorldItem | undefined>;
 };
 
 
@@ -73,11 +74,9 @@ export function loadoutOf(character: Character): CharacterLoadout {
     return character.loadout;
 }
 
-/** The index of the first empty hole (the last one when all are full). */
+/** The index of the first empty hole, or -1 when all are full. */
 export function firstFreeHole(character: Character): number {
-    const holes = loadoutOf(character).holes;
-    const index = holes.findIndex((entry) => entry === undefined);
-    return index === -1 ? SLOT_COUNT - 1 : index;
+    return loadoutOf(character).holes.findIndex((entry) => entry === undefined);
 }
 
 /** The effective policy: the character's own fields win over the job's. */
@@ -85,7 +84,7 @@ export function policyOf(character: Character): EquipmentPolicy {
     const job = heldJobOf(character);
     const own = character.equipmentPolicy ?? {};
     return {
-        equipmentType: own.equipmentType ?? job?.allowedEquipment,
+        equipmentTypes: own.equipmentTypes ?? job?.allowedEquipment,
     };
 }
 
@@ -93,11 +92,11 @@ export function policyOf(character: Character): EquipmentPolicy {
  * Every equipped item the character carries, legacy manager plus the
  * loadout holes (deduplicated by instance, not by id). Combat reads equipment via this.
  */
-export function equippedItemsOf(character: Character): Item[] {
-    const items = character.equipment.getEquippedItems();
+export function equippedItemsOf(character: Character): WorldItem[] {
+    const items = character.equipment.getEquippedItems() as WorldItem[];
     const loadout = character.loadout;
     if (!loadout) return items;
-    const seen = new Set<Item>(items);
+    const seen = new Set<WorldItem>(items);
     for (const item of loadout.holes) {
         if (item && !seen.has(item)) {
             items.push(item);
@@ -119,7 +118,7 @@ export type EquipOutcome =
     | 'not-equippable'
     | 'job-refused'
     | 'capacity-full'
-    | 'two-hands'
+    | 'hands-full'
     | 'no-copies'
     | 'unknown-slot'
     | 'empty-slot';
@@ -129,7 +128,7 @@ export type EquipResult = {
     code: EquipOutcome;
     message: string;
     // ITEMS the new equipment replaced (return them to the bag).
-    replaced: Item[];
+    replaced: WorldItem[];
 };
 
 export type UnequipResult = {
@@ -137,11 +136,11 @@ export type UnequipResult = {
     code: EquipOutcome;
     message: string;
     // ITEMS that left the loadout (return them to the bag).
-    removed: Item[];
+    removed: WorldItem[];
 };
 
 /** Whether the policy allows the item's equipment type. */
-export function equipRefusal(character: Character, item: Item): EquipResult {
+export function equipRefusal(character: Character, item: WorldItem): EquipResult {
     const kind = item.definition.loadoutSlot;
     if (!kind) {
         return {
@@ -152,7 +151,7 @@ export function equipRefusal(character: Character, item: Item): EquipResult {
         };
     }
 
-    const allowed = policyOf(character).equipmentType;
+    const allowed = policyOf(character).equipmentTypes;
     const type = item.definition.equipmentType;
 
     if (type && allowed && allowed.indexOf(type) === -1) {
@@ -179,7 +178,7 @@ export function equipRefusal(character: Character, item: Item): EquipResult {
  * use both and unequip whatever occupied the other hand. Non-hand
  * kinds keep their global per-kind caps (helmet, clothes, accessories).
  */
-export function equipInto(character: Character, holeIndex: number, item: Item): EquipResult {
+export function equipInto(character: Character, holeIndex: number, item: WorldItem): EquipResult {
     if (holeIndex < 0 || holeIndex >= SLOT_COUNT) {
         return { ok: false, code: 'unknown-slot', message: 'Unknown slot.', replaced: [] };
     }
@@ -198,11 +197,11 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
     const definition = slotDefinitionOf(kind);
     const holes = loadoutOf(character).holes;
     const current = holes[holeIndex];
-    const replaced: Item[] = [];
+    const replaced: WorldItem[] = [];
 
-    const isHandItem = (entry: Item | undefined): boolean =>
+    const isHandItem = (entry: WorldItem | undefined): boolean =>
         entry?.definition.hands !== undefined;
-    const handsOf = (entry: Item): number => entry.definition.hands ?? 1;
+    const handsOf = (entry: WorldItem): number => entry.definition.hands ?? 1;
 
     // Hands used by every OTHER hole: the item in the target hole is
     // being replaced, so it does not count.
@@ -231,7 +230,7 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
     } else if (itemHands === 1 && usedHands + 1 > 2) {
         return {
             ok: false,
-            code: 'two-hands',
+            code: 'hands-full',
             message: 'Both hands are already occupied.',
             replaced,
         };
@@ -259,7 +258,7 @@ export function equipInto(character: Character, holeIndex: number, item: Item): 
         const existing = holes.findIndex((entry, index) =>
             index !== holeIndex && entry?.definition.loadoutSlot === kind);
         if (existing !== -1) {
-            const old = holes[existing] as Item;
+            const old = holes[existing] as WorldItem;
             old.unequip(character);
             holes[existing] = undefined;
             replaced.push(old);
@@ -312,7 +311,7 @@ export function equipFromInventory(
             replaced: [],
         };
     }
-    const result = equipInto(character, holeIndex, new ItemClass(slot.item.definition));
+    const result = equipInto(character, holeIndex, new ItemClass(slot.item.definition) as WorldItem);
     if (!result.ok) return result;
     for (const old of result.replaced) {
         inventory.returnAvailable(old.id, 1);
@@ -343,13 +342,18 @@ export function migrateLegacyEquipment(character: Character): void {
     const slots = character.equipment.getAllSlots();
     for (const slot of Object.keys(slots) as EquipmentSlot[]) {
         const item = slots[slot];
-        if (!item || !item.definition.loadoutSlot) continue;
+        if (!item || !(item as WorldItem).definition.loadoutSlot) continue;
         // The legacy manager and the loadout share one modifier source
         // per item id: unequip first so the loadout equip re-adds it,
         // instead of a later legacy unequip wiping the loadout's stat
         // bonus. A refused item goes back to the legacy manager.
         character.equipment.unequip(slot, character);
-        const result = equipInto(character, firstFreeHole(character), item);
+        const hole = firstFreeHole(character);
+        if (hole === -1) {
+            character.equipment.equipOrReplace(item, character);
+            continue;
+        }
+        const result = equipInto(character, hole, item as WorldItem);
         if (!result.ok) {
             character.equipment.equipOrReplace(item, character);
         }

@@ -22,7 +22,7 @@ import {
     SOLDIER_JOB,
     MAGE_JOB,
 } from '@core';
-import type { EquipmentSection, Job, SkillSpec } from '@core';
+import type { EquipmentSection, Job, JobsId, SkillSpec, WorldItem } from '@core';
 import { useGame } from '../../ui/GameContext';
 import { EQUIP_MESSAGES, messageOf } from '../../ui/equipmentMessages';
 import { statsOfItems } from '../../ui/equipmentStats';
@@ -145,7 +145,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     >(null);
     // Which passive slot is being configured (0 = Passive 1, 1 = Passive 2).
     const [passiveSlot, setPassiveSlot] = useState<number | null>(null);
-    const [passiveJobId, setPassiveJobId] = useState<string | null>(null);
+    const [passiveJobId, setPassiveJobId] = useState<JobsId | null>(null);
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
     const [equipView, setEquipView] = useState(false);
     const [selectedHole, setSelectedHole] = useState<number | null>(null);
@@ -155,7 +155,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     // The job view (Oficio): the bar lists the accessible jobs; picking
     // one previews the stats variation, then Accept/Back decides.
     const [jobView, setJobView] = useState(false);
-    const [jobTargetId, setJobTargetId] = useState<string | null>(null);
+    const [jobTargetId, setJobTargetId] = useState<JobsId | null>(null);
     // The skill whose details modal is open in the job view (null = closed).
     const [jobSkillInfoId, setJobSkillInfoId] = useState<string | null>(null);
 
@@ -229,7 +229,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     // never the held job itself.
     const pickableJobs = selected ?
         heldJobsOf(selected)
-            .map((id) => jobById(id))
+            .map((id) => jobById(id as JobsId))
             .filter((job): job is Job => job !== undefined && job.id !== heldJob?.id) :
         [];
     // The hub's four slot summaries: the passive rows name the equipped
@@ -296,7 +296,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
         setSkillsView(secondaryJob ? 'secondary' : 'picker');
     };
 
-    const chooseSecondary = (jobId: string | null) => {
+    const chooseSecondary = (jobId: JobsId | null) => {
         if (!selected) return;
         api.setSecondaryJob(selected.id, jobId);
         setSelectedSkillId(null);
@@ -359,7 +359,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
     const bagSlots = api.team.inventory.getAllItems();
     const pickerSlots = bagSlots.filter(
         (slot) => slot.quantity > 0 &&
-            slot.item.definition.section === pickerSection,
+            (slot.item as WorldItem).definition.section === pickerSection,
     );
     // The bag slot of the previewed item (the strip's Equip equips it).
     const previewSlot = previewItem ?
@@ -581,7 +581,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                         emptyText={EQUIP_MESSAGES['no-copies']}
                         rows={pickerSlots.map((slot) => {
                             const allowed = selected ?
-                                equipRefusal(selected, slot.item) :
+                                equipRefusal(selected, slot.item as WorldItem) :
                                 { ok: false, message: '' };
                             const inUse = slot.totalQuantity - slot.quantity;
                             const isPreview = previewItem !== null && previewItem.id === slot.item.id;
@@ -597,7 +597,7 @@ export function TeamPage({ onBack, initialSelectedId }: { onBack?: () => void; i
                                     onClick={() => setPreviewItem(slot.item)}
                                 >
                                     <span className="inv-item-icon">
-                                        <Icon id={slot.item.definition.icon ?? 'default'} size="m" />
+                                        <Icon id={(slot.item as WorldItem).definition.icon ?? 'default'} size="m" />
                                     </span>
                                     <span className="inv-item-info">
                                         <span className="inv-item-name">{slot.item.name}</span>

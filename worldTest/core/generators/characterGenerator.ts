@@ -148,7 +148,9 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     const equip = (ref?: ItemDefinition) => {
         if (!ref || !DEFAULT_ITEM_TABLE.has(ref.id)) return;
         const item = DEFAULT_ITEM_TABLE.createItem(ref.id);
-        const result = equipInto(character, firstFreeHole(character), item);
+        const hole = firstFreeHole(character);
+        if (hole === -1) return;
+        const result = equipInto(character, hole, item);
         if (!result.ok && item.definition.slot) {
             character.equipment.equipOrReplace(item, character);
         }

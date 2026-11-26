@@ -1,4 +1,4 @@
-import type { Character, Item, Team } from '../../src';
+import type { Character, Team } from '../../src';
 import type { ItemTable } from './loot/itemTable';
 import { applyJobBonuses, heldJobOf, jobById, removeJobBonuses } from './jobs';
 import { jobUnlockState } from './jobs/unlock';
@@ -184,9 +184,11 @@ export class JobService {
             if (item.id === itemId) return;
         }
         if (!this.deps.itemTable.has(itemId)) return;
-        const item: Item = this.deps.itemTable.createItem(itemId);
-        const result = equipInto(character, firstFreeHole(character), item);
-        if (!result.ok && item.definition.slot) {
+        const item = this.deps.itemTable.createItem(itemId);
+        const hole = firstFreeHole(character);
+        if (hole === -1) return;
+        const result = equipInto(character, hole, item);
+        if (!result.ok && item.definition.loadoutSlot) {
             character.equipment.equipOrReplace(item, character);
         }
         // What the equipping replaced (a two-handed bow drops the
@@ -203,7 +205,7 @@ export class JobService {
     /** Unequips gear the new job cannot carry; returns the item names. */
     private unequipBlockedItems(character: Character): string[] {
         const removed: string[] = [];
-        const allowed = policyOf(character).equipmentType;
+        const allowed = policyOf(character).equipmentTypes;
 
         for (const item of equippedItemsOf(character)) {
             const kind = item.definition.loadoutSlot;

@@ -1,4 +1,5 @@
 import { Character } from '../../../src';
+import { ALL_JOBS } from '../constants/jobs';
 import { buildCharacterById, flatExperience } from '../config/characters';
 import type { SavedCharacter } from './saveData';
 
@@ -59,7 +60,10 @@ export function buildCharacterFromSave(saved: SavedCharacter): Character {
     // The second skill slot and the held-jobs memory (optional: old
     // saves load with an empty slot and no history).
     if (saved.heldJobs && saved.heldJobs.length > 0) character.heldJobs = [...saved.heldJobs];
-    if (saved.secondaryJobId) character.secondaryJobId = saved.secondaryJobId;
+    if (saved.secondaryJobId) {
+        const secondary = ALL_JOBS.find((job) => job.id === saved.secondaryJobId);
+        if (secondary) character.secondaryJobId = secondary.id;
+    }
     if (saved.passiveSlots) character.passiveSlots = [...saved.passiveSlots];
 
     return character;

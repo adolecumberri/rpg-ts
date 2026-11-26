@@ -70,7 +70,6 @@ export const CHARACTER_PRESETS: Record<string, CharacterPreset> = {
             passiveSlots: ['captain_discipline', null],
             loadout: [
                 { hole: 0, itemId: 'sword' },
-                { hole: 1, itemId: 'farmer_outfit' },
             ],
             ai: GUARDIAN_AI,
         },

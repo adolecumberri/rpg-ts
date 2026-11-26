@@ -45,9 +45,9 @@ export interface ItemDefinition {
 } // TODO: añadir condicionante.
 
 
-export class Item {
+export class Item<TDefinition extends ItemDefinition = ItemDefinition> {
     id: string;
-    readonly definition: ItemDefinition;
+    readonly definition: TDefinition;
     name: string;
     description?: string;
     ownerId?: string;
@@ -56,7 +56,7 @@ export class Item {
     buyValue: number;
     sellValue: number;
 
-    constructor(definition: ItemDefinition) {
+    constructor(definition: TDefinition) {
         this.definition = definition;
         this.id = String(definition.id ?? uniqueId());
         this.name = definition.name;

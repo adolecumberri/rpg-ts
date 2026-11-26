@@ -1,4 +1,5 @@
 import { Item } from '../../../src';
+import type { WorldItem } from '../types/items';
 import type { ItemTableEntry } from '../types/items';
 
 
@@ -24,11 +25,11 @@ export class ItemTable {
         return Array.from(this.entries.values());
     }
 
-    createItem(id: string): Item {
+    createItem(id: string): WorldItem {
         const entry = this.entries.get(id);
         if (!entry) {
             throw new Error(`Item '${id}' is not registered in the item table.`);
         }
-        return new Item({ ...entry });
+        return new Item({ ...entry }) as WorldItem;
     }
 }

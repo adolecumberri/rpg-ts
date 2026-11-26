@@ -10,7 +10,7 @@ export const EQUIP_MESSAGES: Record<EquipOutcome, string> = {
     'not-equippable': 'This item cannot be equipped.',
     'job-refused': 'Your job does not allow you to equip this.',
     'capacity-full': 'There is no room for this equipment.',
-    'two-hands': 'The weapon occupies both hands.',
+    'hands-full': 'Both hands are already occupied.',
     'no-copies': 'There are no pieces of equipment available.',
     'unknown-slot': 'Unknown slot.',
     'empty-slot': 'Nothing equipped in this slot.',

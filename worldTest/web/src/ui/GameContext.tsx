@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import type { InventorySlot, Team } from '@rpg';
 import { WorldSession } from '@core';
-import type { NPC, Place, ShopEntry } from '@core';
+import type { JobsId, NPC, Place, ShopEntry } from '@core';
 import { TOAST_MS } from '../constants/toast';
 import { backupSave, readSave, SAVE_KEY } from './saveStorage';
 import { reportError } from './reportError';
@@ -49,8 +49,8 @@ type GameApi = {
     rest: () => void;
     buy: (shopId: string | undefined, entry: ShopEntry) => void;
     sell: (slot: InventorySlot) => void;
-    changeJob: (characterId: string, jobId: string) => void;
-    setSecondaryJob: (characterId: string, jobId: string | null) => void;
+    changeJob: (characterId: string, jobId: JobsId) => void;
+    setSecondaryJob: (characterId: string, jobId: JobsId | null) => void;
     setPassiveSlot: (characterId: string, slotIndex: number, skillId: string | null) => void;
     findNpc: (npcId: string) => NPC | undefined;
     refresh: () => void;
@@ -179,13 +179,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
         showToast(result.ok ? `Sold ${slot.item.name}.` : result.message);
     };
 
-    const changeJob = (characterId: string, jobId: string) => {
+    const changeJob = (characterId: string, jobId: JobsId) => {
         const result = session.changeJob(characterId, jobId);
         bump();
         showToast(result.message);
     };
 
-    const setSecondaryJob = (characterId: string, jobId: string | null) => {
+    const setSecondaryJob = (characterId: string, jobId: JobsId | null) => {
         const result = session.setSecondaryJob(characterId, jobId);
         bump();
         showToast(result.message);

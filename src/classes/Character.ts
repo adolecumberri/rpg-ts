@@ -59,9 +59,8 @@ export class Character {
         this.experience = params.experience || new Experience();
         this.eventEmitter = params.eventEmitter || new EventEmitter();
         this.equipment = params.equipment ?? new EquipmentManager();
-        this.inventory = params.inventory ?? new Inventory(this);
+        this.inventory = params.inventory ?? new Inventory();
         // ensure externally provided inventories are bound to this character
-        this.inventory.setOwner(this);
 
         this.statusManager = params.statusManager || new StatusManager(this);
         this.vitals = { ...EMPTY_VITALS };

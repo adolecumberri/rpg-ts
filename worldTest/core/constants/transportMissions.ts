@@ -1,5 +1,6 @@
 import { PLACE_IDS } from './placeIds';
 import type { TransportMissionDefinition } from '../missions/transport/types';
+import { JOBS_ID } from '@core/types/jobs';
 
 // The first authored transport missions. Placeholders for the vertical
 // slice: camp to the north settlement over the existing single-waypoint
@@ -15,9 +16,8 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         cargo: { maxQuantity: 10 },
         party: { playerSlots: 2 },
         rewards: { perfect: 120, good: 80, bad: 40 },
-        loot: [{ itemId: 'farmer_outfit', quantity: 1 }],
         commission: 20,
-        npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, level: 2, jobId: 'soldier' }],
+        npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, level: 2, jobId: JOBS_ID.SOLDIER_JOB, equipment: { hand: 'sword', } }],
         escorts: 1,
         reprisal: {
             placeId: PLACE_IDS.CAMP,
@@ -52,8 +52,8 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
             name: 'Escort Guard',
             hp: 40,
             level: 2,
-            jobId: 'soldier',
-            equipment: { hand: 'sword', armor: 'farmer_outfit' },
+            jobId: JOBS_ID.SOLDIER_JOB,
+            equipment: { hand: 'sword', },
         }],
         escorts: 1,
     },

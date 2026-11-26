@@ -1,5 +1,5 @@
-import { uniqueId } from '../helpers/common.helpers';
 import type { Character } from './Character';
+import { uniqueId } from '../helpers/common.helpers';
 import { Item } from './items/Item';
 
 export type InventorySlot = {
@@ -13,17 +13,7 @@ export type InventorySlot = {
 };
 
 export class Inventory {
-    private owner?: Character;
     private slots: Map<string, InventorySlot> = new Map();
-    private equippedInstances: Map<string, Item[]> = new Map();
-
-    constructor(owner?: Character) {
-        this.owner = owner;
-    }
-
-    setOwner(owner: Character): void {
-        this.owner = owner;
-    }
 
     addItem(item: Item, quantity: number = 1): void {
         const existing = this.slots.get(item.id);
@@ -101,7 +91,6 @@ export class Inventory {
 
         if (slot.totalQuantity <= 0) {
             this.slots.delete(itemId);
-            this.equippedInstances.delete(itemId);
         }
 
         return true;
@@ -138,44 +127,6 @@ export class Inventory {
         return consumed;
     }
 
-    equipItem(itemId: string): boolean {
-        const owner = this.requireOwner();
-        const slot = this.slots.get(itemId);
-
-        if (!slot || slot.quantity <= 0) {
-            return false;
-        }
-
-        // Equips a copy so the stack stays in the bag.
-        const instance = new Item(slot.item.definition);
-        instance.equip(owner);
-
-        const equipped = this.equippedInstances.get(itemId) ?? [];
-        equipped.push(instance);
-        this.equippedInstances.set(itemId, equipped);
-
-        slot.quantity -= 1;
-        return true;
-    }
-
-    unequipItem(itemId: string): boolean {
-        const owner = this.requireOwner();
-        const slot = this.slots.get(itemId);
-        if (!slot) {
-            return false;
-        }
-
-        const equipped = this.equippedInstances.get(itemId);
-        const instance = equipped?.pop();
-        if (!instance) {
-            return false;
-        }
-
-        instance.unequip(owner);
-        slot.quantity += 1;
-        return true;
-    }
-
     // Decrements the available count (used when an external system,
     // like an EquipmentManager, equips a copy of this item).
     consumeAvailable(itemId: string, quantity: number = 1): boolean {
@@ -199,11 +150,4 @@ export class Inventory {
         slot.quantity = Math.min(slot.totalQuantity, slot.quantity + quantity);
     }
 
-    private requireOwner(): Character {
-        if (!this.owner) {
-            throw new Error('Inventory has no owner character assigned.');
-        }
-
-        return this.owner;
-    }
 }

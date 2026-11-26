@@ -1,5 +1,6 @@
 export * from './types';
 export * from './types/equipment';
+export * from './types/jobs';
 export * from './types/items';
 export * from './items';
 export * from './statuses';

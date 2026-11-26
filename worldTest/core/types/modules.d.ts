@@ -1,34 +1,12 @@
-import { RangeOf } from '../combat';
-import { DamageComponent, ItemAttackContext, ItemHitContext, ReactionHandler } from '../damage';
+import { ReactionHandler } from '../damage';
 
 import { ItemDefinition, Character, StatusDefinition } from '@rpg';
-import { ImpactProc } from '../damage/impact';
 import { CharacterLoadout, EquipmentPolicy } from '../equipment/loadout';
 import { GrowthProfile } from '../config';
 import { JobProgressState } from '../jobs';
 import { JobsId } from './jobs';
-import { CATEGORIES, ItemId } from '@core';
-import { AnyEquipmentType, EquipmentSection, LoadoutSlot } from './equipment';
 
 declare module '@rpg' {
-    interface ItemDefinition {
-        // worldTest content/equipment data
-        section?: EquipmentSection;
-        ShopCategory?: typeof CATEGORIES[keyof typeof CATEGORIES];
-        equipmentType?: AnyEquipmentType;
-        loadoutSlot?: LoadoutSlot;
-        hands?: 1 | 2;
-        icon?: string;
-        bagSlots?: number;
-        skills?: Array<{ name: string; description: string }>;
-
-        // worldTest combat data
-        onAttack?: (context: ItemAttackContext) => DamageComponent[];
-        onHit?: (context: ItemHitContext) => void;
-        rangeOf?: RangeOf;
-        impactBonus?: { physical?: number; magical?: number };
-        impactProcs?: ImpactProc[];
-    }
 
     interface Character {
         // worldTest extension: reactive pieces that fire when the
