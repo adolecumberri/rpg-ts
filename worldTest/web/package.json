@@ -1,11 +1,12 @@
 {
-  "name": "rpg-ts-web",
+  "name": "rpg-ts-web-next",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "lint": "cd ../.. && eslint worldTest/web/src --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host"
   },

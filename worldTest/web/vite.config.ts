@@ -21,6 +21,5 @@ export default defineConfig({
         host: true,
         port: 5173,
         fs: { allow: ['../..'] },
-        allowedHosts: ["desktop-vc3b2pk.tailafbbc4.ts.net"]
     },
 });

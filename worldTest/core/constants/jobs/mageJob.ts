@@ -1,5 +1,5 @@
 import { JOBS_ID } from '@core/types/jobs';
-import { FLAGS } from '../..';
+import { FLAGS } from '../storyFlags';
 import { Job } from '../../jobs/Job';
 import { EQUIPMENT_TYPES } from '../../types/equipment';
 
