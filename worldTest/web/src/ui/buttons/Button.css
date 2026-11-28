@@ -1,0 +1,240 @@
+/* ---------------------------------------------------------------------------
+   Button.css — the complete button chrome.
+   Every colour and size comes from the :root tokens in style.css. The only
+   local values are derived from --u (ring, band, soft, press), so they scale
+   with the UI.
+
+   How the states work: the bevel (box-shadow) is declared ONCE. States only
+   change custom properties (--face, --hi, --lo, ...), never the shadow
+   itself, so idle / hover / pressed / selected can't drift apart.
+
+   Depth: the button has a "thickness" (--press) drawn as an outer shadow
+   below it. Pressing sets --drop to 0 and moves the button down by the same
+   amount, so it ends up flat, level with the panel. The shadow overflows
+   the box (no layout change); keep at least --press of gap below buttons.
+--------------------------------------------------------------------------- */
+
+.button {
+    /* Local sizes, all derived from the UI unit (1x: 2 / 2 / 1 / 3 / 1 px). */
+    --ring: calc(var(--u) * 0.5);
+    /* edge ring */
+    --band: calc(var(--u) * 0.5);
+    /* bevel band inside the ring */
+    --soft: calc(var(--u) * 0.25);
+    /* extra soft band */
+    --hairline-w: calc(var(--u) * 0.25);
+    /* outer hairline */
+    --press: calc(var(--u) * 0.75);
+    /* button thickness */
+    --bevel: calc(var(--ring) + var(--band));
+    --bevel-soft: calc(var(--bevel) + var(--soft));
+    --drop: var(--press);
+    --pad: var(--s2);
+
+    /* Palette (swapped by the state rules below) */
+    --face: var(--bg-dark);
+    --edge: var(--bg);
+    --hi: var(--bg-light);
+    --lo: var(--bg-darker);
+    --hi-soft: color-mix(in srgb, var(--bg-lighter) 20%, transparent);
+    --lo-soft: color-mix(in srgb, var(--bg-darker) 60%, transparent);
+    --depth: var(--bg-darker);
+
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    width: 100%;
+    min-width: 0;
+    height: var(--button-height, var(--s10));
+    /* the ring + bevel take space inside the box, so the padding is added on top */
+    padding: 0 calc(var(--bevel) + var(--pad));
+
+    font-family: inherit;
+    text-align: left;
+    /* The UA button colour is black and not inherited, so the kit owns it. */
+    color: var(--text-cream);
+    background: var(--face);
+    border: 0;
+
+    box-shadow:
+        /* edge ring */
+        inset 0 0 0 var(--ring) var(--edge),
+        /* bevel, inside the ring */
+        inset var(--bevel) var(--bevel) 0 0 var(--hi),
+        inset calc(var(--bevel) * -1) calc(var(--bevel) * -1) 0 0 var(--lo),
+        inset var(--bevel-soft) var(--bevel-soft) 0 0 var(--hi-soft),
+        inset calc(var(--bevel-soft) * -1) calc(var(--bevel-soft) * -1) 0 0 var(--lo-soft),
+        /* thickness */
+        0 var(--drop) 0 0 var(--depth),
+        /* outer hairline, follows the thickness */
+        0 var(--drop) 0 var(--hairline-w) var(--hairline);
+
+    transition: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Hover: only for buttons that are neither pressed nor selected. */
+.button:hover:not(:disabled):not(:active):not(.button--selected) {
+    --face: var(--bg);
+}
+
+/* Pressed: FLAT. The bevel is removed (not inverted, which reads as "sunken"),
+   the thickness is dropped and the button moves down by the same amount. */
+.button:active:not(:disabled) {
+    --face: var(--bg-darker);
+    --hi: transparent;
+    --lo: transparent;
+    --hi-soft: transparent;
+    --lo-soft: transparent;
+    --drop: 0px;
+    transform: translateY(var(--press));
+}
+
+.button:focus-visible {
+    outline: var(--ring) solid var(--accent);
+    outline-offset: var(--ring);
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Coloured buttons: the thickness below takes a darker shade of the accent.
+   Declared before --selected so a selected button keeps its own gold thickness. */
+.button--accent {
+    --depth: color-mix(in srgb, var(--button-accent, var(--accent)) 55%, var(--bg-darker));
+}
+
+/* Selected: same structure, golden palette.
+   Declared AFTER the generic :active rule, and the selected + :active rule
+   has the same specificity as it, so the selected look survives a click. */
+.button--selected {
+    --face: var(--accent);
+    --edge: var(--accent);
+    --hi: var(--gold-bright);
+    --lo: color-mix(in srgb, var(--accent) 50%, var(--bg-darker));
+    --hi-soft: color-mix(in srgb, var(--gold-bright) 25%, transparent);
+    --lo-soft: color-mix(in srgb, var(--bg-darker) 20%, transparent);
+    --depth: var(--lo);
+    color: var(--modal-bg);
+}
+
+.button--selected:active:not(:disabled) {
+    --face: color-mix(in srgb, var(--accent) 85%, var(--bg-darker));
+    --edge: var(--face);
+    --hi: transparent;
+    --lo: transparent;
+    --hi-soft: transparent;
+    --lo-soft: transparent;
+}
+
+.button--selected .button-value,
+.button--selected .button-sublabel {
+    color: var(--bg-dark);
+}
+
+/* Accent stripe: its own element, so it doesn't depend on the bevel or the
+   selected state. */
+.button--accent::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--s1);
+    background: var(--button-accent, var(--accent));
+    /* keeps the stripe readable on a gold selected face */
+    border-right: var(--hairline-w) solid var(--bg-darker);
+    pointer-events: none;
+}
+
+/* Size ladder (action-bar rows): sm = 8u, md = 10u, lg = 12u. */
+.button--sm {
+    --button-height: var(--s8);
+    --pad: var(--s1);
+    font-size: var(--text-md);
+}
+
+.button--md {
+    --button-height: var(--s10);
+    --pad: var(--s2);
+    font-size: var(--text-lg);
+}
+
+.button--lg {
+    --button-height: var(--s12);
+    --pad: var(--s2);
+    font-size: var(--text-2xl);
+}
+
+.button--icon {
+    width: var(--button-height);
+    flex: none;
+    justify-content: center;
+    padding: 0;
+}
+
+/* 12-column width. The component sets --button-cols (1..12).
+   Gap-aware: N columns + (N - 1) gaps, so two w-6 buttons plus a gap fit
+   exactly in a row. A parent can override the gap with --button-gap. */
+.button--cols {
+    --button-cols: 12;
+    flex: 0 0 auto;
+    width: calc((100% - 11 * var(--button-gap, var(--s2))) / 12 * var(--button-cols) + (var(--button-cols) - 1) * var(--button-gap, var(--s2)));
+}
+
+.button-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.button-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    width: 100%;
+    line-height: 1;
+}
+
+.button-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s1);
+    width: 100%;
+    min-width: 0;
+}
+
+.button-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-pixel);
+    font-size-adjust: var(--font-adjust, 0.55);
+    /* overflow: hidden (needed for the ellipsis) clips descenders (g, y, p, j)
+       at line-height 1, so the line box gets room below the baseline. */
+    line-height: 1.3;
+}
+
+.button-value {
+    flex: none;
+    color: var(--accent);
+    font-size: var(--text-md);
+}
+
+.button-sublabel {
+    max-width: 100%;
+    margin-top: var(--ring);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-dim);
+    font-size: var(--text-md);
+}

@@ -1,0 +1,6 @@
+.buttons-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s2);
+}

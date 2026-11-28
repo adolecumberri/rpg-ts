@@ -1,0 +1,28 @@
+import type { ReactNode } from 'react';
+import { Navbar } from './Navbar';
+import { Container } from './Container';
+import { ButtonPanel } from './ButtonPanel';
+
+/** The screen skeleton: top bar, content and bottom bar. */
+export function Layout({
+    top,
+    children,
+    bottom,
+}: {
+    top?: ReactNode;
+    children?: ReactNode;
+    bottom?: ReactNode;
+}) {
+    return (
+        <div style={{
+            display: "flex",
+            flexDirection: "column",
+            width: "var(--s80)", //100%
+            height: "var(--s160)", //100%
+        }}>
+            <Navbar>{top}</Navbar>
+            <Container>{children}</Container>
+            <ButtonPanel>{bottom}</ButtonPanel>
+        </div >
+    );
+}

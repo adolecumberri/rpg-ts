@@ -1,0 +1,305 @@
+:root {
+    /* The live canvas multiplier, written by the scale hook on boot and
+       resize (see game/uiScale.ts). */
+    --ui-scale: 1;
+    /* 1 UI unit = 4 canvas pixels. */
+    --u: 4px;
+    /* 4  border, smallest detail */
+    --s1: calc(var(--u) * 1);
+    /* 8  gap, padding */
+    --s2: calc(var(--u) * 2);
+    /* 12 */
+    --s3: calc(var(--u) * 3);
+    /* 16 sprite */
+    --s4: calc(var(--u) * 4);
+    /* 20 */
+    --s5: calc(var(--u) * 5);
+    /* 24 */
+    --s6: calc(var(--u) * 6);
+    /* 32 icon */
+    --s8: calc(var(--u) * 8);
+    /* 40 */
+    --s10: calc(var(--u) * 10);
+    /* 48 button height, button icon */
+    --s12: calc(var(--u) * 12);
+
+    /* 56 */
+    --s14: calc(var(--u) * 14);
+
+    /* 64 large ability icon */
+    --s16: calc(var(--u) * 16);
+
+    --s20: calc(var(--u) * 20);
+    /* 25% width*/
+    --s24: calc(var(--u) * 24);
+
+    --s34: calc(var(--u) * 34);
+
+    --s36: calc(var(--u) * 36);
+
+    /* los battlefield. */
+    --s40: calc(var(--u) * 40);
+    /* 50% width*/
+
+    --s48: calc(var(--u) * 48);
+
+    --s80: calc(var(--u) * 80);
+    /* 100% width. */
+
+    /* for the main container. */
+    --s100: calc(var(--u) * 100);
+    --s160: calc(var(--u) * 160);
+
+
+
+    /*
+      #4c1a12
+      - #842C1F
+      ---#DA7E6C //lighter
+      --#32110C
+      ---#100604 //darker
+#5F2525
+#CACAAA
+#EEC584
+#C8AB83
+
+f2ca50 // acento
+    */
+
+    --bg-lighter: #DA7E6C;
+    --bg-light: #842C1F;
+    --bg: #4c1a12;
+    --bg-dark: #32110C;
+    --bg-darker: #170c05;
+
+
+    --accent: #f2ca50;
+
+    /* gold borders and active tabs */
+    --gold-bright: #ffd966;
+
+
+    /* warm separators and hover wells */
+    --hairline: #050202;
+    /* secondary warm text (table heads) */
+    --text-cream: #f6ded1;
+    /* body text on warm panels */
+    --text-dim: #99907c;
+
+
+    /* mission rows */
+    --modal-bg: #1a0e08;
+
+
+    --text-xs: 8px;
+    --text-sm: 10px;
+    --text-md: 12px;
+    --text-lg: 14px;
+    --text-xl: 16px;
+    --text-2xl: 20px;
+
+
+    --font-pixel: 'FFTA2', 'FFTA', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+
+    /* /////////////////////// */
+    /* NO USADO AQUI ABAJO */
+    --card: #4c1a12;
+    --card-2: #5f2525;
+    --border: #100604;
+    --border-light: #403229;
+    --text: #e8eaf2;
+    --muted: #9aa1b5;
+    --accent-2: #7f8cff;
+    --danger: #ef5350;
+    --heal: #66bb6a;
+    --hp: #ef5350;
+    --xp: #7f8cff;
+    --lv: #b8a038;
+    --gold: #f5b942;
+
+
+    /* The definition mark-language schema (item/skill descriptions):
+       [impact] yellow, [physical] red, [magical] blue-purple,
+       [true] white, [gold] amber. */
+    --def-impact: #f2ca50;
+    --def-physical: #ff8c34;
+    --def-magical: #7a6dff;
+    --def-true: #f9966b;
+    --def-gold: #ffcc00;
+    --def-hp: #21b053;
+    --def-mana: #0099cc;
+    --def-armor: #ffcc00;
+    --def-mr: #aa77ff;
+    --def-heal: #cc2051;
+    --def-speed: #9fff4d;
+
+    /* The warm browns used by the inventory wells, mission rows, modal
+       bodies and their text. One token per shade: every screen reads
+       the same palette. */
+    --well: #251911;
+    /* inventory rows, team page band */
+    --well-alt: #2a1d15;
+
+    /* modal bodies */
+    --inset-warm: #45362d;
+    /* inset bevel highlight on warm rows */
+    --line-warm: #35271f;
+
+    /* outer 1px hairline of the buttons */
+    --text-warm: #eedbcc;
+    /* muted captions */
+    --text-muted-warm: #d0c5af;
+    /* inventory row text */
+    --paper: #f3e7be;
+    /* modal titles */
+    --gold-strong: #d4af37;
+
+    /* tooltip / highlight gold */
+    /* The modal/pick overlay shade: every overlay dims the page with
+       the same alpha. */
+    --overlay: rgba(0, 0, 0, 0.5);
+
+    /* Typography: three faces for the whole UI (the brand face keeps the
+       FFTA outline, the body face is the reading font, the display face
+       is the chunky heading font). */
+    --font-display: 'Press Start 2P', var(--font-pixel);
+    --font-body: 'VT323', var(--font-pixel);
+    --font-icon: 'Material Symbols Outlined', sans-serif;
+
+    /* The type scale (2px steps). Body: 8/9/10/12/14/16/20.
+       Display (Press Start renders wider): micro chip 7, eyebrow 9,
+       small 10, md 13, lg 14, xl 16, hero 20. */
+
+
+
+    --display-xs: 9px;
+    --display-sm: 10px;
+    --display-md: 13px;
+    --display-lg: 14px;
+    --display-xl: 16px;
+    --display-hero: 20px;
+
+    /* Text colours that were raw hexes before the typography sweep. */
+    --success: #4ade80;
+    --danger-soft: #f87171;
+    --info: #60a5fa;
+    --text-link: #b7c6ee;
+    --text-warm-bright: #fef3c7;
+    --text-dim-warm: #6f6657;
+
+
+
+    --radius: 14px;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+
+
+    --ally-hp-bar: #a6c978;
+    --ally-hp-bar-end: #22c528;
+
+    --enemy-hp-bar: #e8a090;
+    --enemy-hp-bar-end: #eb6a4d;
+
+    --barrier-bar: #b9b3ad;
+    --barrier-bar-end: #77716b;
+
+    --mana-bar: #649dbb;
+    --mana-bar-end: #2b7298;
+
+    --exp-bar: #f2ca50;
+    --exp-bar-end: #e86020;
+
+}
+
+
+/* SCROLL BAR */
+
+::-webkit-scrollbar {
+    width: var(--s1);
+    height: var(--s1);
+}
+
+/* No arrow buttons at the ends of the track. */
+::-webkit-scrollbar-button {
+    display: none;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-darker);
+    border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border: none;
+    border-radius: 0;
+}
+
+::-webkit-scrollbar-corner {
+    background: var(--bg-darker);
+}
+
+/* Firefox: the standard properties are the only control available. */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent) var(--bg-darker);
+    }
+}
+
+/* END SCROLL BAR */
+
+@font-face {
+    font-family: 'FFTA';
+    src: url('../../assets/fonts/ffta.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'FFTA2';
+    src: url('../../assets/fonts/ffta2.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Numbers-only experiment: Zilvertype covers the digit and numeric
+   symbol glyphs of the FFTA family (unicode-range splicing), so
+   numbers render in Zilvertype while letters keep FFTA â€” no markup
+   changes needed. Remove this block to revert. */
+@font-face {
+    font-family: 'FFTA';
+    src: url('../../assets/fonts/Zilvertype.ttf') format('truetype');
+    unicode-range: U+0030-0039, U+002B-002F, U+0025, U+00D7;
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'VT323';
+    src: url('../../assets/fonts/VT323.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Press Start 2P: the wide pixel title font of the design. */
+@font-face {
+    font-family: 'Press Start 2P';
+    src: url('../../assets/fonts/PressStart2P.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Material Symbols Outlined: the icon font of the design (used when a
+   button has no pixel sprite). */
+@font-face {
+    font-family: 'Material Symbols Outlined';
+    src: url('../../assets/fonts/MaterialSymbolsOutlined.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}

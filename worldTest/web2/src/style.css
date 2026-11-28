@@ -3553,6 +3553,7 @@ f2ca50 // acento
     right: auto;
     z-index: auto;
 }
+
 /* ---------------------------------------------------------------------------
    Legacy button chrome (.pixel-btn / .action-btn) and the shared tooltip.
    Kept here only while old screens migrate to Button.

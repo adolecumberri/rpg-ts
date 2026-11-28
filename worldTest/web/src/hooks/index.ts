@@ -1,0 +1,1 @@
+export { useUiScale } from './useUiScale';

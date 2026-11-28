@@ -1,0 +1,1 @@
+*,*:before,*:after{box-sizing:border-box}html,body,#root{width:100%;height:100%;margin:0}body{background:#0f1117;overflow:hidden}.app-stage{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh}.app-canvas{position:relative;flex:none;overflow:hidden;background:#11131a;transform-origin:center center}
