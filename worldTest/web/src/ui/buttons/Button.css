@@ -15,19 +15,19 @@
 --------------------------------------------------------------------------- */
 
 .button {
-    /* Local sizes, all derived from the UI unit (1x: 2 / 2 / 1 / 3 / 1 px). */
-    --ring: calc(var(--u) * 0.5);
+    /* Local sizes, all derived from the UI unit (1x: 2 / 2 / 1 / 1 / 3 px). */
+    --ring: 1px;
     /* edge ring */
-    --band: calc(var(--u) * 0.5);
+    --band: 2px;
     /* bevel band inside the ring */
-    --soft: calc(var(--u) * 0.25);
+    --soft: 1px;
     /* extra soft band */
-    --hairline-w: calc(var(--u) * 0.25);
+    --hairline-w: 1px;
     /* outer hairline */
-    --press: calc(var(--u) * 0.75);
+    --press: 2px;
     /* button thickness */
-    --bevel: calc(var(--ring) + var(--band));
-    --bevel-soft: calc(var(--bevel) + var(--soft));
+    --bevel: 2px;
+    --bevel-soft: 2px;
     --drop: var(--press);
     --pad: var(--s2);
 
@@ -115,18 +115,21 @@
    has the same specificity as it, so the selected look survives a click. */
 .button--selected {
     --face: var(--accent);
-    --edge: var(--accent);
+    /* Not the same colour as the face: a ring identical to the face reads as
+       empty padding between the outer edge and the bevel. */
+    --edge: color-mix(in srgb, var(--accent) 40%, var(--bg-darker));
     --hi: var(--gold-bright);
-    --lo: color-mix(in srgb, var(--accent) 50%, var(--bg-darker));
+    /* Lighter than --edge. If both were the same colour, the bottom and right
+       would look 4px thick (ring + band) against 2px on top and left. */
+    --lo: color-mix(in srgb, var(--accent) 75%, var(--bg-darker));
     --hi-soft: color-mix(in srgb, var(--gold-bright) 25%, transparent);
     --lo-soft: color-mix(in srgb, var(--bg-darker) 20%, transparent);
-    --depth: var(--lo);
+    --depth: var(--edge);
     color: var(--modal-bg);
 }
 
 .button--selected:active:not(:disabled) {
     --face: color-mix(in srgb, var(--accent) 85%, var(--bg-darker));
-    --edge: var(--face);
     --hi: transparent;
     --lo: transparent;
     --hi-soft: transparent;

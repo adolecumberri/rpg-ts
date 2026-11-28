@@ -1,0 +1,185 @@
+/* ---------------------------------------------------------------------------
+   The bottom action bar. It fills a fixed 48u container (var(--s48)) and is
+   always a 2-column grid of numbered slots:
+
+        1 | 2
+        3 | 4
+        5 | 6        (lg: 6 slots, md: 8, sm: 10)
+
+   The grid has ALL its rows even when a page uses few of them, so a button
+   in slot 5 is always in the same place. The component places every item in
+   its slot with inline grid-row / grid-column (see actionBarLayout.ts).
+
+   Height budget (the grid is centered in the 48u):
+     size  rows x height   gaps            content   spare
+     sm    5 x 8u          4 x 1u          44u       4u
+     md    4 x 10u         3 x 1u          43u       5u
+     lg    3 x 12u         2 x 2u          40u       8u
+   Every gap and the bottom spare must stay >= 1u: a button's thickness
+   (3px) plus its hairline (1px) hang below it and need that room.
+--------------------------------------------------------------------------- */
+.action-bar {
+    --bar-rows: 3;
+    --bar-gap: var(--s1);
+    /* Cell widths: the bar panel is 80u wide. */
+    --cell-full: var(--s80);
+    --cell-half: var(--s40);
+    --cell-quarter: var(--s20);
+    --cell-fifth: var(--s16);
+
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    height: var(--s48);
+    background: var(--bg-darker);
+    /* the top rule, drawn inside so it takes no space */
+    box-shadow: inset 0 var(--s1) 0 var(--hairline);
+    font-family: var(--font-pixel);
+}
+
+.action-bar--sm {
+    --bar-row: var(--s8);
+}
+
+.action-bar--md {
+    --bar-row: var(--s10);
+}
+
+.action-bar--lg {
+    --bar-row: var(--s12);
+    --bar-gap: var(--s2);
+}
+
+.action-bar-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    /* minmax(0, 1fr): the tracks never grow with the content, so buttons
+       keep their width and the labels ellipsize. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* All the rows, always: slots never move when a page has few items. */
+    grid-template-rows: repeat(var(--bar-rows), var(--bar-row));
+    gap: var(--bar-gap);
+    padding: 0 var(--bar-gap);
+    align-content: center;
+}
+
+/* One grid slot. The component sets its grid-row / grid-column inline. */
+.action-bar-slot {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    height: var(--bar-row);
+}
+
+/* Width cells: item pages in a fixed grid plus a pager row. No gaps,
+   no padding: the cell widths fill the 80u panel exactly. */
+.action-bar-row {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.action-bar-page {
+    display: grid;
+    gap: 0;
+    align-content: start;
+}
+
+.action-bar-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    height: var(--bar-row);
+}
+
+.action-bar-pager .button {
+    width: var(--cell-half);
+}
+
+/* A disabled button swallows clicks. Letting them fall through to the slot
+   is what shows the "why is this disabled" hint. */
+.action-bar-slot--disabled > .button {
+    pointer-events: none;
+}
+
+/* The banner: spans slots 1-2 of the first page (the world map place name
+   lives there). */
+.action-bar-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: var(--bar-row);
+    padding: 0 var(--s2);
+    font-size: var(--text-md);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--bg);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* A node banner (a card, an item): the node owns the full slot, so it
+   renders edge-to-edge and its own chrome aligns with the buttons. */
+.action-bar-banner--node {
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+/* The floating accept: MD size, centered over the panel with its bottom
+   edge resting on the bar's top edge, so it never takes a grid slot. */
+.action-bar-accept {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    z-index: 6;
+}
+
+.action-bar-accept .button {
+    width: auto;
+    --pad: var(--s3);
+}
+
+/* The hint floats over the top row (it never pushes the grid) and lets
+   clicks through. */
+.action-bar-hint {
+    position: absolute;
+    top: var(--s2);
+    left: var(--s2);
+    right: var(--s2);
+    z-index: 5;
+    padding: var(--s1) var(--s2);
+    font-size: var(--text-md);
+    text-align: center;
+    color: var(--accent);
+    background: var(--modal-bg);
+    box-shadow: 0 0 0 calc(var(--u) * 0.5) var(--bg);
+    pointer-events: none;
+}
+
+/* Test-screen scaffold: the page is a column (panels stack on top of each
+   other), the bar is pinned to the bottom of the visible canvas, and the
+   content area scrolls vertically when the panels exceed it. */
+.action-bar-demo {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.action-bar-demo-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}

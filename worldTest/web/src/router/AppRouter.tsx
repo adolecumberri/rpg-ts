@@ -8,7 +8,7 @@ import { AppStateProvider } from '../state/AppStateContext';
 import type { AppState } from '../state/appState';
 import { useNavigationAdapter } from '../navigation/adapter';
 import { AppShell } from '../components/AppShell';
-import { ButtonsPage } from '../screens/ui/ButtonsPage';
+import { ButtonsPage } from '../screens/dev/ButtonsPage';
 
 type AppRouterProps = {
     appState?: AppState;
@@ -85,7 +85,6 @@ export function AppRouter({ appState }: AppRouterProps) {
                             </Route>
                             <Route path="map" element={<Page title="Map" />} />
                             <Route path="settings" element={<Page title="Settings" />} />
-                            <Route path="ui" element={<ButtonsPage />} />
 
                             <Route path="world/:placeId" element={<Page title="World" />}>
                                 <Route path="shop/:shopId" element={<Page title="Shop" />}>
@@ -117,6 +116,7 @@ export function AppRouter({ appState }: AppRouterProps) {
                             <Route path="*" element={<WildcardRedirect />} />
                         </Route>
                     </Route>
+                    <Route path="ui" element={<ButtonsPage />} />
                 </Routes>
                 </NavigationBridge>
             </AppStateProvider>
