@@ -1,10 +1,16 @@
+import { useMemo } from 'react';
+import { WorldSession } from '@core';
 import { UI_CANVAS } from './config/ui';
 import { useUiScale } from './hooks/useUiScale';
 import { AppRouter } from './router/AppRouter';
+import { SessionProvider } from './state/session';
+import { appStateOf } from './state/sessionAppState';
 
 /** The app canvas: every view renders inside UI_CANVAS logical pixels. */
 export default function App() {
     const scale = useUiScale();
+    const session = useMemo(() => new WorldSession(), []);
+    const appState = useMemo(() => appStateOf(session), [session]);
 
     return (
         <div
@@ -28,7 +34,7 @@ export default function App() {
                     imageRendering: 'pixelated',
                 }}
             >
-                {<AppRouter />}
+                {<SessionProvider session={session}><AppRouter appState={appState} /></SessionProvider>}
             </div>
         </div >
     );

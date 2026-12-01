@@ -14,17 +14,15 @@ export type ButtonAccent =
     | 'info'
     | 'muted';
 
-// Each token has a hex fallback (the values from style.css), so an accent
-// still looks right while those tokens are commented out in :root.
 const ACCENT_VAR: Record<ButtonAccent, string> = {
-    'physical': 'var(--def-physical, #ff8c34)',
-    'magical': 'var(--def-magical, #7a6dff)',
-    'impact': 'var(--def-impact, #f2ca50)',
-    'gold': 'var(--gold, #f5b942)',
-    'danger': 'var(--danger, #ef5350)',
-    'heal': 'var(--heal, #66bb6a)',
-    'info': 'var(--info, #60a5fa)',
-    'muted': 'var(--text-dim, #99907c)',
+    'physical': 'var(--def-physical)',
+    'magical': 'var(--def-magical)',
+    'impact': 'var(--def-impact)',
+    'gold': 'var(--gold)',
+    'danger': 'var(--danger)',
+    'heal': 'var(--heal)',
+    'info': 'var(--info)',
+    'muted': 'var(--text-dim)',
 };
 
 export type ButtonWidth =
@@ -40,7 +38,7 @@ const WIDTH_COLUMNS: Record<Exclude<ButtonWidth, number>, number> = {
 };
 
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
-    label: string;
+    label: ReactNode;
     sublabel?: string;
     // A game value shown at the right edge of the label row.
     value?: string | number;
@@ -49,6 +47,8 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'childre
     // Square button with no text; `label` becomes the accessible name.
     iconOnly?: boolean;
     height?: ButtonHeight;
+    // Fill the parent's height, thickness included (see .button--fit).
+    fit?: boolean;
     // 12-column width split, relative to the button's panel.
     width?: ButtonWidth;
     // The game's only semantic state: this button is selected.
@@ -82,6 +82,7 @@ export function Button({
     iconNode,
     iconOnly = false,
     height = 'md',
+    fit = false,
     width,
     selected = false,
     disabled = false,
@@ -100,6 +101,7 @@ export function Button({
         'button',
         `button--${height}`,
         iconOnly && 'button--icon',
+        fit && 'button--fit',
         columns !== undefined && 'button--cols',
         selected && 'button--selected',
         accentValue && 'button--accent',
@@ -117,9 +119,9 @@ export function Button({
             className={classes}
             style={style}
             disabled={disabled}
-            aria-label={iconOnly ? label : undefined}
+            aria-label={iconOnly && typeof label === 'string' ? label : undefined}
             aria-pressed={selected || undefined}
-            title={iconOnly ? label : title}
+            title={iconOnly && typeof label === 'string' ? label : title}
         >
             {iconNode ? <span className="button-icon">{iconNode}</span> : null}
 

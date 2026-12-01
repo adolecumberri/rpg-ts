@@ -74,6 +74,15 @@ f2ca50 // acento
 
 
     --accent: #f2ca50;
+    --text: #e8eaf2;
+    --muted: #adb3c4;
+    --accent-2: #7f8cff;
+    --danger: #ef5350;
+    --heal: #66bb6a;
+    --hp: #ef5350;
+    --xp: #7f8cff;
+    --lv: #b8a038;
+    --gold: #f5b942;
 
     /* gold borders and active tabs */
     --gold-bright: #ffd966;
@@ -99,7 +108,7 @@ f2ca50 // acento
     --text-2xl: 20px;
 
 
-    --font-pixel: 'FFTA2', 'FFTA', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+    --font-pixel: 'VT323', 'FFTA2', 'FFTA', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
 
     /* /////////////////////// */
     /* NO USADO AQUI ABAJO */
@@ -107,15 +116,7 @@ f2ca50 // acento
     --card-2: #5f2525;
     --border: #100604;
     --border-light: #403229;
-    --text: #e8eaf2;
-    --muted: #9aa1b5;
-    --accent-2: #7f8cff;
-    --danger: #ef5350;
-    --heal: #66bb6a;
-    --hp: #ef5350;
-    --xp: #7f8cff;
-    --lv: #b8a038;
-    --gold: #f5b942;
+
 
 
     /* The definition mark-language schema (item/skill descriptions):
@@ -163,7 +164,7 @@ f2ca50 // acento
        FFTA outline, the body face is the reading font, the display face
        is the chunky heading font). */
     --font-display: 'Press Start 2P', var(--font-pixel);
-    --font-body: 'VT323', var(--font-pixel);
+    --font-body: var(--font-pixel);
     --font-icon: 'Material Symbols Outlined', sans-serif;
 
     /* The type scale (2px steps). Body: 8/9/10/12/14/16/20.

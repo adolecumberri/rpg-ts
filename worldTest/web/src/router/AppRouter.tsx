@@ -7,8 +7,9 @@ import { ALLOW_DIRECT_ROUTES } from './flags';
 import { AppStateProvider } from '../state/AppStateContext';
 import type { AppState } from '../state/appState';
 import { useNavigationAdapter } from '../navigation/adapter';
-import { AppShell } from '../components/AppShell';
 import { ButtonsPage } from '../screens/dev/ButtonsPage';
+import { WorldScreen } from '../screens/world/WorldScreen';
+import { MissionsScreen } from '../screens/missions/MissionsScreen';
 
 type AppRouterProps = {
     appState?: AppState;
@@ -24,6 +25,11 @@ function NavigationBridge({ children }: { children: ReactNode }) {
 }
 
 function WildcardRedirect() {
+    const { canonicalRoute } = useNavigation();
+    return <Navigate to={appRoutePath(canonicalRoute)} replace />;
+}
+
+function HomeRedirect() {
     const { canonicalRoute } = useNavigation();
     return <Navigate to={appRoutePath(canonicalRoute)} replace />;
 }
@@ -78,15 +84,14 @@ export function AppRouter({ appState }: AppRouterProps) {
                 <NavigationBridge>
                     <Routes>
                         <Route element={<Guard />}>
-                            <Route element={<AppShell />}>
-                            <Route index element={<Page title="RPG" />} />
+                            <Route index element={<HomeRedirect />} />
                             <Route path="inventory" element={<Page title="Inventory" />}>
                                 <Route path="dialog/:dialogId" element={<DialogOverlay />} />
                             </Route>
                             <Route path="map" element={<Page title="Map" />} />
                             <Route path="settings" element={<Page title="Settings" />} />
 
-                            <Route path="world/:placeId" element={<Page title="World" />}>
+                            <Route path="world/:placeId" element={<WorldScreen />}>
                                 <Route path="shop/:shopId" element={<Page title="Shop" />}>
                                     <Route path="dialog/:dialogId" element={<DialogOverlay />} />
                                 </Route>
@@ -108,16 +113,15 @@ export function AppRouter({ appState }: AppRouterProps) {
                                 <Route path="dialog/:dialogId" element={<DialogOverlay />} />
                             </Route>
 
-                            <Route path="missions" element={<Page title="Missions" />} />
+                            <Route path="missions" element={<MissionsScreen />} />
                             <Route path="missions/:missionId" element={<Page title="Mission" />}>
                                 <Route path="dialog/:dialogId" element={<DialogOverlay />} />
                             </Route>
 
+                            <Route path="ui" element={<ButtonsPage />} />
                             <Route path="*" element={<WildcardRedirect />} />
                         </Route>
-                    </Route>
-                    <Route path="ui" element={<ButtonsPage />} />
-                </Routes>
+                    </Routes>
                 </NavigationBridge>
             </AppStateProvider>
         </BrowserRouter>

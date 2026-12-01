@@ -9,8 +9,8 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
     {
         id: 'camp_north_supplies',
         title: 'Camp Supplies',
-        originPlaceId: PLACE_IDS.CAMP,
-        destinationPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+        originPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+        destinationPlaceId: PLACE_IDS.CAMP,
         waypoints: ['wp_1'],
         sequence: ['nada'],
         cargo: { maxQuantity: 10 },
@@ -20,7 +20,7 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, level: 2, jobId: JOBS_ID.SOLDIER_JOB, equipment: { hand: 'sword', } }],
         escorts: 1,
         reprisal: {
-            placeId: PLACE_IDS.CAMP,
+            placeId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
             battle: {
                 id: 'camp_reprisal',
                 level: 1,
@@ -33,8 +33,8 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
     {
         id: 'camp_north_escort',
         title: 'Camp Escort',
-        originPlaceId: PLACE_IDS.CAMP,
-        destinationPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+        originPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+        destinationPlaceId: PLACE_IDS.CAMP,
         waypoints: ['wp_1', 'wp_2'],
         sequence: ['batalla_camp_ambush', 'dialog_camp_ambush'],
         dialogues: {

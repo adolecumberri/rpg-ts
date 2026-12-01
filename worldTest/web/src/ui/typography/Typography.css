@@ -1,0 +1,85 @@
+/* ---------------------------------------------------------------------------
+   Typography.css — the game text roles.
+
+   Colour: `color` (the prop) sets --typo-color. label and body inherit their
+   parent's colour when it is not set, so text inside a selected or disabled
+   button follows the button. title, subtitle, caption and value own theirs.
+
+   Line height: every role keeps a line box taller than the font, because
+   `truncate` (overflow: hidden) clips the descenders of g, y, p, j at
+   line-height 1.
+--------------------------------------------------------------------------- */
+
+.typography {
+    margin: 0;
+    font-family: var(--font-pixel);
+    /* Calibrated for the pixel face; the display face turns it off below. */
+    font-size-adjust: var(--font-adjust, 0.55);
+    line-height: 1.3;
+    color: var(--typo-color, inherit);
+}
+
+/* Heading: the chunky display face with a pixel outline (8 directions, so
+   the corners close too). */
+.typography--title {
+    font-family: var(--font-display);
+    font-size-adjust: none;
+    font-size: var(--display-md);
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--typo-color, var(--accent));
+    text-shadow:
+        1px 0 0 var(--hairline),
+        -1px 0 0 var(--hairline),
+        0 1px 0 var(--hairline),
+        0 -1px 0 var(--hairline),
+        1px 1px 0 var(--hairline),
+        -1px 1px 0 var(--hairline),
+        1px -1px 0 var(--hairline),
+        -1px -1px 0 var(--hairline);
+}
+
+.typography--subtitle {
+    font-size: var(--text-md);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--typo-color, var(--muted));
+}
+
+/* label and body: no colour of their own, they inherit. */
+.typography--label {
+    font-size: var(--text-md);
+}
+
+.typography--body {
+    font-size: var(--text-lg);
+}
+
+.typography--caption {
+    font-size: var(--text-md);
+    color: var(--typo-color, var(--muted));
+}
+
+.typography--value {
+    font-size: var(--text-md);
+    color: var(--typo-color, var(--gold));
+}
+
+/* Text inside a sized parent (a button): the parent decides the size.
+   Two classes, so it beats the variant's font-size. */
+.typography.typography--inherit-size {
+    font-size: inherit;
+}
+
+/* One line with an ellipsis. inline-block + max-width makes the ellipsis
+   work on a plain span too, in a flex row or in a paragraph. */
+.typography--truncate {
+    display: inline-block;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}

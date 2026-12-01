@@ -5,7 +5,7 @@ export function Navbar({ children }: { children?: ReactNode }) {
     return <header
         style={{
             height: "var(--s12)",
-            background: "var(--bg)",
+            background: "var(--bg-dark)",
         }}
     >
         {children}

@@ -7,7 +7,7 @@ export function Container({ children }: { children?: ReactNode }) {
             flex: "1 1 auto",
             minHeight: 0,
             overflowY: "auto",
-            background: "var(--bg-light)",
+            background: "var(--bg)",
         }}>
         {children}
     </main >;

@@ -1,11 +1,11 @@
 import type { ButtonAccent } from '../../ui/buttons/Button';
 import type { IconId } from '../../ui/icons/Icon';
 
-export type IconWidth = 'square' | 'full' | 'half' | 'quarter' | 'fifth';
+export type IconWidth = 'icon' | 'full' | 'half' | 'quarter' | 'fifth';
 export type IconState = 'normal' | 'selected' | 'disabled';
 
 export const ICON_WIDTH_OPTIONS: { value: IconWidth; label: string }[] = [
-    { value: 'square', label: 'Square' },
+    { value: 'icon', label: 'Icon only' },
     { value: 'full', label: 'Full' },
     { value: 'half', label: 'Half' },
     { value: 'quarter', label: 'Quarter' },

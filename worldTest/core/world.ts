@@ -65,7 +65,10 @@ export const PLACES: Place[] = [
         description: 'The northern settlement of El Fergel.',
         regionId: 'fergel_este',
         lockedByFlag: FLAGS.NORTH_SETTLEMENT_UNLOCKED,
-        actions: [{ id: 'ns_look', label: 'Look around', kind: 'look_around', icon: '🔍' }],
+        actions: [
+            { id: 'ns_look', label: 'Look around', kind: 'look_around', icon: '🔍' },
+            { id: 'ns_board', label: 'Missions', kind: 'mission_board', icon: '' },
+        ],
         connections: [],
         npcs: [],
     },

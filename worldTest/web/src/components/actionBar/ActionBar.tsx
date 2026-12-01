@@ -29,7 +29,17 @@ function iconNodeOf(icon: ActionIcon | undefined, size: 'sm' | 'md' | 'lg'): Rea
  * nothing about skills, targets or selection semantics — it lays out
  * whatever cells it receives, paginates them and pins the controls.
  */
-export type ActionBarCellWidth = 'full' | 'half' | 'quarter' | 'fifth';
+export type ActionBarCellWidth = 'icon' | 'full' | 'half' | 'quarter' | 'fifth';
+
+// The design tokens each cell width renders with. Icon cells size
+// themselves with the bar's row height (square buttons).
+const CELL_WIDTH_TOKEN: Record<ActionBarCellWidth, string> = {
+    icon: 'var(--bar-row)',
+    full: 'var(--s80)',
+    half: 'var(--s40)',
+    quarter: 'var(--s20)',
+    fifth: 'var(--s16)',
+};
 
 export type ActionBarCell = {
     id: string;
@@ -67,12 +77,12 @@ export type ActionBarCell = {
     onClick?: () => void;
 };
 
-// The three size modes: page capacity (slots). Row heights live in the CSS
-// (sm 8u x 5 rows, md 10u x 4, lg 12u x 3).
+// The three size modes: bar rows (LG 4, MD 5, SM 6) and the 2-column
+// grid slots (rows x 2). Row heights live in the CSS.
 const MODES = {
-    sm: { capacity: 10 },
-    md: { capacity: 8 },
-    lg: { capacity: 6 },
+    sm: { rows: 6, capacity: 12 },
+    md: { rows: 5, capacity: 10 },
+    lg: { rows: 4, capacity: 8 },
 } as const;
 
 export type ActionBarSize = keyof typeof MODES;
@@ -90,18 +100,21 @@ type WidthPagePlan = {
 };
 
 const WIDTH_PAGE_PLANS: Record<string, WidthPagePlan> = {
+    'lg:icon': { overflowThreshold: 24, itemsPerPage: 18, perRow: 6, back: { slot: 7, width: 'half', height: 'lg' }, next: { slot: 8, width: 'half', height: 'lg' } },
     'lg:full': { overflowThreshold: 4, itemsPerPage: 3, perRow: 1, back: { slot: 7, width: 'half', height: 'lg' }, next: { slot: 8, width: 'half', height: 'lg' } },
     'lg:half': { overflowThreshold: 8, itemsPerPage: 6, perRow: 2, back: { slot: 7, width: 'half', height: 'lg' }, next: { slot: 8, width: 'half', height: 'lg' } },
-    'lg:quarter': { overflowThreshold: 12, itemsPerPage: 12, perRow: 4, back: { slot: 7, width: 'half', height: 'lg' }, next: { slot: 8, width: 'half', height: 'lg' } },
-    'lg:fifth': { overflowThreshold: 15, itemsPerPage: 15, perRow: 5, back: { slot: 7, width: 'half', height: 'lg' }, next: { slot: 8, width: 'half', height: 'lg' } },
-    'md:full': { overflowThreshold: 4, itemsPerPage: 4, perRow: 1, back: { slot: 9, width: 'half', height: 'md' }, next: { slot: 10, width: 'half', height: 'md' } },
-    'md:half': { overflowThreshold: 8, itemsPerPage: 8, perRow: 2, back: { slot: 9, width: 'half', height: 'md' }, next: { slot: 10, width: 'half', height: 'md' } },
-    'md:quarter': { overflowThreshold: 16, itemsPerPage: 16, perRow: 4, back: { slot: 9, width: 'half', height: 'md' }, next: { slot: 10, width: 'half', height: 'md' } },
-    'md:fifth': { overflowThreshold: 20, itemsPerPage: 20, perRow: 5, back: { slot: 9, width: 'half', height: 'md' }, next: { slot: 10, width: 'half', height: 'md' } },
-    'sm:full': { overflowThreshold: 5, itemsPerPage: 5, perRow: 1, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
-    'sm:half': { overflowThreshold: 10, itemsPerPage: 10, perRow: 2, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
-    'sm:quarter': { overflowThreshold: 20, itemsPerPage: 20, perRow: 4, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
-    'sm:fifth': { overflowThreshold: 25, itemsPerPage: 25, perRow: 5, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
+    'lg:quarter': { overflowThreshold: 16, itemsPerPage: 12, perRow: 4, back: { slot: 7, width: 'half', height: 'lg' }, next: { slot: 8, width: 'half', height: 'lg' } },
+    'lg:fifth': { overflowThreshold: 20, itemsPerPage: 15, perRow: 5, back: { slot: 7, width: 'half', height: 'lg' }, next: { slot: 8, width: 'half', height: 'lg' } },
+    'md:icon': { overflowThreshold: 40, itemsPerPage: 32, perRow: 8, back: { slot: 9, width: 'half', height: 'sm' }, next: { slot: 10, width: 'half', height: 'sm' } },
+    'md:full': { overflowThreshold: 5, itemsPerPage: 4, perRow: 1, back: { slot: 9, width: 'half', height: 'sm' }, next: { slot: 10, width: 'half', height: 'sm' } },
+    'md:half': { overflowThreshold: 10, itemsPerPage: 8, perRow: 2, back: { slot: 9, width: 'half', height: 'sm' }, next: { slot: 10, width: 'half', height: 'sm' } },
+    'md:quarter': { overflowThreshold: 20, itemsPerPage: 16, perRow: 4, back: { slot: 9, width: 'half', height: 'sm' }, next: { slot: 10, width: 'half', height: 'sm' } },
+    'md:fifth': { overflowThreshold: 25, itemsPerPage: 20, perRow: 5, back: { slot: 9, width: 'half', height: 'sm' }, next: { slot: 10, width: 'half', height: 'sm' } },
+    'sm:icon': { overflowThreshold: 60, itemsPerPage: 50, perRow: 10, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
+    'sm:full': { overflowThreshold: 6, itemsPerPage: 5, perRow: 1, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
+    'sm:half': { overflowThreshold: 12, itemsPerPage: 10, perRow: 2, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
+    'sm:quarter': { overflowThreshold: 24, itemsPerPage: 20, perRow: 4, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
+    'sm:fifth': { overflowThreshold: 30, itemsPerPage: 25, perRow: 5, back: { slot: 11, width: 'half', height: 'sm' }, next: { slot: 12, width: 'half', height: 'sm' } },
 };
 
 function chunk<T>(items: T[], size: number): T[][] {
@@ -231,6 +244,7 @@ export function ActionBar({
                             label={back?.label ?? 'Cancel'}
                             iconNode={iconNodeOf(back?.icon ?? { icon: 'atras' }, size)}
                             height={size}
+                    fit
                             onClick={back?.onClick}
                         />
                     </div>
@@ -245,6 +259,7 @@ export function ActionBar({
                             value={pageValue}
                             iconNode={iconNodeOf({ symbol: 'chevron_left', color: 'var(--accent)' }, size)}
                             height={size}
+                    fit
                             onClick={() => setPage(Math.max(0, current - 1))}
                         />
                     </div>
@@ -259,6 +274,7 @@ export function ActionBar({
                             value={pageValue}
                             iconNode={iconNodeOf({ symbol: 'chevron_right', color: 'var(--accent)' }, size)}
                             height={size}
+                    fit
                             onClick={() => setPage(Math.min(pages.length - 1, current + 1))}
                         />
                     </div>
@@ -283,8 +299,8 @@ export function ActionBar({
                         key={cell.id}
                         className={`action-bar-slot${cell.disabled ? ' action-bar-slot--disabled' : ''}`}
                         style={style}
-                        onClick={cell.disabled
-                            ? () => setHint(cell.disabledReason ?? `${cell.label} is unavailable.`)
+                        onClick={cell.disabled && cell.disabledReason
+                            ? () => setHint(cell.disabledReason ?? null)
                             : undefined}
                     >
                         <Button
@@ -293,13 +309,14 @@ export function ActionBar({
                             value={value}
                             iconNode={iconNodeOf(cell.icon, size)}
                             height={size}
+                    fit
                             accent={cell.accent}
                             accentColor={cell.accentColor}
                             disabled={cell.disabled}
                             selected={cell.selected}
                             iconOnly={cell.iconOnly}
                             title={cell.tip}
-                            style={cell.width ? { width: `var(--cell-${cell.width})` } : undefined}
+                            style={cell.width ? { width: CELL_WIDTH_TOKEN[cell.width] } : undefined}
                             onClick={cell.disabled ? undefined : cell.onClick}
                         />
                     </div>
@@ -314,8 +331,8 @@ export function ActionBar({
             <div
                 key={cell.id}
                 className={`action-bar-slot${cell.disabled ? ' action-bar-slot--disabled' : ''}`}
-                onClick={cell.disabled
-                    ? () => setHint(cell.disabledReason ?? `${cell.label} is unavailable.`)
+                onClick={cell.disabled && cell.disabledReason
+                    ? () => setHint(cell.disabledReason ?? null)
                     : undefined}
             >
                 <Button
@@ -324,6 +341,7 @@ export function ActionBar({
                     value={value}
                     iconNode={iconNodeOf(cell.icon, size)}
                     height={size}
+                    fit
                     accent={cell.accent}
                     accentColor={cell.accentColor}
                     disabled={cell.disabled}
@@ -337,12 +355,23 @@ export function ActionBar({
     };
 
     const widthCurrent = seen !== signature ? 0 : Math.min(widthPage, widthPages.length - 1);
-    const widthPlanStyle = widthPlan ? {
-        gridTemplateColumns: `repeat(${widthPlan.perRow}, var(--cell-${widthCells[0].width}))`,
-        gridTemplateRows: `repeat(${widthPlan.itemsPerPage / widthPlan.perRow}, var(--bar-row))`,
-    } as CSSProperties : undefined;
+    const barRows = MODES[size].rows;
+    const widthPlanStyle = widthPlan ? (() => {
+        const itemRows = showWidthPager
+            ? widthPlan.itemsPerPage / widthPlan.perRow
+            : widthPlan.overflowThreshold / widthPlan.perRow;
+        const column = widthCells[0].width === 'icon'
+            ? '1fr'
+            : CELL_WIDTH_TOKEN[widthCells[0].width!];
+        return {
+            gridTemplateColumns: `repeat(${widthPlan.perRow}, ${column})`,
+            justifyItems: widthCells[0].width === 'icon' ? 'center' : 'stretch',
+            gridTemplateRows: `repeat(${itemRows}, var(--bar-row))`,
+            gridRow: `1 / span ${itemRows}`,
+        } as CSSProperties;
+    })() : undefined;
 
-    const barStyle = { '--bar-rows': capacity / 2 } as CSSProperties;
+    const barStyle = { '--bar-rows': barRows } as CSSProperties;
 
     return (
         <div className={`action-bar action-bar--${size}`} style={barStyle}>
@@ -359,9 +388,9 @@ export function ActionBar({
             ) : null}
             {hint ? <div className="action-bar-hint" role="status">{hint}</div> : null}
             {widthCells.length > 0 ? (
-                <div className="action-bar-row">
+                <>
                     <div className="action-bar-page" style={widthPlanStyle}>
-                        {widthPages[widthCurrent].map(renderWidthCell)}
+                        {(showWidthPager ? widthPages[widthCurrent] : widthCells).map(renderWidthCell)}
                     </div>
                     {showWidthPager ? (
                         <div className="action-bar-pager">
@@ -369,6 +398,7 @@ export function ActionBar({
                                 label="Back"
                                 iconNode={iconNodeOf({ symbol: 'chevron_left', color: 'var(--accent)' }, size)}
                                 height={size}
+                    fit
                                 disabled={widthCurrent === 0}
                                 onClick={() => setWidthPage(Math.max(0, widthCurrent - 1))}
                             />
@@ -376,12 +406,13 @@ export function ActionBar({
                                 label="More"
                                 iconNode={iconNodeOf({ symbol: 'chevron_right', color: 'var(--accent)' }, size)}
                                 height={size}
+                    fit
                                 disabled={widthCurrent === widthPages.length - 1}
                                 onClick={() => setWidthPage(Math.min(widthPages.length - 1, widthCurrent + 1))}
                             />
                         </div>
                     ) : null}
-                </div>
+                </>
             ) : null}
             {gridCells.length > 0 ? (
                 <div className="action-bar-grid">

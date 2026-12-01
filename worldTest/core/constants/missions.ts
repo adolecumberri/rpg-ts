@@ -29,7 +29,7 @@ export const MISSIONS = {
         level: 1,
         commission: 0,
         description: 'The east field is open: hunt the boar packs, then answer the squad\'s vote.',
-        availableAt: [PLACE_IDS.CAMP],
+        availableAt: [PLACE_IDS.FERGEL_NORTH_SETTLEMENT],
         details: {
             description: 'The east field runs wild with boars.\n' +
                 '\n' +

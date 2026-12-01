@@ -21,6 +21,7 @@ body,
 
 body {
     background: #0f1117;
+    color: var(--text);
     overflow: hidden;
 }
 

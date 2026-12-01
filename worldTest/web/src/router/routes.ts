@@ -2,7 +2,10 @@
 // Plain strings for now. When one of them changes (branded, numeric, ...),
 // change its alias and its codec below; nothing else in this file needs to.
 
-export type PlaceId = string;
+import { isPlaceId } from '../utils/places';
+import type { PlaceId } from '../utils/places';
+
+export type { PlaceId };
 export type ShopId = string;
 export type CombatId = string;
 export type CharacterId = string;
@@ -21,7 +24,10 @@ const stringCodec: IdCodec<string> = {
     format: (id) => id,
 };
 
-const placeIdCodec: IdCodec<PlaceId> = stringCodec;
+const placeIdCodec: IdCodec<PlaceId> = {
+    parse: (segment) => isPlaceId(segment) ? segment : undefined,
+    format: (id) => id,
+};
 const shopIdCodec: IdCodec<ShopId> = stringCodec;
 const combatIdCodec: IdCodec<CombatId> = stringCodec;
 const characterIdCodec: IdCodec<CharacterId> = stringCodec;
