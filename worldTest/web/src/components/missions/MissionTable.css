@@ -1,19 +1,31 @@
 .mission-table {
+    --mission-cols: minmax(0, 1fr) var(--s8) var(--s16) var(--s12);
+
     display: flex;
     flex-direction: column;
     gap: var(--s1);
 }
 
+.mission-table-header {
+    display: grid;
+    grid-template-columns: var(--mission-cols);
+    gap: var(--s1);
+    padding: 0 var(--s1);
+    text-transform: uppercase;
+}
+
 .mission-row {
     background: var(--well-alt);
-    box-shadow: inset 1px 1px 0 var(--inset-warm), inset -1px -1px 0 var(--bg-darker);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
     padding: var(--s1);
     box-sizing: border-box;
     width: 100%;
     text-align: left;
     font-family: inherit;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--s8) var(--s16) var(--s12);
+    grid-template-columns: var(--mission-cols);
     gap: var(--s1);
     align-items: center;
     margin: 0;
@@ -40,10 +52,15 @@
     gap: var(--s1);
 }
 
+.mission-tag {
+    flex: none;
+    padding: 0 calc(var(--u) * 0.5);
+    background: var(--bg-darker);
+}
+
 .mission-title-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .mission-cell--num {

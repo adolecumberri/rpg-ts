@@ -1,6 +1,6 @@
 import { Character, Experience, Stats } from '../../../src';
 import type { TeamPosition } from '../../../src';
-import type { CharacterAiProfile } from '../../../src';
+import type { CharacterAiProfile } from '../combat/combatAi';
 import { DEFAULT_ITEM_TABLE } from '../items';
 import type { CreatureDefinition } from '../constants/creatures';
 import type { Job } from '../jobs/Job';

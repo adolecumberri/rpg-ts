@@ -1,5 +1,5 @@
 import './MissionTable.css';
-import type { BoardMission } from '../../screens/missions/boardMission';
+import type { BoardMission } from '../../state/missions';
 import { Typography } from '../../ui/typography/Typography';
 
 export function MissionRow({
@@ -22,7 +22,7 @@ export function MissionRow({
                 {mission.kind === 'transport' ? (
                     <Typography variant="caption" color="accent2" as="span" className="mission-tag">T</Typography>
                 ) : null}
-                <Typography variant="body" color="accent" as="span" className="mission-title-text">
+                <Typography variant="body" color="accent" as="span" className="mission-title-text" truncate>
                     {mission.title}
                 </Typography>
             </span>
@@ -48,33 +48,25 @@ export function MissionTable({
 }) {
     return (
         <div className="mission-table">
-            <div style={{
-                display: "grid",
-                gridTemplateColumns: 'minmax(0, 1fr) var(--s8) var(--s16) var(--s12)',
-                gap: "var(--s1)",
-                padding: '0 var(--s1)',
-                textTransform: "uppercase",
-            }}>
+            <div className="mission-table-header">
                 <Typography variant="caption" as="span" className="mission-cell--title">Mission</Typography>
                 <Typography variant="caption" as="span" className="mission-cell--num">Lvl</Typography>
                 <Typography variant="caption" as="span" className="mission-cell--num">Days</Typography>
                 <Typography variant="caption" as="span" className="mission-cell--num">Comis</Typography>
             </div>
-            {
-                missions.length === 0 ? (
-                    <Typography variant="caption" as="div" className="mission-table-empty">
-                        No missions here.
-                    </Typography>
-                ) : (
-                    missions.map((mission) => (
-                        <MissionRow
-                            key={mission.id}
-                            mission={mission}
-                            onSelect={onSelect}
-                        />
-                    ))
-                )
-            }
-        </div >
+            {missions.length === 0 ? (
+                <Typography variant="caption" as="div" className="mission-table-empty">
+                    No missions here.
+                </Typography>
+            ) : (
+                missions.map((mission) => (
+                    <MissionRow
+                        key={mission.id}
+                        mission={mission}
+                        onSelect={onSelect}
+                    />
+                ))
+            )}
+        </div>
     );
 }

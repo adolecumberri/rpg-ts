@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
-   icons.css — the one icon element and the slots that host it.
+   icons.css — the one icon element.
    Sizes follow the button ladder: s = 3.5u (14px), m = 4.5u (18px),
-   l = 5.5u (22px). Tokens live in style.css.
+   l = 5.5u (22px). Tokens live in baseStyle.css.
 --------------------------------------------------------------------------- */
 
 .icon {
@@ -63,86 +63,4 @@
 .icon--text {
     font-size: var(--icon-size);
     line-height: 1;
-}
-
-/* Legacy alias: the old sheet-icon class. */
-.ui-icon {
-    display: inline-block;
-    flex: none;
-    vertical-align: middle;
-    image-rendering: pixelated;
-}
-
-/* The button's icon slot. */
-.button-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--s4);
-    height: var(--s4);
-    flex: none;
-    overflow: hidden;
-}
-
-.button--sm .button-icon {
-    width: var(--s4);
-    height: var(--s4);
-}
-
-.button--md .button-icon {
-    width: var(--s5);
-    height: var(--s5);
-}
-
-.button--lg .button-icon {
-    width: calc(var(--u) * 6.5);
-    height: calc(var(--u) * 6.5);
-}
-
-.button--icon .button-icon {
-    width: var(--s6);
-    height: var(--s6);
-}
-
-/* The action-bar icon slot. */
-.action-btn-slot {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: calc(var(--u) * 6.5);
-    height: calc(var(--u) * 6.5);
-    background: #1a0c0c;
-    border: var(--s1) solid #522929;
-    box-shadow: inset 0 0 0 calc(var(--s1) / 2) rgba(0, 0, 0, 0.6);
-}
-
-.action-btn--sm .action-btn-slot,
-.action-btn--md .action-btn-slot {
-    width: var(--s6);
-    height: var(--s6);
-}
-
-/* Legacy action-bar icon helpers, kept for older call sites. */
-.action-btn-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1em;
-    height: 1em;
-    line-height: 1;
-    flex: none;
-}
-
-.action-btn-icon--img {
-    width: 1em;
-    height: 1em;
-    object-fit: contain;
-    image-rendering: pixelated;
-}
-
-.action-btn-svg {
-    width: var(--s4);
-    height: var(--s4);
-    flex: none;
 }

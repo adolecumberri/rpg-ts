@@ -6,10 +6,16 @@ import type { EquipmentSlot, SlotDefinition } from './equipment';
 import { GrowthProfile } from '../config';
 import { JobProgressState } from '../jobs';
 import { JobsId } from './jobs';
+import type { CharacterAiProfile } from '../combat/combatAi';
+import type { MissionPartyOwner } from '../missions/transport/party';
 
 declare module '@rpg' {
 
     interface Character {
+        // Runtime-only role for travel missions: never serialized.
+        missionRole?: MissionPartyOwner;
+        // Authored combat personality (never serialized).
+        ai?: CharacterAiProfile;
         // worldTest extension: reactive pieces that fire when the
         // character is attacked (Parry, Spike Shield...). Attached by
         // the systems that own them; the damage resolver only invokes.

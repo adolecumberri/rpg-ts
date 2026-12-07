@@ -6,7 +6,8 @@
  *
  *      1 | 2
  *      3 | 4
- *      5 | 6      (lg: 6 slots, md: 8, sm: 10)
+ *      5 | 6
+ *      7 | 8      (lg: 8 slots, md: 8, sm: 12)
  *
  * Rules:
  *  - A cell with `slot` is PINNED: it sits in that slot on every page.
@@ -45,7 +46,7 @@ export type PlanInput<T extends SlotInput> = {
     nextSlot?: number;
 };
 
-const rowOf = (slot: number) => Math.ceil(slot / 2);
+export const rowOf = (slot: number): number => Math.ceil(slot / 2);
 
 // The slots a placement takes: one, or the whole row when wide.
 const slotsOf = (slot: number, wide: boolean): number[] =>

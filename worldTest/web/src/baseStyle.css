@@ -2,8 +2,11 @@
     /* The live canvas multiplier, written by the scale hook on boot and
        resize (see game/uiScale.ts). */
     --ui-scale: 1;
-    /* 1 UI unit = 4 canvas pixels. */
+    /* 1 UI unit = 4 canvas pixels. Sub-unit pixel steps stay anchored to --u. */
     --u: 4px;
+    --px-half: calc(var(--u) * 0.125);
+    --px-1: calc(var(--u) * 0.25);
+    --px-2: calc(var(--u) * 0.5);
     /* 4  border, smallest detail */
     --s1: calc(var(--u) * 1);
     /* 8  gap, padding */
@@ -109,6 +112,14 @@ f2ca50 // acento
 
 
     --font-pixel: 'VT323', 'FFTA2', 'FFTA', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+    --font-adjust: 0.55;
+
+    /* Viewport & action icon accent tokens */
+    --viewport-bg: #0f1117;
+    --icon-map: #fbbf24;
+    --icon-missions: #fb923c;
+    --icon-shop: #fde047;
+    --icon-look: #22d3ee;
 
     /* /////////////////////// */
     /* NO USADO AQUI ABAJO */

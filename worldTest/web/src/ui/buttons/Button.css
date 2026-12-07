@@ -1,8 +1,7 @@
 /* ---------------------------------------------------------------------------
    Button.css — the complete button chrome.
-   Every colour and size comes from the :root tokens in style.css. The only
-   local values are derived from --u (ring, band, soft, press), so they scale
-   with the UI.
+   Every colour and size comes from :root tokens in baseStyle.css. All bevel
+   and depth dimensions derive from --u so everything scales pixel-perfectly.
 
    How the states work: the bevel (box-shadow) is declared ONCE. States only
    change custom properties (--face, --hi, --lo, ...), never the shadow
@@ -10,27 +9,16 @@
 
    Depth: the button has a "thickness" (--press) drawn as an outer shadow
    below it. Pressing sets --drop to 0 and moves the button down by the same
-   amount, so it ends up flat, level with the panel. The shadow overflows
-   the box (no layout change); keep at least --press of gap below buttons.
+   amount, so it ends up flat, level with the panel.
 --------------------------------------------------------------------------- */
 
 .button {
-    /* Local sizes, all derived from the UI unit (1x: 2 / 2 / 1 / 1 / 3 px). */
-    /* --ring: 1px;
-    --band: 2px;
-    --soft: 1px;
-    --hairline-w: 1px;
-    --press: 2px;
-    --bevel: 2px;
-    --bevel-soft: 2px; */
-
-    --ring: 2px;
-    --band: 0px;
-    --soft: 0px;
-    --hairline-w: 1px;
-    --press: 2px;
-    --bevel: 4px;
-    --bevel-soft: 5px;
+    /* Local bevel/depth sizes derived from --u (at 1u = 4px: 2 / 1 / 2 / 4 / 5). */
+    --ring: var(--px-2);
+    --hairline-w: var(--px-1);
+    --press: var(--px-2);
+    --bevel: var(--s1);
+    --bevel-soft: calc(var(--u) * 1.25);
     --drop: var(--press);
     /* Room the thickness + hairline take BELOW the face. They are shadows,
        so they don't count in the layout: --fit uses this to leave them room. */
@@ -96,7 +84,7 @@
     --lo: transparent;
     --hi-soft: transparent;
     --lo-soft: transparent;
-    --drop: 0px;
+    --drop: 0;
     transform: translateY(var(--press));
 }
 
@@ -125,8 +113,7 @@
        empty padding between the outer edge and the bevel. */
     --edge: color-mix(in srgb, var(--accent) 40%, var(--bg-darker));
     --hi: var(--gold-bright);
-    /* Lighter than --edge. If both were the same colour, the bottom and right
-       would look 4px thick (ring + band) against 2px on top and left. */
+    /* Lighter than --edge so bottom/right don't double-up visually. */
     --lo: color-mix(in srgb, var(--accent) 75%, var(--bg-darker));
     --hi-soft: color-mix(in srgb, var(--gold-bright) 25%, transparent);
     --lo-soft: color-mix(in srgb, var(--bg-darker) 20%, transparent);
@@ -206,14 +193,41 @@
 .button--cols {
     --button-cols: 12;
     flex: 0 0 auto;
-    width: calc((100% - 11 * var(--button-gap, var(--s2))) / 12 * var(--button-cols) + (var(--button-cols) - 1) * var(--button-gap, var(--s2)));
+    width: calc(
+        (100% - 11 * var(--button-gap, var(--s2))) / 12 * var(--button-cols) +
+        (var(--button-cols) - 1) * var(--button-gap, var(--s2))
+    );
 }
 
+/* The button's icon slot (single canonical definition). */
 .button-icon {
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
+    width: var(--s4);
+    height: var(--s4);
+    overflow: hidden;
+}
+
+.button--sm .button-icon {
+    width: var(--s4);
+    height: var(--s4);
+}
+
+.button--md .button-icon {
+    width: var(--s5);
+    height: var(--s5);
+}
+
+.button--lg .button-icon {
+    width: calc(var(--u) * 6.5);
+    height: calc(var(--u) * 6.5);
+}
+
+.button--icon .button-icon {
+    width: var(--s6);
+    height: var(--s6);
 }
 
 .button-content {
@@ -235,15 +249,7 @@
 }
 
 .button-label {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-family: var(--font-pixel);
-    font-size-adjust: var(--font-adjust, 0.55);
-    /* overflow: hidden (needed for the ellipsis) clips descenders (g, y, p, j)
-       at line-height 1, so the line box gets room below the baseline. */
-    line-height: 1.3;
+    flex: 1 1 auto;
 }
 
 .button-value {
@@ -253,11 +259,7 @@
 }
 
 .button-sublabel {
-    max-width: 100%;
     margin-top: var(--ring);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: var(--text-dim);
     font-size: var(--text-md);
 }

@@ -5,6 +5,7 @@ import { appRoutePath, parseAppRoute } from './routes';
 import { ALLOW_DIRECT_ROUTES } from './flags';
 
 export type RouteGuard = (route: AppRoute) => boolean;
+export type NavigateOptions = { replace?: boolean };
 
 type NavigationContextValue = {
     /** The route the app state says the user should be on. */
@@ -13,7 +14,7 @@ type NavigationContextValue = {
     currentRoute: AppRoute | undefined;
     canAccess: RouteGuard;
     /** Navigate by intent. Invalid intents land on the canonical route. */
-    navigate: (route: AppRoute) => void;
+    navigate: (route: AppRoute, options?: NavigateOptions) => void;
 };
 
 const NavigationContext = createContext<NavigationContextValue | null>(null);
@@ -36,9 +37,9 @@ export function NavigationProvider({
         canonicalRoute,
         currentRoute: parseAppRoute(location.pathname),
         canAccess,
-        navigate: (route: AppRoute) => {
+        navigate: (route: AppRoute, options?: NavigateOptions) => {
             const target = ALLOW_DIRECT_ROUTES || canAccess(route) ? route : canonicalRoute;
-            navigate(appRoutePath(target));
+            navigate(appRoutePath(target), options);
         },
     }), [canonicalRoute, canAccess, location.pathname, navigate]);
 

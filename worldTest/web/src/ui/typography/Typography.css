@@ -27,23 +27,23 @@
     font-size: var(--display-md);
     line-height: 1.4;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: var(--px-half);
     color: var(--typo-color, var(--accent));
     text-shadow:
-        1px 0 0 var(--hairline),
-        -1px 0 0 var(--hairline),
-        0 1px 0 var(--hairline),
-        0 -1px 0 var(--hairline),
-        1px 1px 0 var(--hairline),
-        -1px 1px 0 var(--hairline),
-        1px -1px 0 var(--hairline),
-        -1px -1px 0 var(--hairline);
+        var(--px-1) 0 0 var(--hairline),
+        calc(var(--px-1) * -1) 0 0 var(--hairline),
+        0 var(--px-1) 0 var(--hairline),
+        0 calc(var(--px-1) * -1) 0 var(--hairline),
+        var(--px-1) var(--px-1) 0 var(--hairline),
+        calc(var(--px-1) * -1) var(--px-1) 0 var(--hairline),
+        var(--px-1) calc(var(--px-1) * -1) 0 var(--hairline),
+        calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--hairline);
 }
 
 .typography--subtitle {
     font-size: var(--text-md);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: var(--px-half);
     color: var(--typo-color, var(--muted));
 }
 

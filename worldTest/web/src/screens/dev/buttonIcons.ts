@@ -1,7 +1,8 @@
+import type { ActionBarCellWidth } from '../../components/actionBar/ActionBar';
 import type { ButtonAccent } from '../../ui/buttons/Button';
 import type { IconId } from '../../ui/icons/Icon';
 
-export type IconWidth = 'icon' | 'full' | 'half' | 'quarter' | 'fifth';
+export type IconWidth = ActionBarCellWidth;
 export type IconState = 'normal' | 'selected' | 'disabled';
 
 export const ICON_WIDTH_OPTIONS: { value: IconWidth; label: string }[] = [

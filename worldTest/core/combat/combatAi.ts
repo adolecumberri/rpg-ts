@@ -1,10 +1,16 @@
-import type { Character, CharacterAiProfile } from '../../../src';
+import type { Character } from '../../../src';
 import '../constants/damage';
 import type { SkillSpec, SkillTag } from '../skills';
 import { BEHAVIOR_PROFILES } from './behaviors';
 
-
-export type { CharacterAiProfile };
+export type CharacterAiProfile = {
+    id: string;
+    role: 'brute' | 'hexer' | 'guardian' | string;
+    // Ordered behaviors (see core/combat/behaviors).
+    behaviors?: string[];
+    // Tag -> weight. Higher means the character prefers those actions.
+    weights: Record<string, number>;
+};
 
 /** What a skill does, when the authored spec does not tag it explicitly. */
 export function inferSkillTags(spec: SkillSpec): SkillTag[] {

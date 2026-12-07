@@ -218,6 +218,7 @@ export function ButtonsPage() {
                 <div style={{
                     display: 'flex',
                     gap: 'var(--s1)',
+                    width: '100%',
                 }}>
                     {
                         TABS.map((id) => (

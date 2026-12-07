@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import type { AppRoute } from './routes';
 import { appRoutePath, parseAppRoute } from './routes';
 import { NavigationProvider, useNavigation } from './NavigationProvider';
@@ -10,6 +10,8 @@ import { useNavigationAdapter } from '../navigation/adapter';
 import { ButtonsPage } from '../screens/dev/ButtonsPage';
 import { WorldScreen } from '../screens/world/WorldScreen';
 import { MissionsScreen } from '../screens/missions/MissionsScreen';
+import { Typography } from '../ui/typography/Typography';
+import { Button } from '../ui/buttons/Button';
 
 type AppRouterProps = {
     appState?: AppState;
@@ -24,12 +26,7 @@ function NavigationBridge({ children }: { children: ReactNode }) {
     );
 }
 
-function WildcardRedirect() {
-    const { canonicalRoute } = useNavigation();
-    return <Navigate to={appRoutePath(canonicalRoute)} replace />;
-}
-
-function HomeRedirect() {
+function CanonicalRedirect() {
     const { canonicalRoute } = useNavigation();
     return <Navigate to={appRoutePath(canonicalRoute)} replace />;
 }
@@ -46,12 +43,18 @@ function Guard() {
     return <Outlet />;
 }
 
+function stripDialog(route: AppRoute): AppRoute {
+    if (!('dialog' in route) || !route.dialog) return route;
+    const { dialog: _dialog, ...parent } = route;
+    return parent as AppRoute;
+}
+
 function Page({ title }: { title: string }) {
     const params = useParams();
     return (
-        <section>
-            <h1>{title}</h1>
-            <pre>{JSON.stringify(params)}</pre>
+        <section className="placeholder-page">
+            <Typography variant="title" as="h1">{title}</Typography>
+            <Typography variant="caption" as="pre">{JSON.stringify(params)}</Typography>
             <Outlet />
         </section>
     );
@@ -59,19 +62,18 @@ function Page({ title }: { title: string }) {
 
 function DialogOverlay() {
     const { dialogId } = useParams();
-    const location = useLocation();
-    const navigate = useNavigate();
-    const parts = location.pathname.split('/').filter(Boolean);
-    const dialogIndex = parts.lastIndexOf('dialog');
-    const parent = `/${parts.slice(0, dialogIndex).join('/')}`;
+    const { currentRoute, canonicalRoute, navigate } = useNavigation();
+    const parentRoute = currentRoute ? stripDialog(currentRoute) : canonicalRoute;
 
     return (
         <div className="dialog-backdrop">
             <div className="dialog-modal">
-                <h2>Dialog {dialogId}</h2>
-                <button type="button" onClick={() => navigate(parent, { replace: true })}>
-                    Close
-                </button>
+                <Typography variant="title" as="h2">Dialog {dialogId}</Typography>
+                <Button
+                    label="Close"
+                    height="sm"
+                    onClick={() => navigate(parentRoute, { replace: true })}
+                />
             </div>
         </div>
     );
@@ -84,7 +86,7 @@ export function AppRouter({ appState }: AppRouterProps) {
                 <NavigationBridge>
                     <Routes>
                         <Route element={<Guard />}>
-                            <Route index element={<HomeRedirect />} />
+                            <Route index element={<CanonicalRedirect />} />
                             <Route path="inventory" element={<Page title="Inventory" />}>
                                 <Route path="dialog/:dialogId" element={<DialogOverlay />} />
                             </Route>
@@ -102,7 +104,9 @@ export function AppRouter({ appState }: AppRouterProps) {
                                 <Route path="dialog/:dialogId" element={<DialogOverlay />} />
                             </Route>
 
-                            <Route path="team" element={<Page title="Team" />} />
+                            <Route path="team" element={<Page title="Team" />}>
+                                <Route path="dialog/:dialogId" element={<DialogOverlay />} />
+                            </Route>
                             <Route path="team/:characterId" element={<Page title="Character" />}>
                                 <Route path="jobs" element={<Page title="Jobs" />}>
                                     <Route path="dialog/:dialogId" element={<DialogOverlay />} />
@@ -113,24 +117,21 @@ export function AppRouter({ appState }: AppRouterProps) {
                                 <Route path="dialog/:dialogId" element={<DialogOverlay />} />
                             </Route>
 
-                            <Route path="missions" element={<MissionsScreen />} />
+                            <Route path="missions" element={<MissionsScreen />}>
+                                <Route path="dialog/:dialogId" element={<DialogOverlay />} />
+                            </Route>
                             <Route path="missions/:missionId" element={<Page title="Mission" />}>
                                 <Route path="dialog/:dialogId" element={<DialogOverlay />} />
                             </Route>
 
                             <Route path="ui" element={<ButtonsPage />} />
-                            <Route path="*" element={<WildcardRedirect />} />
+                            <Route path="*" element={<CanonicalRedirect />} />
                         </Route>
                     </Routes>
                 </NavigationBridge>
             </AppStateProvider>
         </BrowserRouter>
     );
-}
-
-/** The route for the current URL, or the fallback route. */
-export function currentRoute(fallback: AppRoute = { name: 'home' }): AppRoute {
-    return parseAppRoute(window.location.pathname) ?? fallback;
 }
 
 export { appRoutePath };

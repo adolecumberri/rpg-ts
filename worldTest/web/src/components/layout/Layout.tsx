@@ -3,7 +3,7 @@ import { Navbar } from './Navbar';
 import { Container } from './Container';
 import { ButtonPanel } from './ButtonPanel';
 
-/** The screen skeleton: top bar, content and bottom bar. */
+/** The screen skeleton: top bar, content and bottom bar (80u x 160u = 320x640). */
 export function Layout({
     top,
     children,
@@ -14,15 +14,17 @@ export function Layout({
     bottom?: ReactNode;
 }) {
     return (
-        <div style={{
-            display: "flex",
-            flexDirection: "column",
-            width: "var(--s80)", //100%
-            height: "var(--s160)", //100%
-        }}>
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                width: 'var(--s80)',
+                height: 'var(--s160)',
+            }}
+        >
             <Navbar>{top}</Navbar>
             <Container>{children}</Container>
             <ButtonPanel>{bottom}</ButtonPanel>
-        </div >
+        </div>
     );
 }

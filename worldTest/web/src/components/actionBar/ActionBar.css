@@ -1,32 +1,30 @@
 /* ---------------------------------------------------------------------------
-   The bottom action bar. It fills a fixed 48u container (var(--s48)) and is
-   always a 2-column grid of numbered slots:
+   The bottom action bar. It fills the fixed 48u container (var(--s48) = 192px)
+   inside the 320x640 layout:
 
         1 | 2
         3 | 4
-        5 | 6        (lg: 6 slots, md: 8, sm: 10)
+        5 | 6
+        7 | 8        (lg: 8 slots, md: 8 slots, sm: 12 slots)
 
-   The grid has ALL its rows even when a page uses few of them, so a button
-   in slot 5 is always in the same place. The component places every item in
-   its slot with inline grid-row / grid-column (see actionBarLayout.ts).
-
-   Height budget (the grid is centered in the 48u):
-     size  rows x height   gaps            content   spare
-     sm    5 x 8u          4 x 1u          44u       4u
-     md    4 x 10u         3 x 1u          43u       5u
-     lg    3 x 12u         2 x 2u          40u       8u
-   Every gap and the bottom spare must stay >= 1u: a button's thickness
-   (3px) plus its hairline (1px) hang below it and need that room.
+   Height budget (every mode stays strictly <= 48u = 192px):
+     size  grid rows         paginated layout             total
+     sm    6 x 8u  = 48u     5 x 8u  + 1 x 8u  (sm)       48u
+     md    4 x 10u = 40u     4 x 10u + 1 x 8u  (sm)       48u
+     lg    4 x 12u = 48u     3 x 12u + 1 x 12u (lg)       48u
+   Buttons rendered with `fit` reserve their drop-shadow thickness + hairline
+   inside each row, so zero pixels ever overflow the 48u footer.
 --------------------------------------------------------------------------- */
 .action-bar {
     --bar-rows: 4;
+    --bar-row: var(--s12);
 
     position: relative;
     box-sizing: border-box;
     display: grid;
-    grid-template-rows: repeat(var(--bar-rows), var(--bar-row, var(--s12)));
+    grid-template-rows: repeat(var(--bar-rows), var(--bar-row));
     flex: none;
-    height: calc(var(--bar-rows) * var(--bar-row));
+    height: var(--s48);
     background: var(--bg-darker);
     /* the top rule, drawn inside so it takes no space */
     box-shadow: inset 0 var(--s1) 0 var(--hairline);
@@ -36,20 +34,24 @@
 .action-bar--sm {
     --bar-row: var(--s8);
     --bar-rows: 6;
+    grid-template-rows: repeat(6, var(--s8));
 }
 
 .action-bar--md {
     --bar-row: var(--s10);
-    --bar-rows: 5;
+    --bar-rows: 4;
+    /* 4 x 10u item rows + 1 x 8u sm pager row = 48u exact. */
+    grid-template-rows: repeat(4, var(--s10)) var(--s8);
 }
 
 .action-bar--lg {
     --bar-row: var(--s12);
     --bar-rows: 4;
+    grid-template-rows: repeat(4, var(--s12));
 }
 
 .action-bar-grid {
-    grid-row: 1 / span var(--bar-rows);
+    grid-row: 1 / -1;
     min-height: 0;
     display: grid;
     /* minmax(0, 1fr): the tracks never grow with the content, so buttons
@@ -59,7 +61,7 @@
     grid-template-rows: repeat(var(--bar-rows), var(--bar-row));
     gap: 0;
     padding: 0;
-    align-content: center;
+    align-content: start;
 }
 
 /* One grid slot. The component sets its grid-row / grid-column inline. */
@@ -83,12 +85,14 @@
     grid-row: -2 / -1;
     grid-template-columns: repeat(2, var(--s40));
     justify-content: space-between;
-    align-items: center;
+    align-items: stretch;
+    height: 100%;
+    min-height: 0;
 }
 
 /* A disabled button swallows clicks. Letting them fall through to the slot
    is what shows the "why is this disabled" hint. */
-.action-bar-slot--disabled>.button {
+.action-bar-slot--disabled > .button {
     pointer-events: none;
 }
 
@@ -101,8 +105,7 @@
     min-width: 0;
     height: var(--bar-row);
     padding: 0 var(--s2);
-    font-size: var(--text-md);
-    letter-spacing: 1px;
+    letter-spacing: calc(var(--u) * 0.25);
     text-transform: uppercase;
     color: var(--accent);
     background: var(--bg);
@@ -143,28 +146,8 @@
     right: var(--s2);
     z-index: 5;
     padding: var(--s1) var(--s2);
-    font-size: var(--text-md);
     text-align: center;
-    color: var(--accent);
     background: var(--modal-bg);
     box-shadow: 0 0 0 calc(var(--u) * 0.5) var(--bg);
     pointer-events: none;
-}
-
-/* Test-screen scaffold: the page is a column (panels stack on top of each
-   other), the bar is pinned to the bottom of the visible canvas, and the
-   content area scrolls vertically when the panels exceed it. */
-.action-bar-demo {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.action-bar-demo-content {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
 }

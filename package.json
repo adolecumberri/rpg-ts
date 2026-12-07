@@ -17,7 +17,7 @@
     "typecheck": "npm run typecheck:library && npm run typecheck:core && npm run typecheck:web",
     "typecheck:library": "tsc --noEmit -p tsconfig.json",
     "typecheck:core": "tsc --noEmit -p worldTest/core/tsconfig.json",
-    "typecheck:web": "tsc --noEmit -p worldTest/web/tsconfig.json",
+    "typecheck:web": "npm --prefix worldTest/web run typecheck",
     "format": "prettier --write \"**/*.{ts,js,json,md}\"",
     "clean": "rimraf dist",
     "build": "npm run clean && npm run lint && tsc --project tsconfig.build.json && npm run bundle",

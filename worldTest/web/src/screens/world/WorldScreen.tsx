@@ -1,34 +1,26 @@
 import { Outlet, useParams } from 'react-router-dom';
+import type { PlaceAction } from '@core';
 import { Layout } from '../../components/layout/Layout';
-import { Navbar } from '../../components/layout/Navbar';
-import { Container } from '../../components/layout/Container';
 import { ActionBar } from '../../components/actionBar/ActionBar';
-import type { ActionBarCell, ActionBarCellWidth, ActionIcon } from '../../components/actionBar/ActionBar';
+import type { ActionBarCell, ActionBarCellWidth } from '../../components/actionBar/ActionBar';
 import { ACTION_ICONS } from '../../assets/actionIcons';
+import {
+    WORLD_ACTION_ICON_BY_KIND,
+    WORLD_FULL_BAR_MAX,
+    WORLD_GLOBAL_OPTIONS,
+} from '../../constants/world';
 import { Typography } from '../../ui/typography/Typography';
-import { useSession } from '../../state/session';
+import { useSession, useSessionActions } from '../../state/session';
 import { useWorldView } from '../../state/world';
 import { useNavigation } from '../../router/NavigationProvider';
 import { isPlaceId } from '../../utils/places';
-import type { AppRoute } from '../../router/routes';
-
-/** Options every place menu shows, on top of its own actions. */
-const GLOBAL_OPTIONS: { id: string; label: string; sub: string; icon: ActionIcon; route: AppRoute }[] = [
-    { id: 'map', label: 'Map', sub: 'Region', icon: ACTION_ICONS.map, route: { name: 'map' } },
-    { id: 'party', label: 'Party', sub: 'Squad', icon: { symbol: 'groups', color: 'var(--accent)' }, route: { name: 'team' } },
-];
-
-/** Content kinds → legacy ACTION_ICONS keys. */
-const ACTION_ICON_BY_KIND: Partial<Record<string, keyof typeof ACTION_ICONS>> = {
-    look_around: 'look',
-    mission_board: 'missions',
-    shop: 'shop',
-};
+import type { PlaceId } from '../../utils/places';
 
 /** One place: navbar with the name, people in the body, travel in the bar. */
 export function WorldScreen() {
     const { placeId = '' } = useParams();
     const session = useSession();
+    const { travel } = useSessionActions();
     const view = useWorldView(session, placeId);
     const { navigate } = useNavigation();
 
@@ -36,19 +28,30 @@ export function WorldScreen() {
         throw new Error(`Unknown place: ${placeId}`);
     }
 
+    const currentPlaceId: PlaceId | undefined = isPlaceId(view.place.id) ? view.place.id : undefined;
+
+    const actionHandlerFor = (action: PlaceAction): (() => void) | undefined => {
+        if (action.kind === 'mission_board') {
+            return () => navigate({ name: 'missions' });
+        }
+        if (action.kind === 'shop' && currentPlaceId) {
+            const shopId = action.shopId ?? action.id;
+            return () => navigate({ name: 'shop', placeId: currentPlaceId, shopId });
+        }
+        return undefined;
+    };
+
     const actionCells: ActionBarCell[] = view.place.actions.map((action) => {
-        const iconKey = ACTION_ICON_BY_KIND[action.kind];
+        const iconKey = WORLD_ACTION_ICON_BY_KIND[action.kind];
         return {
             id: `action-${action.id}`,
             label: action.label,
             icon: iconKey ? ACTION_ICONS[iconKey] : action.icon ?? undefined,
-            onClick: action.kind === 'mission_board' ?
-                () => navigate({ name: 'missions' }) :
-                undefined,
+            onClick: actionHandlerFor(action),
         };
     });
 
-    const globalCells: ActionBarCell[] = GLOBAL_OPTIONS.map((option) => ({
+    const globalCells: ActionBarCell[] = WORLD_GLOBAL_OPTIONS.map((option) => ({
         id: option.id,
         label: option.label,
         sub: option.sub,
@@ -60,28 +63,23 @@ export function WorldScreen() {
         id: connection.to,
         label: connection.label,
         onClick: () => {
-            const result = session.travel(connection.to);
-            if (result.ok && isPlaceId(connection.to)) {
-                navigate({ name: 'world', placeId: connection.to });
+            const result = travel(connection.to);
+            if (result.ok) {
+                navigate({ name: 'world', placeId: result.placeId });
             }
         },
     }));
 
     const cells: ActionBarCell[] = [...actionCells, ...globalCells, ...travelCells];
-    // Bar behaviour: up to 4 options fill the row (full/lg); more go half/lg.
-    const barWidth: ActionBarCellWidth = cells.length <= 4 ? 'full' : 'half';
+    const barWidth: ActionBarCellWidth = cells.length <= WORLD_FULL_BAR_MAX ? 'full' : 'half';
     const barCells: ActionBarCell[] = cells.map((cell) => ({ ...cell, width: barWidth }));
 
     return (
         <Layout
-            top={
-                <Navbar>
-                    <Typography variant="title">{view.place.name}</Typography>
-                </Navbar>
-            }
+            top={<Typography variant="title" truncate>{view.place.name}</Typography>}
             bottom={<ActionBar cells={barCells} size="lg" />}
         >
-            <Container>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s2)', padding: 'var(--s2)' }}>
                 <Typography variant="body">{view.place.description}</Typography>
                 {view.npcs.map((npc) => (
                     <Typography key={npc.id} variant="label">
@@ -89,7 +87,7 @@ export function WorldScreen() {
                     </Typography>
                 ))}
                 <Outlet />
-            </Container>
+            </div>
         </Layout>
     );
 }

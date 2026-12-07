@@ -8,15 +8,6 @@ import { TeamPosition } from '../constants/team.constants';
 import { EMPTY_VITALS } from './Combat/Vitals';
 import type { CombatVitals } from './Combat/Vitals';
 
-export type CharacterAiProfile = {
-    id: string;
-    role: 'brute' | 'hexer' | 'guardian' | string;
-    // Ordered behaviors (see core/combat/behaviors).
-    behaviors?: string[];
-    // Tag -> weight. Higher means the character prefers those actions.
-    weights: Record<string, number>;
-};
-
 type CharacterConstructor = {
     id?: string;
     name?: string;
@@ -34,10 +25,6 @@ type CharacterConstructor = {
 export class Character {
     id: string;
     name: string;
-    // Runtime-only role for travel missions: never serialized.
-    missionRole?: 'player' | 'missionNpc' | 'escort';
-    // Authored combat personality (never serialized).
-    ai?: CharacterAiProfile;
     stats: Stats;
     inventory: Inventory;
     experience: Experience;

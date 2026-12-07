@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
+import { Typography } from '../typography/Typography';
 
 export type ButtonHeight = 'sm' | 'md' | 'lg';
 
@@ -15,14 +16,14 @@ export type ButtonAccent =
     | 'muted';
 
 const ACCENT_VAR: Record<ButtonAccent, string> = {
-    'physical': 'var(--def-physical)',
-    'magical': 'var(--def-magical)',
-    'impact': 'var(--def-impact)',
-    'gold': 'var(--gold)',
-    'danger': 'var(--danger)',
-    'heal': 'var(--heal)',
-    'info': 'var(--info)',
-    'muted': 'var(--text-dim)',
+    physical: 'var(--def-physical)',
+    magical: 'var(--def-magical)',
+    impact: 'var(--def-impact)',
+    gold: 'var(--gold)',
+    danger: 'var(--danger)',
+    heal: 'var(--heal)',
+    info: 'var(--info)',
+    muted: 'var(--text-dim)',
 };
 
 export type ButtonWidth =
@@ -42,7 +43,7 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'childre
     sublabel?: string;
     // A game value shown at the right edge of the label row.
     value?: string | number;
-    // An already-built icon node (the Icon primitive lands separately).
+    // An already-built icon node.
     iconNode?: ReactNode;
     // Square button with no text; `label` becomes the accessible name.
     iconOnly?: boolean;
@@ -128,12 +129,20 @@ export function Button({
             {iconOnly ? null : (
                 <span className="button-content">
                     <span className="button-label-row">
-                        <span className="button-label">{label}</span>
+                        <Typography variant="label" size="inherit" truncate className="button-label">
+                            {label}
+                        </Typography>
                         {value !== undefined ? (
-                            <span className="button-value">{value}</span>
+                            <Typography variant="value" className="button-value">
+                                {value}
+                            </Typography>
                         ) : null}
                     </span>
-                    {sublabel ? <span className="button-sublabel">{sublabel}</span> : null}
+                    {sublabel ? (
+                        <Typography variant="caption" truncate className="button-sublabel">
+                            {sublabel}
+                        </Typography>
+                    ) : null}
                 </span>
             )}
         </button>
