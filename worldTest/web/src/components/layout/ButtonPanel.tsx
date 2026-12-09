@@ -6,6 +6,8 @@ export function ButtonPanel({ children }: { children?: ReactNode }) {
         <footer
             style={{
                 flex: 'none',
+                width: 'var(--s80)',
+                minWidth: 0,
                 height: 'var(--s48)',
                 background: 'var(--bg)',
             }}

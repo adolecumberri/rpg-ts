@@ -76,12 +76,12 @@ export function resolveSkillEffect(
             const result = DamageComposer.resolveKinds(
                 components,
                 defenceLayersOf(target),
-                kindMultiplierFor(target),
+                kindMultiplierFor(target, actor),
                 { ...options, breakdown: true },
             );
             // A Cover on the target redirects its share to the coverer
             // (through the coverer's mitigation) and is consumed.
-            const redirect = applyCoverRedirect(target, components, result.total, { breakdown: options.breakdown });
+            const redirect = applyCoverRedirect(target, components, result.total, { breakdown: options.breakdown }, actor);
             const scale = result.total > 0 ? redirect.damage / result.total : 0;
             const hit = applyDamage(target, {
                 attacker: actor,

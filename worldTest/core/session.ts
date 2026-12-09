@@ -21,7 +21,7 @@ import {
     heldJobOf,
 } from './jobs';
 import { FaintRegistry } from './fainting';
-import { grantJobXp, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
+import { grantJobXp, heldJobsOf, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
 import { characterGenerator } from './generators/characterGenerator';
 import { jobById } from './jobs/rules';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
@@ -48,7 +48,7 @@ import { TransportMissionService } from './missions/transport/service';
 import { ReprisalRegistry } from './missions/transport/reprisal';
 import { MissionParty } from './missions/transport/party';
 import { TravelEncounterPicker } from './missions/transport/encounterBag';
-import type { TravelEncounterRarity } from './missions/transport/encounterBag';
+import type { MarbleBagTierSnapshot, TravelBagTier, TravelEncounterRarity } from './missions/transport/encounterBag';
 import type { TravelEventDefinition } from './missions/transport/events';
 import { TRAVEL_EVENTS } from './constants/travelEvents';
 import { TRAVEL_ENCOUNTER_RATIOS } from './config/travelEncounter';
@@ -143,6 +143,12 @@ export class WorldSession {
             return true;
         },
         day: () => this.calendar.totalDays(),
+        onAccepted: (_instance, definition) => {
+            for (const event of definition.placeEvents ?? []) {
+                this.registerTravelEvent(event);
+            }
+        },
+        drawTravelEvent: (tier, placeId) => this.drawFromMarbleBag(tier, placeId),
         onFled: (instance, definition) => {
             const reprisal = definition.reprisal;
             const level = Math.max(1, ...this.team.getAll().map((character) => character.experience.level));
@@ -266,8 +272,7 @@ export class WorldSession {
         }
         this.random = options.random ?? Math.random;
         this.travelEventPicker = new TravelEncounterPicker(
-            TRAVEL_EVENTS.common,
-            TRAVEL_EVENTS.rare,
+            TRAVEL_EVENTS,
             this.random,
         );
         this.lootRoller = new LootRoller(this.random);
@@ -295,6 +300,11 @@ export class WorldSession {
             }
             this.transportMissions.register(mission);
         }
+
+        for (const flag of START_CONFIG.startingFlags) {
+            this.flags.set(flag);
+        }
+        this.syncKnownSkills();
     }
 
     // ------------------------------------------------------------------
@@ -484,6 +494,11 @@ export class WorldSession {
         if (!target) {
             return { ok: false, reason: 'You cannot travel there.' };
         }
+        // Always allow re-entering the current location from the map so the
+        // player can trigger missions anchored where they already stand.
+        if (to === this.currentPlaceId) {
+            return { ok: true };
+        }
         // A flag opens a place whether it lives in the legacy travel set
         // or in the story memory (mission rewards and story events write
         // the registry; dev tools and old saves write the set).
@@ -577,7 +592,7 @@ export class WorldSession {
 
         this.evaluateStory();
         if (!transportRun) {
-            const pick = this.travelEventPicker.pick(this.calendar.totalDays());
+            const pick = this.travelEventPicker.pick(this.calendar.totalDays(), to);
             this.travelEncounterRarity = pick.rarity;
             this.lastTravelEventDefinition = pick.entry;
         }
@@ -1326,6 +1341,29 @@ export class WorldSession {
         return this.lastTravelEventDefinition;
     }
 
+    /** Live read-only snapshots of all four travel marble bags (optionally filtered by place). */
+    marbleBagSnapshots(placeId?: string): MarbleBagTierSnapshot<TravelEventDefinition>[] {
+        return this.travelEventPicker.snapshot(placeId, this.travelEncounterRatios);
+    }
+
+    /** Draws one event marble from a live tier bag (optionally scoped to a place). */
+    drawFromMarbleBag(tier: TravelBagTier, placeId?: string): TravelEventDefinition | undefined {
+        const entry = this.travelEventPicker.drawFromTier(tier, placeId);
+        this.travelEncounterRarity = entry ? tier : 'none';
+        this.lastTravelEventDefinition = entry;
+        return entry;
+    }
+
+    /** Resets a single marble bag back to its full authored appearances. */
+    resetMarbleBag(tier: TravelBagTier): void {
+        this.travelEventPicker.resetBag(tier);
+    }
+
+    /** Registers a new event (global or place-scoped) into its tier's live marble bag. */
+    registerTravelEvent(event: TravelEventDefinition): boolean {
+        return this.travelEventPicker.addEvent(event.rarity, event);
+    }
+
     isOnMission(characterId: string): boolean {
         return this.missionReserved.has(characterId);
     }
@@ -1551,7 +1589,11 @@ export class WorldSession {
      */
     syncKnownSkills(): void {
         for (const character of [...this.team.getAll(), ...this.roster.all()]) {
+            const heldSkills = heldJobsOf(character).flatMap((jobId) =>
+                ownedJobSkills(character, jobId as JobsId),
+            );
             for (const skillId of [
+                ...heldSkills,
                 ...ownedJobSkills(character),
                 ...secondaryJobSkillsOf(character),
                 ...(character.passiveSlots ?? []).filter((id): id is string => Boolean(id)),

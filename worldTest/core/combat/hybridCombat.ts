@@ -5,6 +5,13 @@ import { isWeaponEquipmentType } from '../types/equipment';
 import { intervalFromSpeed } from '../config/speed';
 import { MANA } from '../config/mana';
 import { planAutoAction } from './autoSkills';
+import {
+    effectiveRangeOf,
+    effectiveSkillRangeOf,
+    pierceLineTargets,
+    reachableTargets,
+    rowEntriesOf,
+} from './range';
 import { rankSkillsForAi } from './combatAi';
 import { selectBehaviorAction } from './behaviorSelector';
 import type { BehaviorProfile } from './behaviors';
@@ -476,7 +483,9 @@ export class HybridCombat {
         // Turn start: the fighter regains mana (capped at the pool).
         // Skipped turns (faint/stun) do not regenerate.
         const totalMana = actor.character.stats.totalMana ?? 0;
-        actor.character.stats.mana = Math.min(totalMana, (actor.character.stats.mana ?? 0) + MANA.regenPerTurn);
+        const baseManaRegen = actor.character.stats.manaRegen ?? 0;
+        const manaGain = Math.max(0, baseManaRegen > 0 ? actor.character.getStat('manaRegen') : MANA.regenPerTurn);
+        actor.character.stats.mana = Math.min(totalMana, (actor.character.stats.mana ?? 0) + manaGain);
 
         if (actor.manual) {
             this.pendingManual = actor;
@@ -499,10 +508,26 @@ export class HybridCombat {
             selectBehaviorAction(aiProfile, actor.character, allies, enemies, available) :
             undefined;
         if (preferred?.kind === 'attack') {
+            const reachable = reachableTargets(effectiveRangeOf(actor.character), rowEntriesOf(enemies));
             const target = this.enemiesOf(actor).find(
-                (entry) => entry.character.id === preferred.targetId,
+                (entry) =>
+                    entry.character.id === preferred.targetId &&
+                    (reachable.length === 0 || reachable.some((allowed) => allowed.id === entry.character.id)),
             );
             if (target) return this.performAttack(actor, target);
+        }
+        if (preferred?.kind === 'skill') {
+            const cooldownMap = preferred.spec.auto?.sharedCooldown ?
+                this.sharedCooldownsOf(actor.side) :
+                this.cooldownsOf(actor.character.id);
+            const remainingCd = cooldownMap.get(preferred.spec.id) ?? 0;
+            if (remainingCd > 0) {
+                cooldownMap.set(preferred.spec.id, remainingCd - 1);
+            } else {
+                const lock = preferred.spec.auto?.cooldownActions ?? 0;
+                if (lock > 0) cooldownMap.set(preferred.spec.id, lock);
+                return this.performSkill(actor, preferred.spec, preferred.targetIds);
+            }
         }
         const skills = preferred?.kind === 'skill' ?
             [preferred.spec, ...available.filter((spec) => spec.id !== preferred.spec.id)] :
@@ -541,8 +566,15 @@ export class HybridCombat {
     resolveManual(targetId: string): HybridAutoEvent | null {
         if (!this.pendingManual) return null;
         const actor = this.pendingManual;
-        const target = this.enemiesOf(actor).find(
-            (entry) => entry.character.id === targetId,
+        const enemies = this.enemiesOf(actor);
+        const reachable = reachableTargets(
+            effectiveRangeOf(actor.character),
+            rowEntriesOf(enemies.map((entry) => entry.character)),
+        );
+        const target = enemies.find(
+            (entry) =>
+                entry.character.id === targetId &&
+                (reachable.length === 0 || reachable.some((allowed) => allowed.id === entry.character.id)),
         );
         if (!target) return null;
         this.pendingManual = null;
@@ -565,6 +597,8 @@ export class HybridCombat {
         // the shield requirement (the UI disables it; this keeps the
         // engine honest regardless).
         if (!canAffordSkill(spec, actor.character)) return null;
+        const enemyChars = this.enemiesOf(actor).map((entry) => entry.character);
+        const enemyRows = rowEntriesOf(enemyChars);
         let picked: string[] = [];
         if (targetIds !== undefined) {
             const ids = Array.isArray(targetIds) ? targetIds : [targetIds];
@@ -573,13 +607,25 @@ export class HybridCombat {
                 (entry) => entry.character.id === id && entry.character.stats.hp > 0,
             ));
             if (!allValid) return null;
-            picked = ids;
+            if (spec.targeting === 'ENEMY') {
+                const reachable = reachableTargets(effectiveSkillRangeOf(spec, actor.character), enemyRows);
+                const reachableSet = new Set(reachable.map((entry) => entry.id));
+                if (spec.pierceLine) {
+                    if (!ids[0] || (reachableSet.size > 0 && !reachableSet.has(ids[0]))) return null;
+                    picked = pierceLineTargets(ids[0], enemyRows).map((entry) => entry.id);
+                } else {
+                    if (reachableSet.size > 0 && !ids.every((id) => reachableSet.has(id))) return null;
+                    picked = ids;
+                }
+            } else {
+                picked = ids;
+            }
         } else {
             picked = pickSkillTargets(
                 spec,
                 actor.character,
                 this.alliesOf(actor).map((entry) => entry.character),
-                this.enemiesOf(actor).map((entry) => entry.character),
+                enemyChars,
                 this.random,
             );
         }

@@ -44,10 +44,34 @@ export const CRIT_DEFAULTS = {
 } as const;
 
 export const MITIGATION = {
-    // Multiplicative defence formula: incoming damage of a kind is
-    // multiplied by constant / (constant + defence stat). 50 defence
-    // halves the damage, and the planned level-100 cap of 80 defence
-    // would reduce it to ~38%. Affinities apply on top, and true damage
-    // skips the formula entirely.
-    constant: 50,
+    // Curved percentage mitigation up to a hard cap at 300 DEF / M.DEF:
+    //   reduction = maxReduction * (min(stat, maxStat) / maxStat)^exponent
+    //   multiplier = 1 - reduction
+    // At 300 DEF/M.DEF: 95% reduction (takes 5% damage).
+    maxStat: 300,
+    maxReduction: 0.95,
+    exponent: 0.75,
 } as const;
+
+export const LEVEL_GAP = {
+    // ±4% damage per level difference (attacker - defender), clamped cleanly
+    // so equal levels stay 1.00x while large level gaps stay decisive.
+    perLevel: 0.04,
+    minMultiplier: 0.35,
+    maxMultiplier: 2.2,
+} as const;
+
+/** Fraction of incoming damage that passes through a DEF or M.DEF stat (0.05..1). */
+export function defenceMultiplierForStat(stat: number): number {
+    const clamped = Math.min(MITIGATION.maxStat, Math.max(0, stat));
+    const ratio = clamped / MITIGATION.maxStat;
+    const reduction = MITIGATION.maxReduction * Math.pow(ratio, MITIGATION.exponent);
+    return Math.max(1 - MITIGATION.maxReduction, 1 - reduction);
+}
+
+/** Damage multiplier from attacker vs defender level difference (0.35..2.20). */
+export function levelGapMultiplier(attackerLevel: number, defenderLevel: number): number {
+    const diff = attackerLevel - defenderLevel;
+    const raw = 1 + diff * LEVEL_GAP.perLevel;
+    return Math.min(LEVEL_GAP.maxMultiplier, Math.max(LEVEL_GAP.minMultiplier, raw));
+}

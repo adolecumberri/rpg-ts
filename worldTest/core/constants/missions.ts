@@ -31,17 +31,12 @@ export const MISSIONS = {
         description: 'The east field is open: hunt the boar packs, then answer the squad\'s vote.',
         availableAt: [PLACE_IDS.FERGEL_NORTH_SETTLEMENT],
         details: {
-            description: 'The east field runs wild with boars.\n' +
-                '\n' +
-                'Take four recruits and clear two packs:\n' +
-                'three boars, then four more, with no\n' +
-                'healing between the hunts.\n' +
-                '\n' +
-                'The squad\'s vote over the spectral\n' +
-                'boar is yours to break.\n' +
-                '\n' +
-                'Fleeing a fight you cannot win is\n' +
-                'a victory.',
+            description: [
+                'The east field runs wild with boars.',
+                'Take four recruits and clear two packs: three boars, then four more, with no healing between the hunts.',
+                'The squad\'s vote over the spectral boar is yours to break.',
+                'Fleeing a fight you cannot win is a victory.',
+            ],
             requiredItems: [],
             rewards: [{ itemId: 'hay', quantity: 3 }],
             rewardGold: 30,

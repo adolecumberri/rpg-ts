@@ -26,6 +26,9 @@ export type BehaviorTarget =
     | 'ally_with_debuff'
     | 'enemy_missing_debuff'
     | 'enemy_lowest'
+    | 'enemy_best_damage'
+    | 'enemy_lowest_def'
+    | 'enemy_lowest_mdef'
     | 'enemy_threat';
 
 export type BehaviorDefinition = {
@@ -84,26 +87,26 @@ export const BEHAVIORS: Record<BehaviorId, BehaviorDefinition> = {
     damage_physical: {
         id: 'damage_physical',
         label: 'Physical damage',
-        description: 'Physical damage skills.',
+        description: 'Physical damage skills focused on the highest-damage reachable target.',
         skillTags: ['damage_physical', 'damage'],
         requiresAnyTags: ['damage_physical'],
-        target: 'enemy_lowest',
+        target: 'enemy_best_damage',
     },
     damage_magical: {
         id: 'damage_magical',
         label: 'Magical damage',
-        description: 'Magical damage skills.',
+        description: 'Magical damage skills focused on low-M.DEF / highest-damage targets.',
         skillTags: ['damage_magical', 'damage'],
         requiresAnyTags: ['damage_magical'],
-        target: 'enemy_lowest',
+        target: 'enemy_best_damage',
     },
     damage_best: {
         id: 'damage_best',
         label: 'Best damage',
-        description: 'Highest expected damage of either kind.',
+        description: 'Highest expected mitigated damage of either kind.',
         skillTags: ['damage', 'damage_physical', 'damage_magical'],
         requiresAnyTags: ['damage', 'damage_physical', 'damage_magical'],
-        target: 'enemy_lowest',
+        target: 'enemy_best_damage',
     },
     protect: {
         id: 'protect',
@@ -163,17 +166,17 @@ export const BEHAVIOR_PROFILES: Record<string, BehaviorProfile> = {
     adc: {
         id: 'adc',
         label: 'ADC',
-        behaviors: ['self_setup', 'damage_physical', 'damage_best'],
+        behaviors: ['damage_physical', 'damage_best'],
     },
     apc: {
         id: 'apc',
         label: 'APC',
-        behaviors: ['self_setup', 'damage_magical', 'damage_best'],
+        behaviors: ['damage_magical', 'damage_best'],
     },
     tank: {
         id: 'tank',
         label: 'Tank',
-        behaviors: ['tank', 'self_setup', 'damage_best'],
+        behaviors: ['tank', 'damage_best'],
     },
     controller: {
         id: 'controller',

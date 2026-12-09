@@ -5,8 +5,12 @@ export function Container({ children }: { children?: ReactNode }) {
     return (
         <main
             style={{
-                flex: '1 1 auto',
+                flex: 'none',
+                width: 'var(--s80)',
+                height: 'var(--s100)',
+                minWidth: 0,
                 minHeight: 0,
+                overflowX: 'hidden',
                 overflowY: 'auto',
                 background: 'var(--bg)',
             }}

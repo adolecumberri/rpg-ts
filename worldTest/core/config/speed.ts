@@ -5,8 +5,9 @@ import type { Character } from '../../../src';
 // battle, so there is never a second number to keep in sync.
 export const SPEED = {
     // Interval battle conversion: interval = ceil(scale / speed).
-    // speed 8 -> 3 ticks, 6 -> 4, 5 -> 5, 4 -> 6, 12 -> 2.
-    intervalScale: 24,
+    // Scaled to DEFAULT_MAX.speed = 100 so low speeds spread cleanly
+    // (speed 4 -> 25 ticks, 10 -> 10, 20 -> 5, 50 -> 2, 100 -> 1).
+    intervalScale: 100,
     // A speed no lower than this always gives the minimum interval of 1.
     minInterval: 1,
 } as const;

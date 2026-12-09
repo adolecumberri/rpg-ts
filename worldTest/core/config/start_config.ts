@@ -1,9 +1,37 @@
+import type { ItemId } from '../constants/items';
 import { PlaceId } from '../constants/placeIds';
+import { FLAGS } from '../constants/storyFlags';
 
-// Fixed values of Act 1: the Order camp. The player starts at the camp
-// as a fresh recruit; the branch choice decides their class.
+// Fixed values of Act 1: starting place, economy, and job-change test defaults.
 
-export const START_CONFIG: { startPlaceId: PlaceId } = {
+export const START_CONFIG: {
+    startPlaceId: PlaceId;
+    startingGold: number;
+    startingItems: readonly ItemId[];
+    startingFlags: readonly string[];
+} = {
     startPlaceId: 'fergel_north_settlement',
-
+    startingGold: 100,
+    // 2 items per equipment category (espadas, escudos, arcos, varas, cascos, ropa, accesorios).
+    startingItems: [
+        'sword',
+        'knife',
+        'shield',
+        'spike_shield',
+        'bow',
+        'longbow',
+        'staff',
+        'arcane_staff',
+        'head_band',
+        'wizard_hat',
+        'iron_chestplate',
+        'leather_armor',
+        'necklace',
+        'swift_ring',
+    ],
+    startingFlags: [
+        FLAGS['job:unlocked:soldier'],
+        FLAGS['job:unlocked:archer'],
+        FLAGS['job:unlocked:mage'],
+    ],
 } as const;

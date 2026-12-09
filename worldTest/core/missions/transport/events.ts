@@ -1,6 +1,6 @@
-import type { TravelEncounterRarity } from './encounterBag';
+import type { TravelBagTier } from './encounterBag';
 
-// The typed travel events the encounter bags can hold. The engine only
+// The typed travel events the encounter marble bags can hold. The engine only
 // needs the data; the UI/combat layer decides what to do with each kind.
 export type TravelEventKind = 'battle' | 'dialogue' | 'treasure' | 'nothing';
 
@@ -12,8 +12,13 @@ export type TravelEventEffect = {
 
 export type TravelEventDefinition = {
     id: string;
-    rarity: Exclude<TravelEncounterRarity, 'none'>;
+    title: string;
+    rarity: TravelBagTier;
     kind: TravelEventKind;
+    /** Number of marbles (appearances) this event contributes to its bag (default 1). */
+    appearances?: number;
+    /** Optional places where this event can trigger (omitted = anywhere). */
+    placeIds?: string[];
     // For battle events: the FIGHTS id or a generated fight id.
     fightId?: string;
     // For dialogue events: the dialogue lines id.
@@ -22,7 +27,4 @@ export type TravelEventDefinition = {
     message?: string;
 };
 
-export type TravelEventBag = {
-    common: TravelEventDefinition[];
-    rare: TravelEventDefinition[];
-};
+export type TravelEventBag = Record<TravelBagTier, TravelEventDefinition[]>;

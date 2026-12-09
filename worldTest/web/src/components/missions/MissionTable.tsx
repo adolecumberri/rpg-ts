@@ -42,9 +42,11 @@ export function MissionRow({
 export function MissionTable({
     missions,
     onSelect,
+    emptyText = 'No missions here.',
 }: {
     missions: BoardMission[];
     onSelect?: (id: string) => void;
+    emptyText?: string;
 }) {
     return (
         <div className="mission-table">
@@ -56,7 +58,7 @@ export function MissionTable({
             </div>
             {missions.length === 0 ? (
                 <Typography variant="caption" as="div" className="mission-table-empty">
-                    No missions here.
+                    {emptyText}
                 </Typography>
             ) : (
                 missions.map((mission) => (

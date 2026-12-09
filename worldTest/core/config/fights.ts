@@ -24,6 +24,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
                 level: 3,
                 id: 'ai_brute',
                 name: 'Brute',
+                position: 'front',
                 ai: BRUTE_AI,
                 skills: ['stand', 'derribo', 'shield_bash'],
             }),
@@ -32,6 +33,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
                 level: 3,
                 id: 'ai_hexer',
                 name: 'Hexer',
+                position: 'center',
                 ai: HEXER_AI,
                 skills: ['escorbuto', 'perno_magico', 'healing_whispers'],
             }),
@@ -40,6 +42,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
                 level: 3,
                 id: 'ai_guardian',
                 name: 'Guardian',
+                position: 'front',
                 ai: GUARDIAN_AI,
                 skills: ['stand', 'cover', 'shield_bash'],
             }),
@@ -48,6 +51,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
                 level: 3,
                 id: 'ai_healer',
                 name: 'Healer',
+                position: 'back',
                 ai: HEALER_AI,
                 skills: ['healing_whispers', 'nature_salve', 'cure'],
             }),
@@ -60,8 +64,8 @@ export const FIGHTS: Record<string, FightDefinition> = {
         mode: 'turn',
         placeId: PLACE_IDS.CAMP,
         enemies: () => [
-            characterGenerator({ job: SOLDIER_JOB, level: 2, id: 'ambush_soldier', name: 'Road Bandit' }),
-            characterGenerator({ job: ARCHER_JOB, level: 2, id: 'ambush_archer', name: 'Road Archer' }),
+            characterGenerator({ job: SOLDIER_JOB, level: 2, id: 'ambush_soldier', name: 'Road Bandit', position: 'front' }),
+            characterGenerator({ job: ARCHER_JOB, level: 2, id: 'ambush_archer', name: 'Road Archer', position: 'back' }),
         ],
     },
 
@@ -72,7 +76,7 @@ export const FIGHTS: Record<string, FightDefinition> = {
         mode: 'turn',
         placeId: PLACE_IDS.FARM,
         enemies: () => [
-            characterGenerator({ creature: CREATURES.dummy, level: 1, id: 'training_dummy' }),
+            characterGenerator({ creature: CREATURES.dummy, level: 1, id: 'training_dummy', position: 'front' }),
         ],
     },
 
@@ -92,9 +96,9 @@ export const FIGHTS: Record<string, FightDefinition> = {
         mode: 'hybrid',
         placeId: PLACE_IDS.EAST_FIELD,
         enemies: () => [
-            characterGenerator({ creature: CREATURES.cow, level: 1, id: 'cow_a' }),
-            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_b' }),
-            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_c' }),
+            characterGenerator({ creature: CREATURES.cow, level: 1, id: 'cow_a', position: 'front' }),
+            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_b', position: 'front' }),
+            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_c', position: 'center' }),
         ],
     },
     boar_four: {
@@ -102,10 +106,10 @@ export const FIGHTS: Record<string, FightDefinition> = {
         mode: 'hybrid',
         placeId: PLACE_IDS.EAST_FIELD,
         enemies: () => [
-            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_d' }),
-            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_e' }),
-            characterGenerator({ creature: CREATURES.cow, level: 3, id: 'cow_f' }),
-            characterGenerator({ creature: CREATURES.cow, level: 3, id: 'cow_g' }),
+            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_d', position: 'front' }),
+            characterGenerator({ creature: CREATURES.cow, level: 2, id: 'cow_e', position: 'front' }),
+            characterGenerator({ creature: CREATURES.cow, level: 3, id: 'cow_f', position: 'center' }),
+            characterGenerator({ creature: CREATURES.cow, level: 3, id: 'cow_g', position: 'back' }),
         ],
     },
     spectral_boar: {

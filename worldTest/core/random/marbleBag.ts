@@ -86,9 +86,73 @@ export class MarbleBag<T> {
         return this.sources;
     }
 
+    /** Remaining marbles currently sitting in the draw pile (read-only snapshot). */
+    get currentMarbles(): readonly MarbleEntry<T>[] {
+        return this.marbles;
+    }
+
     /** Marbles still in the bag before a refill. */
     get remaining(): number {
         return this.marbles.length;
+    }
+
+    /**
+     * Adds a new authored entry to the bag and drops its marbles directly into
+     * the live draw pile so runtime events (e.g. mission place events) take
+     * effect immediately.
+     */
+    addEntry(entry: MarbleEntry<T>): void {
+        if (isNested(entry)) {
+            if ('item' in entry) {
+                throw new Error('A marble entry cannot be both an item and a nested bag.');
+            }
+        } else if (!('item' in entry)) {
+            throw new Error('A marble entry needs an item or a nested bag.');
+        }
+        const weight = weightOf(entry);
+        this.sources.push(entry);
+        for (let count = 0; count < weight; count++) {
+            this.marbles.push(entry);
+        }
+    }
+
+    /**
+     * Draws one leaf outcome matching `predicate`, skipping non-matching
+     * marbles without consuming them. Returns undefined if no remaining marble
+     * (after at most one refill when `refill` is enabled) satisfies the filter.
+     */
+    drawWhere(predicate: (item: T) => boolean): T | undefined {
+        const tryPick = (): T | undefined => {
+            const matchingIndices: number[] = [];
+            for (let i = 0; i < this.marbles.length; i++) {
+                const entry = this.marbles[i];
+                if (!isNested(entry) && predicate(entry.item)) {
+                    matchingIndices.push(i);
+                }
+            }
+            if (matchingIndices.length === 0) return undefined;
+            const pickOffset = Math.min(
+                matchingIndices.length - 1,
+                Math.floor(this.rng() * matchingIndices.length),
+            );
+            const marbleIndex = matchingIndices[pickOffset];
+            const picked = this.marbles.splice(marbleIndex, 1)[0];
+            this.draws += 1;
+            return isNested(picked) ? undefined : picked.item;
+        };
+
+        const first = tryPick();
+        if (first !== undefined) return first;
+
+        if (!this.refill) return undefined;
+        const hasAuthoredMatch = this.sources.some(
+            (entry) => !isNested(entry) && predicate(entry.item),
+        );
+        if (!hasAuthoredMatch) return undefined;
+
+        this.marbles = this.buildMarbles();
+        this.refills += 1;
+        return tryPick();
     }
 
     /** Total marbles of one full cycle. */

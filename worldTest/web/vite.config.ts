@@ -21,5 +21,6 @@ export default defineConfig({
         host: true,
         port: 5173,
         fs: { allow: ['../..'] },
+        allowedHosts: ['.tailafbbc4.ts.net'],
     },
 });

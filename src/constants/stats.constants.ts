@@ -30,6 +30,7 @@ const DEFAULT_STATS = {
     // fight start and drain it back to zero afterwards.
     mana: 0,
     totalMana: 30,
+    manaRegen: 0,
 };
 
 type ModificationTypes = 'BUFF_FIXED' | 'BUFF_PERCENTAGE' | 'DEBUFF_FIXED' | 'DEBUFF_PERCENTAGE';

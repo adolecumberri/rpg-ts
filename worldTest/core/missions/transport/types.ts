@@ -3,6 +3,8 @@ import type { StoryCondition } from '../../story';
 import type { GeneratedBattleSpec } from '../../generators/battleGenerator';
 import { JobsId } from '@core/types/jobs';
 import { ItemId } from '@core/constants/items';
+import type { TravelBagTier } from './encounterBag';
+import type { TravelEventDefinition } from './events';
 
 // ---------------------------------------------------------------------------
 // Transport mission definitions and run state.
@@ -15,7 +17,11 @@ import { ItemId } from '@core/constants/items';
 export type TransportSequenceKey =
     | 'nada'
     | 'commun'
+    | 'common'
     | 'raro'
+    | 'rare'
+    | 'very_rare'
+    | 'unique'
     | 'batalla'
     | `batalla_${string}`
     | `dialog_${string}`;
@@ -94,6 +100,8 @@ export type TransportMissionDefinition = {
     sequence: TransportSequenceKey[];
     // Optional authored cargo/message effects keyed by waypoint id.
     events?: Record<string, TransportWaypointEvent>;
+    // Optional marble-bag events registered at specific places when accepted.
+    placeEvents?: TravelEventDefinition[];
     // Lines for dialog_<id> sequence keys.
     dialogues?: Record<string, TransportDialogueLine[]>;
     // What happens if the player flees: a generated one-shot battle at
@@ -169,7 +177,9 @@ export type TransportServiceDeps = {
     guild?: () => Character[];
     addGold?: (amount: number) => void;
     addItem?: (itemId: string, quantity: number) => boolean;
+    onAccepted?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
     onFled?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
+    drawTravelEvent?: (tier: TravelBagTier, placeId?: string) => TravelEventDefinition | undefined;
     spendGold: (amount: number) => boolean;
     day: () => number;
 };

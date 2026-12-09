@@ -38,6 +38,7 @@ export interface Statistics {
     evasion?: number;
     mana?: number;
     totalMana?: number;
+    manaRegen?: number;
 }
 
 // A key of the Statistics record.
@@ -67,6 +68,7 @@ export class Stats<T extends Statistics = Statistics> implements Statistics {
     declare evasion: number;
     declare mana: number;
     declare totalMana: number;
+    declare manaRegen: number;
     private modifierSources: Map<string, StatsModifier> = new Map();
 
     get statsModifier(): StatsModifier {

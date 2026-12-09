@@ -1,20 +1,31 @@
 import { JOBS_ID } from '@core/types/jobs';
+import { jobBonusesFromWeights } from '../../config/growth';
 import { FLAGS } from '../storyFlags';
 import { Job } from '../../jobs/Job';
 import { EQUIPMENT_TYPES } from '../../types/equipment';
 
-// The Order archer: harasses from every row with the bow. The job's
-// level-1 identity (over the common base): +26 hp, +7 attack,
-// +9 defence, +9 magic defence, +9 speed, +10 crit.
+// The Order archer (50 weight pts): fastest (~1.5x soldier), accurate & evasive anti-mage crit sniper, low phys DEF.
+// Weights: critChance 13 (+6.5%), magicDefence 11 (+5.5), speed 10 (+5), accuracy 5 (+10%), attack 5 (+5), evasion 3 (+6%), hp 3 (+12).
+// Growth ratio budget = 7.0 across the 7 growing stats.
 export const ARCHER_JOB = new Job(
     JOBS_ID.ARCHER_JOB,
     'Archer',
-    [EQUIPMENT_TYPES.weapon.bow, EQUIPMENT_TYPES.weapon.knife, EQUIPMENT_TYPES.hat.head_band, EQUIPMENT_TYPES.armor.leader_armor],
-    { hp: 26, totalHp: 26, attack: 7, defence: 9, magicDefence: 9, speed: 9, critChance: 10 },
-    { attack: 1.4, defence: 0.8, magicDefence: 1, magic: 0.8, speed: 1.6, critChance: 1.4 },
+    [
+        EQUIPMENT_TYPES.weapon.bow,
+        EQUIPMENT_TYPES.weapon.knife,
+        EQUIPMENT_TYPES.hat.head_band,
+        EQUIPMENT_TYPES.armor.leader_armor,
+        EQUIPMENT_TYPES.accessory.any,
+    ],
+    jobBonusesFromWeights(
+        { critChance: 13, magicDefence: 11, speed: 10, accuracy: 5, attack: 5, evasion: 3, hp: 3 },
+        { taunt: 1 },
+    ),
+    { speed: 1.3, attack: 0.8, critChance: 2.1, magicDefence: 1.3, hp: 0.8, totalHp: 0.8, defence: 0.5, magic: 0.2 },
     {
         skills: [
             { skillId: 'foot_shot', atJobLevel: 1 },
+            { skillId: 'piercing_shot', atJobLevel: 1 },
             { skillId: 'concentration', atJobLevel: 1 },
             { skillId: 'nature_salve', atJobLevel: 3 },
             { skillId: 'focus_the_eyes', atJobLevel: 5 },
@@ -23,6 +34,6 @@ export const ARCHER_JOB = new Job(
         masteryTitle: 'Master Archer',
     },
     {
-        knownBy: FLAGS["job:unlocked:archer"],
+        knownBy: FLAGS['job:unlocked:archer'],
     },
 );

@@ -68,13 +68,15 @@ const ICONS: Record<IconId, IconRef> = {
 export function iconStyleOf(id: string, sizeUIU: number = 4): CSSProperties {
     const ref = ICONS[id as IconId] ?? ICONS.default;
     const sheet = ICON_SHEETS[ref.sheet];
-    const span = sizeUIU * ICON_GRID;
+    const maxIndex = ICON_GRID - 1;
+    const posX = ((ref.col - 1) / maxIndex) * 100;
+    const posY = ((ref.row - 1) / maxIndex) * 100;
     return {
         width: `calc(var(--u) * ${sizeUIU})`,
         height: `calc(var(--u) * ${sizeUIU})`,
         backgroundImage: `url(${sheet})`,
-        backgroundSize: `calc(var(--u) * ${span}) calc(var(--u) * ${span})`,
-        backgroundPosition: `calc(var(--u) * ${-(ref.col - 1) * sizeUIU}) calc(var(--u) * ${-(ref.row - 1) * sizeUIU})`,
+        backgroundSize: `${ICON_GRID * 100}% ${ICON_GRID * 100}%`,
+        backgroundPosition: `${posX}% ${posY}%`,
         backgroundRepeat: 'no-repeat',
     };
 }

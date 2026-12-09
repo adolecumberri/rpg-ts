@@ -1,4 +1,19 @@
 export type { BoardMission, BoardMissionKind } from './boardMission';
-export { missionToBoard, transportToBoard } from './boardMission';
-export type { MissionsView } from './useMissionsView';
-export { missionsViewOf, useMissionsView } from './useMissionsView';
+export { missionToBoard, ownedMissionToBoard, transportToBoard } from './boardMission';
+export { missionParagraphs } from './descriptionWrap';
+export type { PlaceMissionsView, PlayerMissionsView } from './useMissionsView';
+export {
+    placeMissionsViewOf,
+    playerMissionsViewOf,
+    usePlaceMissionsView,
+    usePlayerMissionsView,
+} from './useMissionsView';
+export type {
+    ItemAmountView,
+    MissionDetailView,
+    RegularMissionDetailView,
+    ResolvedTransportChoice,
+    ResolvedTransportDialogue,
+    TransportMissionDetailView,
+} from './useMissionDetailView';
+export { missionDetailViewOf, useMissionDetailView } from './useMissionDetailView';

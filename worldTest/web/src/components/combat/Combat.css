@@ -1,0 +1,1146 @@
+/* ---------------------------------------------------------------------------
+   Combat.css — JRPG tactical arena, HUD rail, status chips, floating damage,
+   FFTA2 HIT forecast, party inspector, and large-battle roster styles.
+   Anchored strictly to :root tokens and --u / --s* scale units.
+--------------------------------------------------------------------------- */
+
+.combat-screen-shell {
+    position: relative;
+    width: var(--s80);
+    height: var(--s160);
+    overflow: hidden;
+}
+
+.combat-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--combat-bg);
+}
+
+/* ---- Navbar turn-order strip ------------------------------------------- */
+
+.combat-nav-left {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-width: 0;
+    flex: 1;
+}
+
+.combat-turn-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    padding: var(--px-2) var(--s1);
+    background: var(--bg-darker);
+    border: var(--px-1) solid var(--combat-ground-border);
+    flex: none;
+}
+
+.combat-order-chip {
+    width: calc(var(--s6) + var(--s1));
+    height: calc(var(--s6) + var(--s1));
+    border: var(--px-2) solid var(--combat-ground-border);
+    background-color: var(--modal-bg);
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    box-sizing: content-box;
+    flex: none;
+}
+
+.combat-order-chip--enemy {
+    border-color: var(--combat-enemy-chip-border);
+    background-color: var(--combat-enemy-chip-bg);
+    transform: scaleX(-1);
+}
+
+.combat-order-chip--current {
+    border-color: var(--gold-bright);
+    background-color: var(--bg);
+    box-shadow: 0 0 var(--s1) var(--gold-bright);
+}
+
+/* ---- Tactical Arena (80u x 100u = 320 x 400) --------------------------- */
+
+.combat-arena {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(
+        circle at 50% 30%,
+        var(--combat-arena-mid) 0%,
+        var(--bg-darker) 65%,
+        var(--combat-arena-edge) 100%
+    );
+    perspective: 500px;
+    perspective-origin: 50% 25%;
+}
+
+.combat-backdrop-wall {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--s40);
+    background:
+        radial-gradient(circle at 20% 40%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 40%),
+        radial-gradient(circle at 80% 30%, color-mix(in srgb, var(--accent-2) 14%, transparent) 0%, transparent 45%),
+        linear-gradient(to bottom, var(--bg-darker) 0%, var(--modal-bg) 60%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.combat-ground {
+    position: absolute;
+    width: calc(var(--s80) + var(--s14));
+    height: calc(var(--s80) + var(--s4));
+    left: calc(var(--s6) * -1 - var(--px-2));
+    top: calc(var(--s2) * -1);
+    transform: rotateX(60deg) translateZ(0);
+    transform-origin: 50% 65%;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            var(--combat-ground-tile-a) 0px,
+            var(--combat-ground-tile-a) var(--s6),
+            var(--combat-ground-tile-b) var(--s6),
+            var(--combat-ground-tile-b) var(--s12)
+        ),
+        repeating-linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--gold-strong) 10%, transparent) 0px,
+            color-mix(in srgb, var(--gold-strong) 10%, transparent) var(--px-1),
+            transparent var(--px-1),
+            transparent var(--s6)
+        );
+    border: var(--px-2) solid var(--combat-ground-border);
+    box-shadow: inset 0 0 var(--s12) var(--overlay), 0 var(--s4) var(--s6) var(--hairline);
+}
+
+.combat-skirmish-line {
+    position: absolute;
+    width: var(--px-2);
+    height: 100%;
+    left: 50%;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        color-mix(in srgb, var(--gold-strong) 45%, transparent) 30%,
+        color-mix(in srgb, var(--gold-bright) 85%, transparent) 50%,
+        color-mix(in srgb, var(--gold-strong) 45%, transparent) 70%,
+        transparent
+    );
+    box-shadow: 0 0 var(--s1) color-mix(in srgb, var(--gold-bright) 50%, transparent);
+}
+
+.combat-row-guides {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--s20) + var(--s4));
+    height: var(--s4);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.combat-row-tag {
+    position: absolute;
+    transform: translateX(-50%);
+    padding: 0 var(--s1);
+    background: color-mix(in srgb, var(--bg-darker) 75%, transparent);
+    border: var(--px-1) solid color-mix(in srgb, var(--combat-ground-border) 70%, transparent);
+    opacity: 0.78;
+}
+
+.combat-sprites-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.combat-active-tile {
+    position: absolute;
+    width: var(--s12);
+    height: var(--s12);
+    transform: translate(-50%, -50%) scaleY(0.5);
+    border: var(--px-2) solid var(--gold-bright);
+    background: color-mix(in srgb, var(--gold-strong) 26%, transparent);
+    box-shadow: 0 0 var(--s2) color-mix(in srgb, var(--gold-bright) 50%, transparent);
+    animation: combat-tile-pulse 1.6s infinite ease-in-out;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes combat-tile-pulse {
+    0%, 100% {
+        border-color: var(--gold-bright);
+    }
+    50% {
+        border-color: color-mix(in srgb, var(--gold-bright) 40%, transparent);
+    }
+}
+
+.combat-entity {
+    position: absolute;
+    transform: translate(-50%, -100%) scale(2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    pointer-events: auto;
+    outline: none;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s;
+}
+
+.combat-entity--active {
+    filter: drop-shadow(0 0 var(--s1) var(--gold-bright)) brightness(1.15);
+}
+
+.combat-entity--targeted {
+    filter: drop-shadow(0 0 var(--s1) var(--danger)) brightness(1.1);
+}
+
+.combat-entity--inspected:not(.combat-entity--active):not(.combat-entity--targeted) {
+    filter: drop-shadow(0 0 var(--px-2) var(--accent-2));
+}
+
+.combat-entity--dead {
+    filter: grayscale(1) brightness(0.5);
+    pointer-events: none;
+}
+
+.combat-entity--out-of-range {
+    opacity: 0.42;
+    filter: saturate(0.45) brightness(0.75);
+    cursor: not-allowed;
+}
+
+.combat-entity-shadow {
+    position: absolute;
+    bottom: calc(var(--px-2) * -1);
+    width: var(--s5);
+    height: var(--s2);
+    background: var(--overlay);
+    border-radius: 50%;
+    filter: blur(var(--px-1));
+    z-index: 1;
+}
+
+.combat-cursor-arrow,
+.combat-target-arrow {
+    position: absolute;
+    top: calc(var(--s3) * -1);
+    width: var(--s2);
+    height: var(--s2);
+    clip-path: polygon(50% 100%, 0 20%, 100% 20%);
+    animation: combat-cursor-bounce 0.8s infinite alternate ease-in-out;
+    z-index: 10;
+}
+
+.combat-cursor-arrow {
+    background: var(--gold-bright);
+}
+
+.combat-target-arrow {
+    background: var(--danger);
+    filter: drop-shadow(0 0 var(--px-2) var(--danger));
+}
+
+@keyframes combat-cursor-bounce {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(calc(var(--s1) * -1));
+    }
+}
+
+.combat-entity-bars {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--px-half);
+    margin-bottom: calc(var(--s1) * -1.5);
+    position: relative;
+    z-index: 5;
+}
+
+.combat-sprite-flip {
+    display: flex;
+}
+
+.combat-entity--enemy .combat-sprite-flip {
+    transform: scaleX(-1);
+}
+
+.combat-sprite-box {
+    position: relative;
+    z-index: 3;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    image-rendering: pixelated;
+    animation: combat-idle-breathe 1.8s infinite ease-in-out;
+}
+
+@keyframes combat-idle-breathe {
+    0%, 100% {
+        transform: translateY(0) scaleY(1);
+    }
+    50% {
+        transform: translateY(calc(var(--px-1) * -1)) scaleY(1.03);
+    }
+}
+
+.combat-effects-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+}
+
+.combat-effect {
+    position: absolute;
+    image-rendering: pixelated;
+}
+
+/* ---- Status Chips & Tooltip -------------------------------------------- */
+
+.combat-status-chips {
+    position: absolute;
+    bottom: calc(var(--s2) * -1 - var(--px-2));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: var(--s10);
+    gap: var(--px-2);
+    z-index: 9;
+}
+
+.combat-status-chip {
+    position: relative;
+    width: var(--s3);
+    height: var(--s3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-xs);
+    border: var(--px-1) solid var(--hairline);
+    cursor: help;
+}
+
+.combat-status-chip--buff {
+    color: var(--text);
+    background: linear-gradient(var(--combat-buff-top), var(--combat-buff-bottom));
+    border-color: var(--combat-buff-border);
+}
+
+.combat-status-chip--debuff {
+    color: var(--text);
+    background: linear-gradient(var(--combat-debuff-top), var(--combat-debuff-bottom));
+    border-color: var(--combat-debuff-border);
+}
+
+.combat-status-letter {
+    line-height: 1;
+}
+
+.combat-status-turns {
+    position: absolute;
+    right: calc(var(--px-2) * -1);
+    bottom: calc(var(--px-2) * -1);
+    line-height: 1;
+    color: var(--gold-bright);
+    text-shadow: var(--px-1) var(--px-1) 0 var(--hairline);
+}
+
+.combat-tooltip {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    padding: var(--s1) var(--s2);
+    background: var(--modal-bg);
+    border: var(--px-1) solid var(--gold-strong);
+    z-index: 60;
+    pointer-events: none;
+    max-width: var(--s48);
+}
+
+/* ---- Floating Damage Numbers ------------------------------------------- */
+
+.combat-floating-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 45;
+    overflow: hidden;
+}
+
+.combat-floating {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--px-2);
+    transform: translate(-50%, 0);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    text-shadow: var(--px-1) var(--px-1) 0 var(--hairline), var(--px-2) var(--px-2) 0 var(--hairline);
+    animation: combat-float-up 0.9s ease-out forwards;
+    white-space: nowrap;
+}
+
+.combat-floating--composite {
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(var(--px-1) var(--px-1) 0 var(--hairline));
+}
+
+.combat-floating--text {
+    color: var(--paper);
+    font-size: var(--text-md);
+}
+
+@keyframes combat-float-up {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(0.9);
+    }
+    20% {
+        opacity: 1;
+        transform: translate(-50%, calc(var(--s2) * -1)) scale(1.1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, calc(var(--s8) * -1)) scale(0.95);
+    }
+}
+
+/* ---- Bottom Status Rail (inside arena) --------------------------------- */
+
+.combat-status-rail {
+    position: absolute;
+    left: var(--s1);
+    right: var(--s1);
+    bottom: var(--s1);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s1) var(--s2);
+    background: color-mix(in srgb, var(--modal-bg) 92%, transparent);
+    border: var(--px-1) solid var(--inset-warm);
+    box-shadow: inset 0 var(--px-1) 0 var(--line-warm), 0 var(--px-2) var(--s2) var(--overlay);
+}
+
+.combat-rail-avatar {
+    flex: none;
+    background-color: var(--bg-darker);
+    border: var(--px-1) solid var(--combat-ground-border);
+    image-rendering: pixelated;
+}
+
+.combat-rail-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+}
+
+.combat-rail-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s1);
+}
+
+.combat-rail-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s1);
+    min-width: 0;
+}
+
+.combat-rail-bars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+}
+
+.combat-rail-bar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+}
+
+.combat-rail-bar-label {
+    width: var(--s4);
+    flex: none;
+}
+
+.combat-rail-num {
+    min-width: var(--s12);
+    text-align: right;
+    flex: none;
+}
+
+.combat-rail-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s2);
+    align-items: center;
+}
+
+/* ---- Pixel-Bevel Combat Forecast (HIT gauge + ActionBar matchup cards) - */
+
+.cf-root {
+    position: absolute;
+    left: var(--s1);
+    right: var(--s1);
+    bottom: var(--s1);
+    z-index: 32;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s2);
+    background: color-mix(in srgb, var(--modal-bg) 94%, transparent);
+    border: var(--px-2) solid var(--gold-strong);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--hairline),
+        0 var(--px-2) var(--s2) var(--overlay);
+}
+
+.cf-root--max {
+    border-color: var(--gold-bright);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--gold-strong),
+        0 0 var(--s2) color-mix(in srgb, var(--gold-bright) 45%, transparent);
+}
+
+.cf-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.cf-hit-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+    flex: none;
+    min-width: var(--s12);
+}
+
+.cf-hit-label {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    letter-spacing: 0.5px;
+    color: var(--gold-bright);
+    text-shadow: var(--px-1) var(--px-1) 0 var(--hairline);
+}
+
+.cf-hit-value {
+    font-family: var(--font-display);
+    font-size: var(--display-md);
+    color: var(--text-cream);
+    text-shadow: var(--px-1) var(--px-1) 0 var(--hairline);
+    margin-top: var(--px-2);
+}
+
+.cf-arrow-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+
+/* Outer gilded arrow contour using pure CSS clip-path + design tokens */
+.cf-arrow-shell {
+    position: relative;
+    width: 100%;
+    height: var(--s6);
+    padding: var(--px-2);
+    box-sizing: border-box;
+    background: var(--gold-strong);
+    clip-path: polygon(
+        0 20%,
+        78% 20%,
+        78% 0%,
+        100% 50%,
+        78% 100%,
+        78% 80%,
+        0 80%
+    );
+    filter: drop-shadow(0 var(--px-2) 0 var(--hairline));
+}
+
+.cf-root--max .cf-arrow-shell {
+    background: var(--gold-bright);
+    animation: cf-crit-radiance 1.2s ease-in-out infinite alternate;
+}
+
+.cf-arrow-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-darker);
+    clip-path: polygon(
+        0 20%,
+        77% 20%,
+        77% 4%,
+        97% 50%,
+        77% 96%,
+        77% 80%,
+        0 80%
+    );
+    overflow: hidden;
+}
+
+.cf-arrow-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: linear-gradient(
+        90deg,
+        var(--accent-2) 0%,
+        var(--info) 28%,
+        var(--icon-look) 54%,
+        var(--success) 78%,
+        var(--gold-bright) 100%
+    );
+    box-shadow: inset 0 var(--px-2) 0 color-mix(in srgb, var(--text) 30%, transparent);
+    transition: width 0.25s ease-out;
+}
+
+.cf-arrow-ticks {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(25% - var(--px-1)),
+        color-mix(in srgb, var(--hairline) 45%, transparent) calc(25% - var(--px-1)),
+        color-mix(in srgb, var(--hairline) 45%, transparent) 25%
+    );
+    pointer-events: none;
+}
+
+@keyframes cf-crit-radiance {
+    0%, 100% {
+        filter: drop-shadow(0 var(--px-2) 0 var(--hairline)) drop-shadow(0 0 var(--px-2) var(--gold));
+    }
+    50% {
+        filter: drop-shadow(0 var(--px-2) 0 var(--hairline)) drop-shadow(0 0 var(--s2) var(--gold-bright));
+    }
+}
+
+.cf-outcome {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    min-width: var(--s16);
+}
+
+.cf-dmg {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--px-2);
+    font-family: var(--font-display);
+    font-size: var(--display-md);
+    text-shadow: var(--px-1) var(--px-1) 0 var(--hairline);
+}
+
+.cf-dmg--physical {
+    color: var(--dmg-physical);
+}
+
+.cf-dmg--magical {
+    color: var(--dmg-arcane);
+}
+
+.cf-dmg--true {
+    color: var(--dmg-true);
+}
+
+.cf-dmg--heal {
+    color: var(--heal);
+}
+
+.cf-dmg--magical-physical {
+    color: var(--dmg-hybrid-pm);
+}
+
+.cf-dmg--physical-true {
+    color: var(--dmg-hybrid-pt);
+}
+
+.cf-dmg--magical-true {
+    color: var(--dmg-hybrid-mt);
+}
+
+.cf-dmg--magical-physical-true {
+    color: var(--gold-bright);
+}
+
+.cf-dmg-raw {
+    font-size: var(--text-xs);
+    color: var(--text-muted-warm);
+}
+
+.cf-dmg-unit {
+    font-size: var(--text-xs);
+    color: var(--text-muted-warm);
+}
+
+.cf-effects {
+    padding-top: var(--px-2);
+    border-top: var(--px-1) solid var(--line-warm);
+    color: var(--text-muted-warm);
+}
+
+/* Multi-target & AoE forecast grid (2+ targets) */
+.cf-multi {
+    gap: var(--px-2);
+    padding: var(--s1) var(--s2);
+}
+
+.cf-multi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+}
+
+.cf-multi-total {
+    flex: none;
+    white-space: nowrap;
+}
+
+.cf-multi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--px-2);
+    max-height: calc(var(--s16) + var(--s4));
+    overflow-y: auto;
+}
+
+.cf-multi-item {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    min-width: 0;
+    padding: var(--px-2) var(--s1);
+    background: var(--well-alt);
+    border: var(--px-1) solid var(--inset-warm);
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+}
+
+.cf-multi-item:hover {
+    background: var(--line-warm);
+}
+
+.cf-multi-item--focused {
+    border-color: var(--gold-bright);
+    background: var(--bg-dark);
+}
+
+.cf-multi-name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cf-multi-hit {
+    flex: none;
+    white-space: nowrap;
+}
+
+.cf-multi-val {
+    flex: none;
+    white-space: nowrap;
+    font-size: var(--text-md);
+    text-shadow: var(--px-1) var(--px-1) 0 var(--hairline);
+}
+
+.cf-card--interactive {
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+}
+
+.cf-card--interactive:hover {
+    background: var(--bg);
+}
+
+@keyframes cf-pop {
+    0% {
+        transform: scale(0.85);
+        opacity: 0.6;
+    }
+    60% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.cf-pop {
+    animation: cf-pop 0.25s ease-out;
+}
+
+/* ActionBar matchup card (slots 1 & 2) */
+.cf-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--px-2);
+    width: 100%;
+    height: 100%;
+    padding: var(--s1) var(--s2);
+    box-sizing: border-box;
+    background: var(--bg-dark);
+    border: var(--px-2) solid var(--bg-light);
+    box-shadow:
+        inset var(--px-2) var(--px-2) 0 0 var(--bg-light),
+        inset calc(var(--px-2) * -1) calc(var(--px-2) * -1) 0 0 var(--bg-darker),
+        0 0 0 var(--px-1) var(--hairline);
+}
+
+.cf-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    min-width: 0;
+}
+
+.cf-card-dot {
+    width: var(--s1);
+    height: var(--s1);
+    border-radius: 50%;
+    background: var(--success);
+    flex: none;
+}
+
+.cf-card--enemy .cf-card-dot {
+    background: var(--danger-soft);
+}
+
+.cf-card-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.cf-card-lvl {
+    flex: none;
+}
+
+.cf-card-gauges {
+    display: flex;
+    gap: var(--s1);
+    width: 100%;
+}
+
+/* ---- In-Battle Party Inspector Overlay --------------------------------- */
+
+.combat-party-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s2);
+    background: var(--modal-bg);
+    overflow-y: auto;
+}
+
+.combat-party-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--s1);
+    border-bottom: var(--px-1) solid var(--inset-warm);
+}
+
+.combat-party-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+}
+
+.combat-party-stats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s2);
+    background: var(--well);
+    border: var(--px-1) solid var(--inset-warm);
+}
+
+.combat-party-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s1) var(--s2);
+}
+
+.combat-party-stat {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    min-width: 0;
+}
+
+.combat-party-stat > :last-child {
+    margin-left: auto;
+}
+
+/* ---- Large Battle (> 10 units) Squad Layout ---------------------------- */
+
+.combat-big-field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    width: 100%;
+    height: 100%;
+    padding: var(--s2);
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: var(--combat-bg);
+}
+
+.combat-big-banner {
+    padding: var(--s1) var(--s2);
+    background: var(--well);
+    border: var(--px-1) solid var(--inset-warm);
+}
+
+.combat-big-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2);
+    min-height: 0;
+}
+
+.combat-big-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+}
+
+.combat-big-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+    padding: var(--s1) var(--s2);
+    background: var(--well);
+    border: var(--px-1) solid var(--inset-warm);
+    cursor: pointer;
+}
+
+.combat-big-card--active {
+    border-color: var(--gold-bright);
+    box-shadow: inset 0 0 0 var(--px-1) var(--gold-strong);
+}
+
+.combat-big-card--selected {
+    border-color: var(--danger);
+    background: var(--bg-dark);
+}
+
+.combat-big-card--dead {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.combat-big-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s1);
+}
+
+/* ---- Toast Banner ------------------------------------------------------ */
+
+.combat-toast {
+    position: absolute;
+    left: var(--s2);
+    right: var(--s2);
+    top: var(--s2);
+    z-index: 40;
+    padding: var(--s1) var(--s2);
+    background: color-mix(in srgb, var(--modal-bg) 92%, transparent);
+    border: var(--px-1) solid var(--gold-strong);
+    pointer-events: none;
+}
+
+/* ---- Full-Screen Post-Battle Report (80u x 160u = 320 x 640) ----------- */
+
+.report-fullscreen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background: var(--modal-bg);
+}
+
+.report-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    height: var(--s12);
+    padding: 0 var(--s2);
+    flex: none;
+    background: var(--bg-dark);
+    border-bottom: var(--px-2) solid var(--inset-warm);
+}
+
+.report-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s2);
+}
+
+.report-footer {
+    flex: none;
+    padding: var(--s2);
+    background: var(--bg-darker);
+    border-top: var(--px-1) solid var(--inset-warm);
+}
+
+.report-tabs {
+    display: flex;
+    gap: var(--s1);
+}
+
+.report-tabs > * {
+    flex: 1;
+}
+
+.report-side-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s1);
+    padding: var(--s1) var(--s2);
+    background: var(--well);
+    border: var(--px-1) solid var(--inset-warm);
+}
+
+.report-kinds {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+}
+
+.report-columns,
+.report-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1);
+    padding: var(--px-2) var(--s2);
+}
+
+.report-columns {
+    border-bottom: var(--px-1) solid var(--inset-warm);
+}
+
+.report-total {
+    background: var(--well);
+    border-top: var(--px-1) solid var(--gold-strong);
+}
+
+.report-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.report-name-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s1);
+    flex: 1;
+    min-width: 0;
+}
+
+.report-cells {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    flex: none;
+}
+
+.report-col {
+    min-width: var(--s9, calc(var(--s8) + var(--s1)));
+    text-align: right;
+}
+
+.report-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+}
+
+.report-entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s1) var(--s2);
+    background: var(--well);
+    border: var(--px-1) solid var(--inset-warm);
+}
+
+.report-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s1);
+}
+
+.report-tone--physical {
+    color: var(--dmg-physical);
+}
+
+.report-tone--magical {
+    color: var(--dmg-arcane);
+}
+
+.report-tone--true {
+    color: var(--dmg-true);
+}
+
+.report-tone--heal {
+    color: var(--heal);
+}
+
+.report-tone--hp {
+    color: var(--ally-hp-bar);
+}
+
+.report-tone--barrier {
+    color: var(--barrier-bar);
+}
+
+.report-empty {
+    padding: var(--s2);
+    text-align: center;
+    background: var(--well);
+    border: var(--px-1) solid var(--inset-warm);
+}

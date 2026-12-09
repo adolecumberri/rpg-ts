@@ -19,6 +19,9 @@ export type RowPosition = 'front' | 'center' | 'back';
 // Rows in front-to-back order (index 0 = closest to the enemy).
 export const ROWS: RowPosition[] = ['front', 'center', 'back'];
 
+/** Maximum units allowed in a single formation row (up to 12 total per fight). */
+export const MAX_UNITS_PER_ROW = 6;
+
 /** The character's own reach: its weapon's rangeOf, else its stat. */
 export function effectiveRangeOf(character: Character): RangeOf {
     const weapon = equippedItemsOf(character)
@@ -26,6 +29,17 @@ export function effectiveRangeOf(character: Character): RangeOf {
     // rangeOf is a string stat with no modifiers: read it raw through
     // the enhanced Statistics (getStat is for numeric stats).
     return weapon?.definition.rangeOf ?? character.stats.rangeOf ?? 'short';
+}
+
+/**
+ * Reach of a skill from the attacker's POV: explicit `spec.rangeOf` wins,
+ * defaulting to `'all'` for spells and ranged techniques.
+ */
+export function effectiveSkillRangeOf(
+    spec: { rangeOf?: RangeOf },
+    _actor?: Character,
+): RangeOf {
+    return spec.rangeOf ?? 'all';
 }
 
 /**
@@ -81,4 +95,49 @@ export function rowEntriesOf(team: Character[]): RowEntry[] {
         character,
         row: (character.position as RowPosition) ?? 'front',
     }));
+}
+
+/** Number of characters currently assigned to a given formation row. */
+export function rowCountOf(team: readonly Character[], row: RowPosition): number {
+    return team.filter((character) => ((character.position as RowPosition) ?? 'front') === row).length;
+}
+
+/**
+ * Resolves a piercing line starting at `primaryTargetId`: hits the chosen
+ * primary target plus 1 alive enemy in each occupied row strictly behind it
+ * (`front -> center -> back`), aligned to the closest lane index so forecast
+ * previews and combat execution always match deterministically.
+ */
+export function pierceLineTargets(
+    primaryTargetId: string,
+    enemies: RowEntry[],
+): Character[] {
+    const alive = enemies.filter((entry) => entry.character.stats.hp > 0);
+    const primary = alive.find((entry) => entry.character.id === primaryTargetId);
+    if (!primary) return [];
+
+    const byRow = (row: RowPosition) => alive.filter((entry) => entry.row === row);
+    const laneFraction = (index: number, count: number) => (count <= 1 ? 0.5 : index / (count - 1));
+
+    const primaryRowIndex = ROWS.indexOf(primary.row);
+    const primaryRowUnits = byRow(primary.row);
+    const primaryIndex = primaryRowUnits.findIndex((entry) => entry.character.id === primary.character.id);
+    const targetFrac = laneFraction(Math.max(0, primaryIndex), primaryRowUnits.length);
+
+    const picked: Character[] = [primary.character];
+    for (let rowIdx = primaryRowIndex + 1; rowIdx < ROWS.length; rowIdx++) {
+        const candidates = byRow(ROWS[rowIdx]);
+        if (candidates.length === 0) continue;
+        let best = candidates[0];
+        let bestDist = Infinity;
+        candidates.forEach((candidate, index) => {
+            const dist = Math.abs(laneFraction(index, candidates.length) - targetFrac);
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = candidate;
+            }
+        });
+        picked.push(best.character);
+    }
+    return picked;
 }

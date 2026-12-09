@@ -5,7 +5,16 @@ import type { Mission } from './missions';
 import { DEFAULT_ITEM_TABLE } from './items';
 import { FLAGS } from './constants/storyFlags';
 import { MISSIONS } from './constants/missions';
-import { ADVENTURER_JOB, jobById } from './jobs';
+import {
+    ADVENTURER_JOB,
+    JOB_LEVEL_CAP,
+    JOB_XP_PER_LEVEL,
+    SOLDIER_JOB,
+    jobById,
+    jobProgressOf,
+} from './jobs';
+import { JOBS_ID } from './types/jobs';
+import { START_CONFIG } from './config/start_config';
 import { characterGenerator } from './generators/characterGenerator';
 import { defaultSlotForItem, equipInto } from './equipment/loadout';
 
@@ -20,9 +29,10 @@ export const PLACES: Place[] = [
         position: { x: 120, y: 260 },
         actions: [
             { id: 'camp_board', label: 'Missions', kind: 'mission_board', icon: '' },
+            { id: 'camp_shop_action', label: 'Shop', kind: 'shop', shopId: 'camp_shop', icon: '' },
             { id: 'camp_look', label: 'Look around', kind: 'look_around', icon: '' },
         ],
-        connections: [{ label: "The Lord's Farm", to: PLACE_IDS.FARM, }],
+        connections: [],
         npcs: [],
     },
     {
@@ -66,8 +76,9 @@ export const PLACES: Place[] = [
         regionId: 'fergel_este',
         lockedByFlag: FLAGS.NORTH_SETTLEMENT_UNLOCKED,
         actions: [
-            { id: 'ns_look', label: 'Look around', kind: 'look_around', icon: '🔍' },
             { id: 'ns_board', label: 'Missions', kind: 'mission_board', icon: '' },
+            { id: 'ns_shop', label: 'Shop', kind: 'shop', shopId: 'north_settlement_shop', icon: '' },
+            { id: 'ns_look', label: 'Look around', kind: 'look_around', icon: '🔍' },
         ],
         connections: [],
         npcs: [],
@@ -231,10 +242,34 @@ export function createInitialWorld(): InitialWorld {
     });
     team.addCharacter(player);
 
-    team.gold = 10;
+    // Test character for job-change verification: Lv.20 Soldier with Soldier,
+    // Archer, and Mage all unlocked/held at job level 7.
+    const testHero = characterGenerator({
+        job: SOLDIER_JOB,
+        level: 20,
+        id: 'test_hero',
+        name: 'Test Hero',
+        jobLevel: JOB_LEVEL_CAP,
+    });
+    const testJobIds = [JOBS_ID.SOLDIER_JOB, JOBS_ID.ARCHER_JOB, JOBS_ID.MAGE_JOB] as const;
+    testHero.heldJobs = [...testJobIds];
+    for (const jobId of testJobIds) {
+        const progress = jobProgressOf(testHero, jobId);
+        progress.xp = (JOB_LEVEL_CAP - 1) * JOB_XP_PER_LEVEL;
+        progress.mastered = true;
+        progress.pendingPicks = jobById(jobId)?.progression?.enhancementAt?.length ?? 0;
+    }
+    team.addCharacter(testHero);
+
+    team.gold = START_CONFIG.startingGold;
+
+    for (const itemId of START_CONFIG.startingItems) {
+        if (!DEFAULT_ITEM_TABLE.has(itemId)) continue;
+        team.inventory.addItem(DEFAULT_ITEM_TABLE.createItem(itemId), 1);
+    }
 
     const { npcs, rosterCharacters } = buildNpcsFromPlaces(PLACES);
-    return { team, npcs, roster: [player, ...rosterCharacters] };
+    return { team, npcs, roster: [player, testHero, ...rosterCharacters] };
 }
 
 /**

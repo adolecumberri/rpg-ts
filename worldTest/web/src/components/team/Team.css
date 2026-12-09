@@ -1,0 +1,325 @@
+.team-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: 0;
+}
+
+.team-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding: var(--s1) var(--s2);
+    background: var(--well);
+    box-shadow: inset 0 0 0 var(--px-1) var(--inset-warm);
+}
+
+.team-notice {
+    padding: var(--s1) var(--s2);
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-1) var(--accent);
+}
+
+.team-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+}
+
+.team-card {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    width: 100%;
+    padding: var(--s2);
+    background: var(--well-alt);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+}
+
+.team-card:hover {
+    background: var(--line-warm);
+}
+
+.team-card--selected {
+    box-shadow: inset 0 0 0 var(--px-2) var(--accent);
+}
+
+.team-card--fainted {
+    opacity: 0.65;
+}
+
+.team-portrait {
+    width: var(--s12);
+    height: var(--s12);
+    flex: none;
+    object-fit: cover;
+    image-rendering: pixelated;
+    background: var(--bg-darker);
+    box-shadow: 0 0 0 var(--px-1) var(--inset-warm);
+}
+
+.team-portrait--lg {
+    width: var(--s14);
+    height: var(--s14);
+}
+
+.team-card-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+}
+
+.team-card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1);
+}
+
+.team-card-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    flex: none;
+}
+
+.team-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s2);
+    background: var(--well);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
+}
+
+.team-formation-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s1);
+}
+
+.character-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s1);
+    align-items: start;
+}
+
+.character-split .team-panel {
+    min-width: 0;
+    padding: var(--s1);
+}
+
+.team-stats-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+}
+
+.team-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding: var(--px-2) var(--s1);
+    background: var(--well-alt);
+}
+
+.team-stat-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    min-width: 0;
+}
+
+.team-stat-values {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    flex: none;
+}
+
+.skill-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s1);
+}
+
+.skill-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+    padding: var(--s2);
+    background: var(--well-alt);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
+}
+
+.team-modal-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s3);
+    background: var(--overlay);
+}
+
+.team-modal {
+    width: calc(var(--s80) - var(--s6));
+    max-height: calc(var(--s160) - var(--s6));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s3);
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--bg-light);
+}
+
+.jobs-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    width: var(--s80);
+    padding: 0;
+}
+
+.jobs-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    width: var(--s80);
+    padding: var(--s1) var(--s2);
+    background: var(--well);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
+}
+
+.jobs-stats-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-1);
+}
+
+.jobs-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding: var(--px-1) var(--s1);
+    background: var(--well-alt);
+}
+
+.jobs-skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s1);
+}
+
+.jobs-skill-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1);
+    min-width: 0;
+    padding: var(--s1);
+    background: var(--well-alt);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+}
+
+.jobs-skill-btn:hover {
+    background: var(--line-warm);
+}
+
+.jobs-skill-btn:active {
+    background: var(--bg-dark);
+}
+
+.jobs-modal-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding: var(--px-2) var(--s1);
+    background: var(--well-alt);
+}
+
+.jobs-modal-cost {
+    flex: none;
+    white-space: nowrap;
+}
+
+.skill-scaling-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-1);
+    padding-top: var(--s1);
+    box-shadow: inset 0 var(--px-1) 0 var(--line-warm);
+}
+
+.skill-scaling-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1);
+    padding: var(--px-1) var(--s1);
+    background: var(--well);
+}
+
+.skill-scaling-label {
+    flex: none;
+    white-space: nowrap;
+}
+
+.skill-scaling-values {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--px-1);
+    min-width: 0;
+}
+
+.skill-scaling-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--px-1);
+}
+
+.skill-scaling-sep {
+    opacity: 0.45;
+}
+
+.skill-scaling-step {
+    padding: 0 var(--px-2);
+    opacity: 0.65;
+}
+
+.skill-scaling-step--active {
+    opacity: 1;
+    background: var(--bg-dark);
+    box-shadow: inset 0 0 0 var(--px-1) var(--gold-strong);
+}

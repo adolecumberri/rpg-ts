@@ -7,7 +7,7 @@ export const MANA = {
     // The mana pool cap every character has.
     total: 30,
     // What a character starts each fight with.
-    startOfBattle: 20,
-    // Restored at each turn start (capped at total).
+    startOfBattle: 12,
+    // Fallback restored at each turn start when a character has no manaRegen stat.
     regenPerTurn: 4,
 } as const;

@@ -10,7 +10,10 @@ export type JobStatKey =
     | 'magic'
     | 'hp'
     | 'totalHp'
-    | 'taunt';
+    | 'taunt'
+    | 'accuracy'
+    | 'evasion'
+    | 'manaRegen';
 
 
 export const STAT_LABELS: Record<JobStatKey, string> = {
@@ -23,5 +26,8 @@ export const STAT_LABELS: Record<JobStatKey, string> = {
     magic: 'Magic',
     hp: 'HP',
     totalHp: 'Total HP',
-    taunt: 'Taunt'
+    taunt: 'Taunt',
+    accuracy: 'Precision',
+    evasion: 'Evasion',
+    manaRegen: 'Mana Regen',
 };

@@ -6,14 +6,15 @@ import { Icon } from '../../ui/icons/Icon';
 import { Typography } from '../../ui/typography/Typography';
 import { ACTION_ICONS } from '../../assets/actionIcons';
 import { MissionTable } from '../../components/missions/MissionTable';
+import '../../components/missions/MissionDetail.css';
 import { useSession } from '../../state/session';
-import { useMissionsView } from '../../state/missions';
+import { usePlayerMissionsView } from '../../state/missions';
 import { useNavigation } from '../../router/NavigationProvider';
 
-/** The mission board: regular and transport missions in one table. */
+/** `/missions`: the player's accepted missions (regular + transport). Back returns to /team. */
 export function MissionsScreen() {
     const session = useSession();
-    const { placeId, missions } = useMissionsView(session);
+    const { missions } = usePlayerMissionsView(session);
     const { navigate } = useNavigation();
 
     const backCell: ActionBarCell = {
@@ -21,22 +22,24 @@ export function MissionsScreen() {
         label: 'Back',
         icon: { icon: 'atras' },
         slot: 7,
-        onClick: () => navigate(placeId ? { name: 'world', placeId } : { name: 'home' }),
+        wide: true,
+        onClick: () => navigate({ name: 'team' }),
     };
 
     return (
         <Layout
             top={
                 <>
-                    <Typography variant="title">Missions</Typography>
+                    <Typography variant="title" truncate>Accepted Missions</Typography>
                     <Icon source={ACTION_ICONS.missions} size="s" />
                 </>
             }
             bottom={<ActionBar cells={[backCell]} />}
         >
-            <div style={{ padding: 'var(--s2)' }}>
+            <div className="mission-board-shell">
                 <MissionTable
-                    missions={missions}
+                    missions={[...missions]}
+                    emptyText="No accepted missions yet."
                     onSelect={(missionId) => navigate({ name: 'mission', missionId })}
                 />
                 <Outlet />

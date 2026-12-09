@@ -55,7 +55,8 @@ export class JobService {
         }
 
         const previous = heldJobOf(character);
-        const jobLabel = `a ${job.title}`;
+        const article = /^[aeiou]/i.test(job.title) ? 'an' : 'a';
+        const jobLabel = `${article} ${job.title}`;
         if (previous?.id === job.id) {
             return { ok: true, message: `${character.name} is already ${jobLabel}.` };
         }

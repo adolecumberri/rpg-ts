@@ -1,7 +1,24 @@
+import type { Character } from '@rpg';
 import type { NPC, Place } from '@core';
 
-/** What a world screen shows: one place and its people. */
+export type FallenEntry = {
+    character: Character;
+    daysLeft: number;
+};
+
+export type PlaceMissionMarker = {
+    missionId: string;
+    title: string;
+};
+
+/** What a world screen and its place sub-views need to render. */
 export type WorldView = {
     place: Place;
-    npcs: NPC[];
+    npcs: readonly NPC[];
+    corpses: readonly FallenEntry[];
+    fountainCandidates: readonly FallenEntry[];
+    livingParty: readonly Character[];
+    activeMissions: readonly PlaceMissionMarker[];
+    battleReadyMissions: readonly PlaceMissionMarker[];
+    shopClosedIds: ReadonlySet<string>;
 };

@@ -64,3 +64,21 @@ export function pickWeightedTargets(pool: Character[], count: number, random: ()
     }
     return picked;
 }
+
+/**
+ * Percentage share of incoming taunt-weighted attacks for each living team
+ * member (0..100). Dead members map to 0.
+ */
+export function tauntSharesOf(team: readonly Character[]): Map<string, number> {
+    const shares = new Map<string, number>();
+    const alive = team.filter((character) => character.stats.hp > 0);
+    const total = alive.reduce((sum, character) => sum + tauntOf(character), 0);
+    for (const character of team) {
+        if (character.stats.hp <= 0 || total <= 0) {
+            shares.set(character.id, 0);
+        } else {
+            shares.set(character.id, Math.round((tauntOf(character) / total) * 100));
+        }
+    }
+    return shares;
+}

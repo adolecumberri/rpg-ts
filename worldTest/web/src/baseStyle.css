@@ -114,8 +114,12 @@ f2ca50 // acento
     --font-pixel: 'VT323', 'FFTA2', 'FFTA', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
     --font-adjust: 0.55;
 
-    /* Viewport & action icon accent tokens */
+    /* Viewport, map & action icon accent tokens */
     --viewport-bg: #0f1117;
+    --map-bg: #05060a;
+    --map-route-done: #f7b750;
+    --map-route-pending: #8f7a62;
+    --map-hover-shadow: #6d3a36;
     --icon-map: #fbbf24;
     --icon-missions: #fb923c;
     --icon-shop: #fde047;
@@ -130,19 +134,18 @@ f2ca50 // acento
 
 
 
-    /* The definition mark-language schema (item/skill descriptions):
-       [impact] yellow, [physical] red, [magical] blue-purple,
-       [true] white, [gold] amber. */
+    /* The definition mark-language schema (item/skill descriptions).
+       Damage tags match the floating combat damage popup tokens (--dmg-*). */
     --def-impact: #f2ca50;
-    --def-physical: #ff8c34;
-    --def-magical: #7a6dff;
-    --def-true: #f9966b;
+    --def-physical: var(--dmg-physical);
+    --def-magical: var(--dmg-arcane);
+    --def-true: var(--dmg-true);
     --def-gold: #ffcc00;
     --def-hp: #21b053;
     --def-mana: #0099cc;
     --def-armor: #ffcc00;
     --def-mr: #aa77ff;
-    --def-heal: #cc2051;
+    --def-heal: var(--heal);
     --def-speed: #9fff4d;
 
     /* The warm browns used by the inventory wells, mission rows, modal
@@ -219,6 +222,35 @@ f2ca50 // acento
 
     --exp-bar: #f2ca50;
     --exp-bar-end: #e86020;
+
+    /* Combat arena & floating damage tokens */
+    --combat-bg: #0c0604;
+    --combat-arena-mid: #2a150c;
+    --combat-arena-edge: #080302;
+    --combat-ground-border: #5a3016;
+    --combat-ground-tile-a: rgba(70, 38, 20, 0.85);
+    --combat-ground-tile-b: rgba(50, 26, 13, 0.85);
+    --combat-enemy-chip-bg: #450a0a;
+    --combat-enemy-chip-border: #991b1b;
+    --combat-buff-top: #2f7a3a;
+    --combat-buff-bottom: #1d5427;
+    --combat-buff-border: #0f2a12;
+    --combat-debuff-top: #8a2f2f;
+    --combat-debuff-bottom: #5c1c1c;
+    --combat-debuff-border: #2b0d0d;
+
+    --dmg-physical: #f5d442;
+    --dmg-pierce: #c9d4de;
+    --dmg-blunt: #c08a5e;
+    --dmg-fire: #ff7b4a;
+    --dmg-ice: #8fe3ff;
+    --dmg-lightning: #fff3b0;
+    --dmg-poison: #b06ee0;
+    --dmg-arcane: #7f8cff;
+    --dmg-true: #e2e2e2;
+    --dmg-hybrid-pm: #c084fc;
+    --dmg-hybrid-pt: #fb923c;
+    --dmg-hybrid-mt: #2dd4bf;
 
 }
 

@@ -1,6 +1,13 @@
 import type { Character } from '../../../src';
 import type { AutoTargetPreference, AutoUsePolicy, SkillSpec } from '../skills';
 import { evaluateCondition } from './conditions';
+import {
+    effectiveRangeOf,
+    effectiveSkillRangeOf,
+    pierceLineTargets,
+    reachableTargets,
+    rowEntriesOf,
+} from './range';
 import { pickWeightedTarget, pickWeightedTargets } from './targeting';
 import { resolveCondition } from '../config/conditions';
 
@@ -80,12 +87,23 @@ export function pickSkillTargets(
     case 'SELF':
         return actor.stats.hp > 0 ? [actor.id] : [];
     case 'ENEMY': {
+        const rows = rowEntriesOf(enemies);
+        const inRange = reachableTargets(effectiveSkillRangeOf(spec, actor), rows);
+        const pool = inRange.length > 0 ? inRange : enemies;
+        if (spec.pierceLine) {
+            const primary = prefer && side === 'enemy' ?
+                preferTargets(pool, prefer, 1)[0] :
+                pickWeightedTarget(pool, random)?.id;
+            return primary ?
+                pierceLineTargets(primary, rows).map((character) => character.id) :
+                [];
+        }
         const count = Math.max(1, spec.numberOfTargets ?? 1);
         if (prefer && side === 'enemy') {
-            return preferTargets(enemies, prefer, count);
+            return preferTargets(pool, prefer, count);
         }
-        // Taunt-weighted, sampled without replacement.
-        return pickWeightedTargets(enemies, count, random).map((character) => character.id);
+        // Taunt-weighted, sampled without replacement within reachable rows.
+        return pickWeightedTargets(pool, count, random).map((character) => character.id);
     }
     case 'ALL_ENEMIES':
         return enemies.map((character) => character.id);
@@ -187,6 +205,7 @@ export function planAutoAction(params: {
         return { kind: 'skill', spec, targetIds: pickSkillTargets(spec, actor, allies, enemies, random) };
     }
 
-    const target = pickWeightedTarget(enemies, random);
+    const inRange = reachableTargets(effectiveRangeOf(actor), rowEntriesOf(enemies));
+    const target = pickWeightedTarget(inRange.length > 0 ? inRange : enemies, random);
     return { kind: 'attack', targetId: target?.id ?? '' };
 }

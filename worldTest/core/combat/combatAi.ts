@@ -1,11 +1,11 @@
 import type { Character } from '../../../src';
-import '../constants/damage';
+import { DAMAGE_TYPES, kindOfElement } from '../constants/damage';
 import type { SkillSpec, SkillTag } from '../skills';
 import { BEHAVIOR_PROFILES } from './behaviors';
 
 export type CharacterAiProfile = {
     id: string;
-    role: 'brute' | 'hexer' | 'guardian' | string;
+    role: 'brute' | 'archer' | 'mage' | 'hexer' | 'guardian' | 'healer' | string;
     // Ordered behaviors (see core/combat/behaviors).
     behaviors?: string[];
     // Tag -> weight. Higher means the character prefers those actions.
@@ -13,12 +13,22 @@ export type CharacterAiProfile = {
 };
 
 /** What a skill does, when the authored spec does not tag it explicitly. */
-export function inferSkillTags(spec: SkillSpec): SkillTag[] {
+export function inferSkillTags(spec: SkillSpec, actor?: Character): SkillTag[] {
     const tags: SkillTag[] = [];
     const add = (tag: SkillTag) => {
         if (tags.indexOf(tag) === -1) tags.push(tag);
     };
-    if (spec.damage || spec.damageFor) add('damage');
+    const damageList = spec.damage ?? (spec.damageFor && actor ? spec.damageFor(actor) : undefined);
+    if (damageList && damageList.length > 0) {
+        add('damage');
+        for (const component of damageList) {
+            const kind = component.kind ?? kindOfElement(component.element);
+            if (kind === DAMAGE_TYPES.PHYSICAL) add('damage_physical');
+            else if (kind === DAMAGE_TYPES.MAGICAL) add('damage_magical');
+        }
+    } else if (spec.damage || spec.damageFor) {
+        add('damage');
+    }
     if (spec.heal || spec.healFor) {
         add('heal'); add('support');
     }
@@ -96,40 +106,55 @@ export function rankSkillsForAi(
 }
 
 // ---------------------------------------------------------------------------
-// The three authored baseline profiles. Specific characters may override
-// the weights, but the role names stay stable.
+// Authored baseline AI profiles that can be attached to any character.
 // ---------------------------------------------------------------------------
 
 export const BRUTE_AI: CharacterAiProfile = {
     id: 'brute',
     role: 'brute',
+    behaviors: ['damage_physical', 'damage_best'],
+    weights: { damage: 5, damage_physical: 6, execute: 3, control: 1 },
+};
+
+export const ARCHER_AI: CharacterAiProfile = {
+    id: 'archer',
+    role: 'archer',
     behaviors: BEHAVIOR_PROFILES.adc.behaviors,
-    weights: { damage: 5, execute: 3, control: 1 },
+    weights: { damage_physical: 7, damage: 5, execute: 4, buff: 2 },
+};
+
+export const MAGE_AI: CharacterAiProfile = {
+    id: 'mage',
+    role: 'mage',
+    behaviors: BEHAVIOR_PROFILES.apc.behaviors,
+    weights: { damage_magical: 7, damage: 5, execute: 4, buff: 2 },
 };
 
 export const HEXER_AI: CharacterAiProfile = {
     id: 'hexer',
     role: 'hexer',
-    behaviors: BEHAVIOR_PROFILES.controller.behaviors,
-    weights: { debuff: 5, control: 3, damage: 1 },
+    behaviors: ['debuff', 'damage_magical', 'damage_best'],
+    weights: { debuff: 5, damage_magical: 4, control: 3, damage: 1 },
 };
 
 export const HEALER_AI: CharacterAiProfile = {
     id: 'healer',
     role: 'healer',
-    behaviors: BEHAVIOR_PROFILES.healer_support.behaviors,
-    weights: { heal: 5, buff: 2, damage: 1 },
+    behaviors: ['healer', 'cleanse', 'buff', 'damage_magical', 'damage_best'],
+    weights: { heal: 6, cleanse: 4, buff: 2, damage_magical: 2, damage: 1 },
 };
 
 export const GUARDIAN_AI: CharacterAiProfile = {
     id: 'guardian',
     role: 'guardian',
-    behaviors: BEHAVIOR_PROFILES.tank.behaviors,
-    weights: { buff: 4, tank: 4, heal: 2, damage: 1 },
+    behaviors: ['protect', 'tank', 'damage_physical', 'damage_best'],
+    weights: { tank: 5, buff: 4, heal: 2, damage_physical: 2, damage: 1 },
 };
 
 export const AI_PROFILES: Record<string, CharacterAiProfile> = {
     brute: BRUTE_AI,
+    archer: ARCHER_AI,
+    mage: MAGE_AI,
     hexer: HEXER_AI,
     guardian: GUARDIAN_AI,
     healer: HEALER_AI,

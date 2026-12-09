@@ -13,6 +13,18 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         destinationPlaceId: PLACE_IDS.CAMP,
         waypoints: ['wp_1'],
         sequence: ['nada'],
+        placeEvents: [
+            {
+                id: 'mission_supply_wheel_check',
+                title: 'Supply Wagon Inspection',
+                rarity: 'rare',
+                kind: 'treasure',
+                appearances: 2,
+                placeIds: [PLACE_IDS.FERGEL_NORTH_SETTLEMENT, PLACE_IDS.CAMP],
+                effects: { cargo: { integrity: 10 }, gold: 25 },
+                message: 'Quartermaster scouts check the supply wagon axles (+10% integrity, +25 G).',
+            },
+        ],
         cargo: { maxQuantity: 10 },
         party: { playerSlots: 2 },
         rewards: { perfect: 120, good: 80, bad: 40 },

@@ -1,0 +1,296 @@
+/* ---------------------------------------------------------------------------
+   FFTA2-style world map. Everything inside .worldmap-world shares one
+   transform (translate + scale, origin 0 0) over the native 1696x2032
+   map art space so water, revealed regions, markers, and selection stay
+   pixel-aligned at every zoom level.
+--------------------------------------------------------------------------- */
+.worldmap {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.worldmap-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--map-bg);
+    touch-action: none;
+    cursor: grab;
+}
+
+.worldmap-viewport:active {
+    cursor: grabbing;
+}
+
+.worldmap-viewport--locked,
+.worldmap-viewport--locked:active {
+    cursor: default;
+}
+
+/* Native 1:1 map art coordinates (1696 x 2032 logical art pixels). */
+.worldmap-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1696px;
+    height: 2032px;
+    transform-origin: 0 0;
+    image-rendering: pixelated;
+}
+
+.worldmap-layer {
+    position: absolute;
+    inset: 0;
+    width: 1696px;
+    height: 2032px;
+    image-rendering: pixelated;
+}
+
+.worldmap-route-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 40;
+}
+
+.worldmap-cloud {
+    width: auto;
+    height: auto;
+    inset: auto;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* 16x16 frame from the 48x16 map_circles.webp sprite sheet. */
+.worldmap-point {
+    position: absolute;
+    width: var(--s4);
+    height: var(--s4);
+    z-index: 6;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.worldmap-location {
+    position: absolute;
+    z-index: 2;
+    padding: 0;
+    border: none;
+    background: transparent;
+    image-rendering: pixelated;
+    pointer-events: none;
+    filter: drop-shadow(var(--s1) var(--s1) var(--px-2) transparent);
+    transition: filter 0.2s ease;
+}
+
+.worldmap-location-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+.worldmap-location--hovered {
+    filter: drop-shadow(0 0 var(--px-2) var(--map-hover-shadow));
+}
+
+.worldmap-indicator {
+    position: absolute;
+    z-index: 45;
+    pointer-events: none;
+    image-rendering: pixelated;
+    animation: worldmap-indicator-bob 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes worldmap-indicator-bob {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(calc(var(--s1) * -1));
+    }
+}
+
+.worldmap-indicator-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+.worldmap-mission-marker {
+    position: absolute;
+    z-index: 8;
+    width: var(--s5);
+    height: var(--s5);
+    margin-left: calc(var(--s5) / -2);
+    margin-top: calc(var(--s5) * -1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold-bright);
+    border: var(--px-2) solid var(--hairline);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--text-warm-bright),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--gold-strong),
+        0 0 var(--s2) var(--gold-bright);
+    pointer-events: none;
+    animation: worldmap-indicator-bob 0.9s ease-in-out infinite alternate;
+}
+
+.worldmap-mission-marker .worldmap-mission-glyph {
+    font-size: var(--display-sm);
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--bg-darker);
+    text-shadow: none;
+}
+
+.worldmap-layer--nubes {
+    z-index: 0;
+}
+
+.worldmap-layer--reveal {
+    z-index: 2;
+}
+
+.worldmap-layer--selection {
+    z-index: 3;
+    pointer-events: none;
+}
+
+.worldmap-layer--hover {
+    z-index: 4;
+    pointer-events: none;
+}
+
+.worldmap-layer--mask {
+    z-index: 5;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.worldmap-error {
+    position: absolute;
+    z-index: 50;
+    inset: auto var(--s2) var(--s2) auto;
+    max-width: calc(var(--u) * 60);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s2);
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--danger);
+}
+
+.worldmap-dev-button {
+    position: absolute;
+    top: var(--s2);
+    right: var(--s2);
+    z-index: 20;
+}
+
+.worldmap-dev-panel {
+    position: absolute;
+    top: calc(var(--s2) + var(--s10));
+    right: var(--s2);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s2);
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border);
+    min-width: calc(var(--u) * 40);
+}
+
+.worldmap-dev-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1);
+}
+
+/* ---- Locked transport-mission overlays over the map viewport ----------- */
+
+.map-stage {
+    position: relative;
+    width: var(--s80);
+    height: var(--s100);
+    overflow: hidden;
+}
+
+.map-travel-hud {
+    position: absolute;
+    top: var(--s2);
+    left: var(--s2);
+    width: calc(var(--s80) - var(--s4));
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    pointer-events: none;
+}
+
+.map-travel-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding: var(--s1) var(--s2);
+    background: color-mix(in srgb, var(--modal-bg) 92%, transparent);
+    border: var(--px-1) solid var(--gold-strong);
+    box-shadow: 0 var(--px-2) var(--s2) var(--overlay);
+}
+
+.map-travel-cargo {
+    flex: none;
+    white-space: nowrap;
+}
+
+.map-travel-notice {
+    padding: var(--s1) var(--s2);
+    background: color-mix(in srgb, var(--bg-darker) 92%, transparent);
+    border: var(--px-1) solid var(--accent);
+}
+
+.map-travel-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s3);
+    background: var(--overlay);
+    box-sizing: border-box;
+}
+
+.map-travel-modal {
+    width: calc(var(--s80) - var(--s6));
+    max-height: calc(var(--s100) - var(--s6));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s3);
+    box-sizing: border-box;
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--bg-light);
+}
+
+.map-travel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding-top: var(--s1);
+}

@@ -7,7 +7,11 @@ import { resolveImpactHits } from './impact';
 import { reactionsOf } from './reactions';
 import { kindTotalsOfBreakdown } from './kinds';
 import type { DamageKindTotals } from './kinds';
-import { DAMAGE_TYPES, MITIGATION } from '../constants/damage';
+import {
+    DAMAGE_TYPES,
+    defenceMultiplierForStat,
+    levelGapMultiplier,
+} from '../constants/damage';
 import { FATIGUE, gainFatigue } from '../combat/fatigue';
 import { rampGatePower } from '../combat/ramp';
 import { consumeCover, coverOf, takeCoveredHit } from '../combat/cover';
@@ -41,26 +45,28 @@ export type { ItemAttackContext, ItemHitContext } from './contracts';
 
 /**
  * Multiplicative mitigation a defender applies to each damage kind:
- * 50/(50+defence) for physical, 50/(50+magicDefence) for magical and 1
- * (no mitigation) for true damage. Statuses carrying a final damage
- * variation (Defending: -70%) multiply the final result on top — except
- * for true damage, which skips every reduction.
+ * curved percentage reduction up to 300 DEF/M.DEF (min 5% damage taken),
+ * scaled by attacker-vs-defender level gap (±4%/lv, clamped 0.35..2.20)
+ * and final status variations (e.g. Defending). True damage skips all.
  */
-export function kindMultiplierFor(defender: Character): KindMultiplier {
+export function kindMultiplierFor(defender: Character, attacker?: Character): KindMultiplier {
     let variation = 0;
     for (const status of defender.statusManager.statuses.values()) {
         variation += status.definition.finalDamageVariation?.percent ?? 0;
     }
     const finalMultiplier = Math.max(0, 1 + variation / 100);
+    const gapMultiplier = attacker ?
+        levelGapMultiplier(attacker.experience.level, defender.experience.level) :
+        1;
 
     return (kind) => {
         if (kind === DAMAGE_TYPES.TRUE) return 1; // true damage ignores everything
         const base = kind === DAMAGE_TYPES.PHYSICAL ?
-            MITIGATION.constant / (MITIGATION.constant + defender.getStat('defence')) :
+            defenceMultiplierForStat(defender.getStat('defence')) :
             kind === DAMAGE_TYPES.MAGICAL ?
-                MITIGATION.constant / (MITIGATION.constant + defender.getStat('magicDefence')) :
+                defenceMultiplierForStat(defender.getStat('magicDefence')) :
                 1;
-        return base * finalMultiplier;
+        return base * finalMultiplier * gapMultiplier;
     };
 }
 
@@ -128,6 +134,7 @@ export function applyCoverRedirect(
     components: DamageComponent[],
     defenderDamage: number,
     options: ResolveOptions = {},
+    attacker?: Character,
 ): { damage: number; coverNote?: string } {
     const cover = coverOf(defender);
     if (!cover || defenderDamage <= 0 || cover.coverer.stats.hp <= 0) {
@@ -137,7 +144,7 @@ export function applyCoverRedirect(
     const covererResult = DamageComposer.resolveKinds(
         components,
         defenceLayersOf(cover.coverer),
-        kindMultiplierFor(cover.coverer),
+        kindMultiplierFor(cover.coverer, attacker),
         options,
     );
 
@@ -219,7 +226,7 @@ export function resolveGeneralAttack(
     const result = DamageComposer.resolveKinds(
         rolled.components,
         defenceLayersOf(defender),
-        kindMultiplierFor(defender),
+        kindMultiplierFor(defender, attacker),
         { ...options, breakdown: true },
     );
 
@@ -265,7 +272,7 @@ export function resolveGeneralAttack(
     // (consumed by this hit); the defender only suffers the rest. This
     // is the one place the resolution mutates anything, and it touches
     // the coverer, never the defender's stats.
-    const redirect = applyCoverRedirect(defender, rolled.components, damage, options);
+    const redirect = applyCoverRedirect(defender, rolled.components, damage, options, attacker);
     damage = redirect.damage;
     if (redirect.coverNote) notes.push(redirect.coverNote);
 

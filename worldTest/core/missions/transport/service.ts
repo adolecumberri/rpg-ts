@@ -10,6 +10,7 @@ import type {
     TransportWaypointEvent,
     TransportServiceDeps,
 } from './types';
+import type { TravelBagTier } from './encounterBag';
 import { applyCargoDelta, gradeCargo } from './delivery';
 import { grantGuildJobXp } from './settlement';
 
@@ -118,6 +119,7 @@ export class TransportMissionService {
         };
         this.instances.set(instance.instanceId, instance);
         this.activeByMission.set(missionId, instance.instanceId);
+        this.deps.onAccepted?.(instance, definition);
         return { ok: true, message: `${definition.title} accepted.`, value: instance };
     }
 
@@ -158,6 +160,49 @@ export class TransportMissionService {
                 instance,
                 done: instance.cursor >= definition.waypoints.length,
                 message: event?.message,
+            };
+        }
+        if (key === 'commun' || key === 'common' || key === 'raro' || key === 'rare' || key === 'very_rare' || key === 'unique') {
+            const tier: TravelBagTier =
+                key === 'commun' || key === 'common' ?
+                    'common' :
+                    key === 'raro' || key === 'rare' ?
+                        'rare' :
+                        key;
+            const drawn = this.deps.drawTravelEvent?.(tier, definition.originPlaceId);
+            if (drawn?.kind === 'battle' && drawn.fightId) {
+                instance.pendingBattleId = drawn.fightId;
+                return {
+                    ok: true,
+                    instance,
+                    done: false,
+                    event: { kind: 'battle', id: drawn.fightId },
+                    message: drawn.message,
+                };
+            }
+            if (drawn?.kind === 'dialogue' && drawn.dialogueId && definition.dialogues?.[drawn.dialogueId]) {
+                instance.pendingDialogueId = drawn.dialogueId;
+                return {
+                    ok: true,
+                    instance,
+                    done: false,
+                    event: { kind: 'dialogue', id: drawn.dialogueId },
+                    message: drawn.message,
+                };
+            }
+            if (drawn?.effects) {
+                if (drawn.effects.cargo) instance.cargo = applyCargoDelta(instance.cargo, drawn.effects.cargo);
+                if (drawn.effects.gold) this.deps.addGold?.(drawn.effects.gold);
+                for (const item of drawn.effects.items ?? []) this.deps.addItem?.(item.itemId, item.quantity);
+            }
+            const event = definition.events?.[definition.waypoints[instance.cursor]];
+            if (this.eventApplies(event, context)) this.applyEvent(instance, event);
+            instance.cursor += 1 + Math.max(0, event?.skip ?? 0);
+            return {
+                ok: true,
+                instance,
+                done: instance.cursor >= definition.waypoints.length,
+                message: drawn?.message ?? event?.message,
             };
         }
         if (key.startsWith('batalla_')) {
@@ -332,7 +377,7 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
         issues.push('waypoints cannot be empty or repeat an endpoint');
     }
     for (const key of definition.sequence) {
-        if (!/^(nada|commun|raro|batalla|batalla_.+|dialog_.+)$/.test(key)) {
+        if (!/^(nada|commun|common|raro|rare|very_rare|unique|batalla|batalla_.+|dialog_.+)$/.test(key)) {
             issues.push(`unknown sequence key '${key}'`);
         }
     }

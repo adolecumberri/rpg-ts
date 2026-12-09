@@ -208,6 +208,7 @@
     width: var(--s4);
     height: var(--s4);
     overflow: hidden;
+    pointer-events: none;
 }
 
 .button--sm .button-icon {
@@ -226,8 +227,23 @@
 }
 
 .button--icon .button-icon {
-    width: var(--s6);
-    height: var(--s6);
+    width: 100%;
+    height: 100%;
+}
+
+.button--icon .icon {
+    --icon-size: var(--button-height);
+    width: 100%;
+    height: 100%;
+}
+
+/* Keep the selected state clearly visible over full-bleed opaque icon sprites. */
+.button--icon.button--selected::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 var(--ring) var(--gold-bright);
+    pointer-events: none;
 }
 
 .button-content {

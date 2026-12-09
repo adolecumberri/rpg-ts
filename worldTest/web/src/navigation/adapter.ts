@@ -9,6 +9,8 @@ export function routeOf(state: AppState): AppRoute {
         return { name: 'world', placeId: state.screen.placeId };
     case 'combat':
         return { name: 'combat', combatId: state.screen.combatId };
+    case 'travel':
+        return { name: 'map' };
     default:
         return { name: 'home' };
     }
@@ -16,6 +18,11 @@ export function routeOf(state: AppState): AppRoute {
 
 /** Whether the state allows a route, ignoring its dialog overlay. */
 function canAccessBase(state: AppState, route: AppRoute): boolean {
+    if (state.screen?.kind === 'travel') {
+        if (route.name === 'map' || route.name === 'devBags') return true;
+        if (route.name === 'combat') return state.has.combat(route.combatId);
+        return false;
+    }
     switch (route.name) {
     case 'home':
     case 'map':
@@ -24,9 +31,18 @@ function canAccessBase(state: AppState, route: AppRoute): boolean {
     case 'team':
     case 'missions':
     case 'ui':
+    case 'devBags':
+    case 'devBattleground':
         return true;
     case 'world':
         return state.has.place(route.placeId);
+    case 'placeMissions':
+        return state.has.place(route.placeId) &&
+            state.has.missionBoard(route.placeId);
+    case 'placeMission':
+        return state.has.place(route.placeId) &&
+            state.has.missionBoard(route.placeId) &&
+            state.has.mission(route.missionId);
     case 'shop':
         return state.has.place(route.placeId) &&
                 state.has.shop(route.placeId, route.shopId);

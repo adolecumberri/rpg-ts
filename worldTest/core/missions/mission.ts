@@ -78,9 +78,8 @@ export type MissionStep =
 // The detail-page payload of a mission: what the details screen shows
 // (description, required items, rewards, expedition and cancellation).
 export type MissionDetails = {
-    // The full description (the page wraps it to at most 8 rows of 50
-    // characters).
-    description: string;
+    // The full description as either a single text block or an array of paragraphs.
+    description: string | readonly string[];
     // ITEMS the player must provide (the accept gate's list).
     requiredItems?: { itemId: string; quantity: number }[];
     // The reward granted on completion: items plus gold.

@@ -20,6 +20,9 @@ export function Layout({
                 flexDirection: 'column',
                 width: 'var(--s80)',
                 height: 'var(--s160)',
+                maxWidth: 'var(--s80)',
+                maxHeight: 'var(--s160)',
+                overflow: 'hidden',
             }}
         >
             <Navbar>{top}</Navbar>

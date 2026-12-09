@@ -35,7 +35,10 @@ export type StatKey =
     | 'magic'
     | 'speed'
     | 'critChance'
-    | 'critMultiplier';
+    | 'critMultiplier'
+    | 'accuracy'
+    | 'evasion'
+    | 'manaRegen';
 
 export const STAT_KEYS: StatKey[] = [
     'hp',
@@ -47,6 +50,9 @@ export const STAT_KEYS: StatKey[] = [
     'speed',
     'critChance',
     'critMultiplier',
+    'accuracy',
+    'evasion',
+    'manaRegen',
 ];
 
 // A block of stat values: profiles declare the stats they care about;
@@ -56,15 +62,18 @@ export type StatBlock = Partial<Record<StatKey, number>>;
 // The theoretical absolute values a stat may reach (the reference the
 // per-level gains are computed from).
 export const DEFAULT_MAX: Record<StatKey, number> = {
-    hp: 300,
-    totalHp: 300,
-    attack: 100,
-    defence: 80,
-    magicDefence: 80,
-    magic: 120,
-    speed: 40,
+    hp: 800,
+    totalHp: 800,
+    attack: 200,
+    defence: 100,
+    magicDefence: 100,
+    magic: 300,
+    speed: 100,
     critChance: 10,
     critMultiplier: 2,
+    accuracy: 0,
+    evasion: 0,
+    manaRegen: 0,
 };
 
 // The share of the theoretical maximums a leveling character gains in
@@ -82,10 +91,58 @@ export const DEFAULT_BASE: Record<StatKey, number> = {
     defence: 4,
     magicDefence: 4,
     magic: 5,
-    speed: 4,
+    speed: 10,
     critChance: 4,
     critMultiplier: 2,
+    accuracy: 85,
+    evasion: 15,
+    manaRegen: 4,
 };
+
+// Standard weight budget for Tier-1 jobs. Each weight point converts into
+// flat Lv.1 stat bonuses scaled from DEFAULT_MAX (`DEFAULT_MAX[stat] / 200`),
+// so 1 weight point in HP (+4 HP) has the same design budget as 1 weight
+// point in Attack (+1 ATK) or Defence (+0.5 DEF).
+export const JOB_STAT_BUDGET = 50;
+export const JOB_WEIGHT_DIVISOR = 200;
+
+export const JOB_STAT_WEIGHTS: Record<StatKey, number> = {
+    hp: DEFAULT_MAX.totalHp / JOB_WEIGHT_DIVISOR,
+    totalHp: DEFAULT_MAX.totalHp / JOB_WEIGHT_DIVISOR,
+    attack: DEFAULT_MAX.attack / JOB_WEIGHT_DIVISOR,
+    defence: DEFAULT_MAX.defence / JOB_WEIGHT_DIVISOR,
+    magicDefence: DEFAULT_MAX.magicDefence / JOB_WEIGHT_DIVISOR,
+    magic: DEFAULT_MAX.magic / JOB_WEIGHT_DIVISOR,
+    speed: DEFAULT_MAX.speed / JOB_WEIGHT_DIVISOR,
+    critChance: 0.5,
+    critMultiplier: 0,
+    accuracy: 2,
+    evasion: 2,
+    manaRegen: 0.5,
+};
+
+/**
+ * Converts a weighted job stat allocation (e.g. 50 total weight points,
+ * allowing negative weights such as heavy-armor evasion penalties) into
+ * flat Lv.1 statBonuses scaled by JOB_STAT_WEIGHTS. Setting `hp` automatically
+ * mirrors into `totalHp`.
+ */
+export function jobBonusesFromWeights(
+    weights: Partial<Record<StatKey, number>>,
+    extras: { taunt?: number } = {},
+): Partial<Record<StatKey, number>> & { taunt?: number } {
+    const bonuses: Partial<Record<StatKey, number>> & { taunt?: number } = {};
+    for (const key of STAT_KEYS) {
+        if (key === 'totalHp') continue;
+        const points = weights[key];
+        if (!points) continue;
+        const value = Math.round(points * JOB_STAT_WEIGHTS[key] * 100) / 100;
+        bonuses[key] = value;
+        if (key === 'hp') bonuses.totalHp = value;
+    }
+    if (extras.taunt !== undefined) bonuses.taunt = extras.taunt;
+    return bonuses;
+}
 
 // The growth profile: the per-stat growth ratios ONLY (a multiplier
 // over the default per-level gain; 1 = default, >1 improves, <1

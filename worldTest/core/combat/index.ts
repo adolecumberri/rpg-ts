@@ -13,3 +13,4 @@ export * from './aura';
 export * from './combatAi';
 export * from './behaviors';
 export * from './behaviorSelector';
+export * from './battleground';

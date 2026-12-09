@@ -138,6 +138,9 @@ export type SkillSpec = {
     requiresShield?: boolean;
     // Attack reach of the skill. Spells default to 'all' (every row).
     rangeOf?: 'short' | 'long' | 'all';
+    // When true, picking 1 target automatically pierces into 1 enemy in
+    // every occupied row behind it (front -> center -> back).
+    pierceLine?: boolean;
     // Damage components resolved with the compound damage composer.
     damage?: DamageComponent[];
     // Dynamic damage: computed from the actor at resolution time
@@ -320,6 +323,7 @@ const RAW_SKILLS = {
         description: 'The target\'s attack -40% for 5 turns.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         statusOnTargets: disarmStatus(),
         manaCost: 16,
     },
@@ -389,6 +393,7 @@ const RAW_SKILLS = {
         description: 'A crushing blow: 140% of your attack as physical damage. Costs 30% of your hp.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         damageFor: (actor) => [{
             kind: 'physical',
             element: 'physical',
@@ -404,6 +409,7 @@ const RAW_SKILLS = {
             'and you gain a 25 barrier. Needs a shield.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         damageFor: (actor) => [{
             kind: 'physical',
             element: 'blunt',
@@ -414,6 +420,23 @@ const RAW_SKILLS = {
         barrierSelf: 25,
         manaCost: 10,
         requiresShield: true,
+    },
+    piercing_shot: {
+        id: 'piercing_shot',
+        name: 'Piercing Shot',
+        description: 'Fires a bolt dealing [physical]90% of your attack[/physical] to 1 target and ' +
+            'piercing 1 enemy in each row behind it.',
+        targeting: 'ENEMY',
+        numberOfTargets: 1,
+        rangeOf: 'all',
+        pierceLine: true,
+        damageFor: (actor) => [{
+            kind: 'physical',
+            element: 'pierce',
+            amount: Math.round(actor.getStat('attack') * 0.9 * 100) / 100,
+            label: 'Piercing Shot',
+        }],
+        manaCost: 14,
     },
     nature_salve: {
         id: 'nature_salve',
@@ -444,7 +467,7 @@ const RAW_SKILLS = {
             amount: Math.round((8 + actor.getStat('magic') * 0.8) * 100) / 100,
             label: 'Double Strike',
         }],
-        manaCost: 16,
+        manaCost: 24,
     },
     weak_point: {
         id: 'weak_point',
@@ -574,6 +597,7 @@ const RAW_SKILLS = {
         description: 'The target\'s attack -65% for 5 turns.',
         targeting: 'ANY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         statusOnTargets: disarmStatus(5, 65),
         manaCost: 18,
     },
@@ -583,6 +607,7 @@ const RAW_SKILLS = {
         description: 'The target\'s attack -65% for 6 turns.',
         targeting: 'ANY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         statusOnTargets: disarmStatus(6, 65),
         manaCost: 20,
     },
@@ -687,6 +712,7 @@ const RAW_SKILLS = {
         description: '56% of your attack as blunt physical damage, and the target is stunned for 1 turn. Needs a shield.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         damageFor: (actor) => [{
             kind: 'physical',
             element: 'blunt',
@@ -704,6 +730,7 @@ const RAW_SKILLS = {
             'and the target is stunned for 1 turn. Needs a shield.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         damageFor: (actor) => [{
             kind: 'physical',
             element: 'blunt',
@@ -720,6 +747,7 @@ const RAW_SKILLS = {
         description: 'A crushing blow: 196% of your attack as physical damage. Costs 35% of your hp.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         damageFor: (actor) => [{
             kind: 'physical',
             element: 'physical',
@@ -734,6 +762,7 @@ const RAW_SKILLS = {
         description: 'A crushing blow: 252% of your attack as physical damage. Costs 35% of your hp.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
+        rangeOf: 'short',
         damageFor: (actor) => [{
             kind: 'physical',
             element: 'physical',
@@ -741,6 +770,40 @@ const RAW_SKILLS = {
             label: 'Derribo ++',
         }],
         hpCostPercent: 35,
+    },
+    piercing_shot_2: {
+        id: 'piercing_shot_2',
+        name: 'Piercing Shot +',
+        description: 'Fires a bolt dealing [physical]125% of your attack[/physical] to 1 target and ' +
+            'piercing 1 enemy in each row behind it.',
+        targeting: 'ENEMY',
+        numberOfTargets: 1,
+        rangeOf: 'all',
+        pierceLine: true,
+        damageFor: (actor) => [{
+            kind: 'physical',
+            element: 'pierce',
+            amount: Math.round(actor.getStat('attack') * 1.25 * 100) / 100,
+            label: 'Piercing Shot +',
+        }],
+        manaCost: 16,
+    },
+    piercing_shot_3: {
+        id: 'piercing_shot_3',
+        name: 'Piercing Shot ++',
+        description: 'Fires a bolt dealing [physical]160% of your attack[/physical] to 1 target and ' +
+            'piercing 1 enemy in each row behind it.',
+        targeting: 'ENEMY',
+        numberOfTargets: 1,
+        rangeOf: 'all',
+        pierceLine: true,
+        damageFor: (actor) => [{
+            kind: 'physical',
+            element: 'pierce',
+            amount: Math.round(actor.getStat('attack') * 1.6 * 100) / 100,
+            label: 'Piercing Shot ++',
+        }],
+        manaCost: 18,
     },
     nature_salve_2: {
         id: 'nature_salve_2',
@@ -790,7 +853,7 @@ const RAW_SKILLS = {
             amount: Math.round((12 + actor.getStat('magic') * 1.12) * 100) / 100,
             label: 'Double Strike +',
         }],
-        manaCost: 20,
+        manaCost: 26,
     },
     double_strike_3: {
         id: 'double_strike_3',
@@ -804,7 +867,7 @@ const RAW_SKILLS = {
             amount: Math.round((16 + actor.getStat('magic') * 1.44) * 100) / 100,
             label: 'Double Strike ++',
         }],
-        manaCost: 24,
+        manaCost: 28,
     },
     astra_2: {
         id: 'astra_2',
@@ -888,6 +951,7 @@ const SKILL_AI_TAGS: Record<string, SkillTag[]> = {
     astra: ['buff', 'support'],
     derribo: ['damage_physical', 'damage'],
     shield_bash: ['damage_physical', 'damage', 'control', 'tank'],
+    piercing_shot: ['damage_physical', 'damage'],
     nature_salve: ['cleanse', 'support'],
     focus_the_eyes: ['debuff', 'control'],
     double_strike: ['damage_magical', 'damage'],
@@ -917,6 +981,14 @@ for (const [id, tags] of Object.entries(SKILL_AI_TAGS)) {
 // skill trees and saves keep resolving.
 // ---------------------------------------------------------------------------
 
+export type SkillScalingRow = {
+    label: string;
+    /** Values per skill level (index 0 = Lv.1, 1 = Lv.2, 2 = Lv.3). */
+    values: readonly string[];
+    /** Optional semantic markup tag (e.g. 'physical', 'magical', 'heal', 'mana', 'armor', 'hp'). */
+    tag?: string;
+};
+
 export type SkillDefinition = {
     id: string;
     name: string;
@@ -926,6 +998,69 @@ export type SkillDefinition = {
     passive?: boolean;
     // The spec of each level, index 0 = level 1.
     levels: SkillSpec[];
+    // Per-rank stat progression rows shown in the skill upgrade panel.
+    scaling?: readonly SkillScalingRow[];
+};
+
+const SKILL_SCALING: Readonly<Record<string, readonly SkillScalingRow[]>> = {
+    disarm: [
+        { label: 'ATK Down', values: ['-40%', '-65%', '-65%'], tag: 'physical' },
+        { label: 'Duration', values: ['5t', '5t', '6t'] },
+        { label: 'Mana', values: ['16', '18', '20'], tag: 'mana' },
+    ],
+    stand: [
+        { label: 'Defence', values: ['+60%', '+70%', '+80%'], tag: 'armor' },
+        { label: 'Mag Def', values: ['+30%', '+50%', '+60%'], tag: 'mr' },
+        { label: 'Duration', values: ['5t', '5t', '6t'] },
+        { label: 'Mana', values: ['16', '18', '20'], tag: 'mana' },
+    ],
+    shield_bash: [
+        { label: 'Damage', values: ['40% ATK', '56% ATK', '72% ATK + 30% DEF'], tag: 'physical' },
+        { label: 'Mana', values: ['10', '14', '18'], tag: 'mana' },
+    ],
+    derribo: [
+        { label: 'Damage', values: ['140% ATK', '196% ATK', '252% ATK'], tag: 'physical' },
+        { label: 'HP Cost', values: ['30%', '35%', '35%'], tag: 'hp' },
+    ],
+    foot_shot: [
+        { label: 'DEF Down', values: ['-20%', '-30%', '-30%'], tag: 'armor' },
+        { label: 'Duration', values: ['2t', '3t', '3t'] },
+        { label: 'Targets', values: ['1', '1', '2'] },
+        { label: 'Mana', values: ['16', '18', '20'], tag: 'mana' },
+    ],
+    concentration: [
+        { label: 'Crit', values: ['+70%', '+55%', '+70%'], tag: 'gold' },
+        { label: 'Crit Mult', values: ['+0.40', '+0.85', '+1.00'], tag: 'gold' },
+        { label: 'Mana', values: ['18', '18', '22'], tag: 'mana' },
+    ],
+    nature_salve: [
+        { label: 'Heal', values: ['0%', '15% HP', '25% HP'], tag: 'heal' },
+        { label: 'Mana', values: ['8', '6', '4'], tag: 'mana' },
+    ],
+    focus_the_eyes: [
+        { label: 'Duration', values: ['3t', '4t', '4t'] },
+        { label: 'Targets', values: ['1', '1', '2'] },
+    ],
+    perno_magico: [
+        { label: 'Damage', values: ['80% MAG', '112% MAG', '144% MAG'], tag: 'magical' },
+        { label: 'Mana', values: ['16', '16', '18'], tag: 'mana' },
+    ],
+    healing_whispers: [
+        { label: 'Heal', values: ['60% MAG', '84% MAG', '108% MAG'], tag: 'heal' },
+        { label: 'Mana', values: ['16', '20', '24'], tag: 'mana' },
+    ],
+    astra: [
+        { label: 'Mana', values: ['14', '12', '10'], tag: 'mana' },
+    ],
+    double_strike: [
+        { label: 'Damage', values: ['8+80% MAG', '12+112% MAG', '16+144% MAG'], tag: 'magical' },
+        { label: 'Mana', values: ['24', '26', '28'], tag: 'mana' },
+    ],
+    piercing_shot: [
+        { label: 'Damage', values: ['90% ATK', '125% ATK', '160% ATK'], tag: 'physical' },
+        { label: 'Rows', values: ['F→C→B', 'F→C→B', 'F→C→B'], tag: 'gold' },
+        { label: 'Mana', values: ['14', '16', '18'], tag: 'mana' },
+    ],
 };
 
 // The ladder skills: base id -> its rank ids in level order.
@@ -934,6 +1069,7 @@ const RANK_FAMILIES: Record<string, string[]> = {
     stand: ['stand', 'stand_2', 'stand_3'],
     shield_bash: ['shield_bash', 'shield_bash_2', 'shield_bash_3'],
     derribo: ['derribo', 'derribo_2', 'derribo_3'],
+    piercing_shot: ['piercing_shot', 'piercing_shot_2', 'piercing_shot_3'],
     foot_shot: ['foot_shot', 'foot_shot_2', 'foot_shot_3'],
     concentration: ['concentration', 'concentration_2', 'concentration_3'],
     nature_salve: ['nature_salve', 'nature_salve_2', 'nature_salve_3'],
@@ -988,6 +1124,7 @@ for (const [baseId, rankIds] of Object.entries(RANK_FAMILIES)) {
         name: base.name,
         maxLevel: rankIds.length,
         levels: rankIds.map((rankId) => RAW_SKILLS[rankId as keyof typeof RAW_SKILLS] ?? base),
+        scaling: SKILL_SCALING[baseId],
     };
 }
 

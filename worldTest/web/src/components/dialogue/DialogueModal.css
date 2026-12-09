@@ -1,0 +1,98 @@
+.dialogue-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    width: var(--s80);
+    height: var(--s160);
+    background: var(--overlay);
+}
+
+.dialogue-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--s3) var(--s2);
+}
+
+.dialogue-prompt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s3);
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--bg-light);
+}
+
+.dialogue-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(var(--u) * 28);
+    padding: var(--s3);
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--bg-light);
+    cursor: pointer;
+}
+
+.dialogue-box--left .dialogue-body {
+    padding-left: calc(var(--s16) + var(--s2));
+}
+
+.dialogue-box--right .dialogue-body {
+    padding-right: calc(var(--s16) + var(--s2));
+}
+
+.dialogue-portrait {
+    position: absolute;
+    bottom: var(--s2);
+    width: var(--s16);
+    height: var(--s16);
+    object-fit: cover;
+    image-rendering: pixelated;
+    background: var(--bg-dark);
+    box-shadow: 0 0 0 var(--px-2) var(--bg-light);
+}
+
+.dialogue-box--left .dialogue-portrait {
+    left: var(--s2);
+}
+
+.dialogue-box--right .dialogue-portrait {
+    right: var(--s2);
+}
+
+.dialogue-portrait--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dialogue-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    min-width: 0;
+}
+
+.dialogue-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+}
+
+.dialogue-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    flex: none;
+}
+
+.dialogue-bar {
+    flex: none;
+    height: var(--s48);
+}
