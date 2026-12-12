@@ -1,6 +1,8 @@
 import { CALENDAR } from './config/calendar';
+import type { SeasonId } from './config/calendar';
 
 export type Season = {
+    id: SeasonId;
     name: string;
     icon: string;
 };

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { CALENDAR } from '@core';
 import { useSession, useSessionRevision } from '../../state/session';
 import { Typography } from '../../ui/typography/Typography';
 import './Navbar.css';
@@ -11,21 +10,16 @@ function NavbarCalendar() {
     const season = session.calendar.season();
     const day = session.calendar.dayOfMonth();
     const month = session.calendar.monthName();
+    const label = `${day} de ${month}`;
 
     return (
         <div
             className="navbar-calendar"
-            title={`${season.name} · ${month} · Day ${day}/${CALENDAR.daysPerMonth}`}
-            aria-label={`${season.name}, ${month}, day ${day} of ${CALENDAR.daysPerMonth}`}
+            title={`${season.name} · ${label}`}
+            aria-label={`${season.name}, ${label}`}
         >
-            <div className="navbar-calendar-top">
-                <span className="navbar-calendar-icon" aria-hidden="true">{season.icon}</span>
-                <Typography variant="caption" color="gold" size="xs">
-                    {day}/{CALENDAR.daysPerMonth}
-                </Typography>
-            </div>
-            <Typography variant="caption" color="muted" size="xs">
-                {month}
+            <Typography variant="caption" color="gold" size="xs">
+                {label}
             </Typography>
         </div>
     );
