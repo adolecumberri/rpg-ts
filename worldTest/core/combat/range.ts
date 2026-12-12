@@ -1,4 +1,4 @@
-import type { Character } from '../../../src';
+import type { Character, TeamPosition } from '../../../src';
 // Pulls in the interface merges (rangeOf on Statistics/ItemDefinition).
 import '../constants/damage';
 import { equippedItemsOf } from '../equipment/loadout';
@@ -14,7 +14,7 @@ export type { RangeOf } from '../constants/ranges';
 // next filled one, 'all' every row. SKILL_SPECS/spells default to 'all'.
 // ---------------------------------------------------------------------------
 
-export type RowPosition = 'front' | 'center' | 'back';
+export type RowPosition = TeamPosition;
 
 // Rows in front-to-back order (index 0 = closest to the enemy).
 export const ROWS: RowPosition[] = ['front', 'center', 'back'];

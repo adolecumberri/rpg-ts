@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { PLACES_BY_ID } from '@core';
-import type { TransportDialogueChoice } from '@core/missions/transport/types';
+import type { TransportDialogueChoice, TransportStepOutcome } from '@core/missions/transport/types';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
 import type { ActionBarCell } from '../../components/actionBar/ActionBar';
 import { DialogueView } from '../../components/dialogue/DialogueModal';
 import { TransportEndScreen } from '../../components/missions/TransportEndScreen';
+import { TravelEventModal } from '../../components/worldMap/TravelEventModal';
 import { WorldMap } from '../../components/worldMap/WorldMap';
 import { MAP_PLACE_BY_ID } from '../../constants/map';
 import type { MapPlace, RegionId } from '../../constants/map';
@@ -20,7 +21,6 @@ import { isPlaceId } from '../../utils/places';
 
 const TRAVEL_LEG_MS = 750;
 const TRAVEL_STEP_PAUSE_MS = 220;
-const TRAVEL_BATTLE_DELAY_MS = 350;
 
 function smoothstep(t: number): number {
     const clamped = Math.max(0, Math.min(1, t));
@@ -74,7 +74,7 @@ export function MapScreen() {
 
     const [selectedRegion, setSelectedRegion] = useState<RegionId | null>(null);
     const [selectedPlace, setSelectedPlace] = useState<MapPlace | null>(null);
-    const [travelNotice, setTravelNotice] = useState<string | null>(null);
+    const [pendingOutcome, setPendingOutcome] = useState<TransportStepOutcome | null>(null);
     const [dialogueIndex, setDialogueIndex] = useState(0);
     const [confirmFlee, setConfirmFlee] = useState(false);
 
@@ -106,16 +106,25 @@ export function MapScreen() {
     useEffect(() => {
         if (!activeInstanceId) return;
         setSelectedPlace(null);
-        setTravelNotice(null);
+        setPendingOutcome(null);
         setDialogueIndex(0);
         setConfirmFlee(false);
         setVisualProgress(progressRef.current);
     }, [activeInstanceId]);
 
+    const effectiveOutcome: TransportStepOutcome | null =
+        pendingOutcome ??
+        (pendingBattleId ? {
+            kind: 'battle',
+            title: 'Ambush on the Road',
+            fightId: pendingBattleId,
+            message: 'Hostiles block the caravan route ahead!',
+        } : null);
+
     // Automated leg-by-leg pointer animation & event trigger loop during locked travel.
     useEffect(() => {
         if (!activeTransport || !activeInstanceId) return;
-        if (hasPendingDialogue || hasPendingBattle || confirmFlee || transportSummary) return;
+        if (hasPendingDialogue || hasPendingBattle || effectiveOutcome || confirmFlee || transportSummary) return;
 
         const legSpan = 1 / totalLegs;
         const fromT = progressRef.current;
@@ -138,20 +147,30 @@ export function MapScreen() {
                 const result = advanceTransportMission(activeInstanceId);
                 if (cancelled) return;
                 if (!result.ok) {
-                    setTravelNotice(result.message);
+                    setPendingOutcome({
+                        kind: 'event',
+                        title: 'Travel Notice',
+                        message: result.message,
+                    });
                     return;
                 }
                 if (result.event?.kind === 'battle') {
-                    setTravelNotice('Ambush on the road!');
+                    setPendingOutcome(result.outcome ?? {
+                        kind: 'battle',
+                        title: 'Ambush on the Road',
+                        fightId: result.event.id,
+                        message: result.message ?? 'Hostiles block the caravan route ahead!',
+                    });
                     return;
                 }
                 if (result.event?.kind === 'dialogue') {
                     setDialogueIndex(0);
-                    setTravelNotice(null);
+                    setPendingOutcome(null);
                     return;
                 }
-                if (result.message) {
-                    setTravelNotice(result.message);
+                if (result.outcome) {
+                    setPendingOutcome(result.outcome);
+                    return;
                 }
                 pauseNextLegRef.current = true;
                 return;
@@ -160,7 +179,11 @@ export function MapScreen() {
             const delivered = deliverTransportMission(activeInstanceId);
             if (cancelled) return;
             if (!delivered.ok) {
-                setTravelNotice(delivered.message);
+                setPendingOutcome({
+                    kind: 'event',
+                    title: 'Delivery Notice',
+                    message: delivered.message,
+                });
                 return;
             }
         };
@@ -203,30 +226,32 @@ export function MapScreen() {
         totalWaypoints,
         hasPendingDialogue,
         hasPendingBattle,
+        effectiveOutcome,
         confirmFlee,
         transportSummary,
     ]);
 
-    // Dedicated launcher for pending road battles so state re-renders cannot cancel the timer.
-    useEffect(() => {
-        if (!activeTransport || !pendingBattleId) return;
+    const handleLaunchPendingBattle = () => {
+        const fightId = effectiveOutcome?.fightId ?? pendingBattleId;
+        if (!activeTransport || !fightId) return;
         const battlePlaceId = view.currentPlaceId ?? activeTransport.mission.originPlaceId;
         const missionId = activeTransport.mission.id;
-        const timer = window.setTimeout(() => {
-            requestMissionBattle(pendingBattleId, battlePlaceId);
-            openBattle({
-                fightId: pendingBattleId,
-                placeId: battlePlaceId,
-                missionId,
-                missionTransport: true,
-                returnRoute: { name: 'map' },
-            });
-            navigate({ name: 'combat', combatId: pendingBattleId });
-        }, TRAVEL_BATTLE_DELAY_MS);
-        return () => window.clearTimeout(timer);
-        // Launch once per pendingBattleId transition.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeInstanceId, pendingBattleId]);
+        setPendingOutcome(null);
+        requestMissionBattle(fightId, battlePlaceId);
+        openBattle({
+            fightId,
+            placeId: battlePlaceId,
+            missionId,
+            missionTransport: true,
+            returnRoute: { name: 'map' },
+        });
+        navigate({ name: 'combat', combatId: fightId });
+    };
+
+    const handleDismissOutcome = () => {
+        setPendingOutcome(null);
+        pauseNextLegRef.current = true;
+    };
 
     const handleDialogueStep = (choice?: TransportDialogueChoice, choiceKey?: string) => {
         if (!activeTransport || !activeTransport.pendingDialogue) return;
@@ -253,7 +278,7 @@ export function MapScreen() {
     const handleTransportEndContinue = () => {
         const destination = transportSummary?.landedPlaceId ?? view.currentPlaceId;
         clearTransportSummary();
-        setTravelNotice(null);
+        setPendingOutcome(null);
         if (destination && isPlaceId(destination)) {
             navigate({ name: 'world', placeId: destination }, { replace: true });
             return;
@@ -333,7 +358,7 @@ export function MapScreen() {
             accent: 'danger',
             slot: 7,
             wide: true,
-            disabled: Boolean(activeDialogueEntry || transportSummary || hasPendingBattle),
+            disabled: Boolean(activeDialogueEntry || transportSummary || effectiveOutcome || hasPendingBattle),
             disabledReason: 'Resolve the current event first.',
             onClick: () => setConfirmFlee(true),
         },
@@ -417,12 +442,15 @@ export function MapScreen() {
                                     {' '}· {activeTransport.instance.cargo.integrity}%
                                 </Typography>
                             </div>
-                            {travelNotice ? (
-                                <div className="map-travel-notice">
-                                    <Typography variant="label" color="accent">{travelNotice}</Typography>
-                                </div>
-                            ) : null}
                         </div>
+                    ) : null}
+
+                    {effectiveOutcome && !activeDialogueEntry && !transportSummary && !confirmFlee ? (
+                        <TravelEventModal
+                            outcome={effectiveOutcome}
+                            onContinue={handleDismissOutcome}
+                            onFight={handleLaunchPendingBattle}
+                        />
                     ) : null}
 
                     {confirmFlee ? (

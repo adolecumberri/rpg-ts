@@ -25,6 +25,7 @@ import {
     applyJobBonuses,
     heldJobOf,
     jobById,
+    syncCharacterPosition,
     wireCharacterGrowth,
 } from '../jobs';
 import {
@@ -208,6 +209,7 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
             const slot = entry.slot ?? defaultSlotForItem(character, item);
             if (slot) equipInto(character, slot, item);
         }
+        syncCharacterPosition(character);
         return character;
     };
 

@@ -220,7 +220,8 @@ const RAW_SKILLS = {
         id: 'spike_shield',
         name: 'Spike Shield',
         description:
-            'Answers every impact hit received with a counter-attack of 10 + 20% of your defence as physical damage.',
+            'Answers every impact hit received with a counter-attack of ' +
+            '[armor]10 + 20% of your defence[/armor] as [physical]physical damage[/physical].',
         targeting: 'SELF',
         reaction: {
             chance: 100,
@@ -237,7 +238,8 @@ const RAW_SKILLS = {
         id: 'parry',
         name: 'Parry',
         description:
-            'Negates the incoming attack and answers with a counter-attack of 70% of its damage as physical damage.',
+            'Negates the incoming attack and answers with a counter-attack of ' +
+            '[physical]70% of its damage as physical damage[/physical].',
         targeting: 'SELF',
         reaction: {
             chance: 100,
@@ -253,21 +255,23 @@ const RAW_SKILLS = {
     haste: {
         id: 'haste',
         name: 'Haste',
-        description: 'Raises speed by 8 for 3 turns.',
+        description: 'Raises [speed]speed by 8[/speed] for 3 turns.',
         targeting: 'SELF',
         statusOnSelf: hasteStatus(),
     },
     rage: {
         id: 'rage',
         name: 'Rage',
-        description: 'Attack +20%, defence −20% and speed +4 for 3 turns.',
+        description: '[physical]Attack +20%[/physical], [armor]defence −20%[/armor] and [speed]speed +4[/speed] for 3 turns.',
         targeting: 'SELF',
         statusOnSelf: rageStatus(),
     },
     fire_breath: {
         id: 'fire_breath',
         name: 'Fire Breath',
-        description: 'Deals 20 + 30% of your attack as magical fire damage to every enemy.',
+        description:
+            'Deals [physical]20 + 30% of your attack[/physical] as ' +
+            '[fire]magical fire damage[/fire] to every enemy.',
         targeting: 'ALL_ENEMIES',
         damageFor: (actor) => [{
             kind: 'magical',
@@ -294,7 +298,7 @@ const RAW_SKILLS = {
     boss_regen: {
         id: 'boss_regen',
         name: 'Regeneration',
-        description: 'The chief closes its wounds: heals 25 hp.',
+        description: 'The chief closes its wounds: [heal]heals 25 hp[/heal].',
         targeting: 'SELF',
         heal: 25,
         auto: {
@@ -307,7 +311,7 @@ const RAW_SKILLS = {
     fast_draw: {
         id: 'fast_draw',
         name: 'Fast Draw',
-        description: 'Speed +8 for 6 turns.',
+        description: '[speed]Speed +8[/speed] for 6 turns.',
         targeting: 'SELF',
         statusOnSelf: fastDrawStatus(),
         manaCost: 16,
@@ -315,7 +319,7 @@ const RAW_SKILLS = {
     perception: {
         id: 'perception',
         name: 'Perception',
-        description: 'Evasion +20 and crit chance +10% for 5 turns.',
+        description: '[evasion]Evasion +20[/evasion] and [crit]crit chance +10%[/crit] for 5 turns.',
         targeting: 'SELF',
         statusOnSelf: perceptionStatus(),
         manaCost: 12,
@@ -323,7 +327,7 @@ const RAW_SKILLS = {
     disarm: {
         id: 'disarm',
         name: 'Hand Hit',
-        description: 'The target\'s attack -40% for 5 turns.',
+        description: 'The target\'s [physical]attack -40%[/physical] for 5 turns.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -333,7 +337,7 @@ const RAW_SKILLS = {
     stand: {
         id: 'stand',
         name: 'Stand',
-        description: 'Defence +60%, magic defence +30% for 5 turns.',
+        description: '[armor]Defence +60%[/armor], [mr]magic defence +30%[/mr] for 5 turns.',
         targeting: 'SELF',
         statusOnSelf: defenceStandStatus(),
         manaCost: 16,
@@ -349,7 +353,7 @@ const RAW_SKILLS = {
     concentration: {
         id: 'concentration',
         name: 'Concentration',
-        description: 'Crit chance +70% and crit multiplier +0.40; consumed on your next basic attack.',
+        description: '[crit]Crit chance +70%[/crit] and [crit]crit multiplier +0.40[/crit]; consumed on your next basic attack.',
         targeting: 'SELF',
         statusOnSelf: concentrationStatus(70, 0.40),
         manaCost: 18,
@@ -357,7 +361,7 @@ const RAW_SKILLS = {
     perno_magico: {
         id: 'perno_magico',
         name: 'Perno Mágico',
-        description: 'Deals [magical]60% of your magic[/magical] as magical damage.',
+        description: 'Deals [magical]60% of your magic[/magical] as [magical]magical damage[/magical].',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         damageFor: (actor) => [{
@@ -371,7 +375,7 @@ const RAW_SKILLS = {
     healing_whispers: {
         id: 'healing_whispers',
         name: 'Healing Whispers',
-        description: '60% of your magic.',
+        description: '[heal]Heals[/heal] [magical]60% of your magic[/magical].',
         targeting: 'ALLY',
         numberOfTargets: 1,
         healFor: (actor) => Math.round((actor.getStat('magic') * 0.6) * 100) / 100,
@@ -394,7 +398,9 @@ const RAW_SKILLS = {
     derribo: {
         id: 'derribo',
         name: 'Derribo',
-        description: 'A crushing blow: 140% of your attack as physical damage. Costs 25% of your hp.',
+        description:
+            'A crushing blow: [physical]140% of your attack as physical damage[/physical]. ' +
+            'Costs [hp]25% of your hp[/hp].',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -411,8 +417,8 @@ const RAW_SKILLS = {
     shield_bash: {
         id: 'shield_bash',
         name: 'Shield Bash',
-        description: '40% of your attack as blunt physical damage, the target is stunned for 1 turn, ' +
-            'and you gain a 25 barrier. Needs a shield.',
+        description: '[physical]40% of your attack as blunt physical damage[/physical], the target is stunned for 1 turn, ' +
+            'and you gain a [barrier]25 barrier[/barrier]. Needs a shield.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -456,7 +462,7 @@ const RAW_SKILLS = {
     focus_the_eyes: {
         id: 'focus_the_eyes',
         name: 'Focus the Eyes',
-        description: 'Blinds the enemy: accuracy −45% for 3 turns.',
+        description: 'Blinds the enemy: [accuracy]accuracy −45%[/accuracy] for 3 turns.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         statusOnTargets: blindStatus(),
@@ -464,7 +470,7 @@ const RAW_SKILLS = {
     double_strike: {
         id: 'double_strike',
         name: 'Double Strike',
-        description: '8 + 80% of your magic as magic damage to 2 targets.',
+        description: '[magical]8 + 80% of your magic as magic damage[/magical] to 2 targets.',
         targeting: 'ENEMY',
         numberOfTargets: 2,
         damageFor: (actor) => [{
@@ -478,7 +484,7 @@ const RAW_SKILLS = {
     weak_point: {
         id: 'weak_point',
         name: 'Weak Point',
-        description: 'The enemy\'s attack -40% for 4 turns and defence -40% for 3 turns.',
+        description: 'The enemy\'s [physical]attack -40%[/physical] for 4 turns and [armor]defence -40%[/armor] for 3 turns.',
         targeting: 'ENEMY',
         statusesOnTargets: [weakPointAttackStatus(), weakPointDefenceStatus()],
         manaCost: 14,
@@ -527,7 +533,7 @@ const RAW_SKILLS = {
     cure: {
         id: 'cure',
         name: 'Cure',
-        description: 'Heals 60% of the target\'s hp, capped at 40 hp.',
+        description: '[heal]Heals 60% of the target\'s hp[/heal], capped at [hp]40 hp[/hp].',
         targeting: 'ANY',
         numberOfTargets: 1,
         healFor: (_actor, target) =>
@@ -549,7 +555,7 @@ const RAW_SKILLS = {
     impetu: {
         id: 'impetu',
         name: 'Impetu',
-        description: 'Attack +10 and +20%, speed +10 for 1 turn.',
+        description: '[physical]Attack +10 and +20%[/physical], [speed]speed +10[/speed] for 1 turn.',
         targeting: 'SELF',
         statusOnSelf: impetuStatus(),
         manaCost: 14,
@@ -558,7 +564,7 @@ const RAW_SKILLS = {
     first_aid: {
         id: 'first_aid',
         name: 'First Aid',
-        description: 'Heals a target for 40% of the user\'s attack.',
+        description: '[heal]Heals a target[/heal] for [physical]40% of the user\'s attack[/physical].',
         targeting: 'ANY',
         numberOfTargets: 1,
         healFor: (actor) => Math.round(actor.getStat('attack') * 0.4 * 100) / 100,
@@ -569,7 +575,8 @@ const RAW_SKILLS = {
         id: 'cover',
         name: 'Cover',
         description:
-            'Protects an ally: the caster intercepts 60% of the next hit the ally receives, through the caster\'s own defence.',
+            'Protects an ally: the caster intercepts 60% of the next hit the ally receives, ' +
+            'through the caster\'s own [armor]defence[/armor].',
         targeting: 'ALLY',
         numberOfTargets: 1,
         cover: { percent: 60 },
@@ -580,7 +587,8 @@ const RAW_SKILLS = {
         id: 'silver_bolts',
         name: 'Silver Bolts',
         description:
-            'Passive: every 3rd hit against the same enemy deals 10% of its max hp as true damage.',
+            'Passive: every 3rd hit against the same enemy deals [hp]10% of its max hp[/hp] as ' +
+            '[true]true damage[/true].',
         targeting: 'ENEMY',
         impactProcs: [
             {
@@ -611,7 +619,7 @@ const RAW_SKILLS = {
     disarm_2: {
         id: 'disarm_2',
         name: 'Hand Hit +',
-        description: 'The target\'s attack -65% for 5 turns.',
+        description: 'The target\'s [physical]attack -65%[/physical] for 5 turns.',
         targeting: 'ANY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -621,7 +629,7 @@ const RAW_SKILLS = {
     disarm_3: {
         id: 'disarm_3',
         name: 'Hand Hit ++',
-        description: 'The target\'s attack -65% for 6 turns.',
+        description: 'The target\'s [physical]attack -65%[/physical] for 6 turns.',
         targeting: 'ANY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -631,7 +639,7 @@ const RAW_SKILLS = {
     stand_2: {
         id: 'stand_2',
         name: 'Stand +',
-        description: 'Defence +70%, magic defence +50% for 5 turns.',
+        description: '[armor]Defence +70%[/armor], [mr]magic defence +50%[/mr] for 5 turns.',
         targeting: 'SELF',
         statusOnSelf: defenceStandStatus(5, 70, 50),
         manaCost: 18,
@@ -639,7 +647,7 @@ const RAW_SKILLS = {
     stand_3: {
         id: 'stand_3',
         name: 'Stand ++',
-        description: 'Defence +80%, magic defence +60% for 6 turns.',
+        description: '[armor]Defence +80%[/armor], [mr]magic defence +60%[/mr] for 6 turns.',
         targeting: 'SELF',
         statusOnSelf: defenceStandStatus(6, 80, 60),
         manaCost: 20,
@@ -664,7 +672,7 @@ const RAW_SKILLS = {
     concentration_2: {
         id: 'concentration_2',
         name: 'Concentration +',
-        description: 'Crit chance +55% and crit multiplier +0.85, consumed on your next basic attack.',
+        description: '[crit]Crit chance +55%[/crit] and [crit]crit multiplier +0.85[/crit], consumed on your next basic attack.',
         targeting: 'SELF',
         statusOnSelf: concentrationStatus(55, 0.85),
         manaCost: 18,
@@ -672,7 +680,7 @@ const RAW_SKILLS = {
     concentration_3: {
         id: 'concentration_3',
         name: 'Concentration ++',
-        description: 'Crit chance +70% and crit multiplier +1; consumed on your next basic attack.',
+        description: '[crit]Crit chance +70%[/crit] and [crit]crit multiplier +1[/crit]; consumed on your next basic attack.',
         targeting: 'SELF',
         statusOnSelf: concentrationStatus(70, 1),
         manaCost: 22,
@@ -680,7 +688,7 @@ const RAW_SKILLS = {
     perno_magico_2: {
         id: 'perno_magico_2',
         name: 'Perno Mágico +',
-        description: 'Deals 85% of your magic as magical damage.',
+        description: 'Deals [magical]85% of your magic[/magical] as [magical]magical damage[/magical].',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         damageFor: (actor) => [{
@@ -694,7 +702,7 @@ const RAW_SKILLS = {
     perno_magico_3: {
         id: 'perno_magico_3',
         name: 'Perno Mágico ++',
-        description: 'Deals 110% of your magic as magical damage.',
+        description: 'Deals [magical]110% of your magic[/magical] as [magical]magical damage[/magical].',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         damageFor: (actor) => [{
@@ -708,7 +716,7 @@ const RAW_SKILLS = {
     healing_whispers_2: {
         id: 'healing_whispers_2',
         name: 'Healing Whispers +',
-        description: 'Heals 84% of your magic.',
+        description: '[heal]Heals[/heal] [magical]84% of your magic[/magical].',
         targeting: 'ALLY',
         numberOfTargets: 1,
         healFor: (actor) => Math.round((actor.getStat('magic') * 0.84) * 100) / 100,
@@ -718,7 +726,7 @@ const RAW_SKILLS = {
     healing_whispers_3: {
         id: 'healing_whispers_3',
         name: 'Healing Whispers ++',
-        description: 'Heals 108% of your magic.',
+        description: '[heal]Heals[/heal] [magical]108% of your magic[/magical].',
         targeting: 'ALLY',
         numberOfTargets: 1,
         healFor: (actor) => Math.round((actor.getStat('magic') * 1.08) * 100) / 100,
@@ -728,7 +736,9 @@ const RAW_SKILLS = {
     shield_bash_2: {
         id: 'shield_bash_2',
         name: 'Shield Bash +',
-        description: '56% of your attack as blunt physical damage, and the target is stunned for 1 turn. Needs a shield.',
+        description:
+            '[physical]56% of your attack as blunt physical damage[/physical], ' +
+            'and the target is stunned for 1 turn. Needs a shield.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -745,8 +755,9 @@ const RAW_SKILLS = {
     shield_bash_3: {
         id: 'shield_bash_3',
         name: 'Shield Bash ++',
-        description: '72% of your attack and 30% of your defence as blunt physical damage, ' +
-            'and the target is stunned for 1 turn. Needs a shield.',
+        description:
+            '[physical]72% of your attack[/physical] and [armor]30% of your defence[/armor] as ' +
+            '[physical]blunt physical damage[/physical], and the target is stunned for 1 turn. Needs a shield.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -763,7 +774,9 @@ const RAW_SKILLS = {
     derribo_2: {
         id: 'derribo_2',
         name: 'Derribo +',
-        description: 'A crushing blow: 196% of your attack as physical damage. Costs 30% of your hp.',
+        description:
+            'A crushing blow: [physical]196% of your attack as physical damage[/physical]. ' +
+            'Costs [hp]30% of your hp[/hp].',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -780,7 +793,9 @@ const RAW_SKILLS = {
     derribo_3: {
         id: 'derribo_3',
         name: 'Derribo ++',
-        description: 'A crushing blow: 252% of your attack as physical damage. Costs 30% of your hp.',
+        description:
+            'A crushing blow: [physical]252% of your attack as physical damage[/physical]. ' +
+            'Costs [hp]30% of your hp[/hp].',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -831,7 +846,7 @@ const RAW_SKILLS = {
     nature_salve_2: {
         id: 'nature_salve_2',
         name: 'Nature Salve +',
-        description: 'Washes the bad statuses off an ally, heals 15% of their max HP.',
+        description: 'Washes the bad statuses off an ally, [heal]heals 15% of their max HP[/heal].',
         targeting: 'ALLY',
         numberOfTargets: 1,
         dispel: { onAlly: 'negative' },
@@ -841,7 +856,7 @@ const RAW_SKILLS = {
     nature_salve_3: {
         id: 'nature_salve_3',
         name: 'Nature Salve ++',
-        description: 'Washes the bad statuses off an ally, heals 25% of their max HP.',
+        description: 'Washes the bad statuses off an ally, [heal]heals 25% of their max HP[/heal].',
         targeting: 'ALLY',
         numberOfTargets: 1,
         dispel: { onAlly: 'negative' },
@@ -851,7 +866,7 @@ const RAW_SKILLS = {
     focus_the_eyes_2: {
         id: 'focus_the_eyes_2',
         name: 'Focus the Eyes +',
-        description: 'Blinds the enemy: accuracy −45% for 4 turns.',
+        description: 'Blinds the enemy: [accuracy]accuracy −45%[/accuracy] for 4 turns.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         statusOnTargets: blindStatus(4),
@@ -859,7 +874,7 @@ const RAW_SKILLS = {
     focus_the_eyes_3: {
         id: 'focus_the_eyes_3',
         name: 'Focus the Eyes ++',
-        description: 'Blinds the enemy: accuracy −45% for 4 turns.',
+        description: 'Blinds the enemy: [accuracy]accuracy −45%[/accuracy] for 4 turns.',
         targeting: 'ENEMY',
         numberOfTargets: 2,
         statusOnTargets: blindStatus(4),
@@ -867,7 +882,7 @@ const RAW_SKILLS = {
     double_strike_2: {
         id: 'double_strike_2',
         name: 'Double Strike +',
-        description: '12 + 112% of your magic as magic damage to 2 targets.',
+        description: '[magical]12 + 112% of your magic as magic damage[/magical] to 2 targets.',
         targeting: 'ENEMY',
         numberOfTargets: 2,
         damageFor: (actor) => [{
@@ -881,7 +896,7 @@ const RAW_SKILLS = {
     double_strike_3: {
         id: 'double_strike_3',
         name: 'Double Strike ++',
-        description: '16 + 144% of your magic as magic damage to 2 targets.',
+        description: '[magical]16 + 144% of your magic as magic damage[/magical] to 2 targets.',
         targeting: 'ENEMY',
         numberOfTargets: 2,
         damageFor: (actor) => [{
@@ -937,7 +952,7 @@ const RAW_SKILLS = {
     escorbuto: {
         id: 'escorbuto',
         name: 'Scorbuto',
-        description: 'Scurvy: [armor]defence[/armor] and accuracy down for 3 actions.',
+        description: 'Scurvy: [armor]defence[/armor] and [accuracy]accuracy[/accuracy] down for 3 actions.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         manaCost: 10,
@@ -1053,8 +1068,8 @@ const SKILL_SCALING: Readonly<Record<string, readonly SkillScalingRow[]>> = {
         { label: 'Mana', values: ['16', '18', '20'], tag: 'mana' },
     ],
     concentration: [
-        { label: 'Crit', values: ['+70%', '+55%', '+70%'], tag: 'gold' },
-        { label: 'Crit Mult', values: ['+0.40', '+0.85', '+1.00'], tag: 'gold' },
+        { label: 'Crit', values: ['+70%', '+55%', '+70%'], tag: 'crit' },
+        { label: 'Crit Mult', values: ['+0.40', '+0.85', '+1.00'], tag: 'crit' },
         { label: 'Mana', values: ['18', '18', '22'], tag: 'mana' },
     ],
     nature_salve: [

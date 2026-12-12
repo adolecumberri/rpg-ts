@@ -1,21 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { COMBAT_DAMAGE_COLOR_VAR } from '../../constants/combat';
+import { richTagColorOf } from '../../constants/stats';
 import { Typography } from './Typography';
-import type { TypographyColor, TypographyVariant } from './Typography';
-
-const DEF_TAG_COLOR: Readonly<Record<string, string>> = {
-    // Combat/damage tags reuse the exact floating damage popup palette.
-    ...COMBAT_DAMAGE_COLOR_VAR,
-    magical: COMBAT_DAMAGE_COLOR_VAR.arcane,
-    // Non-damage stat/effect markup tags.
-    impact: 'var(--def-impact)',
-    gold: 'var(--def-gold)',
-    hp: 'var(--def-hp)',
-    mana: 'var(--def-mana)',
-    armor: 'var(--def-armor)',
-    mr: 'var(--def-mr)',
-    speed: 'var(--def-speed)',
-};
+import type { TypographyColor, TypographySize, TypographyVariant } from './Typography';
 
 const TAG_PATTERN = /\[([a-z]+)\]([\s\S]*?)\[\/\1\]/g;
 
@@ -32,7 +18,7 @@ function parseMarkup(text: string): ReactNode[] {
         }
         const tag = match[1];
         const inner = match[2];
-        const colorVar = DEF_TAG_COLOR[tag];
+        const colorVar = richTagColorOf(tag);
         if (colorVar) {
             const style = { '--typo-color': colorVar } as CSSProperties;
             nodes.push(
@@ -55,23 +41,26 @@ function parseMarkup(text: string): ReactNode[] {
 
 /**
  * Renders game descriptions containing `[tag]...[/tag]` definition markup
- * (`[physical]`, `[magical]`, `[speed]`, `[armor]`, etc.) via `--def-*` tokens.
+ * (`[physical]`, `[magical]`, `[armor]`, `[mr]`, `[crit]`, `[speed]`, etc.)
+ * via the single palette in `constants/stats.ts`.
  */
 export function RichText({
     text,
     variant = 'body',
     color = 'text',
+    size,
     truncate = false,
     className,
 }: {
     text: string;
     variant?: TypographyVariant;
     color?: TypographyColor;
+    size?: TypographySize;
     truncate?: boolean;
     className?: string;
 }) {
     return (
-        <Typography variant={variant} color={color} truncate={truncate} className={className}>
+        <Typography variant={variant} color={color} size={size} truncate={truncate} className={className}>
             {parseMarkup(text)}
         </Typography>
     );

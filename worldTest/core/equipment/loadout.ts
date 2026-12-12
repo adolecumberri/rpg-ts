@@ -1,7 +1,7 @@
 import type { Character, Team } from '../../../src';
 import { Item as ItemClass } from '../../../src';
 import type { WorldItem } from '../types/items';
-import { heldJobOf } from '../jobs';
+import { heldJobOf, syncCharacterPosition } from '../jobs';
 import { masteryAllowsWeapon } from '../jobs/progression';
 import type {
     AnyEquipmentType,
@@ -150,6 +150,7 @@ export function equipInto(
     character: Character,
     slot: EquipmentSlot,
     item: WorldItem,
+    replaceIndex?: number,
 ): EquipResult {
     const refusal = equipRefusal(character, slot, item);
     if (!refusal.ok) return refusal;
@@ -171,36 +172,43 @@ export function equipInto(
         };
     }
 
-    if (used + cost > definition.capacity) {
-        if (definition.capacity === 1) {
-            for (const old of items) {
-                old.unequip(character);
-                replaced.push(old);
-            }
-            loadout.items[slot] = [];
-        } else {
-            return {
-                ok: false,
-                code: slot === 'hand' ? 'hands-full' : 'capacity-full',
-                message: slot === 'hand' ?
-                    'Both hands are already occupied.' :
-                    `${definition.label} is full.`,
-                replaced: [],
-            };
-        }
-    }
+    const holdsFullCapacityItem = items.some((entry) => itemCost(slot, entry) >= definition.capacity);
+    const takesWholeSlot = definition.capacity === 1 || cost >= definition.capacity;
+    const targetItem =
+        replaceIndex !== undefined && replaceIndex >= 0 && replaceIndex < items.length ?
+            items[replaceIndex] :
+            undefined;
 
-    // A two-handed weapon claims the whole hand slot.
-    if (slot === 'hand' && cost === 2) {
-        for (const old of loadout.items.hand ?? []) {
+    if (takesWholeSlot || holdsFullCapacityItem) {
+        // Single-capacity slots, two-handed weapons, and replacing an equipped
+        // two-handed weapon always swap cleanly out of the slot.
+        for (const old of items) {
             old.unequip(character);
             replaced.push(old);
         }
-        loadout.items.hand = [];
+        loadout.items[slot] = [item];
+    } else if (targetItem && used - itemCost(slot, targetItem) + cost <= definition.capacity) {
+        // Explicit hole click (e.g. Hand 1 or Hand 2) replaces that specific item in place.
+        targetItem.unequip(character);
+        replaced.push(targetItem);
+        const next = [...items];
+        next[replaceIndex as number] = item;
+        loadout.items[slot] = next;
+    } else if (used + cost > definition.capacity) {
+        return {
+            ok: false,
+            code: slot === 'hand' ? 'hands-full' : 'capacity-full',
+            message: slot === 'hand' ?
+                'Both hands are already occupied.' :
+                `${definition.label} is full.`,
+            replaced: [],
+        };
+    } else {
+        (loadout.items[slot] ??= []).push(item);
     }
 
-    (loadout.items[slot] ??= []).push(item);
     item.equip(character);
+    syncCharacterPosition(character);
 
     return { ok: true, code: 'ok', message: `${item.name} equipped.`, replaced };
 }
@@ -227,6 +235,7 @@ export function unequipSlot(
     const next = [...items];
     next.splice(index, 1);
     loadout.items[slot] = next;
+    syncCharacterPosition(character);
     return { ok: true, code: 'ok', message: `${item.name} unequipped.`, removed: [item] };
 }
 
@@ -235,6 +244,7 @@ export function equipFromInventory(
     character: Character,
     itemId: string,
     slot: EquipmentSlot,
+    replaceIndex?: number,
 ): EquipResult {
     const inventory = team.inventory;
     const bagSlot = inventory.getItemSlotByItemId(itemId);
@@ -248,7 +258,7 @@ export function equipFromInventory(
     }
 
     const item = new ItemClass(bagSlot.item.definition) as WorldItem;
-    const result = equipInto(character, slot, item);
+    const result = equipInto(character, slot, item, replaceIndex);
     if (!result.ok) return result;
 
     for (const old of result.replaced) {

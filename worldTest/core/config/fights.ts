@@ -10,7 +10,7 @@ import { BRUTE_AI, GUARDIAN_AI, HEALER_AI, HEXER_AI } from '../combat/combatAi';
 export type { FightDefinition, FightMission } from '../combat/fightTypes';
 import type { FightDefinition } from '../combat/fightTypes';
 
-export const FIGHTS: Record<string, FightDefinition> = {
+export const FIGHTS = {
     // AI showcase: one enemy for each authored combat personality. The
     // explicit skill lists make the behavior selection visible (debuff,
     // cover, heal, physical damage).
@@ -140,4 +140,14 @@ export const FIGHTS: Record<string, FightDefinition> = {
         // mission (fleeing is the victory the step waits for).
         onLose: (mission) => mission?.fail(),
     },
-};
+} satisfies Record<string, FightDefinition>;
+
+export type FightId = keyof typeof FIGHTS;
+
+export function isFightId(id: string): id is FightId {
+    return Object.prototype.hasOwnProperty.call(FIGHTS, id);
+}
+
+export function getFight(id: string): FightDefinition | undefined {
+    return isFightId(id) ? FIGHTS[id] : undefined;
+}

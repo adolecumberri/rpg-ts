@@ -4,7 +4,7 @@ import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
 import type { ActionBarCell } from '../../components/actionBar/ActionBar';
 import { MissionDetailCard } from '../../components/missions/MissionDetailCard';
-import { Button } from '../../ui/buttons/Button';
+import { TransportPartyPickerView } from '../../components/missions/TransportPartyPickerView';
 import { Icon } from '../../ui/icons/Icon';
 import { useToast } from '../../ui/toast';
 import { Typography } from '../../ui/typography/Typography';
@@ -16,7 +16,7 @@ import type { AppRoute } from '../../router/routes';
 
 /**
  * Transport / escort mission briefing screen:
- * accept -> choose temporary party -> depart into locked world-map travel.
+ * accept -> choose temporary party (full FFT-style view) -> depart into locked world-map travel.
  */
 export function TransportMissionDetail({
     view,
@@ -47,11 +47,15 @@ export function TransportMissionDetail({
     };
 
     const toggleMember = (id: string) => {
-        setSelectedIds((current) => {
-            if (current.includes(id)) return current.filter((entry) => entry !== id);
-            if (current.length >= view.playerSlots) return current;
-            return [...current, id];
-        });
+        if (selectedIds.includes(id)) {
+            setSelectedIds((current) => current.filter((entry) => entry !== id));
+            return;
+        }
+        if (selectedIds.length >= view.playerSlots) {
+            showToast(`Max ${view.playerSlots} heroes for this run.`, { tone: 'accent' });
+            return;
+        }
+        setSelectedIds((current) => [...current, id]);
     };
 
     const handleAccept = () => {
@@ -70,7 +74,8 @@ export function TransportMissionDetail({
     };
 
     const canAfford = view.playerGold >= mission.commission;
-    const npcCount = (mission.npcs?.length ?? 0) + (mission.escorts ?? 0);
+    const escortCount = mission.escorts?.length ?? 0;
+    const npcCount = (mission.npcs?.length ?? 0) + escortCount;
 
     const cells: ActionBarCell[] = !instance ? [
         {
@@ -97,6 +102,20 @@ export function TransportMissionDetail({
             onClick: openPartyPicker,
         },
     ] : [];
+
+    if (pickingParty) {
+        return (
+            <TransportPartyPickerView
+                mission={mission}
+                teamMembers={view.teamMembers}
+                playerSlots={view.playerSlots}
+                selectedIds={selectedIds}
+                onToggleMember={toggleMember}
+                onConfirm={handleConfirmEnter}
+                onCancel={() => setPickingParty(false)}
+            />
+        );
+    }
 
     return (
         <Layout
@@ -147,7 +166,7 @@ export function TransportMissionDetail({
                         <Typography variant="caption" color="muted">EXPEDITION</Typography>
                         <Typography variant="label" color="text">
                             Player slots: {view.playerSlots}
-                            {(mission.escorts ?? 0) > 0 ? ` · ${mission.escorts} escorts` : ''}
+                            {escortCount > 0 ? ` · ${escortCount} escort${escortCount > 1 ? 's' : ''}` : ''}
                             {(mission.npcs?.length ?? 0) > 0 ? ` · ${mission.npcs?.length} NPC` : ''}
                         </Typography>
                         <div className="mission-members">
@@ -168,7 +187,12 @@ export function TransportMissionDetail({
                         </div>
                         {(mission.npcs ?? []).map((npc) => (
                             <Typography key={npc.id} variant="caption" color="accent2">
-                                NPC · {npc.name} ({npc.hp} HP)
+                                NPC · {npc.name} (Lv.{npc.level ?? 1} · {npc.hp} HP)
+                            </Typography>
+                        ))}
+                        {(mission.escorts ?? []).map((escort) => (
+                            <Typography key={escort.id} variant="caption" color="accent2">
+                                Escort · {escort.name} ({escort.hp} HP · {(escort.position ?? 'back').toUpperCase()})
                             </Typography>
                         ))}
                     </div>
@@ -184,57 +208,6 @@ export function TransportMissionDetail({
 
                 <Outlet />
             </div>
-
-            {pickingParty ? (
-                <div className="transport-overlay" role="dialog" aria-modal="true" aria-label="Temporary party">
-                    <div className="transport-modal">
-                        <Typography variant="title" color="accent">Temporary Party</Typography>
-                        <Typography variant="caption" color="muted">
-                            Select up to {view.playerSlots} squad members ({selectedIds.length}/{view.playerSlots})
-                        </Typography>
-                        <div className="transport-party-list">
-                            {view.teamMembers.map((character) => {
-                                const selected = selectedIds.includes(character.id);
-                                const hpText = `HP ${character.stats.hp}/${character.stats.totalHp}`;
-                                const mpText = `MP ${character.stats.mana}/${character.stats.totalMana}`;
-                                return (
-                                    <Button
-                                        key={character.id}
-                                        height="sm"
-                                        label={character.name}
-                                        sublabel={`${hpText} · ${mpText}`}
-                                        value={selected ? '✓' : undefined}
-                                        selected={selected}
-                                        onClick={() => toggleMember(character.id)}
-                                    />
-                                );
-                            })}
-                            {(mission.npcs ?? []).map((npc) => (
-                                <div key={npc.id} className="transport-party-row">
-                                    <Typography variant="label" color="accent2">NPC · {npc.name}</Typography>
-                                    <Typography variant="caption" color="muted">{npc.hp} HP</Typography>
-                                </div>
-                            ))}
-                            {(mission.escorts ?? 0) > 0 ? (
-                                <div className="transport-party-row">
-                                    <Typography variant="label" color="accent2">Escorts</Typography>
-                                    <Typography variant="caption" color="muted">×{mission.escorts}</Typography>
-                                </div>
-                            ) : null}
-                        </div>
-                        <div className="transport-modal-actions">
-                            <Button
-                                label="Start run"
-                                height="md"
-                                accent="gold"
-                                disabled={selectedIds.length === 0}
-                                onClick={handleConfirmEnter}
-                            />
-                            <Button label="Cancel" height="sm" onClick={() => setPickingParty(false)} />
-                        </div>
-                    </div>
-                </div>
-            ) : null}
         </Layout>
     );
 }

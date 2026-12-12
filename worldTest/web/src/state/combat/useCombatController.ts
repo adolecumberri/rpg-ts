@@ -3,8 +3,8 @@ import type { RefObject } from 'react';
 import type { Character } from '@rpg';
 import {
     BattleTracker,
-    FIGHTS,
     buildHybridCombat,
+    getFight,
     resolveFight,
     specOf,
     trackHybridEvent,
@@ -67,10 +67,7 @@ export type CombatController = {
 };
 
 function lookupFight(fightId: string): FightDefinition | undefined {
-    if (Object.prototype.hasOwnProperty.call(FIGHTS, fightId)) {
-        return FIGHTS[fightId];
-    }
-    return resolveFight(fightId);
+    return getFight(fightId) ?? resolveFight(fightId);
 }
 
 /**

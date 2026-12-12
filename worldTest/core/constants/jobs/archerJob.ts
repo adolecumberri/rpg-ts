@@ -36,4 +36,8 @@ export const ARCHER_JOB = new Job(
     {
         knownBy: FLAGS['job:unlocked:archer'],
     },
+    'back',
+    [
+        { when: EQUIPMENT_TYPES.weapon.knife, position: 'center', label: 'Knife' },
+    ],
 );

@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { PLACES_BY_ID } from '@core';
 import type { ShopEntry, WorldItem, WorldSession } from '@core';
+import { INVENTORY_SECTIONS } from '../../constants/equipment';
+import type { InventorySection } from '../../constants/equipment';
 import type { IconId } from '../../ui/icons/Icon';
 import { isPlaceId } from '../../utils/places';
 import type { PlaceId } from '../../utils/places';
@@ -11,6 +13,7 @@ import type { StatRowView } from '../team/equipmentStats';
 export type ShopBuyRowView = {
     id: string;
     entry: ShopEntry;
+    section: InventorySection;
     name: string;
     description?: string;
     icon: IconId;
@@ -24,6 +27,7 @@ export type ShopBuyRowView = {
 export type ShopSellRowView = {
     slotId: string;
     itemId: string;
+    section: InventorySection;
     name: string;
     description?: string;
     icon: IconId;
@@ -42,7 +46,30 @@ export type ShopView = {
     gold: number;
     buyRows: readonly ShopBuyRowView[];
     sellRows: readonly ShopSellRowView[];
+    buyBySection: Record<InventorySection, readonly ShopBuyRowView[]>;
+    sellBySection: Record<InventorySection, readonly ShopSellRowView[]>;
 };
+
+function emptyBuckets<T>(): Record<InventorySection, T[]> {
+    return {
+        espadas: [],
+        varas: [],
+        arcos: [],
+        cascos: [],
+        ropa: [],
+        escudos: [],
+        accesorios: [],
+        otros: [],
+    };
+}
+
+function sectionOfItem(item: WorldItem): InventorySection {
+    const raw = item.definition.section;
+    if (raw && (INVENTORY_SECTIONS as readonly string[]).includes(raw)) {
+        return raw as InventorySection;
+    }
+    return 'otros';
+}
 
 export function shopViewOf(
     session: WorldSession,
@@ -58,12 +85,15 @@ export function shopViewOf(
     const gold = session.team.gold;
     const closed = session.shopClosed(shopId);
 
+    const buyBySection = emptyBuckets<ShopBuyRowView>();
     const buyRows: ShopBuyRowView[] = session.shopEntries(shopId).map((entry) => {
         const item = entry.item as WorldItem;
         const owned = session.team.inventory.getItemSlotByItemId(item.id)?.totalQuantity ?? 0;
-        return {
+        const section = sectionOfItem(item);
+        const row: ShopBuyRowView = {
             id: item.id,
             entry,
+            section,
             name: item.name,
             description: item.description,
             icon: item.definition.icon ?? 'default',
@@ -73,16 +103,21 @@ export function shopViewOf(
             stats: statsOfItems([item]),
             skills: item.definition.skills ?? [],
         };
+        buyBySection[section].push(row);
+        return row;
     });
 
+    const sellBySection = emptyBuckets<ShopSellRowView>();
     const sellRows: ShopSellRowView[] = session.team.inventory
         .getAllItems()
         .filter((slot) => slot.quantity > 0)
         .map((slot) => {
             const item = slot.item as WorldItem;
-            return {
+            const section = sectionOfItem(item);
+            const row: ShopSellRowView = {
                 slotId: slot.id,
                 itemId: item.id,
+                section,
                 name: item.name,
                 description: item.description,
                 icon: item.definition.icon ?? 'default',
@@ -91,6 +126,8 @@ export function shopViewOf(
                 stats: statsOfItems([item]),
                 skills: item.definition.skills ?? [],
             };
+            sellBySection[section].push(row);
+            return row;
         });
 
     return {
@@ -102,6 +139,8 @@ export function shopViewOf(
         gold,
         buyRows,
         sellRows,
+        buyBySection,
+        sellBySection,
     };
 }
 

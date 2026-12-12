@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Character } from '@rpg';
 import { heldJobOf, intervalFromSpeed, tauntSharesOf } from '@core';
 import { COMBAT_PARTY_STAT_ORDER } from '../../constants/combat';
@@ -37,6 +38,7 @@ export function CombatPartyModal({
             key: entry.key,
             icon: entry.icon,
             label: entry.label,
+            colorVar: entry.colorVar,
             value: `${entry.prefix ?? ''}${Math.round(selected ? selected.getStat(entry.key) : 0)}${entry.suffix ?? ''}`,
         }));
 
@@ -90,7 +92,10 @@ export function CombatPartyModal({
                                 <Typography variant="caption" color="muted" truncate>
                                     {row.label}
                                 </Typography>
-                                <Typography variant="value" color="gold">
+                                <Typography
+                                    variant="value"
+                                    style={{ '--typo-color': row.colorVar } as CSSProperties}
+                                >
                                     {row.value}
                                 </Typography>
                             </div>

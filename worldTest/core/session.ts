@@ -1,4 +1,4 @@
-import { Character, Item, ItemDefinition, Stats, Team } from '../../src';
+import { Character, Item, Stats, Team } from '../../src';
 import type { EquipmentSlot } from './types/equipment';
 import { PLACES, PLACES_BY_ID, createInitialMissions, createInitialWorld } from './world';
 import { applyItemOnCharacter } from './inventory';
@@ -7,7 +7,6 @@ import type { SaveData } from './save/saveData';
 import { exportSessionSave, restoreSessionSave } from './save/sessionSave';
 import type { SessionSavePeer } from './save/sessionSave';
 import { DEFAULT_ITEM_TABLE } from './items';
-import { ItemId, ITEMS } from './constants/items';
 import { LootRoller } from './loot/lootRoller';
 import type { LootDrop } from './loot/lootRoller';
 import type { DropTable } from './loot/dropTable';
@@ -16,16 +15,12 @@ import { SPECIAL_ENCOUNTERS, buildSpecialNpc } from './encounters/specialEncount
 import { defaultSkillIds, skillIdsOf } from './skills';
 import { clearStatuses } from './statuses';
 import { restCharacters } from './combat/rest';
-import { AI_PROFILES } from './combat/combatAi';
-import { JOBS_ID } from './types/jobs';
 import {
     applyGrowthLevels,
-    heldJobOf,
+    syncCharacterPosition,
 } from './jobs';
 import { FaintRegistry } from './fainting';
 import { grantJobXp, heldJobsOf, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
-import { characterGenerator } from './generators/characterGenerator';
-import { jobById } from './jobs/rules';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import {
     equipFromInventory,
@@ -43,12 +38,20 @@ import { MissionManager } from './missions';
 import type { Mission, MissionRunner, MissionStep } from './missions';
 import { START_CONFIG } from './config/start_config';
 import { CHATS } from './config/chats';
-import { FIGHTS } from './config/fights';
+import { getFight } from './config/fights';
 import type { FightDefinition } from './config/fights';
+import type { PlaceId } from './constants/placeIds';
 import { ShopService } from './shopService';
 import { TransportMissionService } from './missions/transport/service';
+import type {
+    TransportCargoState,
+    TransportDeliveryGrade,
+    TransportOutcome,
+} from './missions/transport/types';
 import { ReprisalRegistry } from './missions/transport/reprisal';
 import { MissionParty } from './missions/transport/party';
+import type { MissionPartyMember, MissionPartyOwner } from './missions/transport/party';
+import { buildTransportCrew } from './missions/transport/crew';
 import { TravelEncounterPicker } from './missions/transport/encounterBag';
 import type { MarbleBagTierSnapshot, TravelBagTier, TravelEncounterRarity } from './missions/transport/encounterBag';
 import type { TravelEventDefinition } from './missions/transport/events';
@@ -134,7 +137,7 @@ export type TravelTarget = {
 export type TransportEndCrewRow = {
     id: string;
     name: string;
-    owner: 'player' | 'missionNpc' | 'escort';
+    owner: MissionPartyOwner;
     hp: number;
     totalHp: number;
     alive: boolean;
@@ -143,16 +146,16 @@ export type TransportEndCrewRow = {
 export type TransportEndSummary = {
     missionId: string;
     title: string;
-    originPlaceId: string;
+    originPlaceId: PlaceId;
     originName: string;
-    destinationPlaceId: string;
+    destinationPlaceId: PlaceId;
     destinationName: string;
-    landedPlaceId: string;
-    outcome: 'delivered' | 'failed' | 'fled' | 'cancelled';
-    grade: 'perfect' | 'good' | 'deficient' | 'failed';
+    landedPlaceId: PlaceId;
+    outcome: TransportOutcome;
+    grade: TransportDeliveryGrade;
     win: boolean;
     message: string;
-    cargo: { quantity: number; maxQuantity: number; integrity: number };
+    cargo: TransportCargoState;
     goldGained: number;
     loot: { name: string; quantity: number }[];
     skippedLoot: string[];
@@ -426,7 +429,7 @@ export class WorldSession {
                 if (!this.roster.activate(effect.characterId)) return;
                 this.roster.rebuildTeam(this.team);
                 this.registerWornItems(character);
-                character.position = heldJobOf(character)?.position ?? 'front';
+                syncCharacterPosition(character);
                 return;
             }
             case 'skipBattle':
@@ -1099,9 +1102,7 @@ export class WorldSession {
             const character = this.roster.character(id);
             if (!character) continue;
             this.registerWornItems(character);
-            // Adding to the team places the character in the row its
-            // reach belongs to: 'all' back, 'long' center, 'short' front.
-            character.position = heldJobOf(character)?.position ?? 'front';
+            syncCharacterPosition(character);
         }
         const names = this.team.getAll().map((character) => character.name).join(', ');
         const applied = this.team.getAll().map((character) => character.id);
@@ -1280,63 +1281,19 @@ export class WorldSession {
         if (run) {
             this.activeTransportInstanceId = run.instanceId;
             const definition = this.transportMissions.mission(run.missionId);
-            const members: Array<{
-                character: Character;
-                owner: 'player' | 'missionNpc' | 'escort';
-            }> = this.team.getAll()
+            const ownedById = new Map<string, Character>();
+            for (const character of this.team.getAll()) ownedById.set(character.id, character);
+            for (const character of this.roster.all()) {
+                if (!ownedById.has(character.id)) ownedById.set(character.id, character);
+            }
+            const playerMembers: MissionPartyMember[] = Array.from(ownedById.values())
                 .filter((character) => !playerIds || playerIds.indexOf(character.id) !== -1)
                 .map((character) => ({
                     character,
                     owner: 'player' as const,
                 }));
-            for (const npc of definition?.npcs ?? []) {
-                const job = npc.jobId ? jobById(npc.jobId) : undefined;
-                const itemRef = (id?: ItemId): ItemDefinition | undefined =>
-                    id ? (ITEMS as Record<string, ItemDefinition>)[id] : undefined;
-                const npcAi =
-                    npc.jobId === JOBS_ID.SOLDIER_JOB ? AI_PROFILES.guardian :
-                        npc.jobId === JOBS_ID.ARCHER_JOB ? AI_PROFILES.archer :
-                            npc.jobId === JOBS_ID.MAGE_JOB ? AI_PROFILES.mage :
-                                AI_PROFILES.brute;
-                const character = job ?
-                    characterGenerator({
-                        job,
-                        level: npc.level ?? 1,
-                        id: npc.id,
-                        name: npc.name,
-                        ai: npcAi,
-                        stats: { hp: npc.hp, totalHp: npc.hp },
-                        hand: itemRef(npc.equipment?.hand),
-                        secondHand: itemRef(npc.equipment?.secondHand),
-                        armor: itemRef(npc.equipment?.armor),
-                        accessories: (npc.equipment?.accessories ?? [])
-                            .map((id) => itemRef(id))
-                            .filter((entry): entry is ItemDefinition => Boolean(entry)),
-                    }) :
-                    new Character({
-                        id: npc.id,
-                        name: npc.name,
-                        stats: new Stats({
-                            hp: npc.hp,
-                            totalHp: npc.hp,
-                            attack: npc.attack ?? 8,
-                            defence: npc.defence ?? 4,
-                            speed: npc.speed ?? 9,
-                        }),
-                    });
-                members.push({ character, owner: 'missionNpc' as const });
-            }
-            for (let index = 0; index < (definition?.escorts ?? 0); index += 1) {
-                members.push({
-                    character: new Character({
-                        id: `${run.instanceId}:escort:${index}`,
-                        name: `Escort ${index + 1}`,
-                        stats: new Stats({ hp: 30, totalHp: 30, attack: 5, defence: 3, speed: 8 }),
-                    }),
-                    owner: 'escort' as const,
-                });
-            }
-            this.activeTransportParty = new MissionParty(members);
+            const crewMembers = definition ? buildTransportCrew(definition, run.instanceId) : [];
+            this.activeTransportParty = new MissionParty([...playerMembers, ...crewMembers]);
             this.activeTransportParty.start();
             this.transportJourneyLog = [];
             this.transportEndSummaryRef = null;
@@ -1630,7 +1587,12 @@ export class WorldSession {
         return this.shops.sell(itemId);
     }
 
-    equipBySlot(characterId: string, itemId: string, slot: EquipmentSlot): EquipResult {
+    equipBySlot(
+        characterId: string,
+        itemId: string,
+        slot: EquipmentSlot,
+        replaceIndex?: number,
+    ): EquipResult {
         if (this.isOnMission(characterId)) {
             return {
                 ok: false,
@@ -1643,7 +1605,7 @@ export class WorldSession {
         if (!character) {
             return { ok: false, code: 'no-copies', message: 'That character is not in the party.', replaced: [] };
         }
-        return equipFromInventory(this.team, character, itemId, slot);
+        return equipFromInventory(this.team, character, itemId, slot, replaceIndex);
     }
 
     unequipSlot(characterId: string, slot: EquipmentSlot, index = 0): UnequipResult {
@@ -1913,8 +1875,7 @@ export class WorldSession {
                 npc.character.stats.hp = 1;
                 npc.character.stats.isAlive = 1;
                 this.team.addCharacter(npc.character);
-                // Added to the team: take the row its reach belongs to.
-                npc.character.position = heldJobOf(npc.character)?.position ?? 'front';
+                syncCharacterPosition(npc.character);
                 this.removeNpcFromPlace(placeId, npc.id);
             } else if (npc.respawns) {
                 npc.character.stats.hp = npc.character.stats.totalHp;
@@ -2032,7 +1993,7 @@ export class WorldSession {
         context: CombatEndContext,
         result: 'won' | 'lost' | 'fled',
     ): { fightMission?: MissionRunner; failedMissionTitles: string[]; report?: BattleReport } {
-        const fight = context.fight ?? (context.fightId ? FIGHTS[context.fightId] : undefined);
+        const fight = context.fight ?? (context.fightId ? getFight(context.fightId) : undefined);
         const cleanupTargets = [
             ...(context.participants ?? this.team.getAll()),
             ...(context.fighters ?? []),

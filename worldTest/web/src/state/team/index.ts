@@ -1,6 +1,6 @@
 export { statsOfItems } from './equipmentStats';
 export type { StatRowView } from './equipmentStats';
-export { teamViewOf, useTeamView } from './useTeamView';
+export { DEFAULT_JOB_TITLE, rosterMemberViewOf, teamViewOf, useTeamView } from './useTeamView';
 export type { RosterMemberView, TeamView } from './useTeamView';
 export { characterViewOf, resolveCharacter, useCharacterView } from './useCharacterView';
 export type { CharacterView, EquipCandidateView, LoadoutHoleView } from './useCharacterView';

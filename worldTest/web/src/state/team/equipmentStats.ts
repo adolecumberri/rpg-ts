@@ -8,6 +8,7 @@ export type StatRowView = {
     icon: IconId;
     label: string;
     value: string;
+    colorVar: string;
 };
 
 const KNOWN_KEYS: readonly StatKey[] = STAT_CATALOG.map((entry) => entry.key);
@@ -30,6 +31,7 @@ export function statsOfItems(items: readonly Item[]): StatRowView[] {
             icon: entry.icon,
             label: entry.label,
             value: value === 0 ? '' : `${value > 0 ? '+' : ''}${value}${entry.suffix ?? ''}`,
+            colorVar: entry.colorVar,
         };
     });
 }

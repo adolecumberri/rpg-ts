@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { Character, TeamPosition } from '@rpg';
-import { applyEnhancement, MAX_UNITS_PER_ROW, rowCountOf, WorldSession } from '@core';
+import type { Character } from '@rpg';
+import { applyEnhancement, WorldSession } from '@core';
 import type {
     DialogueChoice,
     EquipResult,
@@ -12,7 +12,7 @@ import type {
     TravelEventDefinition,
     UnequipResult,
 } from '@core';
-import type { TransportDialogueEffect } from '@core/missions/transport/types';
+import type { TransportCancelOutcome, TransportDialogueEffect } from '@core/missions/transport/types';
 import { INITIAL_DISCOVERED_REGIONS, REGIONS } from '../../constants/map';
 import type { RegionId } from '../../constants/map';
 import type { SaveSlotId } from '../../constants/save';
@@ -105,13 +105,13 @@ export type SessionActions = {
     /** Delivers an active transport run and collects rewards/loot. */
     deliverTransportMission: (instanceId: string) => ReturnType<WorldSession['deliverTransportMission']>;
     /** Cancels or flees an active transport run. */
-    cancelTransportMission: (instanceId: string, outcome?: 'fled' | 'cancelled' | 'failed') => boolean;
+    cancelTransportMission: (instanceId: string, outcome?: TransportCancelOutcome) => boolean;
     /** Clears the pending transport end-screen summary after the player continues. */
     clearTransportSummary: () => void;
     /** Queues a mission transport battle on the session. */
     requestMissionBattle: (fightId: string, placeId: string) => void;
-    /** Equips an inventory item into a character's slot. */
-    equipItem: (characterId: string, itemId: string, slot: EquipmentSlot) => EquipResult;
+    /** Equips an inventory item into a character's slot (optionally replacing one specific hand index). */
+    equipItem: (characterId: string, itemId: string, slot: EquipmentSlot, replaceIndex?: number) => EquipResult;
     /** Unequips an item from a character's slot back to team inventory. */
     unequipItem: (characterId: string, slot: EquipmentSlot, index?: number) => UnequipResult;
     /** Changes a character's active held job. */
@@ -122,8 +122,6 @@ export type SessionActions = {
     setPassiveSlot: (characterId: string, slotIndex: number, skillId: string | null) => Result;
     /** Spends one pending job level-up pick to enhance a skill. */
     enhanceSkill: (characterId: string, skillId: string) => boolean;
-    /** Moves a character to front/center/back formation row (capped at MAX_UNITS_PER_ROW). */
-    setCharacterPosition: (characterId: string, position: TeamPosition) => boolean;
     /** Toggles whether a roster character is in the active squad. */
     toggleRosterActive: (characterId: string) => boolean;
     /** Uses a consumable item from team inventory on a character. */
@@ -349,7 +347,7 @@ export function SessionProvider({
     }, [session, notify]);
 
     const cancelTransportMission = useCallback(
-        (instanceId: string, outcome: 'fled' | 'cancelled' | 'failed' = 'cancelled'): boolean => {
+        (instanceId: string, outcome: TransportCancelOutcome = 'cancelled'): boolean => {
             const ok = session.cancelTransportMission(instanceId, outcome);
             notify();
             return ok;
@@ -367,11 +365,14 @@ export function SessionProvider({
         notify();
     }, [session, notify]);
 
-    const equipItem = useCallback((characterId: string, itemId: string, slot: EquipmentSlot): EquipResult => {
-        const result = session.equipBySlot(characterId, itemId, slot);
-        notify();
-        return result;
-    }, [session, notify]);
+    const equipItem = useCallback(
+        (characterId: string, itemId: string, slot: EquipmentSlot, replaceIndex?: number): EquipResult => {
+            const result = session.equipBySlot(characterId, itemId, slot, replaceIndex);
+            notify();
+            return result;
+        },
+        [session, notify],
+    );
 
     const unequipItem = useCallback((characterId: string, slot: EquipmentSlot, index = 0): UnequipResult => {
         const result = session.unequipSlot(characterId, slot, index);
@@ -403,19 +404,6 @@ export function SessionProvider({
         const applied = applyEnhancement(character, skillId);
         if (applied) notify();
         return applied;
-    }, [session, notify]);
-
-    const setCharacterPosition = useCallback((characterId: string, position: TeamPosition): boolean => {
-        const activeCharacter = session.team.getCharacter(characterId);
-        const character = activeCharacter ?? session.roster.character(characterId);
-        if (!character) return false;
-        if (character.position === position) return true;
-        if (activeCharacter && rowCountOf(session.team.getAll(), position) >= MAX_UNITS_PER_ROW) {
-            return false;
-        }
-        character.position = position;
-        notify();
-        return true;
     }, [session, notify]);
 
     const toggleRosterActive = useCallback((characterId: string): boolean => {
@@ -553,7 +541,6 @@ export function SessionProvider({
             setSecondaryJob,
             setPassiveSlot,
             enhanceSkill,
-            setCharacterPosition,
             toggleRosterActive,
             consumeInventoryItem,
             buyShopItem,
@@ -602,7 +589,6 @@ export function SessionProvider({
         setSecondaryJob,
         setPassiveSlot,
         enhanceSkill,
-        setCharacterPosition,
         toggleRosterActive,
         consumeInventoryItem,
         buyShopItem,

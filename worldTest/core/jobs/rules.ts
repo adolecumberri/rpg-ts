@@ -1,5 +1,5 @@
 import type { Character } from '../../../src';
-import type { Job } from './Job';
+import type { Job, JobPosition } from './Job';
 import type { GrowthProfile } from '../config/growth';
 import {
     DEFAULT_BASE,
@@ -15,6 +15,7 @@ import '../constants/damage';
 import { ADVENTURER_JOB, ARCHER_JOB, MAGE_JOB, PIRATE_JOB, SOLDIER_JOB } from '../constants/jobs';
 import { JOBS_ID, JobsId } from '@core/types/jobs';
 import { JobStatKey } from '@core/constants/JobStatsLabels';
+import { SLOT_ORDER, equipmentTypeMatches } from '../types/equipment';
 
 const JOBS_BY_ID: Record<JobsId, Job> = {
     [JOBS_ID.SOLDIER_JOB]: SOLDIER_JOB,
@@ -137,4 +138,51 @@ export function removeJobBonuses(character: Character, job: Job, jobLevel?: numb
         if (bonus === undefined) continue;
         stats[key] = Math.round(((stats[key] ?? 0) - bonus) * 100) / 100;
     }
+}
+
+export type ResolvedCharacterPosition = {
+    position: JobPosition;
+    /** Human-readable explanation, e.g. "Archer + Knife" or "Mage". */
+    reason: string;
+};
+
+/**
+ * Resolves a character's battle row from its held job and currently equipped
+ * loadout using the job's ordered `positionRules` ("if wearing X, move to Y").
+ */
+export function resolveCharacterPosition(character: Character): ResolvedCharacterPosition {
+    const job = heldJobOf(character);
+    if (!job) {
+        return { position: character.position ?? 'front', reason: 'Default' };
+    }
+    const items = character.loadout ?
+        SLOT_ORDER.flatMap((slot) => character.loadout?.items[slot] ?? []) :
+        [];
+    for (const rule of job.positionRules) {
+        const needed = rule.minCount ?? 1;
+        let matches = 0;
+        for (const item of items) {
+            const type = item.definition.equipmentType;
+            if (type && equipmentTypeMatches([rule.when], type)) {
+                matches += 1;
+                if (matches >= needed) {
+                    const tag = rule.label ?? rule.when;
+                    return { position: rule.position, reason: `${job.title} + ${tag}` };
+                }
+            }
+        }
+    }
+    return { position: job.position, reason: job.title };
+}
+
+/**
+ * Syncs `character.position` to the rule-derived battle row whenever the
+ * character holds a job (jobless creatures keep their authored row).
+ */
+export function syncCharacterPosition(character: Character): JobPosition {
+    const job = heldJobOf(character);
+    if (!job) return character.position;
+    const { position } = resolveCharacterPosition(character);
+    character.position = position;
+    return position;
 }

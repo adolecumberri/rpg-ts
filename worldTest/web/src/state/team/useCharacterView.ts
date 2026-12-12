@@ -27,6 +27,9 @@ export type LoadoutHoleView = {
     index: number;
     icon: IconId;
     item?: WorldItem;
+    /** True when Hand 2 is occupied by a two-handed weapon in Hand 1. */
+    disabled?: boolean;
+    disabledLabel?: string;
 };
 
 export type EquipCandidateView = {
@@ -91,20 +94,27 @@ export function characterViewOf(
             icon: entry.icon,
             label: entry.label,
             value: `${entry.prefix ?? ''}${raw}${entry.suffix ?? ''}`,
+            colorVar: entry.colorVar,
         };
     });
 
     const holes: LoadoutHoleView[] = SLOT_ORDER.flatMap((slot) => {
         const definition = slotDefinitionFor(character, slot);
         const items = slotItemsOf(character, slot) as WorldItem[];
-        return Array.from({ length: definition.capacity }, (_, index) => ({
-            key: `${slot}_${index}`,
-            slot,
-            slotLabel: definition.capacity > 1 ? `${SLOT_LABELS[slot]} ${index + 1}` : SLOT_LABELS[slot],
-            index,
-            icon: (items[index]?.definition.icon ?? definition.icon) as IconId,
-            item: items[index],
-        }));
+        const twoHanded = slot === 'hand' && items.some((entry) => (entry.definition.hands ?? 1) >= 2);
+        return Array.from({ length: definition.capacity }, (_, index) => {
+            const occupiedByTwoHanded = twoHanded && index > 0 && !items[index];
+            return {
+                key: `${slot}_${index}`,
+                slot,
+                slotLabel: definition.capacity > 1 ? `${SLOT_LABELS[slot]} ${index + 1}` : SLOT_LABELS[slot],
+                index,
+                icon: (items[index]?.definition.icon ?? definition.icon) as IconId,
+                item: items[index],
+                disabled: occupiedByTwoHanded,
+                disabledLabel: occupiedByTwoHanded ? '2H Weapon' : undefined,
+            };
+        });
     });
 
     const candidatesBySection: Record<EquipmentSection, EquipCandidateView[]> = {

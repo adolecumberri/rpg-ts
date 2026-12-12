@@ -35,4 +35,5 @@ export const MAGE_JOB = new Job(
     {
         knownBy: FLAGS['job:unlocked:mage'],
     },
+    'center',
 );

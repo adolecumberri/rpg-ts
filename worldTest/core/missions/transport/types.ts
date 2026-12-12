@@ -1,8 +1,12 @@
-import type { Character } from '../../../../src';
+import type { Character, TeamPosition } from '../../../../src';
 import type { StoryCondition } from '../../story';
 import type { GeneratedBattleSpec } from '../../generators/battleGenerator';
-import { JobsId } from '@core/types/jobs';
-import { ItemId } from '@core/constants/items';
+import type { FightId } from '../../config/fights';
+import type { ItemId } from '../../constants/items';
+import type { PlaceId } from '../../constants/placeIds';
+import type { PortraitId } from '../../constants/portraits';
+import type { WaypointId } from '../../constants/waypointIds';
+import type { JobsId } from '../../types/jobs';
 import type { TravelBagTier } from './encounterBag';
 import type { TravelEventDefinition } from './events';
 
@@ -14,17 +18,33 @@ import type { TravelEventDefinition } from './events';
 // escort cargo and map animation attach to these states later.
 // ---------------------------------------------------------------------------
 
-export type TransportSequenceKey =
+/** Sequence keys that draw from a travel marble bag (includes legacy Spanish aliases). */
+export type TransportSequenceBagKey = TravelBagTier | 'commun' | 'raro';
+
+/** Sequence key that triggers a registered story/road fight. */
+export type TransportSequenceBattleKey = `batalla_${FightId}`;
+
+/** Sequence key that triggers one of the mission's authored dialogues. */
+export type TransportSequenceDialogueKey<DialogueId extends string = string> =
+    `dialog_${DialogueId}`;
+
+export type TransportSequenceKey<DialogueId extends string = string> =
     | 'nada'
-    | 'commun'
-    | 'common'
-    | 'raro'
-    | 'rare'
-    | 'very_rare'
-    | 'unique'
-    | 'batalla'
-    | `batalla_${string}`
-    | `dialog_${string}`;
+    | TransportSequenceBagKey
+    | TransportSequenceBattleKey
+    | TransportSequenceDialogueKey<DialogueId>;
+
+export type TransportItemGrant = {
+    itemId: ItemId;
+    quantity: number;
+};
+
+export type TransportCargoDelta = {
+    integrity?: number;
+    quantity?: number;
+};
+
+export type DialogueSide = 'left' | 'right';
 
 export type TransportCargoDefinition = {
     // The hold starts full; quantity is clamped to this value.
@@ -39,8 +59,8 @@ export type TransportRewards = {
 
 export type TransportDialogueEffect = {
     gold?: number;
-    cargo?: { integrity?: number; quantity?: number };
-    items?: { itemId: string; quantity: number }[];
+    cargo?: TransportCargoDelta;
+    items?: TransportItemGrant[];
 };
 
 export type TransportDialogueChoice = {
@@ -59,8 +79,8 @@ export type TransportDialogueChoice = {
 export type TransportDialogueLine = {
     speaker: string;
     text: string;
-    portrait?: string;
-    side?: 'left' | 'right';
+    portrait?: PortraitId;
+    side?: DialogueSide;
     choices?: TransportDialogueChoice[];
 };
 
@@ -70,6 +90,9 @@ export type TransportNpcDefinition = {
     hp: number;
     level?: number;
     jobId?: JobsId;
+    portrait?: PortraitId;
+    /** Explicit formation row override (defaults to job's resolved row for NPCs, 'back' for escorts). */
+    position?: TeamPosition;
     equipment?: {
         hand?: ItemId;
         secondHand?: ItemId;
@@ -77,61 +100,80 @@ export type TransportNpcDefinition = {
         accessories?: ItemId[];
     };
     attack?: number;
+    magic?: number;
     defence?: number;
+    magicDefence?: number;
     speed?: number;
 };
 
+/** Authored escorted VIP unit that travels with the caravan (defaults to the back row). */
+export type TransportEscortDefinition = TransportNpcDefinition;
+
 export type TransportEventRequirement = {
     minPlayers?: number;
-    item?: { itemId: ItemId; quantity: number };
+    item?: TransportItemGrant;
 };
 
 export type TransportWaypointEvent = {
     requires?: TransportEventRequirement;
-    cargo?: { integrity?: number; quantity?: number };
+    cargo?: TransportCargoDelta;
     gold?: number;
-    items?: { itemId: ItemId; quantity: number }[];
+    items?: TransportItemGrant[];
     // Extra waypoints to move forward after this event.
     skip?: number;
     message?: string;
 };
 
-export type TransportMissionDefinition = {
+export type TransportMissionDefinition<DialogueId extends string = string> = {
     id: string;
     title: string;
-    originPlaceId: string;
-    destinationPlaceId: string;
+    originPlaceId: PlaceId;
+    destinationPlaceId: PlaceId;
     // Ordered intermediate waypoint ids. The player starts at the origin,
     // moves through these, and finishes at the destination.
-    waypoints: string[];
+    waypoints: WaypointId[];
     // Exactly one authored key per intermediate waypoint.
-    sequence: TransportSequenceKey[];
+    sequence: TransportSequenceKey<DialogueId>[];
     // Optional authored cargo/message effects keyed by waypoint id.
-    events?: Record<string, TransportWaypointEvent>;
+    events?: Partial<Record<WaypointId, TransportWaypointEvent>>;
     // Optional marble-bag events registered at specific places when accepted.
     placeEvents?: TravelEventDefinition[];
     // Lines for dialog_<id> sequence keys.
-    dialogues?: Record<string, TransportDialogueLine[]>;
+    dialogues?: Record<DialogueId, TransportDialogueLine[]>;
     // What happens if the player flees: a generated one-shot battle at
     // the mission-defined place.
     reprisal?: {
-        placeId: string;
+        placeId: PlaceId;
         battle: GeneratedBattleSpec;
     };
     // How many player characters the mission expects.
     party?: { playerSlots: number };
-    // Fixed mission NPCs and ephemeral escorts that travel with the party.
+    // Fixed mission NPCs and authored escorted VIPs that travel with the party.
     npcs?: TransportNpcDefinition[];
-    escorts?: number;
+    escorts?: TransportEscortDefinition[];
     cargo: TransportCargoDefinition;
     rewards: TransportRewards;
     // Items granted once, on a completed delivery.
-    loot?: { itemId: string; quantity: number }[];
+    loot?: TransportItemGrant[];
     // Gold paid when accepting.
     commission: number;
 };
 
+/**
+ * Authoring helper that enforces every `dialog_<id>` entry in `sequence` has a
+ * matching entry in `dialogues`, then widens cleanly to `TransportMissionDefinition`.
+ */
+export function defineTransportMission<DialogueId extends string = never>(
+    definition: TransportMissionDefinition<DialogueId>,
+): TransportMissionDefinition {
+    return definition as TransportMissionDefinition;
+}
+
 export type TransportMissionStatus = 'accepted' | 'running' | 'finished';
+
+export type TransportOutcome = 'delivered' | 'failed' | 'fled' | 'cancelled';
+
+export type TransportCancelOutcome = Exclude<TransportOutcome, 'delivered'>;
 
 export type TransportCargoState = {
     integrity: number;
@@ -150,11 +192,11 @@ export type TransportMissionInstance = {
     cursor: number;
     cargo: TransportCargoState;
     // The terminal reason once finished.
-    outcome?: 'delivered' | 'failed' | 'fled' | 'cancelled';
+    outcome?: TransportOutcome;
     grade?: TransportDeliveryGrade;
     rewardGold?: number;
-    // Battle ids requested by the sequence, consumed by later layers.
-    pendingBattleId?: string;
+    // Battle/dialogue ids requested by the sequence, consumed by later layers.
+    pendingBattleId?: FightId;
     pendingDialogueId?: string;
 };
 
@@ -168,26 +210,44 @@ export type TransportDelivery = {
 };
 
 export type TransportEvent =
-    | { kind: 'battle'; id: string }
+    | { kind: 'battle'; id: FightId }
     | { kind: 'dialogue'; id: string };
+
+/** Structured road event payload returned by `advance()` so the UI can pause and display it clearly. */
+export type TransportStepOutcome = {
+    kind: 'battle' | 'treasure' | 'hazard' | 'event';
+    title: string;
+    message?: string;
+    rarity?: TravelBagTier;
+    fightId?: FightId;
+    gold?: number;
+    cargo?: TransportCargoDelta;
+    items?: TransportItemGrant[];
+};
+
+export type AcceptTransportFailureReason =
+    | 'unknown_mission'
+    | 'already_accepted'
+    | 'insufficient_gold'
+    | 'payment_failed';
 
 export type AcceptTransportResult =
     | { ok: true; message: string; value: TransportMissionInstance }
-    | { ok: false; message: string; reason?: string };
+    | { ok: false; message: string; reason: AcceptTransportFailureReason };
 
 export type TransportEventContext = {
     partySize?: number;
-    itemCount?: (itemId: string) => number;
+    itemCount?: (itemId: ItemId) => number;
 };
 
 export type TransportServiceDeps = {
     gold: () => number;
     guild?: () => Character[];
     addGold?: (amount: number) => void;
-    addItem?: (itemId: string, quantity: number) => boolean;
+    addItem?: (itemId: ItemId, quantity: number) => boolean;
     onAccepted?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
     onFled?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
-    drawTravelEvent?: (tier: TravelBagTier, placeId?: string) => TravelEventDefinition | undefined;
+    drawTravelEvent?: (tier: TravelBagTier, placeId?: PlaceId) => TravelEventDefinition | undefined;
     spendGold: (amount: number) => boolean;
     day: () => number;
 };

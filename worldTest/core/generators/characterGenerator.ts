@@ -6,7 +6,7 @@ import type { CreatureDefinition } from '../constants/creatures';
 import type { Job } from '../jobs/Job';
 import type { StatBlock } from '../config/growth';
 import { DEFAULT_BASE, statBlockAtLevel } from '../config/growth';
-import { applyJobBonuses, wireCharacterGrowth } from '../jobs';
+import { applyJobBonuses, syncCharacterPosition, wireCharacterGrowth } from '../jobs';
 import { JOB_LEVEL_CAP, JOB_XP_PER_LEVEL, jobProgressOf } from '../jobs/progression';
 import { defaultSlotForItem, equipInto } from '../equipment/loadout';
 import type { EquipmentSlot } from '../types/equipment';
@@ -159,6 +159,10 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     for (const accessory of config.accessories ?? []) {
         equip(accessory, 'accessory');
     }
+    // Derive row from job + equipped gear, unless the caller pinned an
+    // explicit formation override (e.g. authored enemy formations in FIGHTS).
+    syncCharacterPosition(character);
+    if (config.position) character.position = config.position;
     for (const entry of config.loadout ?? []) {
         if (!DEFAULT_ITEM_TABLE.has(entry.itemId)) continue;
         equipInto(character, entry.slot, DEFAULT_ITEM_TABLE.createItem(entry.itemId));

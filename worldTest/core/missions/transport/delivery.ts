@@ -1,4 +1,5 @@
 import type {
+    TransportCargoDelta,
     TransportCargoState,
     TransportDelivery,
     TransportRewards,
@@ -17,7 +18,7 @@ export function clampCargo(cargo: TransportCargoState): TransportCargoState {
 
 export function applyCargoDelta(
     cargo: TransportCargoState,
-    delta: { integrity?: number; quantity?: number },
+    delta: TransportCargoDelta,
 ): TransportCargoState {
     return clampCargo({
         ...cargo,

@@ -18,6 +18,8 @@ export * from './xp';
 export * from './config';
 export * from './constants/storyFlags';
 export * from './constants/placeIds';
+export * from './constants/waypointIds';
+export * from './constants/portraits';
 export * from './constants/items';
 export * from './constants/creatures';
 export * from './constants/characterPresets';

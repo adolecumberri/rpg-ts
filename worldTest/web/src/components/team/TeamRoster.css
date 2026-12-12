@@ -1,0 +1,373 @@
+/* ---------------------------------------------------------------------------
+ * FFT-inspired unit roster layout for /team.
+ * All container widths stay strictly on the fixed --u / --s* scale (no %).
+ * --------------------------------------------------------------------------- */
+
+.team-navbar-gold {
+    margin-left: auto;
+    flex: none;
+    white-space: nowrap;
+}
+
+.team-fft-shell {
+    display: flex;
+    flex-direction: column;
+    width: var(--s80);
+    min-height: var(--s100);
+    background: var(--bg);
+}
+
+/* --- Tactical formation diorama ------------------------------------------- */
+
+.team-stage {
+    position: relative;
+    width: var(--s80);
+    height: calc(var(--u) * 32);
+    flex: none;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 25%, rgba(242, 202, 80, 0.12), transparent 65%),
+        linear-gradient(180deg, var(--bg-darker) 0%, var(--well) 56%, var(--well-alt) 100%);
+    box-shadow:
+        inset 0 calc(var(--px-1) * -2) 0 var(--hairline),
+        inset 0 var(--px-1) 0 var(--inset-warm);
+}
+
+.team-stage-floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--u) * 18);
+    background:
+        repeating-linear-gradient(90deg,
+            transparent 0,
+            transparent calc(var(--u) * 13 - var(--px-1)),
+            rgba(232, 234, 242, 0.05) calc(var(--u) * 13 - var(--px-1)),
+            rgba(232, 234, 242, 0.05) calc(var(--u) * 13)),
+        repeating-linear-gradient(180deg,
+            transparent 0,
+            transparent calc(var(--u) * 6 - var(--px-1)),
+            rgba(232, 234, 242, 0.05) calc(var(--u) * 6 - var(--px-1)),
+            rgba(232, 234, 242, 0.05) calc(var(--u) * 6)),
+        linear-gradient(180deg, rgba(23, 12, 5, 0) 0%, rgba(23, 12, 5, 0.55) 100%);
+    pointer-events: none;
+}
+
+.team-stage-lanes {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    width: var(--s80);
+    height: calc(var(--u) * 32);
+    padding: var(--s2) var(--s1) var(--s1);
+    box-sizing: border-box;
+}
+
+.team-stage-lane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: calc(var(--u) * 26);
+    gap: var(--px-2);
+}
+
+.team-stage-slots {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--px-2);
+    height: calc(var(--u) * 23);
+    width: calc(var(--u) * 26);
+}
+
+.team-stage-slots--crowded {
+    gap: 0;
+}
+
+.team-stage-slots--crowded .team-stage-unit {
+    width: var(--s8);
+}
+
+.team-stage-slots--crowded .team-stage-tile {
+    width: var(--s6);
+}
+
+.team-stage-unit {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: var(--s12);
+    height: calc(var(--u) * 16);
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+}
+
+.team-stage-unit--staggered {
+    transform: translateY(calc(var(--u) * -2));
+}
+
+.team-stage-unit--fainted {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+}
+
+.team-stage-cursor {
+    position: absolute;
+    top: var(--s2);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: var(--text-sm);
+    line-height: 1;
+    color: var(--gold-bright);
+    text-shadow: 0 var(--px-1) 0 var(--hairline);
+    animation: team-stage-bob 0.85s steps(2, end) infinite;
+    pointer-events: none;
+}
+
+@keyframes team-stage-bob {
+
+    0%,
+    100% {
+        transform: translate(-50%, 0);
+    }
+
+    50% {
+        transform: translate(-50%, calc(var(--px-2) * -1));
+    }
+}
+
+.team-stage-sprite-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin-bottom: calc(var(--u) * -1);
+}
+
+.team-stage-sprite {
+    display: block;
+    image-rendering: pixelated;
+}
+
+.team-stage-tile {
+    position: relative;
+    z-index: 1;
+    width: var(--s10);
+    height: calc(var(--u) * 2.5);
+    background: var(--bg-dark);
+    box-shadow:
+        inset 0 0 0 var(--px-1) var(--inset-warm),
+        0 var(--px-2) 0 rgba(5, 2, 2, 0.7);
+}
+
+.team-stage-unit:hover .team-stage-tile {
+    background: var(--line-warm);
+}
+
+.team-stage-unit--selected .team-stage-tile {
+    background: rgba(242, 202, 80, 0.24);
+    box-shadow:
+        inset 0 0 0 var(--px-2) var(--gold-bright),
+        0 0 var(--s2) rgba(242, 202, 80, 0.45);
+}
+
+.team-stage-empty-tile {
+    width: var(--s8);
+    height: var(--s2);
+    margin-bottom: var(--s1);
+    background: rgba(23, 12, 5, 0.45);
+    box-shadow: inset 0 0 0 var(--px-1) rgba(69, 54, 45, 0.55);
+}
+
+.team-stage-lane-label {
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+}
+
+/* --- Selected unit FFT dossier plaque ------------------------------------- */
+
+.team-dossier {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    width: var(--s80);
+    padding: var(--s2);
+    box-sizing: border-box;
+    flex: none;
+    background: var(--well);
+    box-shadow:
+        inset 0 var(--px-1) 0 var(--inset-warm),
+        inset 0 calc(var(--px-1) * -2) 0 var(--bg-darker);
+}
+
+.team-dossier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+}
+
+.team-dossier-identity {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s1);
+    min-width: 0;
+}
+
+.team-dossier-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    flex: none;
+}
+
+.team-dossier-tag {
+    padding: var(--px-half) var(--s1);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--inset-warm);
+}
+
+.team-dossier-bars {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    width: calc(var(--u) * 76);
+}
+
+.team-dossier-meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-1);
+    width: calc(var(--u) * 37);
+}
+
+.team-dossier-meter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.team-dossier-bar {
+    width: calc(var(--u) * 37);
+}
+
+.team-dossier-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s1);
+    width: calc(var(--u) * 76);
+}
+
+.team-dossier-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--px-1) var(--s1);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--inset-warm);
+}
+
+/* --- Compact unit portrait deck (UnitTile) -------------------------------- */
+
+.team-deck {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: var(--s1);
+    width: var(--s80);
+    padding: var(--s2);
+    box-sizing: border-box;
+    flex: 1 1 auto;
+}
+
+.unit-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* gap: var(--px-1); */
+    width: calc(var(--u) * 18);
+    padding: 0px;
+    box-sizing: border-box;
+    background: var(--well-alt);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
+    border: none;
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+    text-align: center;
+}
+
+.unit-tile:hover {
+    background: var(--line-warm);
+}
+
+.unit-tile-badge {
+    position: absolute;
+    top: var(--px-2);
+    left: var(--px-2);
+    padding: 0 var(--px-2);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--inset-warm);
+    line-height: 1.1;
+}
+
+.unit-tile-badge--crew {
+    box-shadow: inset 0 0 0 var(--px-1) var(--accent-2);
+}
+
+.unit-tile-badge--picked {
+    box-shadow: inset 0 0 0 var(--px-1) var(--gold-bright);
+}
+
+.team-deck-divider {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(var(--u) * 76);
+    padding: 0 var(--px-2);
+    box-sizing: border-box;
+}
+
+.unit-tile--selected {
+    background: var(--bg-dark);
+    box-shadow: 0 0 0 var(--px-1) var(--accent);
+}
+
+.unit-tile--fainted {
+    opacity: 0.55;
+}
+
+.unit-tile-portrait {
+    width: calc(var(--u) * 18);
+    height: var(--s16);
+    flex: none;
+    object-fit: cover;
+    image-rendering: pixelated;
+    background: var(--bg-darker);
+    box-shadow: 0 0 0 var(--px-1) var(--inset-warm);
+}
+
+.unit-tile--selected .unit-tile-portrait {
+    box-shadow: 0 0 0 var(--px-1) var(--accent);
+}
+
+.unit-tile-name {
+    max-width: calc(var(--u) * 16);
+}

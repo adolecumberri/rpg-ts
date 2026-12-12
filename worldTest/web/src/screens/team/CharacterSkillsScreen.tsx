@@ -7,6 +7,7 @@ import { JobSkillsPanel } from '../../components/team/JobSkillsPanel';
 import { SkillScalingList } from '../../components/team/SkillScalingList';
 import { Button } from '../../ui/buttons/Button';
 import { Icon } from '../../ui/icons/Icon';
+import { useToast } from '../../ui/toast';
 import { RichText } from '../../ui/typography/RichText';
 import { Typography } from '../../ui/typography/Typography';
 import { useSession, useSessionActions } from '../../state/session';
@@ -22,13 +23,13 @@ export function CharacterSkillsScreen() {
     const { characterId = '' } = useParams();
     const session = useSession();
     const { setSecondaryJob, setPassiveSlot, enhanceSkill } = useSessionActions();
+    const { showToast } = useToast();
     const view = useCharacterSkillsView(session, characterId);
     const { navigate } = useNavigation();
 
     const [tab, setTab] = useState<SkillTab>('primary');
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
     const [activePassiveSlot, setActivePassiveSlot] = useState<number | null>(null);
-    const [feedback, setFeedback] = useState<string | null>(null);
 
     if (!view) {
         return (
@@ -129,7 +130,6 @@ export function CharacterSkillsScreen() {
                         onClick={() => {
                             setTab('primary');
                             setActivePassiveSlot(null);
-                            setFeedback(null);
                         }}
                     />
                     <Button
@@ -140,7 +140,6 @@ export function CharacterSkillsScreen() {
                         onClick={() => {
                             setTab('secondary');
                             setActivePassiveSlot(null);
-                            setFeedback(null);
                         }}
                     />
                     <Button
@@ -149,16 +148,9 @@ export function CharacterSkillsScreen() {
                         selected={tab === 'passives'}
                         onClick={() => {
                             setTab('passives');
-                            setFeedback(null);
                         }}
                     />
                 </div>
-
-                {feedback && tab === 'passives' ? (
-                    <div className="team-notice" role="status">
-                        <Typography variant="label" color="accent">{feedback}</Typography>
-                    </div>
-                ) : null}
 
                 {tab === 'primary' ? (
                     <>
@@ -294,7 +286,7 @@ export function CharacterSkillsScreen() {
                                                         activePassiveSlot,
                                                         candidate.skillId,
                                                     );
-                                                    setFeedback(result.message);
+                                                    showToast(result.message, { tone: result.ok ? 'gold' : 'danger' });
                                                     setActivePassiveSlot(null);
                                                 }}
                                             />
@@ -308,7 +300,7 @@ export function CharacterSkillsScreen() {
                                         accent="danger"
                                         onClick={() => {
                                             const result = setPassiveSlot(characterId, activePassiveSlot, null);
-                                            setFeedback(result.message);
+                                            showToast(result.message, { tone: result.ok ? 'accent' : 'danger' });
                                             setActivePassiveSlot(null);
                                         }}
                                     />

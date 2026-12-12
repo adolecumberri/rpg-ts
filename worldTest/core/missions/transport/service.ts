@@ -1,15 +1,19 @@
 import type {
     AcceptTransportResult,
     SavedTransportInstance,
+    TransportCancelOutcome,
     TransportCargoState,
     TransportDelivery,
+    TransportDialogueEffect,
     TransportEvent,
     TransportEventContext,
     TransportMissionDefinition,
     TransportMissionInstance,
+    TransportStepOutcome,
     TransportWaypointEvent,
     TransportServiceDeps,
 } from './types';
+import { isFightId } from '../../config/fights';
 import type { TravelBagTier } from './encounterBag';
 import { applyCargoDelta, gradeCargo } from './delivery';
 import { grantGuildJobXp } from './settlement';
@@ -23,7 +27,14 @@ import { grantGuildJobXp } from './settlement';
 // ---------------------------------------------------------------------------
 
 type AdvanceResult =
-    | { ok: true; instance: TransportMissionInstance; done: boolean; event?: TransportEvent; message?: string }
+    | {
+        ok: true;
+        instance: TransportMissionInstance;
+        done: boolean;
+        event?: TransportEvent;
+        outcome?: TransportStepOutcome;
+        message?: string;
+    }
     | { ok: false; message: string };
 
 type DeliveryResult =
@@ -95,16 +106,16 @@ export class TransportMissionService {
     accept(missionId: string): AcceptTransportResult {
         const definition = this.definitions.get(missionId);
         if (!definition) {
-            return { ok: false, message: 'Unknown transport mission.' };
+            return { ok: false, message: 'Unknown transport mission.', reason: 'unknown_mission' };
         }
         if (this.activeByMission.has(missionId)) {
-            return { ok: false, message: 'That mission is already accepted.' };
+            return { ok: false, message: 'That mission is already accepted.', reason: 'already_accepted' };
         }
         if (this.deps.gold() < definition.commission) {
-            return { ok: false, message: 'Not enough gold to accept this mission.' };
+            return { ok: false, message: 'Not enough gold to accept this mission.', reason: 'insufficient_gold' };
         }
         if (!this.deps.spendGold(definition.commission)) {
-            return { ok: false, message: 'The commission could not be paid.' };
+            return { ok: false, message: 'The commission could not be paid.', reason: 'payment_failed' };
         }
 
         this.acceptedSeq += 1;
@@ -153,13 +164,34 @@ export class TransportMissionService {
         const key = definition.sequence[instance.cursor];
         if (key === 'nada') {
             const event = definition.events?.[definition.waypoints[instance.cursor]];
-            if (this.eventApplies(event, context)) this.applyEvent(instance, event);
+            const applies = Boolean(event && this.eventApplies(event, context));
+            if (applies) this.applyEvent(instance, event);
             instance.cursor += 1 + Math.max(0, event?.skip ?? 0);
+            const hasPayload = Boolean(
+                applies && event && (
+                    event.message ||
+                    event.gold ||
+                    (event.items && event.items.length > 0) ||
+                    event.cargo
+                ),
+            );
+            const isHazard = Boolean(
+                event?.cargo && ((event.cargo.integrity ?? 0) < 0 || (event.cargo.quantity ?? 0) < 0),
+            );
+            const outcome: TransportStepOutcome | undefined = hasPayload && event ? {
+                kind: isHazard ? 'hazard' : 'treasure',
+                title: isHazard ? 'Road Hazard' : 'Roadside Find',
+                message: event.message,
+                gold: event.gold,
+                cargo: event.cargo,
+                items: event.items,
+            } : undefined;
             return {
                 ok: true,
                 instance,
                 done: instance.cursor >= definition.waypoints.length,
-                message: event?.message,
+                outcome,
+                message: applies ? event?.message : undefined,
             };
         }
         if (key === 'commun' || key === 'common' || key === 'raro' || key === 'rare' || key === 'very_rare' || key === 'unique') {
@@ -177,6 +209,13 @@ export class TransportMissionService {
                     instance,
                     done: false,
                     event: { kind: 'battle', id: drawn.fightId },
+                    outcome: {
+                        kind: 'battle',
+                        title: drawn.title,
+                        rarity: drawn.rarity,
+                        fightId: drawn.fightId,
+                        message: drawn.message,
+                    },
                     message: drawn.message,
                 };
             }
@@ -198,20 +237,44 @@ export class TransportMissionService {
             const event = definition.events?.[definition.waypoints[instance.cursor]];
             if (this.eventApplies(event, context)) this.applyEvent(instance, event);
             instance.cursor += 1 + Math.max(0, event?.skip ?? 0);
+            const isHazard = Boolean(
+                drawn?.effects?.cargo &&
+                ((drawn.effects.cargo.integrity ?? 0) < 0 || (drawn.effects.cargo.quantity ?? 0) < 0),
+            );
+            const outcome: TransportStepOutcome | undefined = drawn ? {
+                kind: drawn.kind === 'treasure' ? 'treasure' : isHazard ? 'hazard' : 'event',
+                title: drawn.title,
+                rarity: drawn.rarity,
+                message: drawn.message ?? event?.message,
+                gold: drawn.effects?.gold,
+                cargo: drawn.effects?.cargo,
+                items: drawn.effects?.items,
+            } : undefined;
             return {
                 ok: true,
                 instance,
                 done: instance.cursor >= definition.waypoints.length,
+                outcome,
                 message: drawn?.message ?? event?.message,
             };
         }
         if (key.startsWith('batalla_')) {
-            instance.pendingBattleId = key.slice('batalla_'.length);
+            const fightId = key.slice('batalla_'.length);
+            if (!isFightId(fightId)) {
+                return { ok: false, message: `Unknown fight id '${fightId}' in transport sequence.` };
+            }
+            instance.pendingBattleId = fightId;
             return {
                 ok: true,
                 instance,
                 done: false,
-                event: { kind: 'battle', id: instance.pendingBattleId },
+                event: { kind: 'battle', id: fightId },
+                outcome: {
+                    kind: 'battle',
+                    title: 'Ambush on the Road',
+                    fightId,
+                    message: 'Hostiles block the caravan route ahead!',
+                },
             };
         }
         if (key.startsWith('dialog_')) {
@@ -227,11 +290,7 @@ export class TransportMissionService {
     }
 
     /** Marks the pending battle/dialogue resolved and consumes the waypoint. */
-    applyDialogueEffects(instanceId: string, effects: {
-        gold?: number;
-        cargo?: { integrity?: number; quantity?: number };
-        items?: { itemId: string; quantity: number }[];
-    }): boolean {
+    applyDialogueEffects(instanceId: string, effects: TransportDialogueEffect): boolean {
         const instance = this.instances.get(instanceId);
         if (!instance || instance.status !== 'running') return false;
         if (effects.cargo) instance.cargo = applyCargoDelta(instance.cargo, effects.cargo);
@@ -282,7 +341,7 @@ export class TransportMissionService {
         return { ok: true, instance, delivery, jobLevelUps };
     }
 
-    cancel(instanceId: string, outcome: 'fled' | 'cancelled' | 'failed' = 'cancelled'): boolean {
+    cancel(instanceId: string, outcome: TransportCancelOutcome = 'cancelled'): boolean {
         const instance = this.instances.get(instanceId);
         if (!instance || instance.status === 'finished') return false;
         const definition = this.definitions.get(instance.missionId);
@@ -373,12 +432,17 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
     if (new Set(definition.waypoints).size !== definition.waypoints.length) {
         issues.push('waypoints must be unique');
     }
-    if (definition.waypoints.some((id) => !id || id === definition.originPlaceId || id === definition.destinationPlaceId)) {
+    const invalidEndpoint = definition.waypoints.some(
+        (id) => !id || (id as string) === definition.originPlaceId || (id as string) === definition.destinationPlaceId,
+    );
+    if (invalidEndpoint) {
         issues.push('waypoints cannot be empty or repeat an endpoint');
     }
     for (const key of definition.sequence) {
-        if (!/^(nada|commun|common|raro|rare|very_rare|unique|batalla|batalla_.+|dialog_.+)$/.test(key)) {
+        if (!/^(nada|commun|common|raro|rare|very_rare|unique|batalla_.+|dialog_.+)$/.test(key)) {
             issues.push(`unknown sequence key '${key}'`);
+        } else if (key.startsWith('batalla_') && !isFightId(key.slice('batalla_'.length))) {
+            issues.push(`unknown fight '${key.slice('batalla_'.length)}'`);
         }
     }
     if (definition.sequence.length !== definition.waypoints.length) {
@@ -390,8 +454,10 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
     if (!Number.isInteger(definition.cargo.maxQuantity) || definition.cargo.maxQuantity <= 0) {
         issues.push('cargo.maxQuantity must be a positive integer');
     }
-    if (definition.escorts !== undefined && (!Number.isInteger(definition.escorts) || definition.escorts < 0)) {
-        issues.push('escorts must be a non-negative integer');
+    for (const escort of definition.escorts ?? []) {
+        if (!escort.id || !escort.name || !Number.isInteger(escort.hp) || escort.hp <= 0) {
+            issues.push(`invalid escort '${escort.id || '?'}'`);
+        }
     }
     for (const npc of definition.npcs ?? []) {
         if (!npc.id || !npc.name || !Number.isInteger(npc.hp) || npc.hp <= 0) {
@@ -414,7 +480,7 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
         }
     }
     for (const waypointId of Object.keys(definition.events ?? {})) {
-        if (definition.waypoints.indexOf(waypointId) === -1) {
+        if ((definition.waypoints as readonly string[]).indexOf(waypointId) === -1) {
             issues.push(`event '${waypointId}' is not a waypoint`);
         }
     }

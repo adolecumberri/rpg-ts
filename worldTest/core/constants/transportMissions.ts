@@ -1,4 +1,5 @@
 import { PLACE_IDS } from './placeIds';
+import { defineTransportMission } from '../missions/transport/types';
 import type { TransportMissionDefinition } from '../missions/transport/types';
 import { JOBS_ID } from '@core/types/jobs';
 
@@ -6,7 +7,7 @@ import { JOBS_ID } from '@core/types/jobs';
 // slice: camp to the north settlement over the existing single-waypoint
 // route. More content belongs here as the feature grows.
 export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
-    {
+    defineTransportMission({
         id: 'camp_north_supplies',
         title: 'Camp Supplies',
         originPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
@@ -29,8 +30,26 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         party: { playerSlots: 2 },
         rewards: { perfect: 120, good: 80, bad: 40 },
         commission: 20,
-        npcs: [{ id: 'caravan_guard', name: 'Caravan Guard', hp: 40, level: 2, jobId: JOBS_ID.SOLDIER_JOB, equipment: { hand: 'sword', } }],
-        escorts: 1,
+        npcs: [{
+            id: 'caravan_guard',
+            name: 'Caravan Guard',
+            hp: 45,
+            level: 2,
+            jobId: JOBS_ID.ADVENTURER_JOB,
+            equipment: { hand: 'sword' },
+        }],
+        escorts: [{
+            id: 'supply_driver',
+            name: 'Supply Driver',
+            hp: 30,
+            level: 1,
+            portrait: 'captain',
+            position: 'back',
+            attack: 5,
+            defence: 3,
+            magicDefence: 3,
+            speed: 8,
+        }],
         reprisal: {
             placeId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
             battle: {
@@ -41,8 +60,8 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
                 namePrefix: 'Thug',
             },
         },
-    },
-    {
+    }),
+    defineTransportMission({
         id: 'camp_north_escort',
         title: 'Camp Escort',
         originPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
@@ -62,14 +81,25 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         npcs: [{
             id: 'escort_guard',
             name: 'Escort Guard',
-            hp: 40,
+            hp: 45,
             level: 2,
             jobId: JOBS_ID.SOLDIER_JOB,
-            equipment: { hand: 'sword', },
+            equipment: { hand: 'sword' },
         }],
-        escorts: 1,
-    },
-    {
+        escorts: [{
+            id: 'quartermaster_clerk',
+            name: 'Clerk',
+            hp: 32,
+            level: 1,
+            portrait: 'captain',
+            position: 'back',
+            attack: 5,
+            defence: 3,
+            magicDefence: 4,
+            speed: 8,
+        }],
+    }),
+    defineTransportMission({
         id: 'north_faro_long_haul',
         title: 'North to Faro',
         originPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
@@ -170,14 +200,25 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         npcs: [{
             id: 'faro_caravan_guard',
             name: 'Caravan Guard',
-            hp: 40,
-            level: 2,
-            jobId: JOBS_ID.SOLDIER_JOB,
+            hp: 58,
+            level: 3,
+            jobId: JOBS_ID.ADVENTURER_JOB,
             equipment: { hand: 'sword' },
         }],
-        escorts: 1,
-    },
-    {
+        escorts: [{
+            id: 'faro_envoy',
+            name: 'Faro Envoy',
+            hp: 40,
+            level: 2,
+            portrait: 'captain',
+            position: 'back',
+            attack: 6,
+            defence: 4,
+            magicDefence: 5,
+            speed: 9,
+        }],
+    }),
+    defineTransportMission({
         id: 'ai_trial',
         title: 'AI Trial',
         originPlaceId: PLACE_IDS.CAMP,
@@ -188,5 +229,5 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         party: { playerSlots: 2 },
         rewards: { perfect: 0, good: 0, bad: 0 },
         commission: 0,
-    },
+    }),
 ];

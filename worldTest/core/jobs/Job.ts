@@ -1,4 +1,5 @@
 
+import type { TeamPosition } from '../../../src';
 import type { JobsId } from '@core/types/jobs';
 import type { GrowthProfile } from '../config/growth';
 import { FlagId } from '../constants/storyFlags';
@@ -7,7 +8,20 @@ import { JobStatKey } from '@core/constants/JobStatsLabels';
 import { AnyEquipmentType, equipmentTypeMatches } from '@core/types/equipment';
 
 
-export type JobPosition = 'front' | 'center' | 'back';
+export type JobPosition = TeamPosition;
+
+/**
+ * Equipment-driven row override on a Job ("if wearing at least `minCount`
+ * item(s) matching `when`, place the unit in `position`"). Rules are checked
+ * in declaration order; if none match, the job's default `position` applies.
+ */
+export type JobPositionRule = {
+    when: AnyEquipmentType;
+    position: JobPosition;
+    minCount?: number;
+    /** Short label used in UI row explanations (e.g. 'Bow', 'Staff', 'Knife'). */
+    label?: string;
+};
 
 
 export type JobStatBonuses = Partial<Record<JobStatKey, number>>;
@@ -87,9 +101,11 @@ export class Job {
         // What the player must know and the character must have done to
         // TAKE this job. Undefined = always available (no discovery).
         readonly unlock?: JobUnlock,
-        // The visual battle row of the job (front/center/back). Purely
-        // cosmetic: it places the battlefield card and nothing else.
+        // Default battle row of the job (front/center/back) when no weapon
+        // or equipment rule below overrides it.
         readonly position: JobPosition = 'front',
+        // Ordered equipment-driven row overrides ("if wearing X, move to Y").
+        readonly positionRules: readonly JobPositionRule[] = [],
     ) { }
 
     /** Whether the job may wield a weapon of the given type. Untyped

@@ -88,6 +88,9 @@ export const SPRITES: Record<'archer' | 'mage' | 'warrior' | 'cow', SpriteSet> =
 
 export type SpriteRole = keyof typeof SPRITES;
 
+/** Canonical fallback sprite role when a character has no override/species/job sprite. */
+export const DEFAULT_SPRITE_ROLE: SpriteRole = 'warrior';
+
 function isSpriteRole(value: string | undefined): value is SpriteRole {
     return value !== undefined && Object.prototype.hasOwnProperty.call(SPRITES, value);
 }
@@ -119,6 +122,11 @@ export function spriteRoleOf(character: Character): SpriteRole | undefined {
     }
     if (character.speciesId === 'cow') return 'cow';
     return spriteRoleOfJob(heldJobOf(character)?.id);
+}
+
+/** Always returns a valid SpriteRole using DEFAULT_SPRITE_ROLE as fallback. */
+export function resolveSpriteRole(character: Character): SpriteRole {
+    return spriteRoleOf(character) ?? DEFAULT_SPRITE_ROLE;
 }
 
 export function spriteScaleFor(box: number, animation: SpriteAnimation): number {

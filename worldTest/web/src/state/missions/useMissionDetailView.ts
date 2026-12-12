@@ -122,6 +122,13 @@ export function missionDetailViewOf(
                 } :
                 null;
 
+        const ownedById = new Map<string, Character>();
+        for (const character of session.team.getAll()) ownedById.set(character.id, character);
+        for (const character of session.roster.all()) {
+            if (!ownedById.has(character.id)) ownedById.set(character.id, character);
+        }
+        const teamMembers = Array.from(ownedById.values());
+
         return {
             kind: 'transport',
             mission: transport,
@@ -137,8 +144,8 @@ export function missionDetailViewOf(
                 quantity: entry.quantity,
             })),
             playerGold: session.team.gold,
-            playerSlots: transport.party?.playerSlots ?? Math.max(1, session.team.getAll().length),
-            teamMembers: session.team.getAll(),
+            playerSlots: transport.party?.playerSlots ?? Math.max(1, teamMembers.length),
+            teamMembers,
             pendingDialogue,
         };
     }

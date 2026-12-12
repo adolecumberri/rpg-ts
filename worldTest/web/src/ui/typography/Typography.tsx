@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, CSSProperties, ElementType, ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import './Typography.css';
 
 export type TypographyVariant =
@@ -21,6 +21,27 @@ export type TypographyColor =
     | 'lv'
     | 'gold';
 
+export type TypographySize =
+    | 'xs'
+    | 'sm'
+    | 'md'
+    | 'lg'
+    | 'xl'
+    | '2xl'
+    | 'inherit';
+
+export type TypographyTag =
+    | 'span'
+    | 'p'
+    | 'div'
+    | 'h1'
+    | 'h2'
+    | 'h3'
+    | 'h4'
+    | 'label'
+    | 'strong'
+    | 'em';
+
 const COLOR_VAR: Record<TypographyColor, string> = {
     accent: 'var(--accent)',
     text: 'var(--text)',
@@ -34,56 +55,54 @@ const COLOR_VAR: Record<TypographyColor, string> = {
     gold: 'var(--gold)',
 };
 
-type OwnProps<T extends ElementType> = {
+export type TypographyProps = {
     variant?: TypographyVariant;
-    // Overrides the variant's colour. Without it, label and body INHERIT the
-    // colour of their parent (so they follow a selected or disabled button).
+    /** Overrides the variant's colour. Without it, label and body inherit from their parent. */
     color?: TypographyColor;
-    // 'inherit' takes the font size from the parent (text inside a button
-    // follows the button's size) instead of the variant's.
-    size?: 'inherit';
-    // One line with an ellipsis. The line box keeps room for descenders.
+    /** Overrides the variant's font size using `--text-*` tokens, or `'inherit'` to follow the parent. */
+    size?: TypographySize;
+    /** One line with an ellipsis (line box keeps room for descenders). */
     truncate?: boolean;
-    as?: T;
+    /** Semantic HTML element to render (defaults to `'span'`). */
+    as?: TypographyTag;
+    id?: string;
+    title?: string;
     className?: string;
+    style?: CSSProperties;
     children?: ReactNode;
 };
-
-export type TypographyProps<T extends ElementType = 'span'> =
-    OwnProps<T> & Omit<ComponentPropsWithoutRef<T>, keyof OwnProps<T>>;
 
 type TypographyStyle = CSSProperties & { '--typo-color'?: string };
 
 /**
- * The game text roles. `variant` picks the role, `color` overrides it.
- * Any native prop of the rendered element (id, title, aria-*, href...) goes
- * through, typed against `as`.
+ * The game text roles. `variant` picks the role, `color` and `size` override it.
  */
-export function Typography<T extends ElementType = 'span'>({
+export function Typography({
     variant = 'body',
     color,
     size,
     truncate = false,
-    as,
+    as = 'span',
+    id,
+    title,
     className,
     style: styleProp,
     children,
-    ...rest
-}: TypographyProps<T>) {
-    const Tag: ElementType = as ?? 'span';
-    const style: TypographyStyle = { ...(styleProp as CSSProperties | undefined) };
+}: TypographyProps) {
+    const Tag = as;
+    const style: TypographyStyle = { ...styleProp };
     if (color) style['--typo-color'] = COLOR_VAR[color];
 
     const classes = [
         'typography',
         `typography--${variant}`,
-        size === 'inherit' && 'typography--inherit-size',
+        size && `typography--size-${size}`,
         truncate && 'typography--truncate',
         className,
     ].filter(Boolean).join(' ');
 
     return (
-        <Tag {...rest} className={classes} style={style}>
+        <Tag id={id} title={title} className={classes} style={style}>
             {children}
         </Tag>
     );

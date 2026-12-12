@@ -226,6 +226,11 @@
     height: var(--s5);
 }
 
+.button-icon:has(.icon--l) {
+    width: calc(var(--u) * 5.5);
+    height: calc(var(--u) * 5.5);
+}
+
 .button--icon .button-icon {
     width: 100%;
     height: 100%;
@@ -250,6 +255,8 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
+    gap: 0;
     min-width: 0;
     width: 100%;
     line-height: 1;
@@ -264,18 +271,21 @@
     min-width: 0;
 }
 
-.button-label {
+.button-content .button-label {
     flex: 1 1 auto;
+    line-height: 1.05;
 }
 
-.button-value {
+.button-content .button-value {
     flex: none;
     color: var(--accent);
     font-size: var(--text-md);
+    line-height: 1.05;
 }
 
-.button-sublabel {
-    margin-top: var(--ring);
+.button-content .button-sublabel {
+    margin-top: 0;
     color: var(--text-dim);
     font-size: var(--text-sm);
+    line-height: 1.05;
 }

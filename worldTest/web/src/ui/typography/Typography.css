@@ -66,9 +66,32 @@
     color: var(--typo-color, var(--gold));
 }
 
-/* Text inside a sized parent (a button): the parent decides the size.
-   Two classes, so it beats the variant's font-size. */
-.typography.typography--inherit-size {
+/* Explicit size overrides — two classes so they beat the variant's font-size. */
+.typography.typography--size-xs {
+    font-size: var(--text-xs);
+}
+
+.typography.typography--size-sm {
+    font-size: var(--text-sm);
+}
+
+.typography.typography--size-md {
+    font-size: var(--text-md);
+}
+
+.typography.typography--size-lg {
+    font-size: var(--text-lg);
+}
+
+.typography.typography--size-xl {
+    font-size: var(--text-xl);
+}
+
+.typography.typography--size-2xl {
+    font-size: var(--text-2xl);
+}
+
+.typography.typography--size-inherit {
     font-size: inherit;
 }
 

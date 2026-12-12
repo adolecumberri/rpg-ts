@@ -7,6 +7,7 @@ import { ItemSelector } from '../../components/selectors';
 import type { SelectorItem } from '../../components/selectors';
 import { Button } from '../../ui/buttons/Button';
 import { Icon } from '../../ui/icons/Icon';
+import { useToast } from '../../ui/toast';
 import { Typography } from '../../ui/typography/Typography';
 import {
     equipMessageOf,
@@ -25,13 +26,13 @@ type TargetAction = 'use' | 'equip';
 export function InventoryScreen() {
     const session = useSession();
     const { consumeInventoryItem, equipItem } = useSessionActions();
+    const { showToast } = useToast();
     const view = useInventoryView(session);
     const { navigate } = useNavigation();
 
     const [section, setSection] = useState<InventorySection>('espadas');
     const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
     const [pickingFor, setPickingFor] = useState<TargetAction | null>(null);
-    const [feedback, setFeedback] = useState<string | null>(null);
 
     const rows = view.bySection[section];
     const selected = rows.find((row) => row.item.id === selectedItemId) ?? rows[0] ?? null;
@@ -52,22 +53,26 @@ export function InventoryScreen() {
         if (!selected || !pickingFor) return;
         if (pickingFor === 'use') {
             const ok = consumeInventoryItem(selected.item.id, characterId);
-            setFeedback(ok ? `Used ${selected.item.name} on ${characterName}.` : 'Could not use this item.');
+            showToast(
+                ok ? `Used ${selected.item.name} on ${characterName}.` : 'Could not use this item.',
+                { tone: ok ? 'gold' : 'danger', symbol: ok ? 'healing' : undefined },
+            );
             setPickingFor(null);
             return;
         }
         const character = view.activeParty.find((entry) => entry.id === characterId);
         const slot = character ? view.defaultSlotOf(character, selected.item) : undefined;
         if (!slot) {
-            setFeedback('No valid equipment slot for this item.');
+            showToast('No valid equipment slot for this item.', { tone: 'danger' });
             setPickingFor(null);
             return;
         }
         const result = equipItem(characterId, selected.item.id, slot);
-        setFeedback(
+        showToast(
             result.ok ?
                 `Equipped ${selected.item.name} on ${characterName}.` :
                 equipMessageOf(result.code) || result.message,
+            { tone: result.ok ? 'gold' : 'danger', symbol: result.ok ? 'shield' : undefined },
         );
         setPickingFor(null);
     };
@@ -123,16 +128,13 @@ export function InventoryScreen() {
                     onSectionChange={(next) => {
                         setSection(next);
                         setSelectedItemId(null);
-                        setFeedback(null);
                     }}
                     items={selectorItems}
                     selectedId={selected?.item.id ?? null}
                     onSelect={(id) => {
                         setSelectedItemId(id);
-                        setFeedback(null);
                     }}
                     headerRight={<Typography variant="value" color="gold">{view.gold} G</Typography>}
-                    feedback={feedback}
                 />
                 <Outlet />
             </div>

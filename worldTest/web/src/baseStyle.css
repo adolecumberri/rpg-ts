@@ -134,19 +134,33 @@ f2ca50 // acento
 
 
 
-    /* The definition mark-language schema (item/skill descriptions).
-       Damage tags match the floating combat damage popup tokens (--dmg-*). */
+    /* Canonical League-inspired stat & combat palette (single visual source
+       for stat ledgers, RichText [tag] markup, scaling bars, and combat popups). */
+    --stat-ad: #f08030;
+    --stat-ap: #5cc8ff;
+    --stat-armor: #f5c842;
+    --stat-mr: #c084fc;
+    --stat-hp: #2ecc71;
+    --stat-mana: #38a8ff;
+    --stat-crit: #ff5555;
+    --stat-speed: #a3e635;
+    --stat-accuracy: #38e8c6;
+
+    /* The definition mark-language schema (item/skill descriptions). */
     --def-impact: #f2ca50;
-    --def-physical: var(--dmg-physical);
-    --def-magical: var(--dmg-arcane);
+    --def-physical: var(--stat-ad);
+    --def-magical: var(--stat-ap);
     --def-true: var(--dmg-true);
-    --def-gold: #ffcc00;
-    --def-hp: #21b053;
-    --def-mana: #0099cc;
-    --def-armor: #ffcc00;
-    --def-mr: #aa77ff;
+    --def-gold: #ffd966;
+    --def-hp: var(--stat-hp);
+    --def-mana: var(--stat-mana);
+    --def-armor: var(--stat-armor);
+    --def-mr: var(--stat-mr);
+    --def-crit: var(--stat-crit);
     --def-heal: var(--heal);
-    --def-speed: #9fff4d;
+    --def-speed: var(--stat-speed);
+    --def-accuracy: var(--stat-accuracy);
+    --def-evasion: var(--stat-accuracy);
 
     /* The warm browns used by the inventory wells, mission rows, modal
        bodies and their text. One token per shade: every screen reads
@@ -239,15 +253,15 @@ f2ca50 // acento
     --combat-debuff-bottom: #5c1c1c;
     --combat-debuff-border: #2b0d0d;
 
-    --dmg-physical: #f5d442;
+    --dmg-physical: var(--stat-ad);
     --dmg-pierce: #c9d4de;
     --dmg-blunt: #c08a5e;
     --dmg-fire: #ff7b4a;
     --dmg-ice: #8fe3ff;
     --dmg-lightning: #fff3b0;
     --dmg-poison: #b06ee0;
-    --dmg-arcane: #7f8cff;
-    --dmg-true: #e2e2e2;
+    --dmg-arcane: var(--stat-ap);
+    --dmg-true: #f8fafc;
     --dmg-hybrid-pm: #c084fc;
     --dmg-hybrid-pt: #fb923c;
     --dmg-hybrid-mt: #2dd4bf;

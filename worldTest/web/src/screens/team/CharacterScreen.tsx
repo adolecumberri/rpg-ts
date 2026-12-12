@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Outlet, useParams } from 'react-router-dom';
-import { MAX_UNITS_PER_ROW, rowCountOf, tauntSharesOf } from '@core';
+import { resolveCharacterPosition, tauntSharesOf } from '@core';
 import type { EquipmentSection, EquipmentSlot } from '@core';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
@@ -9,6 +10,7 @@ import { ItemSelector } from '../../components/selectors';
 import type { SelectorItem } from '../../components/selectors';
 import { Button } from '../../ui/buttons/Button';
 import { Icon } from '../../ui/icons/Icon';
+import { useToast } from '../../ui/toast';
 import { Typography } from '../../ui/typography/Typography';
 import {
     EQUIPMENT_SECTION_META,
@@ -26,13 +28,13 @@ import '../../components/team/Team.css';
 export function CharacterScreen() {
     const { characterId = '' } = useParams();
     const session = useSession();
-    const { equipItem, unequipItem, setCharacterPosition } = useSessionActions();
+    const { equipItem, unequipItem } = useSessionActions();
+    const { showToast } = useToast();
     const { navigate } = useNavigation();
 
     const [activeHole, setActiveHole] = useState<{ slot: EquipmentSlot; index: number } | null>(null);
     const [section, setSection] = useState<EquipmentSection>('espadas');
     const [pickedItemId, setPickedItemId] = useState<string | null>(null);
-    const [feedback, setFeedback] = useState<string | null>(null);
 
     const view = useCharacterView(session, characterId, activeHole?.slot);
 
@@ -59,6 +61,7 @@ export function CharacterScreen() {
     const isActiveMember = Boolean(session.team.getCharacter(view.character.id));
     const aggroShares = tauntSharesOf(activeTeam);
     const aggroPercent = isActiveMember ? aggroShares.get(view.character.id) ?? 0 : null;
+    const resolvedRow = resolveCharacterPosition(view.character);
 
     const candidates = view.candidatesBySection[section];
     const pickedCandidate = candidates.find((entry) => entry.item.id === pickedItemId) ?? null;
@@ -81,20 +84,24 @@ export function CharacterScreen() {
 
     const handleEquip = () => {
         if (!activeHole || !pickedCandidate) return;
-        const result = equipItem(view.character.id, pickedCandidate.item.id, activeHole.slot);
-        setFeedback(result.ok ? `Equipped ${pickedCandidate.item.name}.` : equipMessageOf(result.code) || result.message);
+        const result = equipItem(view.character.id, pickedCandidate.item.id, activeHole.slot, activeHole.index);
         if (result.ok) {
+            showToast(`Equipped ${pickedCandidate.item.name}.`, { tone: 'gold', symbol: 'shield' });
             setPickedItemId(null);
             setActiveHole(null);
+        } else {
+            showToast(equipMessageOf(result.code) || result.message, { tone: 'danger' });
         }
     };
 
     const handleUnequip = () => {
         if (!activeHole) return;
         const result = unequipItem(view.character.id, activeHole.slot, activeHole.index);
-        setFeedback(result.ok ? 'Item unequipped.' : equipMessageOf(result.code) || result.message);
         if (result.ok) {
+            showToast('Item unequipped.', { tone: 'accent', symbol: 'remove_circle_outline' });
             setActiveHole(null);
+        } else {
+            showToast(equipMessageOf(result.code) || result.message, { tone: 'danger' });
         }
     };
 
@@ -175,29 +182,20 @@ export function CharacterScreen() {
                         onSectionChange={(next) => {
                             setSection(next);
                             setPickedItemId(null);
-                            setFeedback(null);
                         }}
                         items={selectorItems}
                         selectedId={pickedItemId}
                         onSelect={(id) => {
                             setPickedItemId(id);
-                            setFeedback(null);
                         }}
                         headerRight={
                             <Typography variant="caption" color="accent">
                                 {currentHole?.slotLabel ?? activeHole.slot}
                             </Typography>
                         }
-                        feedback={feedback}
                     />
                 ) : (
                     <>
-                        {feedback ? (
-                            <div className="team-notice" role="status">
-                                <Typography variant="label" color="accent">{feedback}</Typography>
-                            </div>
-                        ) : null}
-
                         <div className="team-panel">
                             <div className="team-card-row">
                                 <img
@@ -223,33 +221,31 @@ export function CharacterScreen() {
                                 </div>
                             </div>
 
-                            <Typography variant="caption" color="muted">
-                                FORMATION ROW{aggroPercent !== null ? ` · AGGRO ${aggroPercent}%` : ''}
-                            </Typography>
-                            <div className="team-formation-grid">
+                            <div className="team-card-row">
+                                <Typography variant="caption" color="muted">
+                                    ROW · {resolvedRow.reason}
+                                </Typography>
+                                {aggroPercent !== null ? (
+                                    <Typography variant="caption" color="muted">
+                                        AGGRO {aggroPercent}%
+                                    </Typography>
+                                ) : null}
+                            </div>
+                            <div className="team-formation-grid" aria-label={`Formation row: ${view.position}`}>
                                 {FORMATION_ROWS.map((row) => {
-                                    const occupied = rowCountOf(activeTeam, row.id);
                                     const isCurrent = view.position === row.id;
-                                    const isFull = isActiveMember && !isCurrent && occupied >= MAX_UNITS_PER_ROW;
                                     return (
-                                        <Button
+                                        <div
                                             key={row.id}
-                                            height="sm"
-                                            label={row.label}
-                                            sublabel={`${occupied}/${MAX_UNITS_PER_ROW}`}
-                                            value={row.taunt}
-                                            selected={isCurrent}
-                                            disabled={isFull}
-                                            title={isFull ? `Row full (${MAX_UNITS_PER_ROW}/${MAX_UNITS_PER_ROW})` : undefined}
-                                            onClick={() => {
-                                                const ok = setCharacterPosition(view.character.id, row.id);
-                                                if (!ok) {
-                                                    setFeedback(`Row full (max ${MAX_UNITS_PER_ROW} per row).`);
-                                                } else {
-                                                    setFeedback(null);
-                                                }
-                                            }}
-                                        />
+                                            className={`team-formation-slot${isCurrent ? ' team-formation-slot--active' : ''}`}
+                                        >
+                                            <Typography variant="caption" color={isCurrent ? 'gold' : 'muted'}>
+                                                {row.label}
+                                            </Typography>
+                                            <Typography variant="caption" color={isCurrent ? 'accent' : 'muted'} size="xs">
+                                                {row.taunt}
+                                            </Typography>
+                                        </div>
                                     );
                                 })}
                             </div>
@@ -263,13 +259,15 @@ export function CharacterScreen() {
                                         <Button
                                             key={hole.key}
                                             height="sm"
-                                            label={hole.item?.name ?? 'Empty'}
+                                            label={hole.item?.name ?? hole.disabledLabel ?? 'Empty'}
                                             sublabel={hole.slotLabel}
-                                            iconNode={<Icon id={hole.icon} size="s" />}
+                                            iconNode={<Icon id={hole.icon} size="l" />}
+                                            disabled={hole.disabled}
+                                            title={hole.disabled ? 'Occupied by a two-handed weapon' : undefined}
                                             onClick={() => {
+                                                if (hole.disabled) return;
                                                 setActiveHole({ slot: hole.slot, index: hole.index });
                                                 setPickedItemId(null);
-                                                setFeedback(null);
                                             }}
                                         />
                                     ))}
@@ -287,7 +285,12 @@ export function CharacterScreen() {
                                                     {row.label}
                                                 </Typography>
                                             </span>
-                                            <Typography variant="value" color="accent">{row.value}</Typography>
+                                            <Typography
+                                                variant="value"
+                                                style={{ '--typo-color': row.colorVar } as CSSProperties}
+                                            >
+                                                {row.value}
+                                            </Typography>
                                         </div>
                                     ))}
                                 </div>

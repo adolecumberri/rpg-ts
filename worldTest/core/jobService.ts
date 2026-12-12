@@ -1,6 +1,6 @@
 import type { Character, Team } from '../../src';
 import type { ItemTable } from './loot/itemTable';
-import { applyJobBonuses, heldJobOf, jobById, removeJobBonuses } from './jobs';
+import { applyJobBonuses, heldJobOf, jobById, removeJobBonuses, syncCharacterPosition } from './jobs';
 import { jobUnlockState } from './jobs/unlock';
 import { heldJobsOf, masteryAllowsWeapon } from './jobs/progression';
 import { definitionOf } from './skills';
@@ -64,9 +64,9 @@ export class JobService {
         if (previous) removeJobBonuses(character, previous);
         character.jobId = job.id;
         applyJobBonuses(character, job);
-        character.position = job.position;
 
         const removed = this.unequipBlockedItems(character);
+        syncCharacterPosition(character);
         const removedNote = removed.length > 0 ? ` Unequipped: ${removed.join(', ')}.` : '';
         // The job change is remembered: the second skill slot may pick any
         // job the character has held, and can never repeat the held one.
@@ -197,9 +197,7 @@ export class JobService {
             this.team.inventory.returnAvailable(replacedItem.id, 1);
         }
         this.deps.registerWornItems(character);
-        // The class weapon decides the formation row: bows stand in the
-        // back, staffs in the center, swords up front.
-        character.position = heldJobOf(character)?.position ?? 'front';
+        syncCharacterPosition(character);
     }
 
     /** Unequips gear the new job cannot carry; returns the item names. */
