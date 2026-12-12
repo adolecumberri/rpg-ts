@@ -30,6 +30,7 @@ export * from './dialogue';
 export * from './messages';
 export * from './events';
 export * from './missions';
+export * from './missions/transport/choiceDiscovery';
 export * from './generators';
 export * from './combat';
 export * from './calendar';

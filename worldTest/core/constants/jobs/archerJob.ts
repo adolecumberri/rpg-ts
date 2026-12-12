@@ -30,7 +30,7 @@ export const ARCHER_JOB = new Job(
             { skillId: 'nature_salve', atJobLevel: 3 },
             { skillId: 'focus_the_eyes', atJobLevel: 5 },
         ],
-        enhancementAt: [2, 4, 6, 7],
+        enhancementAt: [2, 5, 8, 10],
         masteryTitle: 'Master Archer',
     },
     {

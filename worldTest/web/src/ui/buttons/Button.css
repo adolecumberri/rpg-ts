@@ -38,7 +38,7 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: var(--s2);
+    gap: var(--s1);
     width: 100%;
     min-width: 0;
     height: var(--button-height, var(--s10));
@@ -162,8 +162,8 @@
 
 .button--lg {
     --button-height: var(--s12);
-    --pad: var(--s2);
-    font-size: var(--text-2xl);
+    --pad: var(--s1);
+    font-size: var(--text-lg);
 }
 
 .button--icon {
@@ -222,8 +222,8 @@
 }
 
 .button--lg .button-icon {
-    width: calc(var(--u) * 6.5);
-    height: calc(var(--u) * 6.5);
+    width: var(--s5);
+    height: var(--s5);
 }
 
 .button--icon .button-icon {
@@ -277,5 +277,5 @@
 .button-sublabel {
     margin-top: var(--ring);
     color: var(--text-dim);
-    font-size: var(--text-md);
+    font-size: var(--text-sm);
 }

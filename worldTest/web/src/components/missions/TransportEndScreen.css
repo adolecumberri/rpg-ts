@@ -1,0 +1,64 @@
+/* ---------------------------------------------------------------------------
+   Full-screen Transport Mission End Screen (80u x 160u fixed tokens).
+--------------------------------------------------------------------------- */
+
+.txend-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 55;
+    width: var(--s80);
+    height: var(--s160);
+    background: var(--bg-darker);
+}
+
+.txend-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    width: var(--s80);
+    height: var(--s100);
+    padding: var(--s2);
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.txend-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    width: calc(var(--s80) - var(--s4));
+    padding: var(--s2);
+    box-sizing: border-box;
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
+}
+
+.txend-hero {
+    align-items: flex-start;
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-strong);
+}
+
+.txend-hero--loss {
+    box-shadow: inset 0 0 0 var(--px-2) var(--danger);
+}
+
+.txend-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s2);
+}
+
+.txend-crew-left {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s1);
+    min-width: 0;
+}
+
+.txend-log {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+    line-height: 1.3;
+}

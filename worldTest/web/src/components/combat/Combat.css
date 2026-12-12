@@ -263,10 +263,18 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--px-half);
+    gap: 0;
     margin-bottom: calc(var(--s1) * -1.5);
     position: relative;
     z-index: 5;
+}
+
+.combat-entity-bars .ui-bar + .ui-bar {
+    margin-top: calc(var(--px-half) * -1);
+}
+
+.combat-entity-bar--sub {
+    height: var(--px-1);
 }
 
 .combat-sprite-flip {

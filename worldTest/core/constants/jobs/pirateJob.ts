@@ -30,7 +30,7 @@ export const PIRATE_JOB = new Job(
             { skillId: 'escorbuto', atJobLevel: 3, maxLevel: 1 },
             { skillId: 'crew', atJobLevel: 5, maxLevel: 1 },
         ],
-        enhancementAt: [2, 4, 6, 7],
+        enhancementAt: [2, 5, 8, 10],
         masteryTitle: 'Master Pirate',
     },
     {

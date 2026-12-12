@@ -1,81 +1,140 @@
+/* ---------------------------------------------------------------------------
+   JRPG dialogue overlay (replicated from web2's MessageBox):
+   Fixed 80u x 160u container over the screen, dark vignette (or translucent
+   map scrim), top-edge overflowing portrait, fade-in line animation, and a
+   fixed 48u bottom ActionBar for choices or Next.
+--------------------------------------------------------------------------- */
+
 .dialogue-overlay {
     position: absolute;
     inset: 0;
-    z-index: 40;
+    z-index: 50;
     display: flex;
     flex-direction: column;
     width: var(--s80);
     height: var(--s160);
-    background: var(--overlay);
+    background: var(--bg-darker);
+}
+
+.dialogue-overlay--translucent {
+    background: transparent;
 }
 
 .dialogue-stage {
+    position: relative;
     flex: 1 1 auto;
     min-height: 0;
+    width: var(--s80);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: var(--s3) var(--s2);
+    padding: var(--s2) var(--s3) var(--s4);
+    box-sizing: border-box;
+    overflow: hidden;
+    background: radial-gradient(
+        circle at 50% 30%,
+        color-mix(in srgb, var(--bg-light) 35%, var(--bg-dark)) 0%,
+        var(--bg-darker) 65%,
+        var(--hairline) 100%
+    );
 }
 
+.dialogue-stage--translucent {
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--bg-darker) 25%, transparent) 0%,
+        color-mix(in srgb, var(--bg-darker) 65%, transparent) 60%,
+        color-mix(in srgb, var(--bg-darker) 88%, transparent) 100%
+    );
+}
+
+@keyframes dialogue-line-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--s2));
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dialogue-line-in {
+    animation: dialogue-line-in 0.28s ease-out both;
+}
+
+/* Choice prompt: centered speaker & question; options live in bottom ActionBar. */
 .dialogue-prompt {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: var(--s2);
     padding: var(--s3);
-    background: var(--modal-bg);
-    box-shadow: inset 0 0 0 var(--px-2) var(--bg-light);
+    text-align: center;
+    background: color-mix(in srgb, var(--modal-bg) 88%, transparent);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
 }
 
+.dialogue-prompt-speaker {
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-shadow: var(--px-2) var(--px-2) 0 var(--bg-darker);
+}
+
+.dialogue-prompt-text {
+    line-height: 1.3;
+    text-shadow: var(--px-1) var(--px-1) 0 var(--bg-darker);
+}
+
+/* Speech box with top-edge overflowing portrait (left or right). */
 .dialogue-box {
     position: relative;
     display: flex;
-    flex-direction: column;
-    min-height: calc(var(--u) * 28);
-    padding: var(--s3);
-    background: var(--modal-bg);
-    box-shadow: inset 0 0 0 var(--px-2) var(--bg-light);
+    align-items: flex-start;
+    gap: var(--s2);
+    width: calc(var(--s80) - var(--s6));
+    min-height: calc(var(--u) * 26);
+    padding: var(--s2) var(--s3);
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--modal-bg) 96%, transparent);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
     cursor: pointer;
-}
-
-.dialogue-box--left .dialogue-body {
-    padding-left: calc(var(--s16) + var(--s2));
-}
-
-.dialogue-box--right .dialogue-body {
-    padding-right: calc(var(--s16) + var(--s2));
+    text-align: left;
 }
 
 .dialogue-portrait {
     position: absolute;
-    bottom: var(--s2);
-    width: var(--s16);
-    height: var(--s16);
+    top: calc((var(--s24) + var(--s2)) * -1);
+    width: calc(var(--s24) + var(--s2));
+    height: calc(var(--s24) + var(--s2));
     object-fit: cover;
     image-rendering: pixelated;
-    background: var(--bg-dark);
-    box-shadow: 0 0 0 var(--px-2) var(--bg-light);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
 }
 
 .dialogue-box--left .dialogue-portrait {
-    left: var(--s2);
+    left: 0;
 }
 
 .dialogue-box--right .dialogue-portrait {
-    right: var(--s2);
+    right: 0;
 }
 
 .dialogue-portrait--empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
 }
 
 .dialogue-body {
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--s1);
-    min-width: 0;
 }
 
 .dialogue-head {
@@ -85,6 +144,11 @@
     gap: var(--s2);
 }
 
+.dialogue-speaker {
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
 .dialogue-meta {
     display: inline-flex;
     align-items: center;
@@ -92,7 +156,13 @@
     flex: none;
 }
 
+.dialogue-text {
+    line-height: 1.3;
+}
+
 .dialogue-bar {
     flex: none;
+    width: var(--s80);
     height: var(--s48);
+    background: var(--bg-darker);
 }

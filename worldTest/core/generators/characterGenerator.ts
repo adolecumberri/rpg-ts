@@ -7,7 +7,7 @@ import type { Job } from '../jobs/Job';
 import type { StatBlock } from '../config/growth';
 import { DEFAULT_BASE, statBlockAtLevel } from '../config/growth';
 import { applyJobBonuses, wireCharacterGrowth } from '../jobs';
-import { JOB_XP_PER_LEVEL, jobProgressOf } from '../jobs/progression';
+import { JOB_LEVEL_CAP, JOB_XP_PER_LEVEL, jobProgressOf } from '../jobs/progression';
 import { defaultSlotForItem, equipInto } from '../equipment/loadout';
 import type { EquipmentSlot } from '../types/equipment';
 import { XP } from '../xp/xpConfig';
@@ -106,15 +106,15 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
         // The first held job: the second skill slot may only offer jobs
         // the character has held, never the one it currently holds.
         character.heldJobs = [config.job.id];
+        if (config.jobLevel !== undefined) {
+            const clampedJobLevel = Math.min(JOB_LEVEL_CAP, Math.max(1, config.jobLevel));
+            const progress = jobProgressOf(character, config.job.id);
+            progress.xp = (clampedJobLevel - 1) * JOB_XP_PER_LEVEL;
+            if (clampedJobLevel >= JOB_LEVEL_CAP) progress.mastered = true;
+        }
         applyJobBonuses(character, config.job);
         // Visual battle row: the job owns it (no gameplay effect).
         character.position = config.job.position;
-        if (config.jobLevel !== undefined) {
-            jobProgressOf(character, config.job.id).xp = Math.max(
-                0,
-                (config.jobLevel - 1) * JOB_XP_PER_LEVEL,
-            );
-        }
         if (config.jobSkillLevels) {
             jobProgressOf(character, config.job.id).skillLevels = {
                 ...config.jobSkillLevels,

@@ -22,7 +22,7 @@ import { resolveSkillEffect } from './skillEffects';
 import { consumeFaintTurn } from './fatigue';
 import { consumeStunTurn, applyStatus, clearStatuses, crewStatus } from '../statuses';
 import { equipInto, equippedItemsOf, unequipSlot } from '../equipment/loadout';
-import { canAffordSkill, hpCostOf } from './skillGating';
+import { canAffordSkill, effectiveManaCostOf, hpCostOf } from './skillGating';
 import { battleSkillSpecs } from '../skills';
 import type { SkillSpec } from '../skills';
 import { hasPassive, specForSkill } from '../jobs/progression';
@@ -157,12 +157,25 @@ export class HybridCombat {
     // Per side: skillId -> actions a sharedCooldown skill stays locked
     // for the whole side.
     private sharedCooldowns = new Map<HybridSide, AutoSkillCooldowns>();
+    // Per fighter: skillId -> how many times cast in this battle (drives manaGrowth).
+    private skillUses = new Map<string, Map<string, number>>();
+    // Per fighter: tick of their last action (0 at battle start), so live
+    // speed changes (Haste, Foot Shot) shift intervals dynamically.
+    private lastActionTick = new Map<string, number>();
+    // Combatants whose initial interval matched intervalFromSpeed(speed)
+    // dynamically re-evaluate their interval from live speed; explicit
+    // custom intervals (e.g. unit tests) stay fixed.
+    private dynamicSpeedIds = new Set<string>();
 
     constructor(combatants: HybridCombatant[], options: HybridCombatOptions = {}) {
         for (const combatant of combatants) {
             if (!Number.isFinite(combatant.interval) || combatant.interval < 1) {
                 throw new Error(`Invalid interval for ${combatant.character.name}: ${combatant.interval}.`);
             }
+            if (combatant.interval === intervalFromSpeed(combatant.character.getStat('speed'))) {
+                this.dynamicSpeedIds.add(combatant.character.id);
+            }
+            this.lastActionTick.set(combatant.character.id, 0);
             // Mana: world fights start at startOfBattle; mission fights
             // carry the party's current mana.
             if (!options.preserveMana) {
@@ -172,7 +185,7 @@ export class HybridCombat {
             resetVitals(combatant.character);
         }
         this.combatants = combatants;
-        this.maxTicks = options.maxTicks ?? 1000;
+        this.maxTicks = options.maxTicks ?? 3000;
         this.random = options.random ?? Math.random;
         this.damageResolver = options.damageResolver ?? intervalDamageResolver;
         this.onAction = options.onAction;
@@ -377,10 +390,26 @@ export class HybridCombat {
         return battleSkillSpecs(actor.character, actor.skills ?? []);
     }
 
+    /** How many times a fighter has already cast a given skill in this battle. */
+    skillUsesOf(actorId: string, skillId: string): number {
+        return this.skillUses.get(actorId)?.get(skillId) ?? 0;
+    }
+
+    private recordSkillUse(actorId: string, skillId: string): void {
+        let map = this.skillUses.get(actorId);
+        if (!map) {
+            map = new Map();
+            this.skillUses.set(actorId, map);
+        }
+        map.set(skillId, (map.get(skillId) ?? 0) + 1);
+    }
+
     /** The skills the fighter can pay for right now (auto planner):
-     *  mana, hp share and the shield requirement all count. */
+     *  escalated mana, hp share and the shield requirement all count. */
     private affordableSkillsOf(actor: HybridCombatant): SkillSpec[] {
-        return this.skillsOf(actor).filter((spec) => canAffordSkill(spec, actor.character));
+        return this.skillsOf(actor).filter((spec) =>
+            canAffordSkill(spec, actor.character, this.skillUsesOf(actor.character.id, spec.id)),
+        );
     }
 
     /**
@@ -410,21 +439,32 @@ export class HybridCombat {
             const ended = this.winner();
             if (ended) return { kind: 'end', winner: ended, ticks: this.tick };
             this.due = this.combatants
-                .filter(
-                    (combatant) =>
-                        combatant.character.stats.hp > 0 && this.tick % combatant.interval === 0,
-                )
+                .filter((combatant) => {
+                    if (combatant.character.stats.hp <= 0) return false;
+                    const last = this.lastActionTick.get(combatant.character.id) ?? 0;
+                    return this.tick - last >= this.currentIntervalOf(combatant);
+                })
                 .sort((a, b) =>
-                    a.interval - b.interval ||
+                    this.currentIntervalOf(a) - this.currentIntervalOf(b) ||
                     a.character.id.localeCompare(b.character.id));
         }
 
         const actor = this.due.shift() as HybridCombatant;
         if (actor.character.stats.hp <= 0) return this.next();
+        this.lastActionTick.set(actor.character.id, this.tick);
 
         const event = this.actOnce(actor);
         if (!event) return this.next();
         return event;
+    }
+
+    private currentIntervalOf(combatant: HybridCombatant): number {
+        if (!this.dynamicSpeedIds.has(combatant.character.id)) {
+            return combatant.interval;
+        }
+        const live = intervalFromSpeed(combatant.character.getStat('speed'));
+        combatant.interval = live;
+        return live;
     }
 
     /**
@@ -596,7 +636,7 @@ export class HybridCombat {
         // The fighter must be able to use the skill: mana, hp share and
         // the shield requirement (the UI disables it; this keeps the
         // engine honest regardless).
-        if (!canAffordSkill(spec, actor.character)) return null;
+        if (!canAffordSkill(spec, actor.character, this.skillUsesOf(actor.character.id, spec.id))) return null;
         const enemyChars = this.enemiesOf(actor).map((entry) => entry.character);
         const enemyRows = rowEntriesOf(enemyChars);
         let picked: string[] = [];
@@ -685,11 +725,14 @@ export class HybridCombat {
         spec: SkillSpec,
         targetIds: string[],
     ): HybridAutoEvent {
-        // The skill spends its mana on cast (free skills cost nothing).
-        const cost = spec.manaCost ?? 0;
+        // The skill spends its escalated mana on cast (free skills cost nothing),
+        // then increments the fighter's per-battle cast count for manaGrowth.
+        const uses = this.skillUsesOf(actor.character.id, spec.id);
+        const cost = effectiveManaCostOf(spec, uses);
         if (cost > 0) {
             actor.character.stats.mana = Math.max(0, (actor.character.stats.mana ?? 0) - cost);
         }
+        this.recordSkillUse(actor.character.id, spec.id);
         // The hp share: a percent of the user's TOTAL hp, paid from its
         // current hp (at least 1 hp survives — the gate refuses the
         // cast otherwise).
@@ -821,11 +864,13 @@ export function buildHybridCombat(
         }
     } else {
         for (const member of options.party ?? session.team.getAll()) {
+            const isAutonomousNpc =
+                member.missionRole === 'missionNpc' || member.missionRole === 'escort';
             left.push({
                 character: member,
                 interval: intervalFromSpeed(member.getStat('speed')),
                 side: 'left',
-                manual: true,
+                manual: !isAutonomousNpc,
                 skills: skillSpecsOf(session, member),
             });
             allies.push(member);

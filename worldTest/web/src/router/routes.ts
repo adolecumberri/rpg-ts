@@ -60,14 +60,16 @@ type RouteParams = {
     missions: NoParams;
     mission: { missionId: MissionId };
     ui: NoParams;
+    dev: NoParams;
     devBags: NoParams;
     devBattleground: NoParams;
+    devDialog: NoParams;
 };
 
 export type RouteName = keyof RouteParams;
 
 /** Routes that never carry a dialog overlay. */
-const PLAIN_ROUTE_NAMES = ['home', 'map', 'settings', 'ui', 'devBags', 'devBattleground'] as const;
+const PLAIN_ROUTE_NAMES = ['home', 'map', 'settings', 'ui', 'dev', 'devBags', 'devBattleground', 'devDialog'] as const;
 export type PlainRouteName = (typeof PLAIN_ROUTE_NAMES)[number];
 
 /** Routes a dialog can attach to. */
@@ -118,8 +120,10 @@ const PAGES: { [N in RouteName]: readonly Segment<RouteParams[N]>[] } = {
     missions: ['missions'],
     mission: ['missions', param('missionId', missionIdCodec)],
     ui: ['ui'],
+    dev: ['dev'],
     devBags: ['dev', 'bags'],
     devBattleground: ['dev', 'battleground'],
+    devDialog: ['dev', 'dialog'],
 };
 
 const ROUTE_NAMES = Object.keys(PAGES) as RouteName[];

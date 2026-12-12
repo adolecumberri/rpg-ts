@@ -1,12 +1,18 @@
 import { useMemo } from 'react';
-import { PLACES_BY_ID } from '@core';
+import { PLACES_BY_ID, choiceSubtitleAtKnowledge, transportChoiceKey } from '@core';
 import type { TravelTarget, WorldSession } from '@core';
 import type {
     TransportMissionDefinition,
     TransportMissionInstance,
 } from '@core/missions/transport/types';
-import { MAP_PLACE_BY_ID } from '../../constants/map';
-import type { MapPlace } from '../../constants/map';
+import {
+    COMMITTED_ROUTE_GRAPH,
+    COMMITTED_WAYPOINT_BY_ID,
+    findRoute,
+    isMapPlaceId,
+    MAP_PLACE_BY_ID,
+} from '../../constants/map';
+import type { MapPlace, RoutePoint } from '../../constants/map';
 import type { ResolvedTransportDialogue } from '../missions';
 import { isPlaceId } from '../../utils/places';
 import type { PlaceId } from '../../utils/places';
@@ -23,8 +29,10 @@ export type ActiveMapTransport = {
     mission: TransportMissionDefinition;
     originName: string;
     destinationName: string;
-    originPoint: { x: number; y: number } | null;
-    destinationPoint: { x: number; y: number } | null;
+    originPoint: RoutePoint | null;
+    destinationPoint: RoutePoint | null;
+    /** Full ordered polyline: origin -> hand-authored road waypoints -> destination. */
+    routePoints: readonly RoutePoint[];
     totalLegs: number;
     pendingDialogue: ResolvedTransportDialogue | null;
 };
@@ -40,6 +48,7 @@ export type MapView = {
     missionPlaceIds: ReadonlySet<string>;
     missionsByPlaceId: ReadonlyMap<string, readonly MapMissionMarker[]>;
     routePlaceIds: readonly string[] | null;
+    routePoints: readonly RoutePoint[] | null;
     routeProgress: number;
     statusSuffix: string | null;
     activeTransport: ActiveMapTransport | null;
@@ -115,9 +124,42 @@ export function mapViewOf(session: WorldSession): MapView {
         isPlaceId(placeId) ? PLACES_BY_ID[placeId].name : placeId
     );
 
+    const resolveMissionRoutePoints = (mission: TransportMissionDefinition): RoutePoint[] => {
+        const originPoint = placeAnchorOf(mission.originPlaceId);
+        const destinationPoint = placeAnchorOf(mission.destinationPlaceId);
+        if (!originPoint || !destinationPoint) return [];
+
+        const resolvedWaypoints: RoutePoint[] = [];
+        let allWaypointsFound = true;
+        for (const waypointId of mission.waypoints) {
+            const point = COMMITTED_WAYPOINT_BY_ID.get(waypointId);
+            if (!point) {
+                allWaypointsFound = false;
+                break;
+            }
+            resolvedWaypoints.push({ x: point.x, y: point.y });
+        }
+        if (allWaypointsFound && resolvedWaypoints.length === mission.waypoints.length) {
+            return [originPoint, ...resolvedWaypoints, destinationPoint];
+        }
+
+        if (isMapPlaceId(mission.originPlaceId) && isMapPlaceId(mission.destinationPlaceId)) {
+            const found = findRoute(
+                COMMITTED_ROUTE_GRAPH,
+                mission.originPlaceId,
+                mission.destinationPlaceId,
+            );
+            if (found && found.points.length >= 2) {
+                return found.points;
+            }
+        }
+        return [originPoint, destinationPoint];
+    };
+
     const routePlaceIds = runMission ?
         [runMission.originPlaceId, runMission.destinationPlaceId] :
         null;
+    const resolvedRoutePoints = runMission ? resolveMissionRoutePoints(runMission) : null;
     const totalLegs = runMission ? Math.max(1, runMission.waypoints.length + 1) : 1;
     const routeProgress = run && runMission ?
         Math.min(1, run.cursor / totalLegs) :
@@ -132,12 +174,29 @@ export function mapViewOf(session: WorldSession): MapView {
             run.pendingDialogueId && rawLines && rawLines.length > 0 ?
                 {
                     id: run.pendingDialogueId,
-                    lines: rawLines.map((line) => ({
+                    lines: rawLines.map((line, lineIndex) => ({
                         line,
-                        choices: (line.choices ?? []).map((choice) => ({
-                            choice,
-                            disabled: choice.requires ? !session.conditionHolds(choice.requires) : false,
-                        })),
+                        choices: (line.choices ?? []).map((choice, choiceIndex) => {
+                            const choiceKey = transportChoiceKey(
+                                runMission.id,
+                                run.pendingDialogueId!,
+                                lineIndex,
+                                choiceIndex,
+                                choice.id,
+                            );
+                            const knowledge = session.choiceKnowledgeOf(choiceKey);
+                            return {
+                                choice,
+                                choiceKey,
+                                knowledge,
+                                sub: choiceSubtitleAtKnowledge(
+                                    choice,
+                                    knowledge,
+                                    (id) => session.itemTable.get(id)?.name ?? id,
+                                ),
+                                disabled: choice.requires ? !session.conditionHolds(choice.requires) : false,
+                            };
+                        }),
                     })),
                 } :
                 null;
@@ -148,6 +207,7 @@ export function mapViewOf(session: WorldSession): MapView {
             destinationName: placeNameOf(runMission.destinationPlaceId),
             originPoint: placeAnchorOf(runMission.originPlaceId),
             destinationPoint: placeAnchorOf(runMission.destinationPlaceId),
+            routePoints: resolvedRoutePoints ?? [],
             totalLegs,
             pendingDialogue,
         };
@@ -170,6 +230,7 @@ export function mapViewOf(session: WorldSession): MapView {
         missionPlaceIds,
         missionsByPlaceId: missionsByPlace,
         routePlaceIds,
+        routePoints: resolvedRoutePoints,
         routeProgress,
         statusSuffix,
         activeTransport,

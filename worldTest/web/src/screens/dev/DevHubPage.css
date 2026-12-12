@@ -1,0 +1,88 @@
+/* ---------------------------------------------------------------------------
+   /dev hub index — fixed-width containers following CSS scale tokens.
+--------------------------------------------------------------------------- */
+
+.devhub-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    width: var(--s80);
+    height: var(--s100);
+    padding: var(--s2);
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.devhub-intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    width: calc(var(--s80) - var(--s4));
+    padding: var(--s2);
+    box-sizing: border-box;
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border);
+}
+
+.devhub-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    width: calc(var(--s80) - var(--s4));
+}
+
+.devhub-card {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    width: calc(var(--s80) - var(--s4));
+    padding: var(--s2);
+    box-sizing: border-box;
+    border: none;
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
+    text-align: left;
+    cursor: pointer;
+}
+
+.devhub-card:hover {
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-strong);
+}
+
+.devhub-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--s10);
+    height: var(--s10);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border);
+}
+
+.devhub-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+}
+
+.devhub-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s1);
+}
+
+.devhub-path {
+    flex: none;
+    white-space: nowrap;
+}
+
+.devhub-desc {
+    line-height: 1.25;
+}
+
+.devhub-arrow {
+    flex: none;
+}

@@ -6,6 +6,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppRouter } from './router/AppRouter';
 import { SessionProvider, useActiveBattle, useSession, useSessionRevision } from './state/session';
 import { appStateOf } from './state/sessionAppState';
+import { ToastProvider } from './ui/toast';
 
 function AppRoutes() {
     const session = useSession();
@@ -39,7 +40,9 @@ export default function App() {
             >
                 <ErrorBoundary>
                     <SessionProvider session={session} onReplaceSession={setSession}>
-                        <AppRoutes />
+                        <ToastProvider>
+                            <AppRoutes />
+                        </ToastProvider>
                     </SessionProvider>
                 </ErrorBoundary>
             </div>

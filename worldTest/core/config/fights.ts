@@ -69,6 +69,23 @@ export const FIGHTS: Record<string, FightDefinition> = {
         ],
     },
 
+    // Long-haul transport encounter: a lone Lv.3 warrior blocking the road to Faro.
+    road_warrior_lv3: {
+        id: 'road_warrior_lv3',
+        mode: 'turn',
+        placeId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+        enemies: () => [
+            characterGenerator({
+                job: SOLDIER_JOB,
+                level: 3,
+                id: 'faro_road_warrior',
+                name: 'Road Warrior',
+                position: 'front',
+                ai: GUARDIAN_AI,
+            }),
+        ],
+    },
+
     // The dev training dummy: a damage sponge for testing attacks,
     // skills and fatigue. It never fights back and belongs to no story.
     dev_dummy: {

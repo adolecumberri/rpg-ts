@@ -365,16 +365,17 @@ export function CombatScreen() {
 
         if (manualTurn && mode === 'skills') {
             const skillCells: ActionBarCell[] = skills.map((spec) => {
-                const usable = actor ? canAffordSkill(spec, actor) : false;
+                const uses = actor ? setup.combat.skillUsesOf(actor.id, spec.id) : 0;
+                const usable = actor ? canAffordSkill(spec, actor, uses) : false;
                 return {
                     id: spec.id,
                     label: spec.name,
-                    sub: skillCostLabel(spec),
+                    sub: skillCostLabel(spec, uses),
                     tip: skillEffectSummary(spec),
                     icon: { symbol: 'auto_awesome', color: 'var(--info)' },
                     accentColor: 'var(--info)',
                     disabled: !usable,
-                    disabledReason: actor ? skillUnavailableReason(spec, actor) : 'Wait for your turn.',
+                    disabledReason: actor ? skillUnavailableReason(spec, actor, uses) : 'Wait for your turn.',
                     onClick: () => chooseSkill(spec),
                 };
             });

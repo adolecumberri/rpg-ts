@@ -1,21 +1,20 @@
 import type { Character } from '../../../src';
 import type { SkillSpec } from '../skills';
 import { definitionOf, resolveSkill, specOf } from '../skills';
-import { heldJobOf, jobById } from './rules';
+import { JOB_LEVEL_CAP, JOB_XP_PER_LEVEL, jobStatMasteryScale } from '../config/growth';
+import { applyJobBonuses, heldJobOf, jobById, removeJobBonuses } from './rules';
 import type { Job, JobProgressState, JobSkillPlan } from './Job';
 import { JobsId } from '@core/types/jobs';
 
 // ---------------------------------------------------------------------------
 // Job progression: every character owns a progress bucket PER JOB (xp,
 // enhancement picks, mastery). Job xp arrives from missions; every 100
-// xp is one job level (cap 7). The job's `progression` declares what
-// each level teaches: skills at levels 1/3/5 and enhancement picks at
-// 2/4/6/7 — a pick raises one owned skill by one rank (max rank 3).
-// The effective spec of a skill is its rank's catalog entry.
+// xp is one job level (cap 10). The job's `progression` declares what
+// each level teaches: skills at levels 1/3/5, enhancement picks at
+// 2/5/8/10, and stat mastery tiers at 1 (40%), 4 (60%), 7 (80%) and 10 (100%).
 // ---------------------------------------------------------------------------
 
-export const JOB_XP_PER_LEVEL = 100;
-export const JOB_LEVEL_CAP = 7;
+export { JOB_XP_PER_LEVEL, JOB_LEVEL_CAP };
 
 /** The character's progress bucket in the given job (its held job by
  *  default), created lazily on first touch. */
@@ -61,6 +60,19 @@ export function grantJobXp(
         state.xp + Math.max(0, Math.round(amount)),
     );
     const after = jobLevelOf(character, job.id);
+    if (jobStatMasteryScale(after) !== jobStatMasteryScale(before)) {
+        const wasAlive = character.stats.hp > 0;
+        const hpBefore = character.stats.hp;
+        const maxBefore = character.stats.totalHp;
+        removeJobBonuses(character, job, before);
+        applyJobBonuses(character, job, after);
+        const maxDelta = character.stats.totalHp - maxBefore;
+        if (wasAlive && maxDelta > 0) {
+            character.stats.hp = Math.min(character.stats.totalHp, hpBefore + maxDelta);
+        } else {
+            character.stats.hp = Math.min(character.stats.totalHp, hpBefore);
+        }
+    }
     let picks = 0;
     for (let level = before + 1; level <= after; level++) {
         if ((job.progression?.enhancementAt ?? []).indexOf(level) !== -1) picks += 1;

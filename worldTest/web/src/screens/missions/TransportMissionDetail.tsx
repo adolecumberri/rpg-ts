@@ -6,6 +6,7 @@ import type { ActionBarCell } from '../../components/actionBar/ActionBar';
 import { MissionDetailCard } from '../../components/missions/MissionDetailCard';
 import { Button } from '../../ui/buttons/Button';
 import { Icon } from '../../ui/icons/Icon';
+import { useToast } from '../../ui/toast';
 import { Typography } from '../../ui/typography/Typography';
 import { ACTION_ICONS } from '../../assets/actionIcons';
 import type { TransportMissionDetailView } from '../../state/missions';
@@ -26,8 +27,8 @@ export function TransportMissionDetail({
 }) {
     const { acceptTransportMission, enterTransportMissionHere } = useSessionActions();
     const { navigate } = useNavigation();
+    const { showToast } = useToast();
 
-    const [feedback, setFeedback] = useState<string | null>(null);
     const [pickingParty, setPickingParty] = useState(false);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -55,7 +56,7 @@ export function TransportMissionDetail({
 
     const handleAccept = () => {
         const result = acceptTransportMission(mission.id);
-        setFeedback(result.message);
+        showToast(result.message, { tone: result.ok ? 'gold' : 'danger' });
     };
 
     const handleConfirmEnter = () => {
@@ -65,7 +66,7 @@ export function TransportMissionDetail({
             navigate({ name: 'map' }, { replace: true });
             return;
         }
-        setFeedback('Could not enter this mission here.');
+        showToast('Could not enter this mission here.', { tone: 'danger' });
     };
 
     const canAfford = view.playerGold >= mission.commission;
@@ -114,12 +115,6 @@ export function TransportMissionDetail({
             }
         >
             <div className="mission-detail-shell">
-                {feedback ? (
-                    <div className="mission-notice" role="status">
-                        <Typography variant="label" color="accent">{feedback}</Typography>
-                    </div>
-                ) : null}
-
                 <MissionDetailCard title={mission.title} tag="TRANSPORT">
                     <Typography variant="body" color="text">
                         Escort the caravan from {view.originName} to {view.destinationName}.

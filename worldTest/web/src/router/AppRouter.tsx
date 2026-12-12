@@ -12,6 +12,8 @@ import type { PendingBattle } from '../state/session';
 import { useDialogueView } from '../state/dialogue';
 import { DialogueModal } from '../components/dialogue/DialogueModal';
 import { ButtonsPage } from '../screens/dev/ButtonsPage';
+import { DevHubPage } from '../screens/dev/DevHubPage';
+import { DevDialogPage } from '../screens/dev/DevDialogPage';
 import { MarbleBagsPage } from '../screens/dev/MarbleBagsPage';
 import { BattlegroundPage } from '../screens/dev/BattlegroundPage';
 import { WorldScreen } from '../screens/world/WorldScreen';
@@ -61,7 +63,7 @@ function ActiveDialogueLayer() {
     const { currentRoute, navigate } = useNavigation();
 
     if (!line) return null;
-    if (currentRoute?.name === 'ui') return null;
+    if (currentRoute?.name === 'ui' || currentRoute?.name === 'devDialog') return null;
     if (currentRoute && 'dialog' in currentRoute && currentRoute.dialog) return null;
 
     const handleBattle = (battle: PendingBattle) => {
@@ -170,8 +172,10 @@ export function AppRouter({ appState }: AppRouterProps) {
                             </Route>
 
                             <Route path="ui" element={<ButtonsPage />} />
+                            <Route path="dev" element={<DevHubPage />} />
                             <Route path="dev/bags" element={<MarbleBagsPage />} />
                             <Route path="dev/battleground" element={<BattlegroundPage />} />
+                            <Route path="dev/dialog" element={<DevDialogPage />} />
                             <Route path="*" element={<CanonicalRedirect />} />
                         </Route>
                     </Routes>

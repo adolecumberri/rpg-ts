@@ -18,8 +18,8 @@
 .ui-bar--xs {
     flex: none;
     box-sizing: content-box;
-    width: var(--s5);
-    height: var(--px-2);
+    width: var(--s4);
+    height: calc(var(--px-1) * 1.5);
     border-width: var(--px-half);
 }
 
@@ -85,6 +85,26 @@
 
 .ui-bar-fill--true {
     background: var(--dmg-true);
+}
+
+.ui-bar-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ui-bar-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--px-half);
+    background: color-mix(in srgb, var(--hairline) 75%, transparent);
+    transform: translateX(-50%);
+}
+
+.ui-bar-tick--major {
+    width: var(--px-1);
+    background: var(--hairline);
 }
 
 .ui-bar-label {

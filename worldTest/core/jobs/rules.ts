@@ -1,7 +1,14 @@
 import type { Character } from '../../../src';
 import type { Job } from './Job';
 import type { GrowthProfile } from '../config/growth';
-import { DEFAULT_BASE, STAT_KEYS, resolveGrowth } from '../config/growth';
+import {
+    DEFAULT_BASE,
+    JOB_LEVEL_CAP,
+    JOB_XP_PER_LEVEL,
+    STAT_KEYS,
+    jobStatMasteryScale,
+    resolveGrowth,
+} from '../config/growth';
 // The merged Character.jobId field and the widened Statistics shape
 // (magic, speed...) must be visible here for the bonus helpers.
 import '../constants/damage';
@@ -75,35 +82,59 @@ export function jobById(jobId: JobsId): Job | undefined {
 }
 
 
+function resolvedJobLevel(character: Character, job: Job, explicitLevel?: number): number {
+    if (explicitLevel !== undefined) return Math.min(JOB_LEVEL_CAP, Math.max(1, explicitLevel));
+    const xp = character.jobProgress?.[job.id]?.xp ?? 0;
+    return Math.min(JOB_LEVEL_CAP, Math.floor(xp / JOB_XP_PER_LEVEL) + 1);
+}
+
 /**
- * Adds the job's stat bonuses straight to the character stats (plain
- * numbers, no statuses). Idempotent per call: call it once when the
- * job is assigned.
+ * Resolves a job's stat bonuses at a given job level (1..10):
+ * combat stats scale by jobStatMasteryScale (40% / 60% / 80% / 100%);
+ * `taunt` stays unscaled so front-row tanks keep their aggro identity at JLv.1.
  */
-export function applyJobBonuses(character: Character, job: Job): void {
-    const stats = character.stats;
-
+export function scaledJobBonuses(job: Job, jobLevel: number): Partial<Record<JobStatKey, number>> {
+    const scale = jobStatMasteryScale(jobLevel);
+    const scaled: Partial<Record<JobStatKey, number>> = {};
     for (const stat in job.statBonuses) {
-        const bonus = job.statBonuses[stat as JobStatKey];
-
+        const key = stat as JobStatKey;
+        const bonus = job.statBonuses[key];
         if (bonus === undefined) continue;
+        scaled[key] = key === 'taunt' ?
+            bonus :
+            Math.round(bonus * scale * 100) / 100;
+    }
+    return scaled;
+}
 
-        stats[stat as JobStatKey] = (stats[stat as JobStatKey] ?? 0) + bonus;
+/**
+ * Adds the job's mastery-scaled stat bonuses straight to the character stats
+ * (plain numbers, no statuses). Idempotent per call: call once when assigned.
+ */
+export function applyJobBonuses(character: Character, job: Job, jobLevel?: number): void {
+    const stats = character.stats;
+    const bonuses = scaledJobBonuses(job, resolvedJobLevel(character, job, jobLevel));
+
+    for (const stat in bonuses) {
+        const key = stat as JobStatKey;
+        const bonus = bonuses[key];
+        if (bonus === undefined) continue;
+        stats[key] = Math.round(((stats[key] ?? 0) + bonus) * 100) / 100;
     }
 }
 
 /**
- * Removes the job's stat bonuses from the character stats. Must be
- * called exactly once per applied job (before a swap or removal).
+ * Removes the job's mastery-scaled stat bonuses from the character stats.
+ * Must be called exactly once per applied job (before a swap or mastery change).
  */
-export function removeJobBonuses(character: Character, job: Job): void {
+export function removeJobBonuses(character: Character, job: Job, jobLevel?: number): void {
     const stats = character.stats;
+    const bonuses = scaledJobBonuses(job, resolvedJobLevel(character, job, jobLevel));
 
-    for (const stat in job.statBonuses) {
-        const bonus = job.statBonuses[stat as JobStatKey];
-
+    for (const stat in bonuses) {
+        const key = stat as JobStatKey;
+        const bonus = bonuses[key];
         if (bonus === undefined) continue;
-
-        stats[stat as JobStatKey] = (stats[stat as JobStatKey] ?? 0) - bonus;
+        stats[key] = Math.round(((stats[key] ?? 0) - bonus) * 100) / 100;
     }
 }

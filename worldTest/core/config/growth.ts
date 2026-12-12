@@ -99,12 +99,30 @@ export const DEFAULT_BASE: Record<StatKey, number> = {
     manaRegen: 4,
 };
 
-// Standard weight budget for Tier-1 jobs. Each weight point converts into
-// flat Lv.1 stat bonuses scaled from DEFAULT_MAX (`DEFAULT_MAX[stat] / 200`),
-// so 1 weight point in HP (+4 HP) has the same design budget as 1 weight
-// point in Attack (+1 ATK) or Defence (+0.5 DEF).
+// Standard weight budget for Tier-1 jobs (future Tier-2/3 jobs may use
+// 70 / 100 pts). Each weight point converts into flat stat bonuses scaled
+// from DEFAULT_MAX (`DEFAULT_MAX[stat] / 500`, so 50 pts = 10% of Lv.100 max),
+// unlocked progressively across Job Levels 1..10 (40% -> 60% -> 80% -> 100%).
 export const JOB_STAT_BUDGET = 50;
-export const JOB_WEIGHT_DIVISOR = 200;
+export const JOB_WEIGHT_DIVISOR = 500;
+
+export const JOB_XP_PER_LEVEL = 100;
+export const JOB_LEVEL_CAP = 10;
+
+export const JOB_STAT_MASTERY_TIERS: ReadonlyArray<{ minJobLevel: number; scale: number }> = [
+    { minJobLevel: 10, scale: 1.0 },
+    { minJobLevel: 7, scale: 0.8 },
+    { minJobLevel: 4, scale: 0.6 },
+    { minJobLevel: 1, scale: 0.4 },
+];
+
+/** Share (0.4..1.0) of a job's statBonuses unlocked at the given job level (1..10). */
+export function jobStatMasteryScale(jobLevel: number): number {
+    for (const tier of JOB_STAT_MASTERY_TIERS) {
+        if (jobLevel >= tier.minJobLevel) return tier.scale;
+    }
+    return 0.4;
+}
 
 export const JOB_STAT_WEIGHTS: Record<StatKey, number> = {
     hp: DEFAULT_MAX.totalHp / JOB_WEIGHT_DIVISOR,

@@ -417,6 +417,8 @@ export type WorldMapProps = {
     onOpenMarbleBags?: () => void;
     undiscovered?: 'ignore' | 'select';
     routePlaceIds?: readonly string[] | null;
+    /** Optional explicit polyline (e.g. origin -> road waypoints -> destination). */
+    routePoints?: readonly Point[] | null;
     routeProgress?: number;
     travelPointer?: { x: number; y: number } | null;
     locked?: boolean;
@@ -442,6 +444,7 @@ export function WorldMap({
     onOpenMarbleBags,
     undiscovered = 'ignore',
     routePlaceIds = null,
+    routePoints: explicitRoutePoints = null,
     routeProgress = 0,
     travelPointer = null,
     locked = false,
@@ -1036,10 +1039,12 @@ export function WorldMap({
         );
     };
 
-    const routePoints = (routePlaceIds ?? [])
-        .map((placeId) => MAP_PLACE_BY_ID[placeId])
-        .filter((entry): entry is MapPlace => Boolean(entry))
-        .map((entry) => ({ x: entry.marker?.x ?? entry.x, y: entry.marker?.y ?? entry.y }));
+    const routePoints = explicitRoutePoints && explicitRoutePoints.length > 1 ?
+        explicitRoutePoints :
+        (routePlaceIds ?? [])
+            .map((placeId) => MAP_PLACE_BY_ID[placeId])
+            .filter((entry): entry is MapPlace => Boolean(entry))
+            .map((entry) => ({ x: entry.marker?.x ?? entry.x, y: entry.marker?.y ?? entry.y }));
 
     const tx = viewportSize.w / 2 - camera.x * camera.zoom;
     const ty = viewportSize.h / 2 - camera.y * camera.zoom;
@@ -1119,7 +1124,7 @@ export function WorldMap({
                                             stroke="var(--map-route-pending)"
                                             strokeWidth={ROUTE_LINE_WIDTH}
                                             strokeDasharray={ROUTE_LINE_DASH}
-                                            opacity={0.6}
+                                            opacity={0.28}
                                         />
                                         {localProgress > 0 ? (
                                             <line
@@ -1129,7 +1134,7 @@ export function WorldMap({
                                                 y2={doneY}
                                                 stroke="var(--map-route-done)"
                                                 strokeWidth={ROUTE_LINE_WIDTH}
-                                                opacity={0.95}
+                                                opacity={0.35}
                                             />
                                         ) : null}
                                     </g>

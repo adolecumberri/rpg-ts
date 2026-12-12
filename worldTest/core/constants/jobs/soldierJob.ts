@@ -4,8 +4,8 @@ import { Job } from '../../jobs/Job';
 import { EQUIPMENT_TYPES } from '../../types/equipment';
 import { FLAGS } from '../storyFlags';
 
-// The Order soldier (50 weight pts): massive HP & physical DEF, slow, low evasion in plate, very weak M.DEF.
-// Weights: hp 21 (+84), defence 23 (+11.5), attack 7 (+7), speed 2 (+1), evasion -3 (-6%).
+// The Order soldier (50 weight pts): massive HP & physical DEF, low ATK, slow, low evasion in plate, very weak M.DEF.
+// Weights: defence 26 (+13), hp 23 (+92), attack 2 (+2), speed 2 (+1), evasion -3 (-6%).
 // Growth ratio budget = 7.0 across the 7 growing stats.
 export const SOLDIER_JOB = new Job(
     JOBS_ID.SOLDIER_JOB,
@@ -19,10 +19,10 @@ export const SOLDIER_JOB = new Job(
         EQUIPMENT_TYPES.accessory.any,
     ],
     jobBonusesFromWeights(
-        { hp: 21, defence: 23, attack: 7, speed: 2, evasion: -3 },
+        { hp: 23, defence: 26, attack: 2, speed: 2, evasion: -3 },
         { taunt: 2 },
     ),
-    { hp: 1.9, totalHp: 1.9, defence: 2.0, attack: 0.9, speed: 0.8, magicDefence: 0.2, magic: 0.5, critChance: 0.7 },
+    { hp: 2.0, totalHp: 2.0, defence: 2.3, attack: 0.6, speed: 0.8, magicDefence: 0.1, magic: 0.5, critChance: 0.7 },
     {
         skills: [
             { skillId: 'disarm', atJobLevel: 1 },
@@ -30,7 +30,7 @@ export const SOLDIER_JOB = new Job(
             { skillId: 'shield_bash', atJobLevel: 3 },
             { skillId: 'derribo', atJobLevel: 5 },
         ],
-        enhancementAt: [2, 4, 6, 7],
+        enhancementAt: [2, 5, 8, 10],
         masteryTitle: 'Master Soldier',
     },
     { knownBy: FLAGS['job:unlocked:soldier'] },

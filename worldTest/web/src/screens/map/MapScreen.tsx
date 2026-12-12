@@ -4,8 +4,8 @@ import type { TransportDialogueChoice } from '@core/missions/transport/types';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
 import type { ActionBarCell } from '../../components/actionBar/ActionBar';
-import { RewardModal } from '../../components/missions/RewardModal';
-import type { RewardSummary } from '../../components/missions/RewardModal';
+import { DialogueView } from '../../components/dialogue/DialogueModal';
+import { TransportEndScreen } from '../../components/missions/TransportEndScreen';
 import { WorldMap } from '../../components/worldMap/WorldMap';
 import { MAP_PLACE_BY_ID } from '../../constants/map';
 import type { MapPlace, RegionId } from '../../constants/map';
@@ -18,13 +18,33 @@ import { useMapView } from '../../state/map';
 import { useNavigation } from '../../router/NavigationProvider';
 import { isPlaceId } from '../../utils/places';
 
-const TRAVEL_LEG_MS = 1100;
-const TRAVEL_STEP_PAUSE_MS = 280;
+const TRAVEL_LEG_MS = 750;
+const TRAVEL_STEP_PAUSE_MS = 220;
 const TRAVEL_BATTLE_DELAY_MS = 350;
 
 function smoothstep(t: number): number {
     const clamped = Math.max(0, Math.min(1, t));
     return clamped * clamped * (3 - 2 * clamped);
+}
+
+/** Samples a point along a multi-segment polyline at normalized progress t in [0, 1]. */
+function pointAlongPolyline(
+    points: readonly { x: number; y: number }[],
+    progress: number,
+): { x: number; y: number } | null {
+    if (points.length === 0) return null;
+    if (points.length === 1) return points[0];
+    const clamped = Math.max(0, Math.min(1, progress));
+    const segCount = points.length - 1;
+    const scaled = clamped * segCount;
+    const segIndex = Math.min(segCount - 1, Math.floor(scaled));
+    const localT = scaled - segIndex;
+    const from = points[segIndex];
+    const to = points[segIndex + 1];
+    return {
+        x: from.x + (to.x - from.x) * localT,
+        y: from.y + (to.y - from.y) * localT,
+    };
 }
 
 /**
@@ -41,9 +61,11 @@ export function MapScreen() {
         revealAllRegions,
         advanceTransportMission,
         applyTransportDialogueEffects,
+        recordChoiceUsed,
         resolveTransportEvent,
         deliverTransportMission,
         cancelTransportMission,
+        clearTransportSummary,
         requestMissionBattle,
         openBattle,
     } = useSessionActions();
@@ -55,8 +77,8 @@ export function MapScreen() {
     const [travelNotice, setTravelNotice] = useState<string | null>(null);
     const [dialogueIndex, setDialogueIndex] = useState(0);
     const [confirmFlee, setConfirmFlee] = useState(false);
-    const [reward, setReward] = useState<RewardSummary | null>(null);
-    const rewardDestinationRef = useRef<string | null>(null);
+
+    const transportSummary = session.pendingTransportSummary();
 
     const activeTransport = view.activeTransport;
     const activeInstanceId = activeTransport?.instance.instanceId ?? null;
@@ -93,7 +115,7 @@ export function MapScreen() {
     // Automated leg-by-leg pointer animation & event trigger loop during locked travel.
     useEffect(() => {
         if (!activeTransport || !activeInstanceId) return;
-        if (hasPendingDialogue || hasPendingBattle || confirmFlee || reward) return;
+        if (hasPendingDialogue || hasPendingBattle || confirmFlee || transportSummary) return;
 
         const legSpan = 1 / totalLegs;
         const fromT = progressRef.current;
@@ -141,19 +163,6 @@ export function MapScreen() {
                 setTravelNotice(delivered.message);
                 return;
             }
-            rewardDestinationRef.current = activeTransport.mission.destinationPlaceId;
-            setReward({
-                title: delivered.delivery.grade.toUpperCase(),
-                win: delivered.delivery.completed,
-                message: delivered.delivery.completed ?
-                    (delivered.skippedLoot.length > 0 ?
-                        `Delivered. Inventory full: ${delivered.skippedLoot.join(', ')}.` :
-                        'The cargo was delivered safely.') :
-                    'The cargo was rejected.',
-                goldGained: delivered.delivery.rewardGold,
-                jobLevelUps: delivered.jobLevelUps,
-                itemsGained: delivered.loot,
-            });
         };
 
         const beginTween = () => {
@@ -195,7 +204,7 @@ export function MapScreen() {
         hasPendingDialogue,
         hasPendingBattle,
         confirmFlee,
-        reward,
+        transportSummary,
     ]);
 
     // Dedicated launcher for pending road battles so state re-renders cannot cancel the timer.
@@ -219,8 +228,11 @@ export function MapScreen() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeInstanceId, pendingBattleId]);
 
-    const handleDialogueStep = (choice?: TransportDialogueChoice) => {
+    const handleDialogueStep = (choice?: TransportDialogueChoice, choiceKey?: string) => {
         if (!activeTransport || !activeTransport.pendingDialogue) return;
+        if (choiceKey) {
+            recordChoiceUsed(choiceKey);
+        }
         if (choice?.effects) {
             applyTransportDialogueEffects(activeTransport.instance.instanceId, choice.effects);
         }
@@ -234,23 +246,13 @@ export function MapScreen() {
 
     const handleConfirmFlee = () => {
         if (!activeTransport) return;
-        rewardDestinationRef.current = activeTransport.mission.originPlaceId;
         cancelTransportMission(activeTransport.instance.instanceId, 'fled');
         setConfirmFlee(false);
-        setReward({
-            title: 'RETREAT',
-            win: false,
-            message: 'You abandoned the cargo and returned to the origin.',
-            goldGained: 0,
-            jobLevelUps: [],
-            itemsGained: [],
-        });
     };
 
-    const handleRewardContinue = () => {
-        const destination = rewardDestinationRef.current ?? view.currentPlaceId;
-        rewardDestinationRef.current = null;
-        setReward(null);
+    const handleTransportEndContinue = () => {
+        const destination = transportSummary?.landedPlaceId ?? view.currentPlaceId;
+        clearTransportSummary();
         setTravelNotice(null);
         if (destination && isPlaceId(destination)) {
             navigate({ name: 'world', placeId: destination }, { replace: true });
@@ -259,12 +261,9 @@ export function MapScreen() {
         navigate({ name: 'home' }, { replace: true });
     };
 
-    const travelPointer = activeTransport && activeTransport.originPoint && activeTransport.destinationPoint ? {
-        x: activeTransport.originPoint.x +
-            (activeTransport.destinationPoint.x - activeTransport.originPoint.x) * visualProgress,
-        y: activeTransport.originPoint.y +
-            (activeTransport.destinationPoint.y - activeTransport.originPoint.y) * visualProgress,
-    } : null;
+    const travelPointer = activeTransport && activeTransport.routePoints.length > 0 ?
+        pointAlongPolyline(activeTransport.routePoints, visualProgress) :
+        null;
 
     const shown = selectedPlace ?? view.currentMapPlace;
     const shownName = shown ?
@@ -323,7 +322,7 @@ export function MapScreen() {
         ] :
         null;
 
-    const lockedTravel = Boolean(activeTransport || reward);
+    const lockedTravel = Boolean(activeTransport || transportSummary);
 
     const cells: ActionBarCell[] = activeTransport ? [
         {
@@ -334,11 +333,11 @@ export function MapScreen() {
             accent: 'danger',
             slot: 7,
             wide: true,
-            disabled: Boolean(activeDialogueEntry || reward || hasPendingBattle),
+            disabled: Boolean(activeDialogueEntry || transportSummary || hasPendingBattle),
             disabledReason: 'Resolve the current event first.',
             onClick: () => setConfirmFlee(true),
         },
-    ] : reward ? [] : [
+    ] : transportSummary ? [] : [
         {
             id: 'go',
             label: 'Go',
@@ -359,127 +358,116 @@ export function MapScreen() {
         },
     ];
 
+    const remainingDialogueLines = activeTransport?.pendingDialogue ?
+        Math.max(1, activeTransport.pendingDialogue.lines.length - dialogueIndex) :
+        0;
+
     return (
-        <Layout
-            top={
-                <>
-                    <Typography variant="title" truncate>
-                        {activeTransport ? activeTransport.mission.title : 'World Map'}
-                    </Typography>
-                    <Icon source={ACTION_ICONS.map} size="s" />
-                </>
-            }
-            bottom={
-                <ActionBar
-                    size="lg"
-                    banner={banner}
-                    cells={cells}
-                    back={lockedTravel ? undefined : { label: 'Back', onClick: handleBack }}
+        <>
+            <Layout
+                top={
+                    <>
+                        <Typography variant="title" truncate>
+                            {activeTransport ? activeTransport.mission.title : 'World Map'}
+                        </Typography>
+                        <Icon source={ACTION_ICONS.map} size="s" />
+                    </>
+                }
+                bottom={
+                    <ActionBar
+                        size="lg"
+                        banner={banner}
+                        cells={cells}
+                        back={lockedTravel ? undefined : { label: 'Back', onClick: handleBack }}
+                    />
+                }
+            >
+                <div className="map-stage">
+                    <WorldMap
+                        discoveredRegions={discovered}
+                        selectedRegion={selectedRegion}
+                        onRegionSelect={setSelectedRegion}
+                        onMapPlaceClick={(placeId) => {
+                            if (lockedTravel) return;
+                            setSelectedPlace(MAP_PLACE_BY_ID[placeId] ?? null);
+                        }}
+                        currentLocationId={view.currentPlaceId ?? null}
+                        selectedPlaceId={lockedTravel ? null : (selectedPlace?.placeId ?? null)}
+                        reachablePlaceIds={view.reachablePlaceIds}
+                        hiddenPlaceIds={view.hiddenPlaceIds}
+                        missionPlaceIds={view.missionPlaceIds}
+                        routePlaceIds={view.routePlaceIds}
+                        routePoints={view.routePoints}
+                        routeProgress={activeTransport ? visualProgress : view.routeProgress}
+                        travelPointer={travelPointer}
+                        locked={lockedTravel}
+                        onRevealAllRegions={revealAllRegions}
+                        onOpenMarbleBags={() => navigate({ name: 'devBags' })}
+                        undiscovered="select"
+                    />
+
+                    {activeTransport ? (
+                        <div className="map-travel-hud" role="status">
+                            <div className="map-travel-pill">
+                                <Typography variant="caption" color="gold" truncate>
+                                    {activeTransport.originName} → {activeTransport.destinationName}
+                                </Typography>
+                                <Typography variant="caption" color="text" className="map-travel-cargo">
+                                    Cargo {activeTransport.instance.cargo.quantity}/{activeTransport.instance.cargo.maxQuantity}
+                                    {' '}· {activeTransport.instance.cargo.integrity}%
+                                </Typography>
+                            </div>
+                            {travelNotice ? (
+                                <div className="map-travel-notice">
+                                    <Typography variant="label" color="accent">{travelNotice}</Typography>
+                                </div>
+                            ) : null}
+                        </div>
+                    ) : null}
+
+                    {confirmFlee ? (
+                        <div className="map-travel-overlay" role="dialog" aria-modal="true" aria-label="Confirm retreat">
+                            <div className="map-travel-modal">
+                                <Typography variant="title" color="danger">Abandon mission?</Typography>
+                                <Typography variant="body" color="text">
+                                    Fleeing loses the cargo and counts as theft.
+                                </Typography>
+                                <div className="map-travel-actions">
+                                    <Button label="Flee" height="md" accent="danger" onClick={handleConfirmFlee} />
+                                    <Button label="Stay" height="sm" onClick={() => setConfirmFlee(false)} />
+                                </div>
+                            </div>
+                        </div>
+                    ) : null}
+                </div>
+            </Layout>
+
+            {transportSummary ? (
+                <TransportEndScreen
+                    summary={transportSummary}
+                    onContinue={handleTransportEndContinue}
                 />
-            }
-        >
-            <div className="map-stage">
-                <WorldMap
-                    discoveredRegions={discovered}
-                    selectedRegion={selectedRegion}
-                    onRegionSelect={setSelectedRegion}
-                    onMapPlaceClick={(placeId) => {
-                        if (lockedTravel) return;
-                        setSelectedPlace(MAP_PLACE_BY_ID[placeId] ?? null);
-                    }}
-                    currentLocationId={view.currentPlaceId ?? null}
-                    selectedPlaceId={lockedTravel ? null : (selectedPlace?.placeId ?? null)}
-                    reachablePlaceIds={view.reachablePlaceIds}
-                    hiddenPlaceIds={view.hiddenPlaceIds}
-                    missionPlaceIds={view.missionPlaceIds}
-                    routePlaceIds={view.routePlaceIds}
-                    routeProgress={activeTransport ? visualProgress : view.routeProgress}
-                    travelPointer={travelPointer}
-                    locked={lockedTravel}
-                    onRevealAllRegions={revealAllRegions}
-                    onOpenMarbleBags={() => navigate({ name: 'devBags' })}
-                    undiscovered="select"
+            ) : null}
+
+            {activeDialogueEntry ? (
+                <DialogueView
+                    speaker={activeDialogueEntry.line.speaker}
+                    text={activeDialogueEntry.line.text}
+                    portrait={activeDialogueEntry.line.portrait}
+                    side={activeDialogueEntry.line.side}
+                    remaining={remainingDialogueLines}
+                    translucent
+                    choices={activeDialogueEntry.choices.map((entry, index) => ({
+                        id: `travel-choice-${index}`,
+                        label: entry.choice.label,
+                        sub: entry.sub,
+                        disabled: entry.disabled,
+                        disabledReason: entry.choice.disabledReason,
+                        onClick: () => handleDialogueStep(entry.choice, entry.choiceKey),
+                    }))}
+                    onAdvance={() => handleDialogueStep()}
                 />
-
-                {activeTransport ? (
-                    <div className="map-travel-hud" role="status">
-                        <div className="map-travel-pill">
-                            <Typography variant="caption" color="gold" truncate>
-                                {activeTransport.originName} → {activeTransport.destinationName}
-                            </Typography>
-                            <Typography variant="caption" color="text" className="map-travel-cargo">
-                                Cargo {activeTransport.instance.cargo.quantity}/{activeTransport.instance.cargo.maxQuantity}
-                                {' '}· {activeTransport.instance.cargo.integrity}%
-                            </Typography>
-                        </div>
-                        {travelNotice ? (
-                            <div className="map-travel-notice">
-                                <Typography variant="label" color="accent">{travelNotice}</Typography>
-                            </div>
-                        ) : null}
-                    </div>
-                ) : null}
-
-                {activeDialogueEntry ? (
-                    <div
-                        className="map-travel-overlay"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label={activeDialogueEntry.line.speaker}
-                    >
-                        <div className="map-travel-modal">
-                            <Typography variant="subtitle" color="accent">
-                                {activeDialogueEntry.line.speaker}
-                            </Typography>
-                            <Typography variant="body" color="text">
-                                {activeDialogueEntry.line.text}
-                            </Typography>
-                            <div className="map-travel-actions">
-                                {activeDialogueEntry.choices.length > 0 ? (
-                                    activeDialogueEntry.choices.map((entry, index) => (
-                                        <Button
-                                            key={`${entry.choice.label}-${index}`}
-                                            height="sm"
-                                            label={entry.choice.label}
-                                            disabled={entry.disabled}
-                                            onClick={() => handleDialogueStep(entry.choice)}
-                                        />
-                                    ))
-                                ) : (
-                                    <Button
-                                        height="sm"
-                                        accent="gold"
-                                        label={
-                                            activeTransport?.pendingDialogue &&
-                                            dialogueIndex + 1 < activeTransport.pendingDialogue.lines.length ?
-                                                'Next' :
-                                                'Continue'
-                                        }
-                                        onClick={() => handleDialogueStep()}
-                                    />
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                ) : null}
-
-                {confirmFlee ? (
-                    <div className="map-travel-overlay" role="dialog" aria-modal="true" aria-label="Confirm retreat">
-                        <div className="map-travel-modal">
-                            <Typography variant="title" color="danger">Abandon mission?</Typography>
-                            <Typography variant="body" color="text">
-                                Fleeing loses the cargo and counts as theft.
-                            </Typography>
-                            <div className="map-travel-actions">
-                                <Button label="Flee" height="md" accent="danger" onClick={handleConfirmFlee} />
-                                <Button label="Stay" height="sm" onClick={() => setConfirmFlee(false)} />
-                            </div>
-                        </div>
-                    </div>
-                ) : null}
-
-                {reward ? <RewardModal summary={reward} onContinue={handleRewardContinue} /> : null}
-            </div>
-        </Layout>
+            ) : null}
+        </>
     );
 }

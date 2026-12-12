@@ -98,12 +98,16 @@ export type SessionActions = {
     advanceTransportMission: (instanceId: string) => ReturnType<WorldSession['advanceTransportMission']>;
     /** Applies dialogue choice effects inside a transport waypoint event. */
     applyTransportDialogueEffects: (instanceId: string, effects: TransportDialogueEffect) => void;
+    /** Advances a dialogue choice's progressive discovery tier in session.flags (0 -> 1 -> 2). */
+    recordChoiceUsed: (choiceKey: string) => void;
     /** Resolves a pending transport waypoint dialogue/event. */
     resolveTransportEvent: (instanceId: string) => ReturnType<WorldSession['resolveTransportEvent']>;
     /** Delivers an active transport run and collects rewards/loot. */
     deliverTransportMission: (instanceId: string) => ReturnType<WorldSession['deliverTransportMission']>;
     /** Cancels or flees an active transport run. */
     cancelTransportMission: (instanceId: string, outcome?: 'fled' | 'cancelled' | 'failed') => boolean;
+    /** Clears the pending transport end-screen summary after the player continues. */
+    clearTransportSummary: () => void;
     /** Queues a mission transport battle on the session. */
     requestMissionBattle: (fightId: string, placeId: string) => void;
     /** Equips an inventory item into a character's slot. */
@@ -327,6 +331,11 @@ export function SessionProvider({
         notify();
     }, [session, notify]);
 
+    const recordChoiceUsed = useCallback((choiceKey: string) => {
+        session.recordChoiceUsed(choiceKey);
+        notify();
+    }, [session, notify]);
+
     const resolveTransportEvent = useCallback((instanceId: string) => {
         const result = session.resolveTransportEvent(instanceId);
         notify();
@@ -347,6 +356,11 @@ export function SessionProvider({
         },
         [session, notify],
     );
+
+    const clearTransportSummary = useCallback(() => {
+        session.clearTransportSummary();
+        notify();
+    }, [session, notify]);
 
     const requestMissionBattle = useCallback((fightId: string, placeId: string) => {
         session.requestMissionBattle(fightId, placeId);
@@ -527,9 +541,11 @@ export function SessionProvider({
             enterTransportMissionHere,
             advanceTransportMission,
             applyTransportDialogueEffects,
+            recordChoiceUsed,
             resolveTransportEvent,
             deliverTransportMission,
             cancelTransportMission,
+            clearTransportSummary,
             requestMissionBattle,
             equipItem,
             unequipItem,
@@ -574,9 +590,11 @@ export function SessionProvider({
         enterTransportMissionHere,
         advanceTransportMission,
         applyTransportDialogueEffects,
+        recordChoiceUsed,
         resolveTransportEvent,
         deliverTransportMission,
         cancelTransportMission,
+        clearTransportSummary,
         requestMissionBattle,
         equipItem,
         unequipItem,

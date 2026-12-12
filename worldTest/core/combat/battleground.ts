@@ -6,7 +6,7 @@ import { jobById } from '../jobs/rules';
 import { JOBS_ID } from '../types/jobs';
 import type { JobsId } from '../types/jobs';
 import { characterGenerator } from '../generators/characterGenerator';
-import { ownedJobSkills, specForSkill } from '../jobs/progression';
+import { JOB_LEVEL_CAP, ownedJobSkills, specForSkill } from '../jobs/progression';
 import { specOf } from '../skills';
 import type { SkillSpec } from '../skills';
 import { AI_PROFILES } from './combatAi';
@@ -151,7 +151,7 @@ export function buildBattlegroundUnit(spec: BattlegroundUnitSpec): Character {
         name: spec.name,
         job,
         level: Math.max(1, Math.min(100, Math.round(spec.level))),
-        jobLevel: spec.jobLevel ?? 7,
+        jobLevel: spec.jobLevel ?? JOB_LEVEL_CAP,
         position: spec.position,
         ai: defaultAiFor(spec.jobId, spec.ai),
         skills: spec.skills,
@@ -213,7 +213,7 @@ export const BATTLEGROUND_PRESETS: readonly BattlegroundPreset[] = [
                 name: 'Test Hero',
                 jobId: JOBS_ID.SOLDIER_JOB,
                 level: 20,
-                jobLevel: 7,
+                jobLevel: JOB_LEVEL_CAP,
                 position: 'front',
                 ai: 'brute',
                 withGear: false,

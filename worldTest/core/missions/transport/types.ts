@@ -44,7 +44,13 @@ export type TransportDialogueEffect = {
 };
 
 export type TransportDialogueChoice = {
+    /** Optional stable key for progressive choice discovery flags. */
+    id?: string;
     label: string;
+    /** Optional custom level-1 discovery hint (auto-derived from effects if omitted). */
+    hint?: string;
+    /** Optional custom level-2 full breakdown (auto-derived from effects if omitted). */
+    detail?: string;
     requires?: StoryCondition;
     disabledReason?: string;
     effects?: TransportDialogueEffect;
@@ -53,6 +59,8 @@ export type TransportDialogueChoice = {
 export type TransportDialogueLine = {
     speaker: string;
     text: string;
+    portrait?: string;
+    side?: 'left' | 'right';
     choices?: TransportDialogueChoice[];
 };
 

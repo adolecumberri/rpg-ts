@@ -61,8 +61,8 @@ export const TRAVEL_EVENTS: TravelEventBag = {
             rarity: 'rare',
             kind: 'treasure',
             appearances: 2,
-            effects: { gold: 45, items: [{ itemId: 'potion', quantity: 1 }] },
-            message: 'A forgotten supply crate yields 45 G and a Potion.',
+            effects: { gold: 45, items: [{ itemId: 'knife', quantity: 1 }] },
+            message: 'A forgotten supply crate yields 45 G and a Knife.',
         },
         {
             id: 'camp_patrol_aid',

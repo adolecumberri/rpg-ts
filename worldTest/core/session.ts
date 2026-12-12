@@ -16,6 +16,8 @@ import { SPECIAL_ENCOUNTERS, buildSpecialNpc } from './encounters/specialEncount
 import { defaultSkillIds, skillIdsOf } from './skills';
 import { clearStatuses } from './statuses';
 import { restCharacters } from './combat/rest';
+import { AI_PROFILES } from './combat/combatAi';
+import { JOBS_ID } from './types/jobs';
 import {
     applyGrowthLevels,
     heldJobOf,
@@ -54,6 +56,8 @@ import { TRAVEL_EVENTS } from './constants/travelEvents';
 import { TRAVEL_ENCOUNTER_RATIOS } from './config/travelEncounter';
 import type { TravelEncounterRatios } from './config/travelEncounter';
 import { settleMissionBattle } from './missions/transport/settlement';
+import { choiceFlagKey } from './missions/transport/choiceDiscovery';
+import type { ChoiceKnowledgeLevel } from './missions/transport/choiceDiscovery';
 import { generatedFight } from './generators/battleGenerator';
 import { registerGeneratedFight } from './config/generatedFights';
 import { TRANSPORT_MISSIONS } from './constants/transportMissions';
@@ -125,6 +129,36 @@ export type TravelTarget = {
     hidden: boolean;
     allowed: boolean;
     reason?: string;
+};
+
+export type TransportEndCrewRow = {
+    id: string;
+    name: string;
+    owner: 'player' | 'missionNpc' | 'escort';
+    hp: number;
+    totalHp: number;
+    alive: boolean;
+};
+
+export type TransportEndSummary = {
+    missionId: string;
+    title: string;
+    originPlaceId: string;
+    originName: string;
+    destinationPlaceId: string;
+    destinationName: string;
+    landedPlaceId: string;
+    outcome: 'delivered' | 'failed' | 'fled' | 'cancelled';
+    grade: 'perfect' | 'good' | 'deficient' | 'failed';
+    win: boolean;
+    message: string;
+    cargo: { quantity: number; maxQuantity: number; integrity: number };
+    goldGained: number;
+    loot: { name: string; quantity: number }[];
+    skippedLoot: string[];
+    jobLevelUps: string[];
+    crew: TransportEndCrewRow[];
+    journeyLog: string[];
 };
 
 /**
@@ -232,6 +266,8 @@ export class WorldSession {
     private pendingBattleRef: { fightId: string; placeId: string; missionId: string } | null = null;
     private activeTransportInstanceId: string | null = null;
     private activeTransportParty: MissionParty | null = null;
+    private transportJourneyLog: string[] = [];
+    private transportEndSummaryRef: TransportEndSummary | null = null;
     private missionReserved = new Set<string>();
     private travelEncounterRarity: TravelEncounterRarity = 'none';
     private lastTravelEventDefinition: TravelEventDefinition | undefined;
@@ -1257,12 +1293,18 @@ export class WorldSession {
                 const job = npc.jobId ? jobById(npc.jobId) : undefined;
                 const itemRef = (id?: ItemId): ItemDefinition | undefined =>
                     id ? (ITEMS as Record<string, ItemDefinition>)[id] : undefined;
+                const npcAi =
+                    npc.jobId === JOBS_ID.SOLDIER_JOB ? AI_PROFILES.guardian :
+                        npc.jobId === JOBS_ID.ARCHER_JOB ? AI_PROFILES.archer :
+                            npc.jobId === JOBS_ID.MAGE_JOB ? AI_PROFILES.mage :
+                                AI_PROFILES.brute;
                 const character = job ?
                     characterGenerator({
                         job,
                         level: npc.level ?? 1,
                         id: npc.id,
                         name: npc.name,
+                        ai: npcAi,
                         stats: { hp: npc.hp, totalHp: npc.hp },
                         hand: itemRef(npc.equipment?.hand),
                         secondHand: itemRef(npc.equipment?.secondHand),
@@ -1296,6 +1338,8 @@ export class WorldSession {
             }
             this.activeTransportParty = new MissionParty(members);
             this.activeTransportParty.start();
+            this.transportJourneyLog = [];
+            this.transportEndSummaryRef = null;
             for (const member of this.activeTransportParty.all()) {
                 if (member.owner === 'player') this.missionReserved.add(member.character.id);
             }
@@ -1307,6 +1351,10 @@ export class WorldSession {
         const run = this.activeTransportRun();
         if (!run || !this.activeTransportParty) return undefined;
         const result = settleMissionBattle(this.activeTransportParty, outcome);
+        if (result.escortLost) this.transportJourneyLog.push('An escort fell in battle — mission failed.');
+        else if (result.wiped) this.transportJourneyLog.push('The caravan squad was defeated.');
+        else if (result.fled) this.transportJourneyLog.push('Fled from the road ambush.');
+        else this.transportJourneyLog.push('Road battle won — caravan presses on.');
         if (result.wiped || result.escortLost) this.cancelTransportMission(run.instanceId, 'failed');
         else if (result.fled) this.cancelTransportMission(run.instanceId, 'fled');
         else this.resolveTransportEvent(run.instanceId);
@@ -1399,14 +1447,63 @@ export class WorldSession {
             undefined;
     }
 
+    pendingTransportSummary(): TransportEndSummary | null {
+        return this.transportEndSummaryRef;
+    }
+
+    clearTransportSummary(): void {
+        this.transportEndSummaryRef = null;
+    }
+
+    private snapshotTransportCrew(): TransportEndCrewRow[] {
+        return (this.activeTransportParty?.all() ?? []).map((member) => ({
+            id: member.character.id,
+            name: member.character.name,
+            owner: member.owner,
+            hp: Math.max(0, Math.round(member.character.stats.hp)),
+            totalHp: Math.max(1, Math.round(member.character.stats.totalHp)),
+            alive: member.character.stats.hp > 0,
+        }));
+    }
+
     advanceTransportMission(instanceId: string) {
         const result = this.transportMissions.advance(instanceId, this.transportEventContext());
-        if (result.ok) this.activeTransportParty?.recoverAtWaypoint();
+        if (result.ok) {
+            this.activeTransportParty?.recoverAtWaypoint();
+            if (result.event?.kind === 'battle') {
+                this.transportJourneyLog.push(result.message ?? `Ambush encountered (${result.event.id}).`);
+            } else if (result.event?.kind === 'dialogue') {
+                this.transportJourneyLog.push(result.message ?? 'Roadside encounter on the trail.');
+            } else if (result.message) {
+                this.transportJourneyLog.push(result.message);
+            }
+        }
         return result;
     }
 
     applyTransportDialogueEffects(instanceId: string, effects: Parameters<TransportMissionService['applyDialogueEffects']>[1]) {
         return this.transportMissions.applyDialogueEffects(instanceId, effects);
+    }
+
+    /** Discovery tier for a dialogue option (0 = unseen, 1 = hint, 2 = full breakdown). */
+    choiceKnowledgeOf(choiceKey: string): ChoiceKnowledgeLevel {
+        if (this.flags.has(choiceFlagKey(choiceKey, 2))) return 2;
+        if (this.flags.has(choiceFlagKey(choiceKey, 1))) return 1;
+        return 0;
+    }
+
+    /** Advances a dialogue option's discovery tier in session.flags (0 -> 1 -> 2). */
+    recordChoiceUsed(choiceKey: string): ChoiceKnowledgeLevel {
+        const current = this.choiceKnowledgeOf(choiceKey);
+        if (current === 0) {
+            this.flags.set(choiceFlagKey(choiceKey, 1));
+            return 1;
+        }
+        if (current === 1) {
+            this.flags.set(choiceFlagKey(choiceKey, 2));
+            return 2;
+        }
+        return 2;
     }
 
     resolveTransportEvent(instanceId: string) {
@@ -1416,6 +1513,7 @@ export class WorldSession {
     }
 
     deliverTransportMission(instanceId: string) {
+        const crewSnapshot = this.snapshotTransportCrew();
         const result = this.transportMissions.deliver(instanceId);
         const loot: { name: string; quantity: number }[] = [];
         const skippedLoot: string[] = [];
@@ -1434,6 +1532,36 @@ export class WorldSession {
                     }
                 }
             }
+            if (definition) {
+                const originName = PLACES_BY_ID[definition.originPlaceId]?.name ?? definition.originPlaceId;
+                const destinationName = PLACES_BY_ID[definition.destinationPlaceId]?.name ?? definition.destinationPlaceId;
+                const message = result.delivery.completed ?
+                    (skippedLoot.length > 0 ?
+                        `Delivered to ${destinationName}. Inventory full: ${skippedLoot.join(', ')}.` :
+                        `The cargo arrived at ${destinationName} safely.`) :
+                    'The cargo was too damaged and was rejected.';
+                this.transportEndSummaryRef = {
+                    missionId: definition.id,
+                    title: definition.title,
+                    originPlaceId: definition.originPlaceId,
+                    originName,
+                    destinationPlaceId: definition.destinationPlaceId,
+                    destinationName,
+                    landedPlaceId: definition.destinationPlaceId,
+                    outcome: 'delivered',
+                    grade: result.delivery.grade,
+                    win: result.delivery.completed,
+                    message,
+                    cargo: { ...result.instance.cargo },
+                    goldGained: result.delivery.rewardGold,
+                    loot: [...loot],
+                    skippedLoot: [...skippedLoot],
+                    jobLevelUps: [...(result.delivery.jobLevelUps ?? [])],
+                    crew: crewSnapshot,
+                    journeyLog: [...this.transportJourneyLog],
+                };
+            }
+            this.transportJourneyLog = [];
             this.releaseMissionPlayers();
             this.activeTransportParty?.restoreWorld();
             this.activeTransportParty = null;
@@ -1445,9 +1573,38 @@ export class WorldSession {
     cancelTransportMission(instanceId: string, outcome: 'fled' | 'cancelled' | 'failed' = 'cancelled') {
         const instance = this.transportMissions.instance(instanceId);
         const definition = instance ? this.transportMissions.mission(instance.missionId) : undefined;
+        const crewSnapshot = this.snapshotTransportCrew();
+        const cargoSnapshot = instance ? { ...instance.cargo } : { quantity: 0, maxQuantity: 1, integrity: 0 };
         const cancelled = this.transportMissions.cancel(instanceId, outcome);
         if (cancelled && definition) this.currentPlaceId = definition.originPlaceId;
         if (cancelled) {
+            if (definition && (outcome === 'fled' || outcome === 'failed')) {
+                const originName = PLACES_BY_ID[definition.originPlaceId]?.name ?? definition.originPlaceId;
+                const destinationName = PLACES_BY_ID[definition.destinationPlaceId]?.name ?? definition.destinationPlaceId;
+                this.transportEndSummaryRef = {
+                    missionId: definition.id,
+                    title: definition.title,
+                    originPlaceId: definition.originPlaceId,
+                    originName,
+                    destinationPlaceId: definition.destinationPlaceId,
+                    destinationName,
+                    landedPlaceId: definition.originPlaceId,
+                    outcome,
+                    grade: 'failed',
+                    win: false,
+                    message: outcome === 'fled' ?
+                        `You abandoned the cargo and retreated to ${originName}.` :
+                        `The caravan failed to reach ${destinationName} and returned to ${originName}.`,
+                    cargo: cargoSnapshot,
+                    goldGained: 0,
+                    loot: [],
+                    skippedLoot: [],
+                    jobLevelUps: [],
+                    crew: crewSnapshot,
+                    journeyLog: [...this.transportJourneyLog],
+                };
+            }
+            this.transportJourneyLog = [];
             this.releaseMissionPlayers();
             this.activeTransportParty?.restoreWorld();
             this.activeTransportParty = null;

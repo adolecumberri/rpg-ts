@@ -195,6 +195,20 @@ export function SettingsScreen() {
                         <Typography variant="caption" color="muted">DEV TOOLS</Typography>
                         <Button
                             height="sm"
+                            label="Dev Hub (/dev)"
+                            sublabel="All dev tools & UI showcases"
+                            iconNode={<Icon source={{ symbol: 'terminal', color: 'var(--gold)' }} size="s" />}
+                            onClick={() => navigate({ name: 'dev' })}
+                        />
+                        <Button
+                            height="sm"
+                            label="Dialog Showcase"
+                            sublabel="Presets · Story · Missions · Travel"
+                            iconNode={<Icon source={{ symbol: 'forum', color: 'var(--accent)' }} size="s" />}
+                            onClick={() => navigate({ name: 'devDialog' })}
+                        />
+                        <Button
+                            height="sm"
                             label="Battleground Sandbox"
                             sublabel="Stats · Growth · AI Simulator"
                             iconNode={<Icon source={{ symbol: 'science', color: 'var(--gold)' }} size="s" />}

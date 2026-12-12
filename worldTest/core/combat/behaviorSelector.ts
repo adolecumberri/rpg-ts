@@ -367,9 +367,23 @@ export function selectBehaviorAction(
                 continue;
             }
             const targetIds = targetFor(behavior, candidate.spec, actor, allies, enemies);
-            if (targetIds && targetIds.length > 0) {
-                return { kind: 'skill', behavior, spec: candidate.spec, targetIds };
+            if (!targetIds || targetIds.length === 0) continue;
+
+            // High-recoil skills (like Derribo) are tactical finishers/openers, not spammable:
+            // skip if paying the recoil would drop the user below 50% HP unless it secures a kill.
+            if (candidate.spec.hpCostPercent && candidate.spec.hpCostPercent >= 20) {
+                const hpCost = Math.max(1, Math.round((candidate.spec.hpCostPercent / 100) * actor.stats.totalHp));
+                const hpAfterRecoil = actor.stats.hp - hpCost;
+                const primaryTarget = enemies.find((enemy) => enemy.id === targetIds[0]);
+                const lethal = primaryTarget ?
+                    expectedDamageAgainst(actor, primaryTarget, candidate.spec) >= primaryTarget.stats.hp :
+                    false;
+                if (hpAfterRecoil < actor.stats.totalHp * 0.5 && !lethal) {
+                    continue;
+                }
             }
+
+            return { kind: 'skill', behavior, spec: candidate.spec, targetIds };
         }
     }
 

@@ -124,6 +124,9 @@ export type SkillSpec = {
     // engines hide skills the fighter cannot afford and deduct the cost
     // on use.
     manaCost?: number;
+    // Extra mana added per cast after the 2nd use in the same battle
+    // (defaults to MANA.defaultManaGrowth when manaCost > 0).
+    manaGrowth?: number;
     // The cast effect time: how long the skill's animation plays over
     // the target (the battle WAITS for it before the next action).
     // Undefined = the default per damage kind (physical slash /
@@ -354,13 +357,13 @@ const RAW_SKILLS = {
     perno_magico: {
         id: 'perno_magico',
         name: 'Perno Mágico',
-        description: 'Deals [magical]80% of your magic[/magical] as magical damage.',
+        description: 'Deals [magical]60% of your magic[/magical] as magical damage.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         damageFor: (actor) => [{
             kind: 'magical',
             element: 'arcane',
-            amount: Math.round((actor.getStat('magic') * 0.8) * 100) / 100,
+            amount: Math.round((actor.getStat('magic') * 0.6) * 100) / 100,
             label: 'Perno Mágico',
         }],
         manaCost: 16,
@@ -373,6 +376,7 @@ const RAW_SKILLS = {
         numberOfTargets: 1,
         healFor: (actor) => Math.round((actor.getStat('magic') * 0.6) * 100) / 100,
         manaCost: 16,
+        manaGrowth: 4,
     },
     // ------------------------------------------------------------------
     // The new act-2 kit (defined but NOT wired into any job yet): the
@@ -390,7 +394,7 @@ const RAW_SKILLS = {
     derribo: {
         id: 'derribo',
         name: 'Derribo',
-        description: 'A crushing blow: 140% of your attack as physical damage. Costs 30% of your hp.',
+        description: 'A crushing blow: 140% of your attack as physical damage. Costs 25% of your hp.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -400,7 +404,9 @@ const RAW_SKILLS = {
             amount: Math.round(actor.getStat('attack') * 1.4 * 100) / 100,
             label: 'Derribo',
         }],
-        hpCostPercent: 30,
+        hpCostPercent: 25,
+        manaCost: 14,
+        manaGrowth: 4,
     },
     shield_bash: {
         id: 'shield_bash',
@@ -475,6 +481,8 @@ const RAW_SKILLS = {
         description: 'The enemy\'s attack -40% for 4 turns and defence -40% for 3 turns.',
         targeting: 'ENEMY',
         statusesOnTargets: [weakPointAttackStatus(), weakPointDefenceStatus()],
+        manaCost: 14,
+        manaGrowth: 2,
         // The archer exploits enemies that are still at full strength:
         // not a single enemy carries a debuff yet (any + negate).
         auto: {
@@ -490,7 +498,6 @@ const RAW_SKILLS = {
             cooldownActions: 3,
             target: { side: 'enemy', prefer: 'highest_attack' },
         },
-        manaCost: 14,
     },
     dispel: {
         id: 'dispel',
@@ -499,6 +506,8 @@ const RAW_SKILLS = {
         targeting: 'ANY',
         numberOfTargets: 2,
         dispel: { onEnemy: 'positive', onAlly: 'negative' },
+        manaCost: 14,
+        manaGrowth: 2,
         // The healer answers trouble: any ally carrying a debuff makes
         // Dispel eligible, with growing insistence while it lingers.
         auto: {
@@ -523,6 +532,8 @@ const RAW_SKILLS = {
         numberOfTargets: 1,
         healFor: (_actor, target) =>
             Math.min(40, Math.round(target.getStat('totalHp') * 0.6 * 100) / 100),
+        manaCost: 16,
+        manaGrowth: 4,
         // The healer answers wounds: whenever the most hurt ally drops
         // below 30% hp, Cure locks on the lowest-hp ally. The shared
         // cooldown keeps a whole line of mages from over-healing the
@@ -541,6 +552,8 @@ const RAW_SKILLS = {
         description: 'Attack +10 and +20%, speed +10 for 1 turn.',
         targeting: 'SELF',
         statusOnSelf: impetuStatus(),
+        manaCost: 14,
+        manaGrowth: 2,
     },
     first_aid: {
         id: 'first_aid',
@@ -549,6 +562,8 @@ const RAW_SKILLS = {
         targeting: 'ANY',
         numberOfTargets: 1,
         healFor: (actor) => Math.round(actor.getStat('attack') * 0.4 * 100) / 100,
+        manaCost: 12,
+        manaGrowth: 3,
     },
     cover: {
         id: 'cover',
@@ -558,6 +573,8 @@ const RAW_SKILLS = {
         targeting: 'ALLY',
         numberOfTargets: 1,
         cover: { percent: 60 },
+        manaCost: 12,
+        manaGrowth: 2,
     },
     silver_bolts: {
         id: 'silver_bolts',
@@ -663,13 +680,13 @@ const RAW_SKILLS = {
     perno_magico_2: {
         id: 'perno_magico_2',
         name: 'Perno Mágico +',
-        description: 'Deals 112% of your magic as magical damage.',
+        description: 'Deals 85% of your magic as magical damage.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         damageFor: (actor) => [{
             kind: 'magical',
             element: 'arcane',
-            amount: Math.round((actor.getStat('magic') * 1.12) * 100) / 100,
+            amount: Math.round((actor.getStat('magic') * 0.85) * 100) / 100,
             label: 'Perno Mágico II',
         }],
         manaCost: 16,
@@ -677,13 +694,13 @@ const RAW_SKILLS = {
     perno_magico_3: {
         id: 'perno_magico_3',
         name: 'Perno Mágico ++',
-        description: 'Deals 144% of your magic as magical damage.',
+        description: 'Deals 110% of your magic as magical damage.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         damageFor: (actor) => [{
             kind: 'magical',
             element: 'arcane',
-            amount: Math.round((actor.getStat('magic') * 1.44) * 100) / 100,
+            amount: Math.round((actor.getStat('magic') * 1.1) * 100) / 100,
             label: 'Perno Mágico III',
         }],
         manaCost: 18,
@@ -696,6 +713,7 @@ const RAW_SKILLS = {
         numberOfTargets: 1,
         healFor: (actor) => Math.round((actor.getStat('magic') * 0.84) * 100) / 100,
         manaCost: 20,
+        manaGrowth: 4,
     },
     healing_whispers_3: {
         id: 'healing_whispers_3',
@@ -705,6 +723,7 @@ const RAW_SKILLS = {
         numberOfTargets: 1,
         healFor: (actor) => Math.round((actor.getStat('magic') * 1.08) * 100) / 100,
         manaCost: 24,
+        manaGrowth: 4,
     },
     shield_bash_2: {
         id: 'shield_bash_2',
@@ -744,7 +763,7 @@ const RAW_SKILLS = {
     derribo_2: {
         id: 'derribo_2',
         name: 'Derribo +',
-        description: 'A crushing blow: 196% of your attack as physical damage. Costs 35% of your hp.',
+        description: 'A crushing blow: 196% of your attack as physical damage. Costs 30% of your hp.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -754,12 +773,14 @@ const RAW_SKILLS = {
             amount: Math.round(actor.getStat('attack') * 1.96 * 100) / 100,
             label: 'Derribo +',
         }],
-        hpCostPercent: 35,
+        hpCostPercent: 30,
+        manaCost: 16,
+        manaGrowth: 4,
     },
     derribo_3: {
         id: 'derribo_3',
         name: 'Derribo ++',
-        description: 'A crushing blow: 252% of your attack as physical damage. Costs 35% of your hp.',
+        description: 'A crushing blow: 252% of your attack as physical damage. Costs 30% of your hp.',
         targeting: 'ENEMY',
         numberOfTargets: 1,
         rangeOf: 'short',
@@ -769,7 +790,9 @@ const RAW_SKILLS = {
             amount: Math.round(actor.getStat('attack') * 2.52 * 100) / 100,
             label: 'Derribo ++',
         }],
-        hpCostPercent: 35,
+        hpCostPercent: 30,
+        manaCost: 18,
+        manaGrowth: 4,
     },
     piercing_shot_2: {
         id: 'piercing_shot_2',
@@ -1020,7 +1043,8 @@ const SKILL_SCALING: Readonly<Record<string, readonly SkillScalingRow[]>> = {
     ],
     derribo: [
         { label: 'Damage', values: ['140% ATK', '196% ATK', '252% ATK'], tag: 'physical' },
-        { label: 'HP Cost', values: ['30%', '35%', '35%'], tag: 'hp' },
+        { label: 'HP Cost', values: ['25%', '30%', '30%'], tag: 'hp' },
+        { label: 'Mana', values: ['14', '16', '18'], tag: 'mana' },
     ],
     foot_shot: [
         { label: 'DEF Down', values: ['-20%', '-30%', '-30%'], tag: 'armor' },
@@ -1042,7 +1066,7 @@ const SKILL_SCALING: Readonly<Record<string, readonly SkillScalingRow[]>> = {
         { label: 'Targets', values: ['1', '1', '2'] },
     ],
     perno_magico: [
-        { label: 'Damage', values: ['80% MAG', '112% MAG', '144% MAG'], tag: 'magical' },
+        { label: 'Damage', values: ['60% MAG', '85% MAG', '110% MAG'], tag: 'magical' },
         { label: 'Mana', values: ['16', '16', '18'], tag: 'mana' },
     ],
     healing_whispers: [

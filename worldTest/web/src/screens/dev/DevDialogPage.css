@@ -1,0 +1,178 @@
+/* ---------------------------------------------------------------------------
+   /dev/dialog showcase & editor — fixed-width containers via CSS tokens.
+--------------------------------------------------------------------------- */
+
+.devdlg-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    width: var(--s80);
+    height: var(--s100);
+    padding: var(--s2);
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.devdlg-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1);
+    width: calc(var(--s80) - var(--s4));
+}
+
+.devdlg-tab {
+    flex: 1 1 auto;
+    padding: var(--s1) var(--s2);
+    border: none;
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border);
+    cursor: pointer;
+}
+
+.devdlg-tab--active {
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-strong);
+}
+
+.devdlg-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    width: calc(var(--s80) - var(--s4));
+}
+
+.devdlg-row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--s1);
+    width: calc(var(--s80) - var(--s4));
+}
+
+.devdlg-row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+    padding: var(--s2);
+    border: none;
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
+    text-align: left;
+    cursor: pointer;
+}
+
+.devdlg-row-main:hover {
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-strong);
+}
+
+.devdlg-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s2);
+}
+
+.devdlg-count {
+    flex: none;
+    white-space: nowrap;
+}
+
+.devdlg-edit-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--s10);
+    border: none;
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
+    cursor: pointer;
+}
+
+.devdlg-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    width: calc(var(--s80) - var(--s4));
+}
+
+.devdlg-editor-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s2);
+    box-sizing: border-box;
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border);
+}
+
+.devdlg-line-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s2);
+    box-sizing: border-box;
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
+}
+
+.devdlg-line-top {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+}
+
+.devdlg-chip {
+    flex: none;
+    padding: var(--s1) var(--s2);
+    border: none;
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--gold-strong);
+    cursor: pointer;
+}
+
+.devdlg-chip--danger {
+    box-shadow: inset 0 0 0 var(--px-1) var(--danger);
+}
+
+.devdlg-select,
+.devdlg-input,
+.devdlg-textarea {
+    padding: var(--s1) var(--s2);
+    box-sizing: border-box;
+    border: none;
+    background: var(--bg-darker);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border-light);
+}
+
+.devdlg-select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.devdlg-textarea {
+    resize: vertical;
+}
+
+.devdlg-preview-host {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    width: var(--s80);
+    height: var(--s160);
+}
+
+.devdlg-preview-close {
+    position: absolute;
+    top: var(--s2);
+    right: var(--s2);
+    z-index: 65;
+    padding: var(--s1) var(--s2);
+    border: none;
+    background: color-mix(in srgb, var(--bg-darker) 92%, transparent);
+    box-shadow: inset 0 0 0 var(--px-1) var(--gold-strong);
+    cursor: pointer;
+}

@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { Outlet, useParams } from 'react-router-dom';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
 import type { ActionBarCell } from '../../components/actionBar/ActionBar';
 import { MissionDetailCard } from '../../components/missions/MissionDetailCard';
 import { Icon } from '../../ui/icons/Icon';
+import { useToast } from '../../ui/toast';
 import { Typography } from '../../ui/typography/Typography';
 import { ACTION_ICONS } from '../../assets/actionIcons';
 import { MISSION_MEMBER_ICON_LIMIT } from '../../constants/missions';
@@ -25,13 +25,13 @@ function RegularMissionDetail({
 }) {
     const { acceptMission, cancelMission, startMissionBattle, openBattle } = useSessionActions();
     const { navigate } = useNavigation();
-    const [feedback, setFeedback] = useState<string | null>(null);
+    const { showToast } = useToast();
 
     const { mission } = view;
 
     const handleAccept = () => {
         const result = acceptMission(mission.id);
-        setFeedback(result.message);
+        showToast(result.message, { tone: result.ok ? 'gold' : 'danger' });
         if (result.ok) {
             navigate(backRoute);
         }
@@ -39,7 +39,9 @@ function RegularMissionDetail({
 
     const handleCancel = () => {
         const ok = cancelMission(mission.id);
-        setFeedback(ok ? 'Mission cancelled.' : 'Could not cancel this mission.');
+        showToast(ok ? 'Mission cancelled.' : 'Could not cancel this mission.', {
+            tone: ok ? 'accent' : 'danger',
+        });
         if (ok) {
             navigate(backRoute);
         }
@@ -110,12 +112,6 @@ function RegularMissionDetail({
             }
         >
             <div className="mission-detail-shell">
-                {feedback ? (
-                    <div className="mission-notice" role="status">
-                        <Typography variant="label" color="accent">{feedback}</Typography>
-                    </div>
-                ) : null}
-
                 <MissionDetailCard title={mission.title} tag={view.owned ? 'ACTIVE' : undefined}>
                     <div className="mission-detail-desc">
                         {view.descriptionParagraphs.map((paragraph, index) => (

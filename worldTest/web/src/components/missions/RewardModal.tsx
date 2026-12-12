@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../ui/buttons/Button';
+import { Icon } from '../../ui/icons/Icon';
 import { Typography } from '../../ui/typography/Typography';
 import { BattleReportPanel } from '../combat/BattleReportPanel';
 import type { BattleReportData } from '../combat/BattleReportPanel';
@@ -47,9 +48,21 @@ export function RewardModal({
     return (
         <div className="reward-overlay" role="dialog" aria-modal="true" aria-label={summary.title}>
             <div className={`reward-modal${summary.win ? '' : ' reward-modal--loss'}`}>
-                <Typography variant="title" color={summary.win ? 'gold' : 'danger'}>
-                    {summary.title}
-                </Typography>
+                <div className="reward-header">
+                    <Typography variant="title" color={summary.win ? 'gold' : 'danger'} truncate>
+                        {summary.title}
+                    </Typography>
+                    {hasReport ? (
+                        <Button
+                            label="Battle Report"
+                            iconOnly
+                            height="sm"
+                            accent="info"
+                            iconNode={<Icon source={{ symbol: 'bar_chart', color: 'var(--info)' }} size="s" />}
+                            onClick={() => setShowReport(true)}
+                        />
+                    ) : null}
+                </div>
                 <Typography variant="body" color="text">
                     {summary.message}
                 </Typography>
@@ -82,13 +95,6 @@ export function RewardModal({
                             </div>
                         ))}
                     </div>
-                ) : null}
-                {hasReport ? (
-                    <Button
-                        label="Battle Report"
-                        height="sm"
-                        onClick={() => setShowReport(true)}
-                    />
                 ) : null}
                 <Button
                     label="Continue"

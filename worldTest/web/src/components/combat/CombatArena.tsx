@@ -136,10 +136,28 @@ function ArenaEntity({
             <span className="combat-entity-shadow" aria-hidden="true" />
             <span className="combat-entity-bars">
                 {barrier > 0 ? (
-                    <Bar value={barrier} max={Math.max(barrier, maxHp)} tone="barrier" size="xs" />
+                    <Bar
+                        value={barrier}
+                        max={Math.max(barrier, maxHp)}
+                        tone="barrier"
+                        size="xs"
+                        className="combat-entity-bar--sub"
+                    />
                 ) : null}
-                <Bar value={hp} max={maxHp} tone={side === 'enemy' ? 'enemy-hp' : 'hp'} size="xs" />
-                <Bar value={mana} max={totalMana} tone="mana" size="xs" />
+                <Bar
+                    value={hp}
+                    max={maxHp}
+                    tone={side === 'enemy' ? 'enemy-hp' : 'hp'}
+                    size="xs"
+                    tickEvery={20}
+                />
+                <Bar
+                    value={mana}
+                    max={totalMana}
+                    tone="mana"
+                    size="xs"
+                    className="combat-entity-bar--sub"
+                />
             </span>
             <span className="combat-sprite-flip">
                 <span

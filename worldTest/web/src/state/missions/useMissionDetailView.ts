@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Character } from '@rpg';
-import { PLACES_BY_ID, seasonNameForMonth } from '@core';
-import type { Mission, WorldSession } from '@core';
+import { PLACES_BY_ID, choiceSubtitleAtKnowledge, seasonNameForMonth, transportChoiceKey } from '@core';
+import type { ChoiceKnowledgeLevel, Mission, WorldSession } from '@core';
 import type {
     TransportDialogueChoice,
     TransportDialogueLine,
@@ -37,6 +37,9 @@ export type RegularMissionDetailView = {
 
 export type ResolvedTransportChoice = {
     choice: TransportDialogueChoice;
+    choiceKey: string;
+    knowledge: ChoiceKnowledgeLevel;
+    sub?: string;
     disabled: boolean;
 };
 
@@ -92,12 +95,29 @@ export function missionDetailViewOf(
             activeRun?.pendingDialogueId && rawLines && rawLines.length > 0 ?
                 {
                     id: activeRun.pendingDialogueId,
-                    lines: rawLines.map((line) => ({
+                    lines: rawLines.map((line, lineIndex) => ({
                         line,
-                        choices: (line.choices ?? []).map((choice) => ({
-                            choice,
-                            disabled: choice.requires ? !session.conditionHolds(choice.requires) : false,
-                        })),
+                        choices: (line.choices ?? []).map((choice, choiceIndex) => {
+                            const choiceKey = transportChoiceKey(
+                                transport.id,
+                                activeRun.pendingDialogueId!,
+                                lineIndex,
+                                choiceIndex,
+                                choice.id,
+                            );
+                            const knowledge = session.choiceKnowledgeOf(choiceKey);
+                            return {
+                                choice,
+                                choiceKey,
+                                knowledge,
+                                sub: choiceSubtitleAtKnowledge(
+                                    choice,
+                                    knowledge,
+                                    (id) => itemNameOf(session, id),
+                                ),
+                                disabled: choice.requires ? !session.conditionHolds(choice.requires) : false,
+                            };
+                        }),
                     })),
                 } :
                 null;

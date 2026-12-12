@@ -70,6 +70,114 @@ export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
         escorts: 1,
     },
     {
+        id: 'north_faro_long_haul',
+        title: 'North to Faro',
+        originPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+        destinationPlaceId: PLACE_IDS.FERGEL_FARO,
+        // Exact hand-authored road waypoints from mapRoutes.json (`route_19`),
+        // showcasing every travel event kind: authored battle, roadside treasure,
+        // branching dialogues, cargo hazard, and all 4 marble bag tiers.
+        waypoints: ['wp_1', 'wp_2', 'wp_3', 'wp_5', 'wp_6', 'wp_7', 'wp_8', 'wp_9', 'wp_11', 'wp_13'],
+        sequence: [
+            'nada',
+            'batalla_road_warrior_lv3',
+            'nada',
+            'dialog_faro_checkpoint',
+            'nada',
+            'common',
+            'dialog_coastal_peddler',
+            'rare',
+            'very_rare',
+            'unique',
+        ],
+        events: {
+            wp_3: {
+                gold: 30,
+                items: [{ itemId: 'head_band', quantity: 1 }],
+                message: 'Roadside supply cache found! (+30 G, 1× Headband)',
+            },
+            wp_6: {
+                cargo: { integrity: -10 },
+                message: 'Loose stones on the ridge jolt the wagon (-10% cargo integrity).',
+            },
+        },
+        dialogues: {
+            faro_checkpoint: [
+                {
+                    speaker: 'Coastal Warden',
+                    portrait: 'captain',
+                    side: 'left',
+                    text: 'Long road south from the North Settlement. The lighthouse road gets rougher past this ridge.',
+                },
+                {
+                    speaker: 'Caravan Guard',
+                    portrait: 'warrior',
+                    side: 'right',
+                    text: 'We have supplies bound for Faro. Should we pay the ridge toll for a safer lane or push straight through?',
+                    choices: [
+                        {
+                            id: 'faro_checkpoint_toll',
+                            label: 'Pay the ridge toll',
+                            effects: { gold: -15, cargo: { integrity: 10 } },
+                        },
+                        {
+                            id: 'faro_checkpoint_shortcut',
+                            label: 'Take rocky shortcut',
+                            effects: { cargo: { integrity: -5 } },
+                        },
+                    ],
+                },
+            ],
+            coastal_peddler: [
+                {
+                    speaker: 'Tinker Peddler',
+                    portrait: 'mage',
+                    side: 'left',
+                    text: 'Heading to the lighthouse? My cart has pitch and spare straps if your crates took a beating.',
+                },
+                {
+                    speaker: 'Scout',
+                    portrait: 'archer',
+                    side: 'right',
+                    text: 'We could reinforce the wagon now or grab extra gear for the last stretch.',
+                    choices: [
+                        {
+                            id: 'coastal_peddler_patch',
+                            label: 'Patch the wagon',
+                            effects: { gold: -10, cargo: { integrity: 15 } },
+                        },
+                        {
+                            id: 'coastal_peddler_charm',
+                            label: 'Buy field charm',
+                            effects: { gold: -15, items: [{ itemId: 'necklace', quantity: 1 }] },
+                        },
+                        {
+                            id: 'coastal_peddler_pass',
+                            label: 'Keep moving',
+                        },
+                    ],
+                },
+            ],
+        },
+        cargo: { maxQuantity: 10 },
+        party: { playerSlots: 2 },
+        rewards: { perfect: 220, good: 150, bad: 80 },
+        loot: [
+            { itemId: 'necklace', quantity: 1 },
+            { itemId: 'swift_ring', quantity: 1 },
+        ],
+        commission: 20,
+        npcs: [{
+            id: 'faro_caravan_guard',
+            name: 'Caravan Guard',
+            hp: 40,
+            level: 2,
+            jobId: JOBS_ID.SOLDIER_JOB,
+            equipment: { hand: 'sword' },
+        }],
+        escorts: 1,
+    },
+    {
         id: 'ai_trial',
         title: 'AI Trial',
         originPlaceId: PLACE_IDS.CAMP,
