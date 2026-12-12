@@ -6,10 +6,12 @@ import { ButtonPanel } from './ButtonPanel';
 /** The screen skeleton: top bar, content and bottom bar (80u x 160u = 320x640). */
 export function Layout({
     top,
+    hideCalendar,
     children,
     bottom,
 }: {
     top?: ReactNode;
+    hideCalendar?: boolean;
     children?: ReactNode;
     bottom?: ReactNode;
 }) {
@@ -25,7 +27,7 @@ export function Layout({
                 overflow: 'hidden',
             }}
         >
-            <Navbar>{top}</Navbar>
+            <Navbar hideCalendar={hideCalendar}>{top}</Navbar>
             <Container>{children}</Container>
             <ButtonPanel>{bottom}</ButtonPanel>
         </div>

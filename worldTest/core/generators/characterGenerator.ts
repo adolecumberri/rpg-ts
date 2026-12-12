@@ -5,7 +5,12 @@ import { DEFAULT_ITEM_TABLE } from '../items';
 import type { CreatureDefinition } from '../constants/creatures';
 import type { Job } from '../jobs/Job';
 import type { StatBlock } from '../config/growth';
-import { DEFAULT_BASE, statBlockAtLevel } from '../config/growth';
+import {
+    DEFAULT_BASE,
+    DEFAULT_GAME_VARIANCE_PERCENT,
+    createCharacterSeed,
+    statBlockAtLevel,
+} from '../config/growth';
 import { applyJobBonuses, syncCharacterPosition, wireCharacterGrowth } from '../jobs';
 import { JOB_LEVEL_CAP, JOB_XP_PER_LEVEL, jobProgressOf } from '../jobs/progression';
 import { defaultSlotForItem, equipInto } from '../equipment/loadout';
@@ -52,6 +57,12 @@ export type CharacterGeneratorConfig = {
     position?: TeamPosition;
     // Authored combat personality (brute/hexer/guardian or custom).
     ai?: CharacterAiProfile;
+    /** Invisible per-character seed (auto-generated when variancePercent > 0). */
+    seed?: number;
+    /** Invisible per-stat ±% variance (defaults to DEFAULT_GAME_VARIANCE_PERCENT = 12). */
+    variancePercent?: number;
+    /** Uniform stat handicap in % (e.g. -10 nerfs enemies 10%, +8 buffs hero 8%). */
+    handicapPercent?: number;
 };
 
 export function characterGenerator(config: CharacterGeneratorConfig): Character {
@@ -72,6 +83,11 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
         (config.creature.growth ?? {}) :
         config.job?.growth ?? config.profile?.ratios ?? {};
 
+    const variancePercent = config.variancePercent ?? DEFAULT_GAME_VARIANCE_PERCENT;
+    const handicapPercent = config.handicapPercent ?? 0;
+    const seed = config.seed ?? (variancePercent > 0 ? createCharacterSeed() : undefined);
+    const scaling = { seed, variancePercent, handicapPercent };
+
     // A lone hp override sets both hp and totalHp (the old generator's
     // contract: the merged hp filled both fields).
     const overrides = { ...(config.stats ?? {}) };
@@ -82,7 +98,7 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     const character = new Character({
         id: config.id ?? `${config.creature?.id ?? config.job?.id ?? 'character'}_${level}`,
         name: config.name ?? config.creature?.name ?? config.job?.title ?? 'Character',
-        stats: new Stats({ ...statBlockAtLevel(base, ratios, level), ...overrides }),
+        stats: new Stats({ ...statBlockAtLevel(base, ratios, level, scaling), ...overrides }),
         // The level travels with the character (XP thresholds and the
         // over-level rules read it), not only with the stat block.
         experience: new Experience({ level, baseXpToLevel: XP.perLevel, xpGrowthFactor: 1 }),
@@ -92,6 +108,9 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
     // (level-ups resolve the HELD job live, so job changes take effect
     // from the next level).
     character.growthProfile = ratios;
+    if (seed !== undefined) character.seed = seed;
+    if (variancePercent) character.variancePercent = variancePercent;
+    if (handicapPercent) character.handicapPercent = handicapPercent;
     wireCharacterGrowth(character);
     if (config.creature) {
         character.speciesId = config.creature.id;

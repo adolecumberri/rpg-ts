@@ -113,3 +113,5 @@ export const MISSIONS = {
         ],
     },
 } satisfies Record<string, Mission>;
+
+export type StandardMissionId = keyof typeof MISSIONS;

@@ -1,4 +1,4 @@
-// Fixed values of the calendar: 12 months of 20 days, indexed 0-11 so
+// Fixed values of the calendar: 12 months of 6 days, indexed 0-11 so
 // content can gate missions/battles by month index. Months 0-2 are
 // primavera, 3-5 verano, 6-8 otoño, 9-11 invierno.
 
@@ -23,7 +23,7 @@ export const CALENDAR = {
         'Negrinero',
         'Celebrero',
     ],
-    daysPerMonth: 20,
+    daysPerMonth: 6,
     seasons: [
         { name: 'Primavera', icon: '🌱', months: [0, 1, 2] },
         { name: 'Verano', icon: '☀️', months: [3, 4, 5] },

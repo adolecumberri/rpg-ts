@@ -1,7 +1,6 @@
 import type { MissionSnapshot } from '../missions/mission';
 import type { EquipmentSlot } from '../types/equipment';
 import type { TeamPosition } from '../../../src';
-import type { FaintedEntry } from '../fainting';
 import type { StorySnapshot } from '../story';
 import type { SavedTransportInstance } from '../missions/transport/types';
 import type { Reprisal } from '../missions/transport/reprisal';
@@ -43,6 +42,11 @@ export type SavedCharacter = {
     // The picture override (optional: characters without one follow
     // the held job's portrait).
     portraitId?: string;
+    // Invisible per-character stat seed + variance/handicap dials
+    // (optional: old saves load with 0% variance and 0% handicap).
+    seed?: number;
+    variancePercent?: number;
+    handicapPercent?: number;
     // The worldTest-only stats the historic fields don't cover
     // (optional: old saves load at the seeded defaults).
     extraStats?: {
@@ -51,6 +55,9 @@ export type SavedCharacter = {
         magicDefence?: number;
         critChance?: number;
         critMultiplier?: number;
+        accuracy?: number;
+        evasion?: number;
+        manaRegen?: number;
         mana?: number;
         totalMana?: number;
     };
@@ -149,11 +156,6 @@ export type SaveData = {
     // Remaining shop stock per shop (optional: saves made before shops
     // existed still load, with every shop opening full).
     shops?: { shopId: string; remaining: string[] }[];
-    // Fallen characters waiting to be revived (optional: saves made
-    // before fainting existed load with nobody fallen).
-    fainted?: FaintedEntry[];
-    // Characters whose corpse waited too long: dead for good.
-    deceased?: string[];
     // Accepted transport missions (optional: saves made before travel
     // missions existed load with none). Running gauntlets are never saved.
     transportMissions?: SavedTransportInstance[];

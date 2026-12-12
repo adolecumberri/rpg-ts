@@ -134,7 +134,7 @@ export function characterViewOf(
     for (const invSlot of inventorySlots) {
         const item = invSlot.item as WorldItem;
         const section = item.definition.section;
-        if (!(section in candidatesBySection)) continue;
+        if (section === 'otros' || !(section in candidatesBySection)) continue;
         const check = targetSlot ? equipRefusal(character, targetSlot, item) : null;
         const refusal = check && !check.ok ? check.code : null;
         candidatesBySection[section].push({

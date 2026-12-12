@@ -1,4 +1,5 @@
 import type { Character } from '../../../src';
+import { DEFAULT_TEST_VARIANCE_PERCENT } from '../config/growth';
 import { intervalFromSpeed } from '../config/speed';
 import { defenceMultiplierForStat } from '../constants/damage';
 import { ITEMS } from '../constants/items';
@@ -28,6 +29,9 @@ export type BattlegroundUnitSpec = {
     ai?: BattlegroundAiKey;
     withGear?: boolean;
     skills?: string[];
+    seed?: number;
+    variancePercent?: number;
+    handicapPercent?: number;
 };
 
 export type BattlegroundPreset = {
@@ -155,6 +159,9 @@ export function buildBattlegroundUnit(spec: BattlegroundUnitSpec): Character {
         position: spec.position,
         ai: defaultAiFor(spec.jobId, spec.ai),
         skills: spec.skills,
+        seed: spec.seed,
+        variancePercent: spec.variancePercent ?? DEFAULT_TEST_VARIANCE_PERCENT,
+        handicapPercent: spec.handicapPercent,
         ...gear,
     });
 }

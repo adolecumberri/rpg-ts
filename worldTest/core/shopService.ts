@@ -1,6 +1,6 @@
 import type { Team } from '../../src';
 import type { ItemTable } from './loot/itemTable';
-import { SHOPS } from './config/shops';
+import { SHOPS, getShop } from './config/shops';
 import type { ShopEntry } from './types';
 import { buyItem, sellItem } from './shop';
 
@@ -31,7 +31,7 @@ export class ShopService {
     }
 
     entries(shopId: string): ShopEntry[] {
-        const shop = SHOPS[shopId];
+        const shop = getShop(shopId);
         const remaining = this.stock.get(shopId) ?? [];
         if (!shop) return [];
 
@@ -101,7 +101,7 @@ export class ShopService {
     /** Restores saved stock, dropping unknown shops/items and duplicates. */
     restore(saved: SavedShopStock[]): void {
         for (const entry of saved) {
-            if (!SHOPS[entry.shopId]) continue;
+            if (!getShop(entry.shopId)) continue;
             const valid: string[] = [];
             for (const itemId of entry.remaining) {
                 if (this.itemTable.has(itemId) && valid.indexOf(itemId) === -1) {

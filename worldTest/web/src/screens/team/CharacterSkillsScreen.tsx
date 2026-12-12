@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useParams } from 'react-router-dom';
+import { JOBS_ID } from '@core';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
 import type { ActionBarCell } from '../../components/actionBar/ActionBar';
@@ -210,7 +211,12 @@ export function CharacterSkillsScreen() {
                     <>
                         <div className="team-panel">
                             <Typography variant="caption" color="muted">
-                                SECONDARY JOB: {view.secondaryJob?.title ?? 'None'}
+                                SECONDARY JOB:{' '}
+                                {view.secondaryJob ?
+                                    (view.secondaryJob.id === JOBS_ID.ADVENTURER_JOB ?
+                                        'Objects' :
+                                        view.secondaryJob.title) :
+                                    'None'}
                             </Typography>
                             <div className="team-list">
                                 {view.pickableSecondaryJobs.length === 0 ? (
@@ -220,11 +226,12 @@ export function CharacterSkillsScreen() {
                                 ) : (
                                     view.pickableSecondaryJobs.map((job) => {
                                         const isSelected = view.secondaryJob?.id === job.id;
+                                        const label = job.id === JOBS_ID.ADVENTURER_JOB ? 'Objects' : job.title;
                                         return (
                                             <Button
                                                 key={job.id}
                                                 height="sm"
-                                                label={job.title}
+                                                label={label}
                                                 selected={isSelected}
                                                 onClick={() => {
                                                     setSecondaryJob(characterId, isSelected ? null : job.id);

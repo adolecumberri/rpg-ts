@@ -13,7 +13,7 @@ export type ShopDefinition = {
     stock: ShopStockEntry[];
 };
 
-export const SHOPS: Record<string, ShopDefinition> = {
+export const SHOPS = {
     north_settlement_shop: {
         id: 'north_settlement_shop',
         name: 'Settlement Market',
@@ -25,6 +25,10 @@ export const SHOPS: Record<string, ShopDefinition> = {
             { itemId: 'helmet', buyPrice: 20 },
             { itemId: 'shield', buyPrice: 25 },
             { itemId: 'necklace', buyPrice: 15 },
+            { itemId: 'potion', buyPrice: 20 },
+            { itemId: 'ether', buyPrice: 35 },
+            { itemId: 'antidote', buyPrice: 25 },
+            { itemId: 'fire_flask', buyPrice: 30 },
         ],
     },
     camp_shop: {
@@ -34,6 +38,9 @@ export const SHOPS: Record<string, ShopDefinition> = {
             { itemId: 'sickle', buyPrice: 45 },
             { itemId: 'spike_shield', buyPrice: 300 },
             { itemId: 'guinsoo_rageblade', buyPrice: 1200 },
+            { itemId: 'potion', buyPrice: 20 },
+            { itemId: 'hi_potion', buyPrice: 55 },
+            { itemId: 'ether', buyPrice: 35 },
         ],
     },
     farm_shop: {
@@ -41,4 +48,14 @@ export const SHOPS: Record<string, ShopDefinition> = {
         name: 'Farm Shop',
         stock: [],
     },
-};
+} satisfies Record<string, ShopDefinition>;
+
+export type ShopId = keyof typeof SHOPS;
+
+export function isShopId(value: string): value is ShopId {
+    return Object.prototype.hasOwnProperty.call(SHOPS, value);
+}
+
+export function getShop(id: string): ShopDefinition | undefined {
+    return isShopId(id) ? SHOPS[id] : undefined;
+}

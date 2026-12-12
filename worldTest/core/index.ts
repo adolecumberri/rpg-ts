@@ -39,7 +39,6 @@ export * from './calendar';
 export * from './flagRegistry';
 export * from './story';
 export * from './jobs';
-export * from './fainting';
 export * from './equipment/loadout';
 
 import './types/modules.d.ts';

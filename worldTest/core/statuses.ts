@@ -488,34 +488,8 @@ export function coveredStatus(coverer: Character, percent: number): StatusDefini
 }
 
 /**
- * Corpse Carrying: the character hauls a fainted comrade to a place
- * that can revive them. Persistent: it survives the battle-end cleanup
- * (and Dispel ignores it) until the corpse is laid down at the
- * fountain. Heavy work: attack -50%, speed -60%, defence -40%.
- */
-export function corpseCarryingStatus(): StatusDefinition {
-    return {
-        name: 'Corpse Carrying',
-        polarity: 'negative',
-        description: 'Carrying a fallen comrade: attack -50%, speed -60%, defence -40%.',
-        applyOn: 'on_turn',
-        duration: { type: 'PERMANENT' },
-        usageFrequency: 'PER_ACTION',
-        triggersOnAdd: true,
-        statsAffected: [
-            { from: 'attack', to: 'attack', value: 50, typeOfModification: 'DEBUFF_PERCENTAGE' },
-            { from: 'speed', to: 'speed', value: 60, typeOfModification: 'DEBUFF_PERCENTAGE' },
-            { from: 'defence', to: 'defence', value: 40, typeOfModification: 'DEBUFF_PERCENTAGE' },
-        ],
-        persistent: true,
-    };
-}
-
-/**
  * The battle-end cleanup, in one function: removes every status, or —
- * with `keepPersistent` — only the battle-time ones (Corpse Carrying
- * travels with the character between fights). Replaces the raw
- * removeAllStatuses calls in the battle screens.
+ * with `keepPersistent` — only the battle-time ones.
  */
 export function clearStatuses(
     character: Character,

@@ -1,5 +1,7 @@
-import type { Character, IntervalDamageResolver, Item } from '../../../src';
+import type { Character, IntervalDamageResolver, Inventory, Item } from '../../../src';
 import { applyDamage, applyRegen, resetVitals, tickBarrier } from '../../../src';
+import { isConsumableItem } from '../types/items';
+import type { WorldItem } from '../types/items';
 import { intervalDamageResolver } from '../damage/general';
 import { isWeaponEquipmentType } from '../types/equipment';
 import { intervalFromSpeed } from '../config/speed';
@@ -23,7 +25,7 @@ import { consumeFaintTurn } from './fatigue';
 import { consumeStunTurn, applyStatus, clearStatuses, crewStatus } from '../statuses';
 import { equipInto, equippedItemsOf, unequipSlot } from '../equipment/loadout';
 import { canAffordSkill, effectiveManaCostOf, hpCostOf } from './skillGating';
-import { battleSkillSpecs } from '../skills';
+import { OBJECTS_SKILL_ID, battleSkillSpecs } from '../skills';
 import type { SkillSpec } from '../skills';
 import { hasPassive, specForSkill } from '../jobs/progression';
 import type { ComponentLine } from '../damage/composer';
@@ -116,6 +118,7 @@ type HybridBuildSession = {
     team: {
         getCharacter(id: string): Character | undefined;
         getAll(): Character[];
+        inventory?: Inventory;
     };
     roster: { character(id: string): Character | undefined };
     findNpc(id: string): { character: Character } | undefined;
@@ -126,6 +129,8 @@ export type HybridCombatOptions = {
     // Explicit left-side party. Travel missions pass their MissionParty
     // characters here; world fights omit it and use the active team.
     party?: Character[];
+    // Shared party inventory used by the Objects consumable command.
+    inventory?: Inventory;
     // Mission fights carry the party's mana between battles; world fights
     // keep the classic start-of-battle refill.
     preserveMana?: boolean;
@@ -146,6 +151,7 @@ export class HybridCombat {
     private random: () => number;
     private damageResolver: IntervalDamageResolver;
     private onAction?: (event: HybridAutoEvent) => void;
+    private inventory?: Inventory;
     // Fighters whose interval arrived on the current tick, still queued.
     private due: HybridCombatant[] = [];
     // A manual fighter waiting for the player to pick a target.
@@ -189,6 +195,7 @@ export class HybridCombat {
         this.random = options.random ?? Math.random;
         this.damageResolver = options.damageResolver ?? intervalDamageResolver;
         this.onAction = options.onAction;
+        this.inventory = options.inventory;
         // Passive skills apply their battle-start effects AFTER the
         // combatants are assigned, so team-aware passives (Crew) can see
         // both sides. X-mastery passives check their equipment requirement
@@ -537,7 +544,7 @@ export class HybridCombat {
         // reach the planner: it may only pick what the fighter can pay.
         const allies = this.alliesOf(actor).map((entry) => entry.character);
         const enemies = this.enemiesOf(actor).map((entry) => entry.character);
-        const available = this.affordableSkillsOf(actor);
+        const available = this.affordableSkillsOf(actor).filter((spec) => !spec.consumableCommand);
         const ai = actor.character.ai;
         const aiProfile = ai && ai.behaviors && ai.behaviors.length > 0 ? {
             id: ai.id,
@@ -632,7 +639,7 @@ export class HybridCombat {
         if (!this.pendingManual) return null;
         const actor = this.pendingManual;
         const spec = this.skillsOf(actor).find((entry) => entry.id === skillId);
-        if (!spec) return null;
+        if (!spec || spec.consumableCommand) return null;
         // The fighter must be able to use the skill: mana, hp share and
         // the shield requirement (the UI disables it; this keeps the
         // engine honest regardless).
@@ -671,6 +678,69 @@ export class HybridCombat {
         }
         this.pendingManual = null;
         return this.performSkill(actor, spec, picked);
+    }
+
+    /**
+     * The player answered the pending manual prompt via the `Objects` skill:
+     * consume one item of type consumable from the shared party inventory
+     * against any single living target (ally or enemy).
+     */
+    resolveManualItem(itemId: string, targetId: string): HybridAutoEvent | null {
+        if (!this.pendingManual || !this.inventory) return null;
+        const actor = this.pendingManual;
+        const hasObjects = this.skillsOf(actor).some((entry) => Boolean(entry.consumableCommand));
+        if (!hasObjects) return null;
+
+        const target = this.combatants.find(
+            (entry) => entry.character.id === targetId && entry.character.stats.hp > 0,
+        );
+        if (!target) return null;
+
+        const slot = this.inventory.getItemSlotByItemId(itemId);
+        if (!slot || slot.quantity <= 0) return null;
+        const worldItem = slot.item as WorldItem;
+        if (!isConsumableItem(worldItem)) return null;
+
+        const hpBefore = target.character.stats.hp;
+        const consumed = this.inventory.useItem(itemId, target.character);
+        if (!consumed) return null;
+
+        const hpDelta = target.character.stats.hp - hpBefore;
+        const heal = hpDelta > 0 ? Math.round(hpDelta) : 0;
+        const damage = hpDelta < 0 ? Math.round(-hpDelta) : 0;
+        const kills = damage > 0 && target.character.stats.hp <= 0 ?
+            [{ targetId: target.character.id, killerId: actor.character.id }] :
+            undefined;
+
+        this.pendingManual = null;
+
+        for (const character of [actor.character, target.character]) {
+            character.statusManager.trigger('after_turn');
+        }
+        this.syncAllAuras();
+
+        const event: HybridAutoEvent = {
+            kind: 'auto',
+            tick: this.tick,
+            actorId: actor.character.id,
+            targetId: target.character.id,
+            damage,
+            heal,
+            targetHpAfter: target.character.stats.hp,
+            targetAlive: target.character.stats.hp > 0,
+            skillId: OBJECTS_SKILL_ID,
+            targetIds: [target.character.id],
+            effects: [{
+                targetId: target.character.id,
+                damage,
+                heal,
+            }],
+            kills,
+            note: worldItem.name,
+        };
+        this.onAction?.(event);
+        tickBarrier(actor.character);
+        return event;
     }
 
     private performAttack(actor: HybridCombatant, target: HybridCombatant): HybridAutoEvent {
@@ -912,7 +982,10 @@ export function buildHybridCombat(
     }));
 
     return {
-        combat: new HybridCombat([...left, ...right], options),
+        combat: new HybridCombat([...left, ...right], {
+            ...options,
+            inventory: options.inventory ?? session.team.inventory,
+        }),
         allies,
         enemies: enemyPool,
     };

@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import type { Character } from '@rpg';
 import {
+    ADVENTURER_JOB,
+    JOBS_ID,
     definitionOf,
     enhanceableSkillsOf,
     heldJobOf,
@@ -90,7 +92,13 @@ export function characterSkillsViewOf(
         .map((id) => jobById(id as JobsId))
         .filter((job): job is Job => job !== undefined);
 
-    const pickableSecondaryJobs = heldJobs.filter((job) => job.id !== heldJob?.id);
+    const pickableSecondaryJobs: Job[] = heldJobs.filter((job) => job.id !== heldJob?.id);
+    if (
+        heldJob?.id !== JOBS_ID.ADVENTURER_JOB &&
+        !pickableSecondaryJobs.some((job) => job.id === JOBS_ID.ADVENTURER_JOB)
+    ) {
+        pickableSecondaryJobs.unshift(ADVENTURER_JOB);
+    }
 
     const passiveSlots: PassiveSlotView[] = Array.from({ length: PASSIVE_SLOT_COUNT }, (_, index) => {
         const skillId = character.passiveSlots?.[index] ?? null;

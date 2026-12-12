@@ -60,6 +60,7 @@ export type CombatController = {
     endState: CombatOutcomeState | null;
     pickTarget: (targetId: string) => void;
     pickSkill: (skillId: string, targetIds?: string | string[]) => void;
+    pickItem: (itemId: string, targetId: string) => void;
     flee: () => void;
     removeEffect: (id: string) => void;
     removeHit: (id: number) => void;
@@ -368,6 +369,17 @@ export function useCombatController(
         scheduleAfter(event);
     };
 
+    const pickItem = (itemId: string, targetId: string) => {
+        const combat = setupRef.current?.combat;
+        if (!combat) return;
+        const event = combat.resolveManualItem(itemId, targetId);
+        if (!event) return;
+        setPrompt(null);
+        onSessionMutated();
+        setVersion((value) => value + 1);
+        scheduleAfter(event);
+    };
+
     const flee = () => settle('fled');
 
     const removeEffect = useCallback((id: string) => {
@@ -397,6 +409,7 @@ export function useCombatController(
         endState,
         pickTarget,
         pickSkill,
+        pickItem,
         flee,
         removeEffect,
         removeHit,

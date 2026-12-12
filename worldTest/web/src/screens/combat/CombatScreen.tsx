@@ -1,18 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useParams } from 'react-router-dom';
+import type { Character } from '@rpg';
 import {
     canAffordSkill,
     effectiveRangeOf,
     effectiveSkillRangeOf,
+    getFight,
+    isConsumableItem,
     pierceLineTargets,
     reachableTargets,
+    resolveFight,
     rowEntriesOf,
     skillCostLabel,
     skillEffectSummary,
     skillUnavailableReason,
     specOf,
 } from '@core';
-import type { RangeOf, SkillSpec } from '@core';
+import type { RangeOf, SkillSpec, WorldItem } from '@core';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
 import type { ActionBarCell } from '../../components/actionBar/ActionBar';
@@ -25,6 +29,9 @@ import {
 } from '../../components/combat';
 import '../../components/combat/Combat.css';
 import { RewardModal } from '../../components/missions/RewardModal';
+import { SquadPickerView } from '../../components/team/SquadPickerView';
+import type { SquadCrewEntry } from '../../components/team/SquadPickerView';
+import { useToast } from '../../ui/toast';
 import { Typography } from '../../ui/typography/Typography';
 import {
     combatantOf,
@@ -41,7 +48,7 @@ import type { PendingBattle } from '../../state/session';
 import { useNavigation } from '../../router/NavigationProvider';
 import { isPlaceId } from '../../utils/places';
 
-type CommandMode = 'commands' | 'skills' | 'targeting';
+type CommandMode = 'commands' | 'skills' | 'items' | 'targeting';
 
 function rangeBannerLabel(range: RangeOf, pierceLine: boolean): string {
     if (pierceLine) return 'PIERCE LINE';
@@ -57,16 +64,17 @@ function shortRowTag(position?: string): string {
 }
 
 /**
- * Live hybrid combat screen (`/combat/:combatId`).
- * Renders the 320x400 tactical arena (or 2-column squad view for >10 units),
- * turn-order Navbar strip, 48u ActionBar command/skill/target tray, and
- * RewardModal upon settlement.
+ * Combat route entry (`/combat/:combatId`).
+ * Normal fights first present the FFT-style `SquadPickerView` so the player
+ * chooses who deploys; transport runs (already picked), sandbox battleground
+ * tests, and scripted `manualId` fights enter the arena directly.
  */
 export function CombatScreen() {
     const { combatId = '' } = useParams();
     const session = useSession();
     const activeBattle = useActiveBattle();
-    const { notify, clearBattle } = useSessionActions();
+    const { clearBattle } = useSessionActions();
+    const { showToast } = useToast();
     const { navigate } = useNavigation();
 
     const battle: PendingBattle = activeBattle && activeBattle.fightId === combatId ?
@@ -77,11 +85,130 @@ export function CombatScreen() {
             missionId: '',
         };
 
+    const fight = getFight(battle.fightId) ?? resolveFight(battle.fightId);
+
+    const fixedAllyIds = useMemo(
+        () => new Set(fight?.allyIds ?? []),
+        [fight],
+    );
+
+    const fixedCrew = useMemo<SquadCrewEntry[]>(() => {
+        const entries: SquadCrewEntry[] = [];
+        for (const id of fight?.allyIds ?? []) {
+            const ally = session.roster.character(id);
+            if (ally) entries.push({ character: ally, role: 'npc' });
+        }
+        return entries;
+    }, [fight, session]);
+
+    const selectableHeroes = useMemo<Character[]>(() => {
+        const seen = new Set<string>();
+        const list: Character[] = [];
+        for (const character of [...session.roster.all(), ...session.team.getAll()]) {
+            if (seen.has(character.id) || fixedAllyIds.has(character.id)) continue;
+            seen.add(character.id);
+            list.push(character);
+        }
+        return list;
+    }, [session, fixedAllyIds]);
+
+    const maxSlots = session.squadLimit();
+
+    const defaultSelectedIds = useMemo(() => {
+        const activeLiving = session.team
+            .getAll()
+            .filter((character) => character.stats.hp > 0 && !fixedAllyIds.has(character.id))
+            .map((character) => character.id);
+        const initial = activeLiving.length > 0 ?
+            activeLiving :
+            selectableHeroes.map((character) => character.id);
+        return initial.slice(0, maxSlots);
+    }, [session, selectableHeroes, fixedAllyIds, maxSlots]);
+
+    const [selectedIds, setSelectedIds] = useState<string[]>(defaultSelectedIds);
+    const [confirmedParty, setConfirmedParty] = useState<Character[] | null>(null);
+
+    useEffect(() => {
+        setConfirmedParty(null);
+        setSelectedIds(defaultSelectedIds);
+    }, [battle.fightId, defaultSelectedIds]);
+
+    const needsSquadPicker = Boolean(
+        fight &&
+        !battle.sandbox &&
+        !battle.missionTransport &&
+        !fight.manualId &&
+        !battle.customParty &&
+        !confirmedParty &&
+        selectableHeroes.length > 0,
+    );
+
+    const handleCancelPicker = () => {
+        clearBattle();
+        if (battle.returnRoute) {
+            navigate(battle.returnRoute, { replace: true });
+            return;
+        }
+        const nextPlaceId = isPlaceId(session.currentPlaceId) ? session.currentPlaceId : undefined;
+        navigate(nextPlaceId ? { name: 'world', placeId: nextPlaceId } : { name: 'home' }, { replace: true });
+    };
+
+    if (needsSquadPicker) {
+        return (
+            <SquadPickerView
+                title="Select Squad"
+                confirmLabel="Fight!"
+                confirmIcon={{ symbol: 'swords', color: 'var(--gold)' }}
+                teamMembers={selectableHeroes}
+                crew={fixedCrew}
+                maxSlots={maxSlots}
+                selectedIds={selectedIds}
+                onToggleMember={(id) => {
+                    setSelectedIds((current) => {
+                        if (current.includes(id)) {
+                            return current.filter((entry) => entry !== id);
+                        }
+                        if (current.length >= maxSlots) {
+                            showToast(`Squad is full (max ${maxSlots}).`, { tone: 'danger' });
+                            return current;
+                        }
+                        return [...current, id];
+                    });
+                }}
+                onConfirm={() => {
+                    const picked = selectableHeroes.filter((hero) => selectedIds.includes(hero.id));
+                    if (picked.length === 0) return;
+                    setConfirmedParty(picked);
+                }}
+                onCancel={handleCancelPicker}
+            />
+        );
+    }
+
+    const effectiveBattle: PendingBattle = confirmedParty ?
+        { ...battle, customParty: confirmedParty } :
+        battle;
+
+    return <CombatBattleView battle={effectiveBattle} />;
+}
+
+/**
+ * Live hybrid combat screen (`/combat/:combatId`).
+ * Renders the 320x400 tactical arena (or 2-column squad view for >10 units),
+ * turn-order Navbar strip, 48u ActionBar command/skill/item/target tray, and
+ * RewardModal upon settlement.
+ */
+function CombatBattleView({ battle }: { battle: PendingBattle }) {
+    const session = useSession();
+    const { notify, clearBattle } = useSessionActions();
+    const { navigate } = useNavigation();
+
     const stageRef = useRef<HTMLDivElement | null>(null);
     const controller = useCombatController(session, battle, stageRef, notify);
 
     const [mode, setMode] = useState<CommandMode>('commands');
     const [pendingSkillId, setPendingSkillId] = useState<string | null>(null);
+    const [pendingItemId, setPendingItemId] = useState<string | null>(null);
     const [selection, setSelection] = useState<string[]>([]);
     const [focusedTargetId, setFocusedTargetId] = useState<string | null>(null);
     const [inspectedId, setInspectedId] = useState<string | null>(null);
@@ -93,6 +220,7 @@ export function CombatScreen() {
     useEffect(() => {
         setMode('commands');
         setPendingSkillId(null);
+        setPendingItemId(null);
         setSelection([]);
         setFocusedTargetId(null);
     }, [activeId]);
@@ -119,6 +247,7 @@ export function CombatScreen() {
     if (!controller.fight || !controller.setup) {
         return (
             <Layout
+                hideCalendar
                 top={<Typography variant="title">Combat</Typography>}
                 bottom={
                     <ActionBar
@@ -148,8 +277,20 @@ export function CombatScreen() {
         .map((id) => specOf(id))
         .filter((spec): spec is SkillSpec => Boolean(spec));
 
+    const consumableSlots = session.team.inventory
+        .getAllItems()
+        .filter((slot) => slot.quantity > 0 && isConsumableItem(slot.item as WorldItem))
+        .map((slot) => ({
+            item: slot.item as WorldItem,
+            quantity: slot.quantity,
+        }));
+
     const pendingSpec = pendingSkillId ? specOf(pendingSkillId) : undefined;
-    const pickableSide = pickableSideOf(pendingSpec);
+    const pendingItem = pendingItemId ?
+        consumableSlots.find((slot) => slot.item.id === pendingItemId)?.item :
+        undefined;
+    const isItemTargeting = Boolean(pendingItem);
+    const pickableSide = isItemTargeting ? 'any' : pickableSideOf(pendingSpec);
 
     const livingEnemies = setup.enemies.filter((entry) => entry.stats.hp > 0);
     const enemyRows = rowEntriesOf(livingEnemies);
@@ -158,8 +299,8 @@ export function CombatScreen() {
             effectiveSkillRangeOf(pendingSpec, actor) :
             effectiveRangeOf(actor) :
         'short';
-    const enforcesRange = !pendingSpec || pendingSpec.targeting === 'ENEMY';
-    const isPierceLine = Boolean(pendingSpec?.pierceLine);
+    const enforcesRange = !isItemTargeting && (!pendingSpec || pendingSpec.targeting === 'ENEMY');
+    const isPierceLine = !isItemTargeting && Boolean(pendingSpec?.pierceLine);
     const reachableEnemyIds = new Set(
         reachableTargets(activeRange, enemyRows).map((entry) => entry.id),
     );
@@ -188,24 +329,28 @@ export function CombatScreen() {
             disabled: false,
         }));
 
-    const isAoeSkill = pendingSpec?.targeting === 'ALL_ENEMIES' || pendingSpec?.targeting === 'ALL_ALLIES';
-    const isPrefilledTargeting = isAoeSkill || pendingSpec?.targeting === 'SELF';
+    const isAoeSkill = !isItemTargeting && (
+        pendingSpec?.targeting === 'ALL_ENEMIES' || pendingSpec?.targeting === 'ALL_ALLIES'
+    );
+    const isPrefilledTargeting = isAoeSkill || (!isItemTargeting && pendingSpec?.targeting === 'SELF');
 
-    const targetPool = pendingSpec ?
-        pendingSpec.targeting === 'ALLY' || pendingSpec.targeting === 'ALL_ALLIES' ?
-            allyTargets :
-            pendingSpec.targeting === 'ANY' ?
-                enemyTargets.concat(allyTargets) :
-                enemyTargets :
-        enemyTargets;
+    const targetPool = isItemTargeting ?
+        allyTargets.concat(enemyTargets) :
+        pendingSpec ?
+            pendingSpec.targeting === 'ALLY' || pendingSpec.targeting === 'ALL_ALLIES' ?
+                allyTargets :
+                pendingSpec.targeting === 'ANY' ?
+                    enemyTargets.concat(allyTargets) :
+                    enemyTargets :
+            enemyTargets;
 
     const selectablePoolCount = targetPool.filter((entry) => !entry.disabled).length;
-    const rawPickCount = Math.max(1, pendingSpec?.numberOfTargets ?? 1);
+    const rawPickCount = isItemTargeting ? 1 : Math.max(1, pendingSpec?.numberOfTargets ?? 1);
     const pickCount = isPrefilledTargeting ?
         Math.max(1, selection.length) :
         Math.min(rawPickCount, Math.max(1, selectablePoolCount));
     const rules = selectionRulesOf({
-        targeting: pendingSpec?.targeting ?? 'ENEMY',
+        targeting: isItemTargeting ? 'ANY' : (pendingSpec?.targeting ?? 'ENEMY'),
         count: isPrefilledTargeting ? 0 : pickCount,
         poolSize: selectablePoolCount,
     });
@@ -214,10 +359,17 @@ export function CombatScreen() {
         allCombatants.find((entry) => entry.id === targetPool[0].id) ?? actor :
         actor;
     const skillHasPreview = Boolean(
-        pendingSpec && actor && previewProbeTarget && previewSkillAttack(pendingSpec, actor, previewProbeTarget),
+        !isItemTargeting &&
+        pendingSpec &&
+        actor &&
+        previewProbeTarget &&
+        previewSkillAttack(pendingSpec, actor, previewProbeTarget),
     );
 
-    const isConfirming = mode === 'targeting' && selection.length >= pickCount && Boolean(selection[0]);
+    const isConfirming = !isItemTargeting &&
+        mode === 'targeting' &&
+        selection.length >= pickCount &&
+        Boolean(selection[0]);
     const selectedCharacters = isConfirming ?
         selection
             .map((id) => allCombatants.find((entry) => entry.id === id))
@@ -238,6 +390,7 @@ export function CombatScreen() {
     const resetSelection = () => {
         setMode('commands');
         setPendingSkillId(null);
+        setPendingItemId(null);
         setSelection([]);
         setFocusedTargetId(null);
     };
@@ -258,6 +411,13 @@ export function CombatScreen() {
     };
 
     const cancelTargeting = () => {
+        if (isItemTargeting) {
+            setPendingItemId(null);
+            setSelection([]);
+            setFocusedTargetId(null);
+            setMode('items');
+            return;
+        }
         if (selection[0] && !isPrefilledTargeting) {
             setSelection([]);
             setFocusedTargetId(null);
@@ -267,6 +427,13 @@ export function CombatScreen() {
     };
 
     const chooseSkill = (spec: SkillSpec) => {
+        if (spec.consumableCommand) {
+            setPendingSkillId(null);
+            setPendingItemId(null);
+            setSelection([]);
+            setMode('items');
+            return;
+        }
         if (spec.targeting === 'ALL_ENEMIES' || spec.targeting === 'ALL_ALLIES') {
             const sideTargets = spec.targeting === 'ALL_ENEMIES' ? enemyTargets : allyTargets;
             const sideIds = sideTargets.map((entry) => entry.id);
@@ -280,6 +447,7 @@ export function CombatScreen() {
                 return;
             }
             setPendingSkillId(spec.id);
+            setPendingItemId(null);
             setSelection(sideIds);
             setFocusedTargetId(sideIds[0]);
             setMode('targeting');
@@ -293,18 +461,26 @@ export function CombatScreen() {
                 return;
             }
             setPendingSkillId(spec.id);
+            setPendingItemId(null);
             setSelection(actor ? [actor.id] : []);
             setFocusedTargetId(actor?.id ?? null);
             setMode('targeting');
             return;
         }
         setPendingSkillId(spec.id);
+        setPendingItemId(null);
         setSelection([]);
         setFocusedTargetId(null);
         setMode('targeting');
     };
 
     const selectTargetId = (id: string) => {
+        if (pendingItemId) {
+            controller.pickItem(pendingItemId, id);
+            setInspectedId(null);
+            resetSelection();
+            return;
+        }
         if (enforcesRange && reachableEnemyIds.size > 0 && !reachableEnemyIds.has(id)) {
             return;
         }
@@ -363,8 +539,48 @@ export function CombatScreen() {
             );
         }
 
+        if (manualTurn && mode === 'items') {
+            const itemCells: ActionBarCell[] = consumableSlots.map(({ item, quantity }) => ({
+                id: `consumable-${item.id}`,
+                label: item.name,
+                sub: item.definition.combatSummary ?? 'Consumable',
+                badge: `×${quantity}`,
+                icon: { symbol: 'healing', color: 'var(--heal)' },
+                accent: 'heal',
+                onClick: () => {
+                    setPendingItemId(item.id);
+                    setPendingSkillId(null);
+                    setSelection([]);
+                    setFocusedTargetId(null);
+                    setMode('targeting');
+                },
+            }));
+            return (
+                <ActionBar
+                    size="lg"
+                    banner="Objects · Pick consumable"
+                    cells={itemCells}
+                    back={{ label: 'Back', onClick: () => setMode('skills') }}
+                />
+            );
+        }
+
         if (manualTurn && mode === 'skills') {
             const skillCells: ActionBarCell[] = skills.map((spec) => {
+                if (spec.consumableCommand) {
+                    const hasConsumables = consumableSlots.length > 0;
+                    return {
+                        id: spec.id,
+                        label: spec.name,
+                        sub: hasConsumables ? `${consumableSlots.length} items` : 'Empty bag',
+                        tip: spec.description,
+                        icon: { symbol: 'backpack', color: 'var(--heal)' },
+                        accent: 'heal',
+                        disabled: !hasConsumables,
+                        disabledReason: 'No consumable items in inventory.',
+                        onClick: () => chooseSkill(spec),
+                    };
+                }
                 const uses = actor ? setup.combat.skillUsesOf(actor.id, spec.id) : 0;
                 const usable = actor ? canAffordSkill(spec, actor, uses) : false;
                 return {
@@ -438,12 +654,16 @@ export function CombatScreen() {
             const targetCells: ActionBarCell[] = targetPool.map((target) => {
                 const hits = selection.filter((entry) => entry === target.id).length;
                 const mark = hits > 1 ? `✓×${hits}` : hits === 1 ? '✓' : undefined;
+                const isAlly = setup.allies.some((entry) => entry.id === target.id);
                 return {
                     id: target.id,
                     label: target.label,
                     sub: target.sub,
-                    icon: { symbol: 'gps_fixed', color: 'var(--danger)' },
-                    accent: 'danger',
+                    icon: {
+                        symbol: isItemTargeting ? (isAlly ? 'healing' : 'gps_fixed') : 'gps_fixed',
+                        color: isItemTargeting && isAlly ? 'var(--heal)' : 'var(--danger)',
+                    },
+                    accent: isItemTargeting && isAlly ? 'heal' : 'danger',
                     selected: hits > 0,
                     disabled: target.disabled,
                     disabledReason: 'Out of range — front row blocks this target.',
@@ -453,12 +673,17 @@ export function CombatScreen() {
             });
 
             const rangeLabel = enforcesRange ? ` · ${rangeBannerLabel(activeRange, isPierceLine)}` : '';
+            const banner = pendingItem ?
+                `${pendingItem.name} · Any target` :
+                pendingSpec ?
+                    `${pendingSpec.name}${rangeLabel}` :
+                    `Attack${rangeLabel}`;
             return (
                 <ActionBar
                     size="lg"
-                    banner={pendingSpec ? `${pendingSpec.name}${rangeLabel}` : `Attack${rangeLabel}`}
+                    banner={banner}
                     cells={targetCells}
-                    back={{ label: 'Cancel', onClick: cancelTargeting }}
+                    back={{ label: isItemTargeting ? 'Back' : 'Cancel', onClick: cancelTargeting }}
                 />
             );
         }
@@ -474,6 +699,7 @@ export function CombatScreen() {
                 disabledReason: 'Wait for your turn.',
                 onClick: () => {
                     setPendingSkillId(null);
+                    setPendingItemId(null);
                     setSelection([]);
                     setMode('targeting');
                 },
@@ -517,6 +743,7 @@ export function CombatScreen() {
     return (
         <div className="combat-screen-shell">
             <Layout
+                hideCalendar
                 top={
                     <>
                         <div className="combat-nav-left">

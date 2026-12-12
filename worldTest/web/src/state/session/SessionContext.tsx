@@ -70,10 +70,6 @@ export type SessionActions = {
     travel: (destination: string) => SessionTravelResult;
     /** Reveals every active region on the world map. */
     revealAllRegions: () => void;
-    /** Picks up a fainted ally's corpse at the current place. */
-    pickUpCorpse: (characterId: string, carrierId: string) => Result;
-    /** Revives a fainted character at the camp fountain. */
-    reviveAtFountain: (characterId: string) => Result;
     /** Rests the party at the current place. */
     rest: () => void;
     /** Awards gold to the party. */
@@ -227,18 +223,6 @@ export function SessionProvider({
     const revealAllRegions = useCallback(() => {
         setDiscoveredRegions(REGIONS.map((region) => region.id));
     }, []);
-
-    const pickUpCorpse = useCallback((characterId: string, carrierId: string): Result => {
-        const result = session.pickUpCorpse(characterId, carrierId);
-        notify();
-        return result;
-    }, [session, notify]);
-
-    const reviveAtFountain = useCallback((characterId: string): Result => {
-        const result = session.reviveAtFountain(characterId);
-        notify();
-        return result;
-    }, [session, notify]);
 
     const rest = useCallback(() => {
         session.rest();
@@ -515,8 +499,6 @@ export function SessionProvider({
             notify,
             travel,
             revealAllRegions,
-            pickUpCorpse,
-            reviveAtFountain,
             rest,
             awardGold,
             completeTask,
@@ -563,8 +545,6 @@ export function SessionProvider({
         notify,
         travel,
         revealAllRegions,
-        pickUpCorpse,
-        reviveAtFountain,
         rest,
         awardGold,
         completeTask,

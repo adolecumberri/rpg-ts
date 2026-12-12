@@ -185,22 +185,107 @@ export function resolveGrowth(ratios: GrowthProfile): ResolvedGrowth {
     return { gainPerLevel };
 }
 
+// Invisible per-character stat variation & difficulty handicap defaults.
+// Normal generated characters roll ±12% per scalable stat from their seed;
+// testing / battleground defaults to 0%; the main hero starts at +8% handicap, 0% variance.
+export const DEFAULT_GAME_VARIANCE_PERCENT = 12;
+export const DEFAULT_TEST_VARIANCE_PERCENT = 0;
+export const MAIN_CHARACTER_HANDICAP_PERCENT = 8;
+
+const MIN_STAT_MULTIPLIER = 0.1;
+
+/** Stats affected by character handicap and seeded per-stat variance. */
+export const SCALABLE_STAT_KEYS: ReadonlySet<StatKey> = new Set<StatKey>([
+    'hp',
+    'totalHp',
+    'attack',
+    'defence',
+    'magicDefence',
+    'magic',
+    'speed',
+    'critChance',
+]);
+
+export type CharacterStatScaling = {
+    seed?: number;
+    variancePercent?: number;
+    handicapPercent?: number;
+};
+
+/** Generates a random positive 32-bit character seed. */
+export function createCharacterSeed(random: () => number = Math.random): number {
+    return (Math.floor(random() * 0x7fffffff) % 0x7fffffff) + 1;
+}
+
+/**
+ * Deterministic order-independent hash of (seed, statKey) -> [-1, 1].
+ * Hashing each stat by name means adding new stats to STAT_KEYS never shifts
+ * existing saved characters' stat rolls.
+ */
+function seededUnitRoll(seed: number, stat: StatKey): number {
+    const key = stat === 'hp' ? 'totalHp' : stat;
+    let hash = (seed ^ 0x811c9dc5) >>> 0;
+    for (let i = 0; i < key.length; i += 1) {
+        hash ^= key.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    hash ^= hash >>> 16;
+    hash = Math.imul(hash, 0x7feb352d) >>> 0;
+    hash ^= hash >>> 15;
+    hash = Math.imul(hash, 0x846ca68b) >>> 0;
+    hash ^= hash >>> 16;
+    const unit = (hash >>> 0) / 0xffffffff;
+    return unit * 2 - 1;
+}
+
+/** Uniform handicap multiplier (e.g. -10 -> 0.90, +8 -> 1.08), clamped safely above 0. */
+export function handicapMultiplierOf(handicapPercent?: number): number {
+    if (!handicapPercent) return 1;
+    return Math.max(MIN_STAT_MULTIPLIER, 1 + handicapPercent / 100);
+}
+
+/**
+ * Combined invisible stat multiplier for one stat:
+ *   (1 + handicapPercent / 100) * (1 + seededRoll(seed, stat) * variancePercent / 100).
+ * Non-scalable stats (accuracy, evasion, critMultiplier, manaRegen) stay at 1.
+ */
+export function statMultiplierFor(stat: StatKey, scaling?: CharacterStatScaling): number {
+    if (!scaling || !SCALABLE_STAT_KEYS.has(stat)) return 1;
+    const handicap = handicapMultiplierOf(scaling.handicapPercent);
+    const variance = scaling.variancePercent && scaling.seed !== undefined ?
+        1 + seededUnitRoll(scaling.seed, stat) * (scaling.variancePercent / 100) :
+        1;
+    return Math.max(MIN_STAT_MULTIPLIER, handicap * variance);
+}
+
 /** One stat at the given level (clamped to [1, LEVEL_CAP]):
- *  base + (level − 1) × gain. The base's missing stats inherit the
- *  generic DEFAULT_BASE values. hp mirrors totalHp (a character is
- *  always at full life when it levels). */
-export function statAtLevelValue(base: StatBlock, ratios: GrowthProfile, level: number, stat: StatKey): number {
-    if (stat === 'hp') return statAtLevelValue(base, ratios, level, 'totalHp');
+ *  (base + (level − 1) × gain) × statMultiplierFor(stat, scaling).
+ *  The base's missing stats inherit the generic DEFAULT_BASE values.
+ *  hp mirrors totalHp (a character is always at full life when it levels). */
+export function statAtLevelValue(
+    base: StatBlock,
+    ratios: GrowthProfile,
+    level: number,
+    stat: StatKey,
+    scaling?: CharacterStatScaling,
+): number {
+    if (stat === 'hp') return statAtLevelValue(base, ratios, level, 'totalHp', scaling);
     const clamped = Math.min(LEVEL_CAP, Math.max(1, level));
-    const value = (base[stat] ?? DEFAULT_BASE[stat]) + (clamped - 1) * resolveGrowth(ratios).gainPerLevel[stat];
+    const raw = (base[stat] ?? DEFAULT_BASE[stat]) + (clamped - 1) * resolveGrowth(ratios).gainPerLevel[stat];
+    const value = raw * statMultiplierFor(stat, scaling);
     return Math.round(value * 100) / 100;
 }
 
-/** The full stat block at the given level, from the base and ratios. */
-export function statBlockAtLevel(base: StatBlock, ratios: GrowthProfile, level: number): Record<StatKey, number> {
+/** The full stat block at the given level, from the base, ratios, and optional scaling. */
+export function statBlockAtLevel(
+    base: StatBlock,
+    ratios: GrowthProfile,
+    level: number,
+    scaling?: CharacterStatScaling,
+): Record<StatKey, number> {
     const stats = {} as Record<StatKey, number>;
     for (const stat of STAT_KEYS) {
-        stats[stat] = statAtLevelValue(base, ratios, level, stat);
+        stats[stat] = statAtLevelValue(base, ratios, level, stat, scaling);
     }
     return stats;
 }

@@ -19,7 +19,6 @@ export const WORLD_GLOBAL_OPTIONS: readonly WorldGlobalOption[] = [
 
 /** Content kinds -> ACTION_ICONS keys. */
 export const WORLD_ACTION_ICON_BY_KIND: Partial<Record<PlaceAction['kind'], keyof typeof ACTION_ICONS>> = {
-    look_around: 'look',
     mission_board: 'missions',
     shop: 'shop',
 };

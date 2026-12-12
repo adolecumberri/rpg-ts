@@ -1,5 +1,6 @@
 import type { Character } from '@rpg';
 import {
+    OBJECTS_SKILL_ID,
     jobProgressOf,
     skillCostLabel,
     skillEffectSummary,
@@ -27,7 +28,7 @@ export function jobSkillRowsFor(
 ): JobSkillLadderRow[] {
     const progress = jobProgressOf(character, job.id);
     return (job.progression?.skills ?? []).map((plan) => {
-        const known = session.knowsSkill(plan.skillId);
+        const known = plan.skillId === OBJECTS_SKILL_ID || session.knowsSkill(plan.skillId);
         const level = progress.skillLevels[plan.skillId] ?? 1;
         const spec = specOf(plan.skillId, level);
         const costLabel = known && spec ? skillCostLabel(spec) : undefined;

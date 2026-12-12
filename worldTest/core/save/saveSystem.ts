@@ -27,6 +27,10 @@ export function buildCharacterFromSave(saved: SavedCharacter): Character {
     character.experience.currentXp = saved.currentXp;
     // The picture override: special characters keep their own portrait.
     if (saved.portraitId) character.portraitId = saved.portraitId;
+    // Invisible per-character stat seed + variance/handicap dials.
+    if (saved.seed !== undefined) character.seed = saved.seed;
+    if (saved.variancePercent !== undefined) character.variancePercent = saved.variancePercent;
+    if (saved.handicapPercent !== undefined) character.handicapPercent = saved.handicapPercent;
     // The worldTest stats the historic fields don't cover (speed,
     // magic...): saves made before them load at the seeded defaults.
     // Typed directly through the enhanced Statistics.
@@ -37,6 +41,9 @@ export function buildCharacterFromSave(saved: SavedCharacter): Character {
         if (extra.magicDefence !== undefined) character.stats.magicDefence = extra.magicDefence;
         if (extra.critChance !== undefined) character.stats.critChance = extra.critChance;
         if (extra.critMultiplier !== undefined) character.stats.critMultiplier = extra.critMultiplier;
+        if (extra.accuracy !== undefined) character.stats.accuracy = extra.accuracy;
+        if (extra.evasion !== undefined) character.stats.evasion = extra.evasion;
+        if (extra.manaRegen !== undefined) character.stats.manaRegen = extra.manaRegen;
         if (extra.mana !== undefined) character.stats.mana = extra.mana;
         if (extra.totalMana !== undefined) character.stats.totalMana = extra.totalMana;
     }

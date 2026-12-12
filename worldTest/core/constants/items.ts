@@ -342,6 +342,101 @@ export const ITEMS = {
         section: "espadas",
         equipmentType: EQUIPMENT_TYPES.weapon.sword,
     },
+
+    // ------------------------------------------------------------------
+    // Consumables (usable via the Objects skill in combat or from inventory)
+    // ------------------------------------------------------------------
+    potion: {
+        id: 'potion',
+        name: 'Potion',
+        ShopCategory: CATEGORIES.consumable,
+        consumable: true,
+        section: 'otros',
+        icon: 'default',
+        combatSummary: '+60 HP',
+        description: 'A healing draught. Restores [heal]60 HP[/heal] to one target.',
+        buyValue: 20,
+        sellValue: 10,
+        onUse: (_self, target) => {
+            if (target.stats.hp <= 0) return false;
+            target.stats.hp = Math.min(target.stats.totalHp, target.stats.hp + 60);
+            return true;
+        },
+    },
+    hi_potion: {
+        id: 'hi_potion',
+        name: 'Hi-Potion',
+        ShopCategory: CATEGORIES.consumable,
+        consumable: true,
+        section: 'otros',
+        icon: 'default',
+        combatSummary: '+150 HP',
+        description: 'A potent tonic. Restores [heal]150 HP[/heal] to one target.',
+        buyValue: 55,
+        sellValue: 27,
+        onUse: (_self, target) => {
+            if (target.stats.hp <= 0) return false;
+            target.stats.hp = Math.min(target.stats.totalHp, target.stats.hp + 150);
+            return true;
+        },
+    },
+    ether: {
+        id: 'ether',
+        name: 'Ether',
+        ShopCategory: CATEGORIES.consumable,
+        consumable: true,
+        section: 'otros',
+        icon: 'default',
+        combatSummary: '+25 MP',
+        description: 'A distilled arcane vial. Restores [mana]25 MP[/mana] to one target.',
+        buyValue: 35,
+        sellValue: 17,
+        onUse: (_self, target) => {
+            if (target.stats.hp <= 0) return false;
+            const maxMana = target.stats.totalMana ?? 0;
+            target.stats.mana = Math.min(maxMana, (target.stats.mana ?? 0) + 25);
+            return true;
+        },
+    },
+    antidote: {
+        id: 'antidote',
+        name: 'Remedy',
+        ShopCategory: CATEGORIES.consumable,
+        consumable: true,
+        section: 'otros',
+        icon: 'default',
+        combatSummary: 'Cleanse',
+        description: 'Cleanses all negative statuses from one target.',
+        buyValue: 25,
+        sellValue: 12,
+        onUse: (_self, target) => {
+            if (target.stats.hp <= 0) return false;
+            for (const [id, status] of target.statusManager.statuses) {
+                if (status.definition.polarity === 'negative' && !status.definition.persistent) {
+                    target.statusManager.removeStatusInstance(id);
+                }
+            }
+            return true;
+        },
+    },
+    fire_flask: {
+        id: 'fire_flask',
+        name: 'Fire Flask',
+        ShopCategory: CATEGORIES.consumable,
+        consumable: true,
+        section: 'otros',
+        icon: 'default',
+        combatSummary: '35 Fire',
+        description: 'An alchemical bomb. Deals [fire]35 fire damage[/fire] to one target.',
+        buyValue: 30,
+        sellValue: 15,
+        onUse: (_self, target) => {
+            if (target.stats.hp <= 0) return false;
+            target.stats.hp = Math.max(0, target.stats.hp - 35);
+            target.stats.isAlive = target.stats.hp > 0 ? 1 : 0;
+            return true;
+        },
+    },
 } satisfies Record<string, ItemTableEntry>;
 
 export type ItemId = keyof typeof ITEMS;

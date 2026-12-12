@@ -15,7 +15,8 @@ import {
 import { SLOT_ORDER } from './types/equipment';
 import type { Result } from './types';
 import { equipmentTypeMatches, isWeaponEquipmentType } from './types/equipment';
-import { JobsId } from './types/jobs';
+import { JOBS_ID } from './types/jobs';
+import type { JobsId } from './types/jobs';
 
 // ---------------------------------------------------------------------------
 // Job state changes: swapping jobs (and everything the swap unequips),
@@ -127,12 +128,15 @@ export class JobService {
         if (heldJobOf(character)?.id === jobId) {
             return { ok: false, message: `${job.title} is the held job already.` };
         }
-        if (heldJobsOf(character).indexOf(jobId) === -1) {
+        // Adventurer's Objects skill set is available to every character as a
+        // secondary skill set even if they never held Adventurer directly.
+        if (jobId !== JOBS_ID.ADVENTURER_JOB && heldJobsOf(character).indexOf(jobId) === -1) {
             return { ok: false, message: `${character.name} has never held ${job.title}.` };
         }
         character.secondaryJobId = jobId;
         this.deps.syncKnownSkills();
-        return { ok: true, message: `Second skill slot: ${job.title}.` };
+        const label = jobId === JOBS_ID.ADVENTURER_JOB ? 'Objects' : job.title;
+        return { ok: true, message: `Second skill slot: ${label}.` };
     }
 
     /**

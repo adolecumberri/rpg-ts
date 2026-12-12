@@ -3,7 +3,7 @@ import type { WorldSession } from '@core';
 import { isPlaceId } from '../../utils/places';
 import type { WorldView } from './worldView';
 
-/** Derives the full read model for one place (NPCs, corpses, fountain, missions). */
+/** Derives the full read model for one place (NPCs, shops, missions). */
 export function worldViewOf(
     session: WorldSession,
     placeId: string,
@@ -22,8 +22,6 @@ export function worldViewOf(
     return {
         place,
         npcs: session.npcsAt(placeId),
-        corpses: session.corpsesAt(placeId),
-        fountainCandidates: session.fountainCandidates(),
         livingParty: session.roster.activeCharacters().filter((character) => character.stats.hp > 0),
         activeMissions: session.activeMissionsAt(placeId),
         battleReadyMissions: session.battleReadyMissionsAt(placeId),

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import { Outlet, useParams } from 'react-router-dom';
+import { isShopId } from '@core';
 import type { PlaceAction } from '@core';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
@@ -11,25 +11,20 @@ import {
     WORLD_FULL_BAR_MAX,
     WORLD_GLOBAL_OPTIONS,
 } from '../../constants/world';
+import { useToast } from '../../ui/toast';
 import { Typography } from '../../ui/typography/Typography';
 import { useSession, useSessionActions } from '../../state/session';
 import { useWorldView } from '../../state/world';
 import { useNavigation } from '../../router/NavigationProvider';
 import { isPlaceId } from '../../utils/places';
 import type { PlaceId } from '../../utils/places';
-import { LookAroundView } from './LookAroundView';
-import { FountainView } from './FountainView';
 import './WorldScreen.css';
-
-type PlaceSubView = 'place' | 'look_around' | 'fountain';
 
 function defaultIconFor(action: PlaceAction): ActionIcon | undefined {
     const iconKey = WORLD_ACTION_ICON_BY_KIND[action.kind];
     if (iconKey) return ACTION_ICONS[iconKey];
     if (action.icon) return action.icon;
     switch (action.kind) {
-    case 'fountain':
-        return { symbol: 'water_drop', color: 'var(--heal)' };
     case 'rest':
         return { symbol: 'bed', color: 'var(--accent)' };
     case 'message':
@@ -54,66 +49,21 @@ export function WorldScreen() {
     const session = useSession();
     const {
         travel,
-        pickUpCorpse,
-        reviveAtFountain,
         rest,
         awardGold,
         completeTask,
         startMissionBattle,
         openBattle,
     } = useSessionActions();
+    const { showToast } = useToast();
     const view = useWorldView(session, placeId);
     const { navigate } = useNavigation();
-
-    const [subView, setSubView] = useState<PlaceSubView>('place');
-    const [feedback, setFeedback] = useState<string | null>(null);
-
-    useEffect(() => {
-        setSubView('place');
-        setFeedback(null);
-    }, [placeId]);
 
     if (!view) {
         throw new Error(`Unknown place: ${placeId}`);
     }
 
     const currentPlaceId: PlaceId | undefined = isPlaceId(view.place.id) ? view.place.id : undefined;
-
-    if (subView === 'look_around') {
-        return (
-            <LookAroundView
-                placeName={view.place.name}
-                corpses={view.corpses}
-                livingParty={view.livingParty}
-                feedback={feedback}
-                onPickUp={(characterId, carrierId) => {
-                    const result = pickUpCorpse(characterId, carrierId);
-                    setFeedback(result.message);
-                }}
-                onBack={() => {
-                    setFeedback(null);
-                    setSubView('place');
-                }}
-            />
-        );
-    }
-
-    if (subView === 'fountain') {
-        return (
-            <FountainView
-                candidates={view.fountainCandidates}
-                feedback={feedback}
-                onRevive={(characterId) => {
-                    const result = reviveAtFountain(characterId);
-                    setFeedback(result.message);
-                }}
-                onBack={() => {
-                    setFeedback(null);
-                    setSubView('place');
-                }}
-            />
-        );
-    }
 
     const buildActionCell = (action: PlaceAction): ActionBarCell => {
         const icon = defaultIconFor(action);
@@ -133,42 +83,17 @@ export function WorldScreen() {
                     undefined,
             };
         case 'shop': {
-            const shopId = action.shopId ?? action.id;
-            const closed = view.shopClosedIds.has(shopId);
+            const rawShopId = action.shopId ?? action.id;
+            const shopId = isShopId(rawShopId) ? rawShopId : undefined;
+            const closed = view.shopClosedIds.has(rawShopId);
             return {
                 ...base,
                 sub: 'Goods',
-                disabled: closed,
+                disabled: closed || !shopId,
                 disabledReason: 'Closed',
-                onClick: currentPlaceId ?
+                onClick: currentPlaceId && shopId ?
                     () => navigate({ name: 'shop', placeId: currentPlaceId, shopId }) :
                     undefined,
-            };
-        }
-        case 'look_around': {
-            const count = view.corpses.length;
-            return {
-                ...base,
-                badge: count > 0 ? String(count) : undefined,
-                sub: 'Inspect',
-                disabled: count === 0,
-                disabledReason: 'Nothing to look around.',
-                onClick: () => {
-                    setFeedback(null);
-                    setSubView('look_around');
-                },
-            };
-        }
-        case 'fountain': {
-            const count = view.fountainCandidates.length;
-            return {
-                ...base,
-                badge: count > 0 ? String(count) : undefined,
-                sub: count > 0 ? 'Revive' : 'Spring',
-                onClick: () => {
-                    setFeedback(null);
-                    setSubView('fountain');
-                },
             };
         }
         case 'message':
@@ -176,7 +101,7 @@ export function WorldScreen() {
                 ...base,
                 onClick: () => {
                     if (action.gold) awardGold(action.gold);
-                    setFeedback(action.message);
+                    showToast(action.message, { tone: 'accent' });
                 },
             };
         case 'rest':
@@ -184,7 +109,7 @@ export function WorldScreen() {
                 ...base,
                 onClick: () => {
                     rest();
-                    setFeedback('Party rested.');
+                    showToast('Party rested.', { tone: 'gold', symbol: 'bed' });
                 },
             };
         case 'task':
@@ -192,7 +117,7 @@ export function WorldScreen() {
                 ...base,
                 onClick: () => {
                     const result = completeTask(action);
-                    setFeedback(result.message);
+                    showToast(result.message, { tone: result.ok ? 'gold' : 'danger' });
                 },
             };
         case 'team':
@@ -233,17 +158,7 @@ export function WorldScreen() {
     };
 
     const actionCells: ActionBarCell[] = view.place.menu === false ?
-        (view.corpses.length > 0 ? [{
-            id: 'look-corpses',
-            label: 'Look around',
-            badge: String(view.corpses.length),
-            sub: 'Inspect',
-            icon: ACTION_ICONS.look,
-            onClick: () => {
-                setFeedback(null);
-                setSubView('look_around');
-            },
-        }] : []) :
+        [] :
         view.place.actions.map(buildActionCell);
 
     const globalCells: ActionBarCell[] = WORLD_GLOBAL_OPTIONS.map((option) => ({
@@ -270,7 +185,7 @@ export function WorldScreen() {
                 }
                 navigate({ name: 'world', placeId: result.placeId });
             } else if (result.reason) {
-                setFeedback(result.reason);
+                showToast(result.reason, { tone: 'danger' });
             }
         },
     }));
@@ -311,11 +226,6 @@ export function WorldScreen() {
             <div className="world-body">
                 <img className="world-hero" src={placeImageOf(view.place.image)} alt={view.place.name} />
                 <div className="world-caption">
-                    {feedback ? (
-                        <div className="world-notice" role="status">
-                            <Typography variant="label" color="accent">{feedback}</Typography>
-                        </div>
-                    ) : null}
                     <Typography variant="body">{view.place.description}</Typography>
                     {view.activeMissions.length > 0 ? (
                         <div className="world-list">

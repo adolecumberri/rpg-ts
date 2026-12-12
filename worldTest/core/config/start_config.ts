@@ -28,6 +28,10 @@ export const START_CONFIG: {
         'leather_armor',
         'necklace',
         'swift_ring',
+        'potion',
+        'potion',
+        'ether',
+        'fire_flask',
     ],
     startingFlags: [
         FLAGS['job:unlocked:soldier'],

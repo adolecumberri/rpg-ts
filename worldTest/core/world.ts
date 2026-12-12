@@ -15,6 +15,10 @@ import {
 } from './jobs';
 import { JOBS_ID } from './types/jobs';
 import { START_CONFIG } from './config/start_config';
+import {
+    DEFAULT_TEST_VARIANCE_PERCENT,
+    MAIN_CHARACTER_HANDICAP_PERCENT,
+} from './config/growth';
 import { characterGenerator } from './generators/characterGenerator';
 import { defaultSlotForItem, equipInto } from './equipment/loadout';
 
@@ -30,7 +34,6 @@ export const PLACES: Place[] = [
         actions: [
             { id: 'camp_board', label: 'Missions', kind: 'mission_board', icon: '' },
             { id: 'camp_shop_action', label: 'Shop', kind: 'shop', shopId: 'camp_shop', icon: '' },
-            { id: 'camp_look', label: 'Look around', kind: 'look_around', icon: '' },
         ],
         connections: [],
         npcs: [],
@@ -59,7 +62,7 @@ export const PLACES: Place[] = [
         position: { x: 600, y: 260 },
         // Locked by default: its own flag opens it.
         lockedByFlag: FLAGS.HAY_FIELD_UNLOCKED,
-        actions: [{ id: 'hay_look', label: 'Look around', kind: 'look_around', icon: '🔍' }],
+        actions: [],
         connections: [{ label: "The Lord's Farm", to: PLACE_IDS.FARM, }],
         npcs: [],
         menu: false,
@@ -78,7 +81,6 @@ export const PLACES: Place[] = [
         actions: [
             { id: 'ns_board', label: 'Missions', kind: 'mission_board', icon: '' },
             { id: 'ns_shop', label: 'Shop', kind: 'shop', shopId: 'north_settlement_shop', icon: '' },
-            { id: 'ns_look', label: 'Look around', kind: 'look_around', icon: '🔍' },
         ],
         connections: [],
         npcs: [],
@@ -90,7 +92,7 @@ export const PLACES: Place[] = [
         regionId: 'fergel_este',
         // Locked by default: its own flag opens it.
         lockedByFlag: FLAGS.SOUTH_BEACH_UNLOCKED,
-        actions: [{ id: 'playa_look', label: 'Look around', kind: 'look_around', icon: '🔍' }],
+        actions: [],
         connections: [],
         npcs: [],
     },
@@ -99,7 +101,7 @@ export const PLACES: Place[] = [
         name: 'East Field',
         description: 'The eastern fields, open from the start.',
         regionId: 'fergel_este',
-        actions: [{ id: 'east_look', label: 'Look around', kind: 'look_around', icon: '🔍' }],
+        actions: [],
         connections: [],
         npcs: [],
         // The caza menor's first pack charges the squad on arrival.
@@ -113,17 +115,15 @@ export const PLACES: Place[] = [
         // A locked place: visible on the map but closed until its own
         // flag opens it. The future border crossing to the islands.
         lockedByFlag: FLAGS.FARO_UNLOCKED,
-        actions: [{ id: 'faro_look', label: 'Look around', kind: 'look_around', icon: '🔍' }],
+        actions: [],
         connections: [],
         npcs: [],
     },
 ];
 
-// TODO: esto puede sustituirse por mapeo del array.
-export const PLACES_BY_ID: Record<string, Place> = PLACES.reduce((acc: Record<string, Place>, place) => {
-    acc[place.id] = place;
-    return acc;
-}, {});
+export const PLACES_BY_ID: Record<string, Place> = Object.fromEntries(
+    PLACES.map((place) => [place.id, place]),
+);
 
 export type BuiltNpcs = {
     npcs: Map<string, NPC[]>;
@@ -231,25 +231,27 @@ export type InitialWorld = {
 
 export function createInitialWorld(): InitialWorld {
     const team = new Team();
-    // The player is a standard generated character: the soldier job at
-    // level 5 (job bonuses, growth profile and the level-up wiring all
-    // come from the generator).
+    // Main character: 0% variance (deterministic protagonist) with +8% handicap
+    // so the player starts slightly ahead of baseline units.
     const player = characterGenerator({
         job: ADVENTURER_JOB,
         level: 5,
         id: 'player',
         name: 'Player',
+        variancePercent: DEFAULT_TEST_VARIANCE_PERCENT,
+        handicapPercent: MAIN_CHARACTER_HANDICAP_PERCENT,
     });
     team.addCharacter(player);
 
     // Test character for job-change verification: Lv.20 Soldier with Soldier,
-    // Archer, and Mage all unlocked/held at job level 7.
+    // Archer, and Mage all unlocked/held at job level 10.
     const testHero = characterGenerator({
         job: SOLDIER_JOB,
         level: 20,
         id: 'test_hero',
         name: 'Test Hero',
         jobLevel: JOB_LEVEL_CAP,
+        variancePercent: DEFAULT_TEST_VARIANCE_PERCENT,
     });
     const testJobIds = [JOBS_ID.SOLDIER_JOB, JOBS_ID.ARCHER_JOB, JOBS_ID.MAGE_JOB] as const;
     testHero.heldJobs = [...testJobIds];

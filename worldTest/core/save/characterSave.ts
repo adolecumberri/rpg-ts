@@ -32,6 +32,9 @@ export function serializeCharacter(character: Character): SavedCharacter {
         jobId: character.jobId,
         aiId: character.ai?.id,
         portraitId: character.portraitId,
+        seed: character.seed,
+        variancePercent: character.variancePercent,
+        handicapPercent: character.handicapPercent,
         // The jobs the character has held (the second-slot picker only
         // offers them) and the second slot's job.
         heldJobs: character.heldJobs,
@@ -44,6 +47,9 @@ export function serializeCharacter(character: Character): SavedCharacter {
             magicDefence: character.stats.magicDefence,
             critChance: character.stats.critChance,
             critMultiplier: character.stats.critMultiplier,
+            accuracy: character.stats.accuracy,
+            evasion: character.stats.evasion,
+            manaRegen: character.stats.manaRegen,
             mana: character.stats.mana,
             totalMana: character.stats.totalMana,
         },

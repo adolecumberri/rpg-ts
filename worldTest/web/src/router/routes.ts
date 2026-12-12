@@ -2,14 +2,15 @@
 // Plain strings for now. When one of them changes (branded, numeric, ...),
 // change its alias and its codec below; nothing else in this file needs to.
 
+import { isShopId } from '@core';
+import type { FightId, ShopId, StandardMissionId } from '@core';
 import { isPlaceId } from '../utils/places';
 import type { PlaceId } from '../utils/places';
 
-export type { PlaceId };
-export type ShopId = string;
-export type CombatId = string;
+export type { PlaceId, ShopId };
+export type CombatId = FightId | (string & {});
 export type CharacterId = string;
-export type MissionId = string;
+export type MissionId = StandardMissionId | (string & {});
 export type DialogId = string;
 
 /** Converts an id between its (decoded) URL segment and its typed form. */
@@ -19,8 +20,8 @@ interface IdCodec<T> {
     format(id: T): string;
 }
 
-const stringCodec: IdCodec<string> = {
-    parse: (segment) => segment,
+const nonEmptyCodec: IdCodec<string> = {
+    parse: (segment) => (segment.trim().length > 0 ? segment : undefined),
     format: (id) => id,
 };
 
@@ -28,11 +29,14 @@ const placeIdCodec: IdCodec<PlaceId> = {
     parse: (segment) => isPlaceId(segment) ? segment : undefined,
     format: (id) => id,
 };
-const shopIdCodec: IdCodec<ShopId> = stringCodec;
-const combatIdCodec: IdCodec<CombatId> = stringCodec;
-const characterIdCodec: IdCodec<CharacterId> = stringCodec;
-const missionIdCodec: IdCodec<MissionId> = stringCodec;
-const dialogIdCodec: IdCodec<DialogId> = stringCodec;
+const shopIdCodec: IdCodec<ShopId> = {
+    parse: (segment) => (isShopId(segment) ? segment : undefined),
+    format: (id) => id,
+};
+const combatIdCodec: IdCodec<CombatId> = nonEmptyCodec;
+const characterIdCodec: IdCodec<CharacterId> = nonEmptyCodec;
+const missionIdCodec: IdCodec<MissionId> = nonEmptyCodec;
+const dialogIdCodec: IdCodec<DialogId> = nonEmptyCodec;
 
 // ─── Routes ─────────────────────────────────────────────────────────────────
 

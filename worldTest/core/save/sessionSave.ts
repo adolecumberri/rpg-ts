@@ -6,7 +6,6 @@ import type { Roster } from '../roster';
 import type { MissionManager, MissionRunner, MissionStep } from '../missions';
 import type { GameCalendar } from '../calendar';
 import type { FlagRegistry } from '../flagRegistry';
-import type { FaintRegistry } from '../fainting';
 import type { StoryEngine } from '../story';
 import type { ShopService } from '../shopService';
 import type { SpecialEncounter } from '../encounters/specialEncounter';
@@ -33,7 +32,6 @@ import {
     equipInto,
     equippedItemsOf,
 } from '../equipment/loadout';
-import { applyCarryStatus } from '../fainting';
 import { buildSpecialNpc } from '../encounters/specialEncounter';
 
 // ---------------------------------------------------------------------------
@@ -52,7 +50,6 @@ export type SessionSavePeer = {
     readonly missions: MissionManager;
     readonly calendar: GameCalendar;
     readonly flags: FlagRegistry;
-    readonly faints: FaintRegistry;
     readonly story: StoryEngine;
     readonly shops: ShopService;
     readonly currentPlaceId: string;
@@ -68,7 +65,6 @@ export type SessionSavePeer = {
     skillTreeOf(characterId: string): SkillTree | undefined;
     syncKnownSkills(): void;
     ensureMissionUnits(): void;
-    expireCorpses(): string[];
     queueDialogueBeat(
         runner: MissionRunner,
         beat: Extract<MissionStep, { kind: 'dialogue' }>,
@@ -160,8 +156,6 @@ export function exportSessionSave(peer: SessionSavePeer): SaveData {
         shops: peer.shops.snapshot(),
         transportMissions: peer.transportSnapshot(),
         reprisals: peer.reprisalsSnapshot(),
-        fainted: peer.faints.snapshot(),
-        deceased: peer.faints.deceasedIds(),
     };
 }
 
@@ -372,21 +366,6 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
         peer.missions.loadBoard(data.missionBoard);
     }
     peer.calendar.restore(data.calendarDay ?? 0);
-
-    // Fainting: restore the fallen records, keep them out of the active
-    // party, re-apply carry penalties, and expire anyone whose week ran.
-    peer.faints.restore(data.fainted ?? [], data.deceased ?? []);
-    for (const entry of peer.faints.all()) {
-        if (!peer.roster.character(entry.characterId)) continue;
-        peer.roster.deactivate(entry.characterId);
-        if (entry.carriedBy) {
-            const carrier = peer.team.getCharacter(entry.carriedBy) ??
-                peer.roster.character(entry.carriedBy);
-            if (carrier) applyCarryStatus(carrier);
-        }
-    }
-    peer.roster.rebuildTeam(team);
-    peer.expireCorpses();
 
     // A mid-mission story beat (dialogue + queued battle) survives a
     // load: replay the lines and re-queue the battle that follows.

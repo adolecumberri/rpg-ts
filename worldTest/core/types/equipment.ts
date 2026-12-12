@@ -10,6 +10,9 @@ export type EquipmentSection =
     | 'escudos'
     | 'accesorios';
 
+// All inventory / shop sections, including consumables & misc ('otros').
+export type ItemSection = EquipmentSection | 'otros';
+
 export type EquipmentSlot = 'hand' | 'hat' | 'armor' | 'accessory';
 
 /**

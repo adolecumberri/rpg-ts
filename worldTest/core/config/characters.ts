@@ -4,7 +4,12 @@ import { Character, Experience } from '../../../src';
 import '../constants/damage';
 import { XP } from '../xp/xpConfig';
 import { characterGenerator } from '../generators/characterGenerator';
-import { DEFAULT_GROWTH_RATE, DEFAULT_MAX, LEVEL_CAP } from './growth';
+import {
+    DEFAULT_GROWTH_RATE,
+    DEFAULT_MAX,
+    DEFAULT_TEST_VARIANCE_PERCENT,
+    LEVEL_CAP,
+} from './growth';
 import type { StatBlock, StatKey } from './growth';
 
 // Every character levels with the same flat XP requirement (FFTA2 style).
@@ -59,15 +64,30 @@ const LEGACY_PROFILES: Record<string, { base: StatBlock; ratios: StatBlock }> = 
 };
 
 export function buildHero(): Character {
-    return characterGenerator({ id: 'hero', name: 'Hero', profile: LEGACY_PROFILES.hero });
+    return characterGenerator({
+        id: 'hero',
+        name: 'Hero',
+        profile: LEGACY_PROFILES.hero,
+        variancePercent: DEFAULT_TEST_VARIANCE_PERCENT,
+    });
 }
 
 export function buildCompanion(): Character {
-    return characterGenerator({ id: 'companion', name: 'Companion', profile: LEGACY_PROFILES.companion });
+    return characterGenerator({
+        id: 'companion',
+        name: 'Companion',
+        profile: LEGACY_PROFILES.companion,
+        variancePercent: DEFAULT_TEST_VARIANCE_PERCENT,
+    });
 }
 
 export function buildEmber(): Character {
-    return characterGenerator({ id: 'ember', name: 'Ember', profile: LEGACY_PROFILES.ember });
+    return characterGenerator({
+        id: 'ember',
+        name: 'Ember',
+        profile: LEGACY_PROFILES.ember,
+        variancePercent: DEFAULT_TEST_VARIANCE_PERCENT,
+    });
 }
 
 // Rebuilds a known character by id (used by the save system to restore

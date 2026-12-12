@@ -196,6 +196,9 @@ export type SkillSpec = {
     // Impact pipeline: counter-driven effects the bearer's hits run
     // while the character knows this skill (Silver Bullets).
     impactProcs?: ImpactProc[];
+    // When true, selecting this skill in combat opens the party's
+    // consumable bag instead of casting a fixed effect directly.
+    consumableCommand?: boolean;
     // Passive skills are always applied in battle and never castable:
     // the battle kits filter them out of the action menus.
     passive?: boolean;
@@ -215,7 +218,17 @@ export type SkillSpec = {
 // declared here, once, keyed by its id (the key and the spec's id are
 // the same value). Content references skills only through ids; the
 // catalog resolves them in O(1).
+export const OBJECTS_SKILL_ID = 'objects';
+
 const RAW_SKILLS = {
+    objects: {
+        id: 'objects',
+        name: 'Objects',
+        description: 'Use a consumable item from the party inventory on any single target.',
+        targeting: 'ANY',
+        numberOfTargets: 1,
+        consumableCommand: true,
+    },
     spike_shield: {
         id: 'spike_shield',
         name: 'Spike Shield',
@@ -594,9 +607,7 @@ const RAW_SKILLS = {
             {
                 id: 'silver_bolts',
                 moment: 'hit',
-                // TEMP (stress test true-damage visibility): every hit
-                // instead of every 3rd. REVERT TO 3.
-                every: 1,
+                every: 3,
                 perTarget: true,
                 onTrigger: (ctx) => {
                     ctx.components.push({

@@ -1,10 +1,11 @@
 import type { Character, Item } from '../../src';
 import type { DropTable } from './loot/dropTable';
+import type { ShopId } from './config/shops';
 import { JobsId } from './types/jobs';
 
 /**
  * One result shape for player-facing session mutations. Predicates
- * (isFainted, knowsSkill...) stay booleans; commands return this.
+ * (knowsSkill...) stay booleans; commands return this.
  */
 export type Result<T = void> =
     | { ok: true; message: string; value?: T }
@@ -22,7 +23,7 @@ export type ArrivalEvent = {
 
 export type PlaceAction =
     | { id: string; label: string; kind: 'message'; message: string; gold?: number; icon?: string }
-    | { id: string; label: string; kind: 'shop'; shopId?: string; icon?: string }
+    | { id: string; label: string; kind: 'shop'; shopId?: ShopId; icon?: string }
     | { id: string; label: string; kind: 'rest'; icon?: string }
     | { id: string; label: string; kind: 'fight'; npcId: string; icon?: string }
     | { id: string; label: string; kind: 'fight_group'; icon?: string; fightId?: string }
@@ -30,13 +31,7 @@ export type PlaceAction =
     | { id: string; label: string; kind: 'task'; itemId: string; quantity: number; icon?: string }
     | { id: string; label: string; kind: 'mission'; missionId: string; icon?: string }
     | { id: string; label: string; kind: 'team'; icon?: string }
-    | { id: string; label: string; kind: 'mission_board'; icon?: string }
-    // Opens the place's look-around submenu (fainted corpses and other
-    // things left behind in the place).
-    | { id: string; label: string; kind: 'look_around'; icon?: string }
-    // The camp fountain: revives fainted characters whose corpse is at
-    // the place (carried in or left there).
-    | { id: string; label: string; kind: 'fountain'; icon?: string };
+    | { id: string; label: string; kind: 'mission_board'; icon?: string };
 
 export type PlaceConnection = {
     label: string;

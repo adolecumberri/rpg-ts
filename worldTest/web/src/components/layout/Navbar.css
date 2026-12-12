@@ -1,0 +1,47 @@
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    width: var(--s80);
+    min-width: 0;
+    height: var(--s12);
+    padding: 0 var(--s2);
+    background: var(--bg-dark);
+    overflow: hidden;
+    flex: none;
+}
+
+.navbar-main {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.navbar-calendar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    flex: none;
+    padding: var(--px-2) var(--s1);
+    border-radius: var(--s1);
+    border: 1px solid var(--border);
+    background: var(--bg-mid);
+    line-height: 1.05;
+    gap: var(--px-1);
+}
+
+.navbar-calendar-top {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    white-space: nowrap;
+}
+
+.navbar-calendar-icon {
+    font-size: 10px;
+    line-height: 1;
+}

@@ -19,7 +19,6 @@ import {
     applyGrowthLevels,
     syncCharacterPosition,
 } from './jobs';
-import { FaintRegistry } from './fainting';
 import { grantJobXp, heldJobsOf, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import {
@@ -66,7 +65,6 @@ import { registerGeneratedFight } from './config/generatedFights';
 import { TRANSPORT_MISSIONS } from './constants/transportMissions';
 import { GameCalendar, seasonNameForMonth } from './calendar';
 import { FlagRegistry } from './flagRegistry';
-import { FaintingService } from './faintingService';
 import { JobService } from './jobService';
 import { FLAGS } from './constants/storyFlags';
 import { StoryEngine, evaluateStoryCondition } from './story';
@@ -241,9 +239,6 @@ export class WorldSession {
     // write here when their reward steps complete; world events can
     // write here too. Persisted with the save.
     readonly flags = new FlagRegistry();
-    // Fallen characters: where their corpse lies, since when, and who
-    // carries it. Persisted with the save.
-    readonly faints = new FaintRegistry();
     readonly jobs = new JobService({
         team: () => this.team,
         itemTable: this.itemTable,
@@ -251,15 +246,6 @@ export class WorldSession {
         hasFlag: (flag) => this.hasFlag(flag),
         syncKnownSkills: () => this.syncKnownSkills(),
         registerWornItems: (character) => this.registerWornItems(character),
-    });
-    readonly fainting = new FaintingService({
-        team: () => this.team,
-        roster: () => this.roster,
-        faints: () => this.faints,
-        calendar: () => this.calendar,
-        currentPlaceId: () => this.currentPlaceId,
-        resolveCharacter: (id) => this.characterOrRoster(id),
-        removeWorldCharacter: (id) => this.removeWorldCharacter(id),
     });
     // Global story messages: arrival events push lines here and the web
     // shows them over everything. Not part of the save.
@@ -327,11 +313,6 @@ export class WorldSession {
         for (const mission of createInitialMissions()) {
             this.missions.register(mission);
         }
-
-        //TODO: BORRAR
-        // The story spine: the registered acts (tests may inject their
-        // own catalog).
-        // this.story.register(options.acts ?? ACTS);
 
         for (const mission of TRANSPORT_MISSIONS) {
             if (!PLACES_BY_ID[mission.originPlaceId] || !PLACES_BY_ID[mission.destinationPlaceId]) {
@@ -600,9 +581,7 @@ export class WorldSession {
         }
         // Travel to another place takes a day.
         this.calendar.advance();
-        // A day passed: corpses left behind for a week are lost, and
-        // missions whose deadline passed fail automatically.
-        const deathNews = this.expireCorpses();
+        // A day passed: missions whose deadline passed fail automatically.
         const expired = this.missions.onDayPassed();
         const justCompleted = this.missions.reportArrival(to);
         const titles = justCompleted
@@ -647,7 +626,6 @@ export class WorldSession {
                 ...(titles.length > 0 ? [`Mission complete: ${titles.join(', ')}`] : []),
                 ...(transportTitle ? [`Mission started: ${transportTitle}`] : []),
                 ...(reprisal ? ['A reprisal is waiting here.'] : []),
-                ...deathNews,
             ].join(' ') || undefined,
             arrival,
         };
@@ -1088,10 +1066,10 @@ export class WorldSession {
      */
     setActiveParty(ids: string[]): Result<{ applied: string[]; skipped: string[] }> {
         const before = new Set(this.roster.activeIds());
-        // Fainted characters and characters reserved by a travel mission
-        // cannot join or leave the world squad until the run ends.
+        // Characters reserved by a travel mission cannot join or leave the
+        // world squad until the run ends.
         this.roster.setActive(
-            ids.filter((id) => !this.faints.has(id) && !this.isOnMission(id)),
+            ids.filter((id) => !this.isOnMission(id)),
             this.squadLimit(),
         );
         this.roster.rebuildTeam(this.team);
@@ -1140,50 +1118,6 @@ export class WorldSession {
      */
     squadLimit(): number {
         return ROSTER.maxActiveParty;
-    }
-
-
-    // -----------------------------------------------------------------------
-    // Fainting: fallen teammates become corpses at the battle place.
-    // -----------------------------------------------------------------------
-
-    /** Whether the character lies fainted somewhere (waiting for help). */
-    isFainted(characterId: string): boolean {
-        return this.fainting.isFainted(characterId);
-    }
-
-    /** Corpses lying at a place (carried ones travel with the party). */
-    corpsesAt(placeId: string): { character: Character; daysLeft: number }[] {
-        return this.fainting.corpsesAt(placeId);
-    }
-
-    pickUpCorpse(characterId: string, carrierId: string): Result {
-        return this.fainting.pickUpCorpse(characterId, carrierId);
-    }
-
-    fountainCandidates(): { character: Character; daysLeft: number }[] {
-        return this.fainting.fountainCandidates();
-    }
-
-    reviveAtFountain(characterId: string): Result {
-        return this.fainting.reviveAtFountain(characterId);
-    }
-
-    private expireCorpses(): string[] {
-        return this.fainting.expire();
-    }
-
-    private faintFallen(placeId: string, battleCrew: Character[]): string[] {
-        return this.fainting.faintFallen(placeId, battleCrew);
-    }
-
-    /** Drops a dead character's world presence (their npc entries). */
-    private removeWorldCharacter(id: string): void {
-        for (const [placeId, list] of this.npcs) {
-            if (list.some((npc) => npc.id === id)) {
-                this.removeNpcFromPlace(placeId, id);
-            }
-        }
     }
 
     removeRosterCharacter(id: string): void {
@@ -1961,13 +1895,6 @@ export class WorldSession {
             message = `${message} ${names} ${levelUpNames.length === 1 ? 'has' : 'have'} a level up available!`;
         }
 
-        // The teammates that fell stay behind as corpses at the battle
-        // place (the player always drags themselves back).
-        const fallen = this.faintFallen(placeId, [...participants, ...fighters]);
-        if (fallen.length > 0) {
-            message = `${message} ${fallen.join(', ')} ${fallen.length === 1 ? 'was' : 'were'} left behind.`;
-        }
-
         this.evaluateStory();
         this.restAfterBattle();
 
@@ -2040,22 +1967,14 @@ export class WorldSession {
             context.npc.character.stats.hp = context.npc.character.stats.totalHp;
             context.npc.character.stats.isAlive = 1;
         }
-        const fledCrew = [
-            ...(context.participants ?? this.team.getAll()),
-            ...(context.fighters ?? []),
-        ];
-        const fallen = this.faintFallen(context.placeId, fledCrew);
-        const leftBehind = fallen.length > 0 ?
-            ` ${fallen.join(', ')} ${fallen.length === 1 ? 'was' : 'were'} left behind.` :
-            '';
         this.missions.reportBattle('fled');
         this.queueNextBeat(fightMission);
         this.evaluateStory();
         this.restAfterBattle();
         return {
             message: failedMissionTitles.length > 0 ?
-                `You fled the battle. Mission failed: ${failedMissionTitles.join(', ')}${leftBehind}` :
-                `You fled the battle.${leftBehind}`,
+                `You fled the battle. Mission failed: ${failedMissionTitles.join(', ')}` :
+                'You fled the battle.',
             leveled: false,
             unlockedEast: false,
             drops: [],
@@ -2172,9 +2091,6 @@ export class WorldSession {
             get flags() {
                 return session.flags;
             },
-            get faints() {
-                return session.faints;
-            },
             get story() {
                 return session.story;
             },
@@ -2203,7 +2119,6 @@ export class WorldSession {
             skillTreeOf: (characterId) => this.skillTreeOf(characterId),
             syncKnownSkills: () => this.syncKnownSkills(),
             ensureMissionUnits: () => this.ensureMissionUnits(),
-            expireCorpses: () => this.expireCorpses(),
             queueDialogueBeat: (runner, beat, pushLines) => this.queueDialogueBeat(runner, beat, pushLines),
             encounters: () => this.encounterTracker.snapshot(),
             knownSkills: () => Array.from(this.knownSkillIds),

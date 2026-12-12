@@ -1,13 +1,16 @@
 import type { Character } from '../../../src';
 import type { Job, JobPosition } from './Job';
-import type { GrowthProfile } from '../config/growth';
+import type { CharacterStatScaling, GrowthProfile, StatKey } from '../config/growth';
 import {
     DEFAULT_BASE,
     JOB_LEVEL_CAP,
     JOB_XP_PER_LEVEL,
+    SCALABLE_STAT_KEYS,
     STAT_KEYS,
+    handicapMultiplierOf,
     jobStatMasteryScale,
     resolveGrowth,
+    statMultiplierFor,
 } from '../config/growth';
 // The merged Character.jobId field and the widened Statistics shape
 // (magic, speed...) must be visible here for the bonus helpers.
@@ -48,19 +51,28 @@ export function growthProfileOf(character: Character): GrowthProfile {
     return heldJobOf(character)?.growth ?? character.growthProfile ?? {};
 }
 
+/** The character's invisible per-stat seed, variance, and handicap dials. */
+export function characterStatScalingOf(character: Character): CharacterStatScaling {
+    return {
+        seed: character.seed,
+        variancePercent: character.variancePercent,
+        handicapPercent: character.handicapPercent,
+    };
+}
+
 /**
  * Adds `levels` level-ups to the character: each one applies the
- * current job's per-level gains on top of the character's own stats.
- * The base never rebases; switching jobs only changes the FUTURE
- * gains. The stats keep their decimals (floats), so the fractional
- * progress of every level carries itself into the next one.
+ * current job's per-level gains scaled by the character's invisible
+ * handicap & seeded variance. The base never rebases; switching jobs
+ * only changes the FUTURE gains.
  */
 export function applyGrowthLevels(character: Character, levels: number, heal = true): void {
     const resolved = resolveGrowth(growthProfileOf(character));
+    const scaling = characterStatScalingOf(character);
     for (const stat of STAT_KEYS) {
         if (stat === 'hp') continue;
-        character.stats[stat] = (character.stats[stat] ?? DEFAULT_BASE[stat]) +
-            levels * resolved.gainPerLevel[stat];
+        const gain = resolved.gainPerLevel[stat] * statMultiplierFor(stat, scaling);
+        character.stats[stat] = (character.stats[stat] ?? DEFAULT_BASE[stat]) + levels * gain;
     }
     if (heal) {
         character.stats.hp = character.stats.totalHp;
@@ -91,19 +103,28 @@ function resolvedJobLevel(character: Character, job: Job, explicitLevel?: number
 
 /**
  * Resolves a job's stat bonuses at a given job level (1..10):
- * combat stats scale by jobStatMasteryScale (40% / 60% / 80% / 100%);
- * `taunt` stays unscaled so front-row tanks keep their aggro identity at JLv.1.
+ * combat stats scale by jobStatMasteryScale (40% / 60% / 80% / 100%) and the
+ * character's handicapPercent; `taunt` stays unscaled so front-row tanks keep
+ * their aggro identity at JLv.1.
  */
-export function scaledJobBonuses(job: Job, jobLevel: number): Partial<Record<JobStatKey, number>> {
+export function scaledJobBonuses(
+    job: Job,
+    jobLevel: number,
+    handicapPercent?: number,
+): Partial<Record<JobStatKey, number>> {
     const scale = jobStatMasteryScale(jobLevel);
+    const handicap = handicapMultiplierOf(handicapPercent);
     const scaled: Partial<Record<JobStatKey, number>> = {};
     for (const stat in job.statBonuses) {
         const key = stat as JobStatKey;
         const bonus = job.statBonuses[key];
         if (bonus === undefined) continue;
-        scaled[key] = key === 'taunt' ?
-            bonus :
-            Math.round(bonus * scale * 100) / 100;
+        if (key === 'taunt') {
+            scaled[key] = bonus;
+            continue;
+        }
+        const factor = SCALABLE_STAT_KEYS.has(key as StatKey) ? scale * handicap : scale;
+        scaled[key] = Math.round(bonus * factor * 100) / 100;
     }
     return scaled;
 }
@@ -114,7 +135,11 @@ export function scaledJobBonuses(job: Job, jobLevel: number): Partial<Record<Job
  */
 export function applyJobBonuses(character: Character, job: Job, jobLevel?: number): void {
     const stats = character.stats;
-    const bonuses = scaledJobBonuses(job, resolvedJobLevel(character, job, jobLevel));
+    const bonuses = scaledJobBonuses(
+        job,
+        resolvedJobLevel(character, job, jobLevel),
+        character.handicapPercent,
+    );
 
     for (const stat in bonuses) {
         const key = stat as JobStatKey;
@@ -130,7 +155,11 @@ export function applyJobBonuses(character: Character, job: Job, jobLevel?: numbe
  */
 export function removeJobBonuses(character: Character, job: Job, jobLevel?: number): void {
     const stats = character.stats;
-    const bonuses = scaledJobBonuses(job, resolvedJobLevel(character, job, jobLevel));
+    const bonuses = scaledJobBonuses(
+        job,
+        resolvedJobLevel(character, job, jobLevel),
+        character.handicapPercent,
+    );
 
     for (const stat in bonuses) {
         const key = stat as JobStatKey;
