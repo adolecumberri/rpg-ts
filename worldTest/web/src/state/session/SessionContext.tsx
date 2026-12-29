@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { Character } from '@rpg';
-import { applyEnhancement, WorldSession } from '@core';
+import { applyAffinityEnhancement, applyEnhancement, WorldSession } from '@core';
 import type {
     DialogueChoice,
     EquipResult,
@@ -8,6 +8,7 @@ import type {
     JobsId,
     Result,
     ShopEntry,
+    SkillId,
     TravelBagTier,
     TravelEventDefinition,
     UnequipResult,
@@ -118,6 +119,8 @@ export type SessionActions = {
     setPassiveSlot: (characterId: string, slotIndex: number, skillId: string | null) => Result;
     /** Spends one pending job level-up pick to enhance a skill. */
     enhanceSkill: (characterId: string, skillId: string) => boolean;
+    /** Spends one pending affinity level-up pick to enhance an affinity skill. */
+    enhanceAffinitySkill: (characterId: string, skillId: SkillId) => boolean;
     /** Toggles whether a roster character is in the active squad. */
     toggleRosterActive: (characterId: string) => boolean;
     /** Uses a consumable item from team inventory on a character. */
@@ -390,6 +393,14 @@ export function SessionProvider({
         return applied;
     }, [session, notify]);
 
+    const enhanceAffinitySkill = useCallback((characterId: string, skillId: SkillId): boolean => {
+        const character = session.team.getCharacter(characterId) ?? session.roster.character(characterId);
+        if (!character) return false;
+        const applied = applyAffinityEnhancement(character, skillId);
+        if (applied) notify();
+        return applied;
+    }, [session, notify]);
+
     const toggleRosterActive = useCallback((characterId: string): boolean => {
         const activeIds = session.roster.activeIds();
         const isActive = activeIds.includes(characterId);
@@ -523,6 +534,7 @@ export function SessionProvider({
             setSecondaryJob,
             setPassiveSlot,
             enhanceSkill,
+            enhanceAffinitySkill,
             toggleRosterActive,
             consumeInventoryItem,
             buyShopItem,
@@ -569,6 +581,7 @@ export function SessionProvider({
         setSecondaryJob,
         setPassiveSlot,
         enhanceSkill,
+        enhanceAffinitySkill,
         toggleRosterActive,
         consumeInventoryItem,
         buyShopItem,

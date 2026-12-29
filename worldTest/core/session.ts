@@ -2,7 +2,10 @@ import { Character, Item, Stats, Team } from '../../src';
 import type { EquipmentSlot } from './types/equipment';
 import { PLACES, PLACES_BY_ID, createInitialMissions, createInitialWorld } from './world';
 import { applyItemOnCharacter } from './inventory';
-import { grantCombatXp } from './xp/xpSystem';
+import { grantCombatXp, grantMissionXp } from './xp/xpSystem';
+import { MISSION_TYPE } from './xp/xpConfig';
+import { MIN_LEVEL, clampLevel } from './types/level';
+import type { Level } from './types/level';
 import type { SaveData } from './save/saveData';
 import { exportSessionSave, restoreSessionSave } from './save/sessionSave';
 import type { SessionSavePeer } from './save/sessionSave';
@@ -19,7 +22,13 @@ import {
     applyGrowthLevels,
     syncCharacterPosition,
 } from './jobs';
-import { grantJobXp, heldJobsOf, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
+import { grantCrewJobXp, heldJobsOf, ownedJobSkills, secondaryJobSkillsOf } from './jobs/progression';
+import {
+    affinityActivationSkillId,
+    grantAffinityXp as applyAffinityXp,
+    ownedAffinitySkills,
+    settleBattleAffinityXp,
+} from './affinities/progression';
 import type { BattleReport, BattleTracker } from './combat/battleTracker';
 import {
     equipFromInventory,
@@ -101,6 +110,9 @@ export type CombatEndContext = {
     // carried into the result (damage dealt/received per kind, heals,
     // kills — per fighter).
     tracker?: BattleTracker;
+    // Per-fighter affinity XP accumulated during this fight; transferred
+    // at battle end only to fighters who finish alive.
+    affinityXp?: Readonly<Record<string, number>>;
 };
 export type CombatEndResult = {
     message: string;
@@ -113,6 +125,8 @@ export type CombatEndResult = {
     // The structured victory summary (the end-of-fight modal): one row
     // per character that earned xp, with the levels it gained.
     xpRows?: { name: string; gained: number; levels: number }[];
+    // Affinity XP transferred to surviving fighters at battle end.
+    affinityXpRows?: { name: string; gained: number; levels: number }[];
     // Names whose job leveled into an enhancement pick.
     jobLevelUps?: string[];
     // ITEMS the fight granted (loot plus mission rewards), by name.
@@ -157,6 +171,7 @@ export type TransportEndSummary = {
     goldGained: number;
     loot: { name: string; quantity: number }[];
     skippedLoot: string[];
+    xpRows: { name: string; gained: number; levels: number }[];
     jobLevelUps: string[];
     crew: TransportEndCrewRow[];
     journeyLog: string[];
@@ -186,7 +201,8 @@ export class WorldSession {
         drawTravelEvent: (tier, placeId) => this.drawFromMarbleBag(tier, placeId),
         onFled: (instance, definition) => {
             const reprisal = definition.reprisal;
-            const level = Math.max(1, ...this.team.getAll().map((character) => character.experience.level));
+            const level: Level = definition.level ??
+                clampLevel(Math.max(1, ...this.team.getAll().map((character) => character.experience.level)));
             const battle = reprisal ?
                 registerGeneratedFight(generatedFight({
                     ...reprisal.battle,
@@ -211,12 +227,7 @@ export class WorldSession {
             const item = this.itemTable.createItem(itemId);
             return item ? addItemCapped(this.team, item, quantity) : false;
         },
-        guild: () => {
-            const guild = new Map<string, Character>();
-            for (const character of this.team.getAll()) guild.set(character.id, character);
-            for (const character of this.roster.all()) guild.set(character.id, character);
-            return Array.from(guild.values());
-        },
+        guild: () => this.guildCharacters(),
     });
     readonly shops = new ShopService(() => this.team, this.itemTable);
     readonly specials = SPECIAL_ENCOUNTERS;
@@ -433,7 +444,10 @@ export class WorldSession {
         if (step?.kind !== 'wait_battle') return;
         runner.reportBattle('fled');
         this.missions.checkFinished(runner);
-        if (runner.isComplete()) this.revertMissionMoves(missionId);
+        if (runner.isComplete()) {
+            this.revertMissionMoves(missionId);
+            this.applyMissionPayouts([missionId]);
+        }
     }
 
     /**
@@ -584,6 +598,10 @@ export class WorldSession {
         // A day passed: missions whose deadline passed fail automatically.
         const expired = this.missions.onDayPassed();
         const justCompleted = this.missions.reportArrival(to);
+        if (justCompleted.length > 0) {
+            for (const missionId of justCompleted) this.revertMissionMoves(missionId);
+            this.applyMissionPayouts(justCompleted);
+        }
         const titles = justCompleted
             .map((missionId) => this.missions.mission(missionId)?.title)
             .filter((title): title is string => Boolean(title));
@@ -995,6 +1013,23 @@ export class WorldSession {
         return Boolean(runner && !runner.isComplete() && !runner.isFailed());
     }
 
+    /** Every owned character (active party + camp roster), deduplicated. */
+    guildCharacters(): Character[] {
+        const guild = new Map<string, Character>();
+        for (const character of this.team.getAll()) guild.set(character.id, character);
+        for (const character of this.roster.all()) {
+            if (!guild.has(character.id)) guild.set(character.id, character);
+        }
+        return Array.from(guild.values());
+    }
+
+    /** Conceptual level (1..100) of a registered standard or transport mission. */
+    missionLevelOf(missionId?: string): Level | undefined {
+        if (!missionId) return undefined;
+        return this.missions.mission(missionId)?.level ??
+            this.transportMissions.mission(missionId)?.level;
+    }
+
     /** Resolve a party member or a camp-roster character by id. */
     private characterOrRoster(id: string): Character | undefined {
         return this.team.getCharacter(id) ?? this.roster.character(id);
@@ -1141,6 +1176,10 @@ export class WorldSession {
         let missionMessage = '';
         if (task.id) {
             const justCompleted = this.missions.reportTask(task.id);
+            if (justCompleted.length > 0) {
+                for (const missionId of justCompleted) this.revertMissionMoves(missionId);
+                this.applyMissionPayouts(justCompleted);
+            }
             const titles = justCompleted
                 .map((missionId) => this.missions.mission(missionId)?.title)
                 .filter((title): title is string => Boolean(title));
@@ -1238,10 +1277,48 @@ export class WorldSession {
         return run;
     }
 
-    settleTransportBattle(outcome: 'won' | 'lost' | 'fled') {
+    settleTransportBattle(
+        outcome: 'won' | 'lost' | 'fled',
+        kills: { enemyId: string; killerId: string }[] = [],
+        affinityXp?: Readonly<Record<string, number>>,
+    ) {
         const run = this.activeTransportRun();
         if (!run || !this.activeTransportParty) return undefined;
+        const playerParticipants = this.activeTransportParty
+            .all()
+            .filter((member) => member.owner === 'player')
+            .map((member) => member.character);
+        // Settle affinity XP BEFORE settleMissionBattle revives downed players,
+        // so only fighters who finished the battle alive receive it.
+        const affinityXpRows = outcome === 'won' || outcome === 'fled' ?
+            this.settleAffinityRewards(playerParticipants, affinityXp) :
+            [];
         const result = settleMissionBattle(this.activeTransportParty, outcome);
+        const xpRows: { name: string; gained: number; levels: number }[] = [];
+        let leveled = false;
+        if (outcome === 'won' && !result.wiped && !result.escortLost && kills.length > 0) {
+            const alivePlayers = playerParticipants.filter((character) => character.stats.hp > 0);
+            const creatureLevel = this.missionLevelOf(run.missionId) ?? 1;
+            for (const kill of kills) {
+                const killer = playerParticipants.find((character) => character.id === kill.killerId);
+                if (!killer) continue;
+                const grants = grantCombatXp({ killer, allies: alivePlayers, creatureLevel });
+                for (const grant of grants) {
+                    if (grant.levels > 0) leveled = true;
+                    const existing = xpRows.find((row) => row.name === grant.character.name);
+                    if (existing) {
+                        existing.gained += grant.gained;
+                        existing.levels += grant.levels;
+                    } else {
+                        xpRows.push({
+                            name: grant.character.name,
+                            gained: grant.gained,
+                            levels: grant.levels,
+                        });
+                    }
+                }
+            }
+        }
         if (result.escortLost) this.transportJourneyLog.push('An escort fell in battle — mission failed.');
         else if (result.wiped) this.transportJourneyLog.push('The caravan squad was defeated.');
         else if (result.fled) this.transportJourneyLog.push('Fled from the road ambush.');
@@ -1249,7 +1326,7 @@ export class WorldSession {
         if (result.wiped || result.escortLost) this.cancelTransportMission(run.instanceId, 'failed');
         else if (result.fled) this.cancelTransportMission(run.instanceId, 'fled');
         else this.resolveTransportEvent(run.instanceId);
-        return result;
+        return { ...result, xpRows, affinityXpRows, leveled };
     }
 
     requestMissionBattle(
@@ -1405,14 +1482,31 @@ export class WorldSession {
 
     deliverTransportMission(instanceId: string) {
         const crewSnapshot = this.snapshotTransportCrew();
+        const playerParticipants = (this.activeTransportParty?.all() ?? [])
+            .filter((member) => member.owner === 'player')
+            .map((member) => member.character);
         const result = this.transportMissions.deliver(instanceId);
         const loot: { name: string; quantity: number }[] = [];
         const skippedLoot: string[] = [];
+        const xpRows: { name: string; gained: number; levels: number }[] = [];
         if (result.ok) {
             const definition = this.transportMissions.mission(result.instance.missionId);
             if (definition) this.currentPlaceId = definition.destinationPlaceId;
             if (result.delivery.rewardGold > 0) this.team.gold += result.delivery.rewardGold;
             if (result.delivery.completed) {
+                const xpRecipients = playerParticipants.length > 0 ? playerParticipants : this.team.getAll();
+                const missionLevel: Level = definition?.level ?? MIN_LEVEL;
+                for (const grant of grantMissionXp(xpRecipients, missionLevel)) {
+                    if (grant.gained > 0 || grant.levels > 0) {
+                        xpRows.push({
+                            name: grant.character.name,
+                            gained: grant.gained,
+                            levels: grant.levels,
+                        });
+                    }
+                }
+                if (xpRows.length > 0) result.delivery.xpRows = [...xpRows];
+                this.syncKnownSkills();
                 for (const entry of definition?.loot ?? []) {
                     const item = this.itemTable.createItem(entry.itemId);
                     if (!item) continue;
@@ -1447,7 +1541,8 @@ export class WorldSession {
                     goldGained: result.delivery.rewardGold,
                     loot: [...loot],
                     skippedLoot: [...skippedLoot],
-                    jobLevelUps: [...(result.delivery.jobLevelUps ?? [])],
+                    xpRows: [...xpRows],
+                    jobLevelUps: [...result.jobLevelUps],
                     crew: crewSnapshot,
                     journeyLog: [...this.transportJourneyLog],
                 };
@@ -1458,7 +1553,7 @@ export class WorldSession {
             this.activeTransportParty = null;
             this.activeTransportInstanceId = null;
         }
-        return { ...result, loot, skippedLoot };
+        return { ...result, loot, skippedLoot, xpRows };
     }
 
     cancelTransportMission(instanceId: string, outcome: 'fled' | 'cancelled' | 'failed' = 'cancelled') {
@@ -1490,6 +1585,7 @@ export class WorldSession {
                     goldGained: 0,
                     loot: [],
                     skippedLoot: [],
+                    xpRows: [],
                     jobLevelUps: [],
                     crew: crewSnapshot,
                     journeyLog: [...this.transportJourneyLog],
@@ -1586,6 +1682,18 @@ export class WorldSession {
         return this.jobs.setPassiveSlot(characterId, slotIndex, skillId);
     }
 
+    /** Story-driven Affinity XP grant (not tied to mission payouts). */
+    grantAffinityXp(
+        characterId: string,
+        amount: number,
+    ): { levelsGained: number; pendingPicks: number } {
+        const character = this.characterOrRoster(characterId);
+        if (!character) return { levelsGained: 0, pendingPicks: 0 };
+        const result = applyAffinityXp(character, amount);
+        this.syncKnownSkills();
+        return result;
+    }
+
     private grantWeapon(characterId: string, itemId: string): void {
         this.jobs.grantWeapon(characterId, itemId);
     }
@@ -1615,12 +1723,14 @@ export class WorldSession {
         const base = skillIdsOf(character);
         const tree = this.skillTreeOf(character.id);
         const learned = tree ? tree.learnedSkillIds() : [];
+        const activationSkill = affinityActivationSkillId(character);
         const ids: string[] = [];
         for (const id of [
             ...defaultSkillIds(),
             ...base,
             ...ownedJobSkills(character),
             ...secondaryJobSkillsOf(character),
+            ...(activationSkill ? [activationSkill] : []),
             ...(character.passiveSlots ?? []).filter((id): id is string => Boolean(id)),
             ...learned,
         ]) {
@@ -1645,10 +1755,13 @@ export class WorldSession {
             const heldSkills = heldJobsOf(character).flatMap((jobId) =>
                 ownedJobSkills(character, jobId as JobsId),
             );
+            const activationSkill = affinityActivationSkillId(character);
             for (const skillId of [
                 ...heldSkills,
                 ...ownedJobSkills(character),
                 ...secondaryJobSkillsOf(character),
+                ...(activationSkill ? [activationSkill] : []),
+                ...ownedAffinitySkills(character),
                 ...(character.passiveSlots ?? []).filter((id): id is string => Boolean(id)),
             ]) {
                 this.knownSkillIds.add(skillId);
@@ -1749,7 +1862,9 @@ export class WorldSession {
             this.revertMissionMoves(missionId);
         }
 
-        const payouts = this.applyMissionPayouts(completedMissions);
+        const payouts = this.applyMissionPayouts(completedMissions, {
+            participants: context.participants,
+        });
         const levelUpNames = payouts.levelUpNames;
         const itemsGained = payouts.itemsGained;
         let goldGained = payouts.goldGained;
@@ -1828,8 +1943,9 @@ export class WorldSession {
             const kills = context.kills ?? [];
             let anyLeveled = false;
             let totalXp = 0;
+            const creatureLevel = this.missionLevelOf(context.missionId) ?? context.fight?.level ?? 1;
             const grantForKiller = (killer: Character) => {
-                const grants = grantCombatXp({ killer, allies: battleAllies, creatureLevel: 1 });
+                const grants = grantCombatXp({ killer, allies: battleAllies, creatureLevel });
                 totalXp += grants.reduce((sum, grant) => sum + grant.gained, 0);
                 for (const grant of grants) addXpRow(grant);
                 if (grants.some((grant) => grant.levels > 0)) anyLeveled = true;
@@ -1850,6 +1966,17 @@ export class WorldSession {
             goldGained += 15;
             message = leveled ? `Victory! ${totalXp} XP total — someone leveled up!` : `Victory! ${totalXp} XP total.`;
         }
+
+        for (const row of payouts.xpRows) {
+            const existing = xpRows.find((entry) => entry.name === row.name);
+            if (existing) {
+                existing.gained += row.gained;
+                existing.levels += row.levels;
+            } else {
+                xpRows.push({ ...row });
+            }
+        }
+        if (payouts.leveled) leveled = true;
 
         const drops = this.rollLoot(npc ? npc.dropTable : undefined);
         this.grantLoot(drops);
@@ -1895,6 +2022,8 @@ export class WorldSession {
             message = `${message} ${names} ${levelUpNames.length === 1 ? 'has' : 'have'} a level up available!`;
         }
 
+        const affinityXpRows = this.settleAffinityRewards(participants, context.affinityXp);
+
         this.evaluateStory();
         this.restAfterBattle();
 
@@ -1906,10 +2035,29 @@ export class WorldSession {
             specialSpawn,
             report,
             xpRows,
+            affinityXpRows: affinityXpRows.length > 0 ? affinityXpRows : undefined,
             jobLevelUps: levelUpNames.length > 0 ? levelUpNames : undefined,
             itemsGained: itemsGained.length > 0 ? itemsGained : undefined,
             goldGained,
         };
+    }
+
+    /**
+     * Transfers battle-accumulated Affinity XP to participating characters
+     * who finished the battle alive (must run BEFORE post-battle heals/revives).
+     */
+    private settleAffinityRewards(
+        participants: Iterable<Character>,
+        affinityXp?: Readonly<Record<string, number>>,
+    ): { name: string; gained: number; levels: number }[] {
+        if (!affinityXp) return [];
+        const grants = settleBattleAffinityXp(participants, affinityXp);
+        if (grants.length > 0) this.syncKnownSkills();
+        return grants.map((grant) => ({
+            name: grant.character.name,
+            gained: grant.gained,
+            levels: grant.levels,
+        }));
     }
 
     /**
@@ -1967,6 +2115,10 @@ export class WorldSession {
             context.npc.character.stats.hp = context.npc.character.stats.totalHp;
             context.npc.character.stats.isAlive = 1;
         }
+        const affinityXpRows = this.settleAffinityRewards(
+            context.participants ?? this.team.getAll(),
+            context.affinityXp,
+        );
         this.missions.reportBattle('fled');
         this.queueNextBeat(fightMission);
         this.evaluateStory();
@@ -1980,6 +2132,7 @@ export class WorldSession {
             drops: [],
             specialSpawn: null,
             report,
+            affinityXpRows: affinityXpRows.length > 0 ? affinityXpRows : undefined,
         };
     }
 
@@ -2019,17 +2172,34 @@ export class WorldSession {
         };
     }
 
-    /** Mission rewards: gold, items and job xp for the completed missions. */
-    private applyMissionPayouts(completedMissions: string[]): {
+    /**
+     * Mission rewards: gold, items, dynamic mission XP (scaled by conceptual
+     * mission level), and global crew Job XP (60 standard / 50 transport /
+     * 30 per character sent on dispatch missions).
+     */
+    private applyMissionPayouts(
+        completedMissions: string[],
+        options: { participants?: Character[]; sentCount?: number } = {},
+    ): {
         levelUpNames: string[];
         itemsGained: { name: string; quantity: number }[];
         goldGained: number;
+        xpRows: { name: string; gained: number; levels: number }[];
+        leveled: boolean;
     } {
         const levelUpNames: string[] = [];
         const itemsGained: { name: string; quantity: number }[] = [];
+        const xpRows: { name: string; gained: number; levels: number }[] = [];
         let goldGained = 0;
+        let leveled = false;
+        const crew = this.guildCharacters();
+        const xpRecipients = options.participants && options.participants.length > 0 ?
+            options.participants :
+            this.team.getAll();
+
         for (const missionId of completedMissions) {
-            const details = this.missions.mission(missionId)?.details;
+            const mission = this.missions.mission(missionId);
+            const details = mission?.details;
             const rewardGold = details?.rewardGold ?? 0;
             if (rewardGold > 0) {
                 this.team.gold += rewardGold;
@@ -2047,17 +2217,34 @@ export class WorldSession {
                     itemsGained.push({ name: item.name, quantity: reward.quantity });
                 }
             }
-            const jobXp = details?.jobXp ?? 0;
-            if (jobXp <= 0) continue;
-            for (const member of this.team.getAll()) {
-                const grant = grantJobXp(member, jobXp);
-                if (grant.pendingPicks > 0 && levelUpNames.indexOf(member.name) === -1) {
-                    levelUpNames.push(member.name);
+
+            if (mission) {
+                const missionLevel: Level = mission.level ?? MIN_LEVEL;
+                for (const grant of grantMissionXp(xpRecipients, missionLevel)) {
+                    if (grant.levels > 0) leveled = true;
+                    if (grant.gained <= 0 && grant.levels <= 0) continue;
+                    const existing = xpRows.find((row) => row.name === grant.character.name);
+                    if (existing) {
+                        existing.gained += grant.gained;
+                        existing.levels += grant.levels;
+                    } else {
+                        xpRows.push({
+                            name: grant.character.name,
+                            gained: grant.gained,
+                            levels: grant.levels,
+                        });
+                    }
                 }
+            }
+
+            const missionType = mission?.type ?? MISSION_TYPE.STANDARD;
+            const sentCount = options.sentCount ?? details?.expedition?.members ?? 1;
+            for (const name of grantCrewJobXp(crew, missionType, sentCount)) {
+                if (levelUpNames.indexOf(name) === -1) levelUpNames.push(name);
             }
         }
         this.syncKnownSkills();
-        return { levelUpNames, itemsGained, goldGained };
+        return { levelUpNames, itemsGained, goldGained, xpRows, leveled };
     }
 
     exportSave(): SaveData {

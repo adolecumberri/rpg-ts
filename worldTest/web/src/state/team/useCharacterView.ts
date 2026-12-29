@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
 import type { Character, TeamPosition } from '@rpg';
 import {
+    affinityLevelOf,
+    affinityOf,
     equipRefusal,
     equippedItemsOf,
     heldJobOf,
     jobLevelOf,
     loadoutOf,
+    pendingAffinityPicks,
     pendingJobPicks,
     secondaryJobOf,
     SLOT_ORDER,
@@ -49,6 +52,8 @@ export type CharacterView = {
     jobTitle: string;
     jobLevel: number;
     secondaryJobTitle: string | null;
+    affinityTitle: string | null;
+    affinityLevel: number;
     level: number;
     xp: number;
     nextLevelXp: number;
@@ -85,6 +90,7 @@ export function characterViewOf(
 
     const job = heldJobOf(character);
     const secondary = secondaryJobOf(character);
+    const affinity = affinityOf(character);
     loadoutOf(character);
 
     const stats: StatRowView[] = STAT_CATALOG.map((entry) => {
@@ -155,6 +161,8 @@ export function characterViewOf(
         jobTitle: job?.title ?? 'Freelancer',
         jobLevel: jobLevelOf(character),
         secondaryJobTitle: secondary?.title ?? null,
+        affinityTitle: affinity?.title ?? null,
+        affinityLevel: affinity ? affinityLevelOf(character) : 0,
         level: character.experience.level,
         xp: character.experience.currentXp,
         nextLevelXp: character.experience.getXpToNextLevel(),
@@ -163,7 +171,7 @@ export function characterViewOf(
         mana: Math.round(character.stats.mana),
         totalMana: Math.round(character.stats.totalMana),
         position: character.position,
-        pendingPicks: pendingJobPicks(character),
+        pendingPicks: pendingJobPicks(character) + pendingAffinityPicks(character),
         stats,
         equippedBonusStats: statsOfItems(equippedItemsOf(character)),
         holes,

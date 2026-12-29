@@ -17,6 +17,8 @@ import { isFightId } from '../../config/fights';
 import type { TravelBagTier } from './encounterBag';
 import { applyCargoDelta, gradeCargo } from './delivery';
 import { grantGuildJobXp } from './settlement';
+import { isLevel } from '../../types/level';
+import { MISSION_TYPE } from '../../xp/xpConfig';
 
 // ---------------------------------------------------------------------------
 // Transport mission engine.
@@ -336,8 +338,9 @@ export class TransportMissionService {
         instance.status = 'finished';
         this.activeByMission.delete(instance.missionId);
         const jobLevelUps = delivery.completed ?
-            grantGuildJobXp(this.deps.guild?.() ?? [], 60) :
+            grantGuildJobXp(this.deps.guild?.() ?? [], MISSION_TYPE.TRANSPORT) :
             [];
+        if (jobLevelUps.length > 0) delivery.jobLevelUps = jobLevelUps;
         return { ok: true, instance, delivery, jobLevelUps };
     }
 
@@ -451,16 +454,25 @@ export function validateTransportDefinition(definition: TransportMissionDefiniti
             `${definition.waypoints.length} intermediate waypoints`,
         );
     }
+    if (definition.level !== undefined && !isLevel(definition.level)) {
+        issues.push('level must be between 1 and 100');
+    }
     if (!Number.isInteger(definition.cargo.maxQuantity) || definition.cargo.maxQuantity <= 0) {
         issues.push('cargo.maxQuantity must be a positive integer');
     }
     for (const escort of definition.escorts ?? []) {
-        if (!escort.id || !escort.name || !Number.isInteger(escort.hp) || escort.hp <= 0) {
+        const invalidHp = escort.hp !== undefined ?
+            (!Number.isInteger(escort.hp) || escort.hp <= 0) :
+            !escort.jobId;
+        if (!escort.id || !escort.name || invalidHp) {
             issues.push(`invalid escort '${escort.id || '?'}'`);
         }
     }
     for (const npc of definition.npcs ?? []) {
-        if (!npc.id || !npc.name || !Number.isInteger(npc.hp) || npc.hp <= 0) {
+        const invalidHp = npc.hp !== undefined ?
+            (!Number.isInteger(npc.hp) || npc.hp <= 0) :
+            !npc.jobId;
+        if (!npc.id || !npc.name || invalidHp) {
             issues.push(`invalid npc '${npc.id || '?'}'`);
         }
     }

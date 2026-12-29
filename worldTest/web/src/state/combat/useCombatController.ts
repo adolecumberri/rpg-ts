@@ -129,6 +129,7 @@ export function useCombatController(
                     session.activeTransportPartyMembers().map((member) => member.character) :
                     undefined,
             preserveMana: Boolean(battle.missionTransport),
+            missionLevel: session.missionLevelOf(battle.missionId),
         });
     }
     const setup = setupRef.current;
@@ -175,6 +176,7 @@ export function useCombatController(
             stepTimerRef.current = null;
         }
         setPrompt(null);
+        const affinityXp = setup.combat.affinityXpSnapshot();
         setup.combat.dispose();
 
         let outcome: CombatEndResult;
@@ -190,16 +192,20 @@ export function useCombatController(
                 drops: [],
             };
         } else if (battle.missionTransport) {
-            const settlement = session.settleTransportBattle(result);
+            const settlement = session.settleTransportBattle(result, killsRef.current, affinityXp);
             outcome = {
                 message: settlement?.wiped || settlement?.escortLost ?
                     'Mission failed.' :
                     settlement?.fled ?
                         'You fled the mission.' :
                         'Battle over.',
-                leveled: false,
+                leveled: Boolean(settlement?.leveled),
                 unlockedEast: false,
                 drops: [],
+                xpRows: settlement?.xpRows && settlement.xpRows.length > 0 ? settlement.xpRows : undefined,
+                affinityXpRows: settlement?.affinityXpRows && settlement.affinityXpRows.length > 0 ?
+                    settlement.affinityXpRows :
+                    undefined,
             };
         } else {
             const fighters = setup.allies.filter((ally) => !session.team.getCharacter(ally.id));
@@ -213,6 +219,7 @@ export function useCombatController(
                 fighters,
                 participants: setup.allies,
                 tracker: trackerRef.current,
+                affinityXp,
             });
             if (battle.reprisalPlaceId && result === 'lost') {
                 session.applyReprisalLoss(battle.reprisalPlaceId);
@@ -232,6 +239,7 @@ export function useCombatController(
                 message: outcome.message,
                 goldGained: outcome.goldGained ?? 0,
                 xpRows: outcome.xpRows ?? [],
+                affinityXpRows: outcome.affinityXpRows ?? [],
                 jobLevelUps: outcome.jobLevelUps ?? [],
                 itemsGained: outcome.itemsGained ?? [],
             },

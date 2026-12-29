@@ -13,13 +13,20 @@ import {
 } from '../config/growth';
 import { applyJobBonuses, syncCharacterPosition, wireCharacterGrowth } from '../jobs';
 import { JOB_LEVEL_CAP, JOB_XP_PER_LEVEL, jobProgressOf } from '../jobs/progression';
+import {
+    AFFINITY_LEVEL_CAP,
+    AFFINITY_XP_PER_LEVEL,
+    affinityById,
+    affinityProgressOf,
+    applyAffinityBonuses,
+} from '../affinities';
+import type { AffinityId } from '@core/types/affinities';
+import type { SkillId } from '../skills';
 import { defaultSlotForItem, equipInto } from '../equipment/loadout';
 import type { EquipmentSlot } from '../types/equipment';
 import { XP } from '../xp/xpConfig';
 import { ItemDefinition } from '@rpg';
 import { JobsId } from '@core/types/jobs';
-
-
 
 export type CharacterGeneratorConfig = {
     // One of the three is required: the creature, the job or a raw
@@ -48,6 +55,10 @@ export type CharacterGeneratorConfig = {
     // Advanced job/loadout build controls.
     jobLevel?: number;
     jobSkillLevels?: Record<string, number>;
+    // Fixed per-character Affinity (Gate) assignment.
+    affinityId?: AffinityId;
+    affinityLevel?: number;
+    affinitySkillLevels?: Partial<Record<SkillId, number>>;
     secondaryJobId?: JobsId;
     secondaryJobLevel?: number;
     secondaryJobSkillLevels?: Record<string, number>;
@@ -138,6 +149,22 @@ export function characterGenerator(config: CharacterGeneratorConfig): Character 
             jobProgressOf(character, config.job.id).skillLevels = {
                 ...config.jobSkillLevels,
             };
+        }
+    }
+    if (config.affinityId) {
+        const affinity = affinityById(config.affinityId);
+        if (affinity) {
+            character.affinityId = affinity.id;
+            const progress = affinityProgressOf(character);
+            if (config.affinityLevel !== undefined) {
+                const clamped = Math.min(AFFINITY_LEVEL_CAP, Math.max(1, config.affinityLevel));
+                progress.xp = (clamped - 1) * AFFINITY_XP_PER_LEVEL;
+                if (clamped >= AFFINITY_LEVEL_CAP) progress.mastered = true;
+            }
+            if (config.affinitySkillLevels) {
+                progress.skillLevels = { ...config.affinitySkillLevels };
+            }
+            applyAffinityBonuses(character, affinity);
         }
     }
     if (config.secondaryJobId) {

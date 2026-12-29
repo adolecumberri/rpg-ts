@@ -32,6 +32,7 @@ type TrackableEvent = {
     targetAlive?: boolean;
     skillId?: string;
     targetIds?: string[];
+    affinityXpGained?: number;
 };
 
 export type BattleFighterStats = {
@@ -41,6 +42,7 @@ export type BattleFighterStats = {
     healingReceived: number;
     barrierAbsorbed: number;
     kills: number;
+    affinityXpAccumulated: number;
 };
 
 export type BattleReport = Array<{
@@ -60,6 +62,7 @@ function emptyStats(): BattleFighterStats {
         healingReceived: 0,
         barrierAbsorbed: 0,
         kills: 0,
+        affinityXpAccumulated: 0,
     };
 }
 
@@ -108,6 +111,11 @@ export class BattleTracker {
         this.of(targetId).barrierAbsorbed += amount;
     }
 
+    recordAffinityXp(actorId: string, amount: number): void {
+        if (amount <= 0) return;
+        this.of(actorId).affinityXpAccumulated += amount;
+    }
+
     statsOf(id: string): BattleFighterStats {
         return this.of(id);
     }
@@ -123,6 +131,7 @@ export class BattleTracker {
                 healingReceived: stats.healingReceived,
                 barrierAbsorbed: stats.barrierAbsorbed,
                 kills: stats.kills,
+                affinityXpAccumulated: stats.affinityXpAccumulated,
             },
         }));
     }
@@ -187,5 +196,8 @@ export function trackHybridEvent(tracker: BattleTracker, event: TrackableEvent):
     }
     for (const kill of event.kills ?? []) {
         tracker.recordKill(kill.killerId);
+    }
+    if (event.affinityXpGained && event.affinityXpGained > 0) {
+        tracker.recordAffinityXp(event.actorId, event.affinityXpGained);
     }
 }

@@ -1,5 +1,8 @@
 import { Character } from '../../../src';
 import { ALL_JOBS } from '../constants/jobs';
+import { isAffinityId } from '../types/affinities';
+import { isSkillId } from '../skills';
+import type { SkillId } from '../skills';
 import { buildCharacterById, flatExperience } from '../config/characters';
 import type { SavedCharacter } from './saveData';
 
@@ -72,6 +75,21 @@ export function buildCharacterFromSave(saved: SavedCharacter): Character {
         if (secondary) character.secondaryJobId = secondary.id;
     }
     if (saved.passiveSlots) character.passiveSlots = [...saved.passiveSlots];
+    if (isAffinityId(saved.affinityId)) character.affinityId = saved.affinityId;
+    if (saved.affinityProgress) {
+        const skillLevels: Partial<Record<SkillId, number>> = {};
+        for (const [id, level] of Object.entries(saved.affinityProgress.skillLevels ?? {})) {
+            if (isSkillId(id) && typeof level === 'number') {
+                skillLevels[id] = level;
+            }
+        }
+        character.affinityProgress = {
+            xp: saved.affinityProgress.xp,
+            skillLevels,
+            mastered: saved.affinityProgress.mastered,
+            pendingPicks: saved.affinityProgress.pendingPicks,
+        };
+    }
 
     return character;
 }

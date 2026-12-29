@@ -1,10 +1,18 @@
 import type { Character } from '../../../src';
 import type { SkillSpec } from '../skills';
-import { definitionOf, resolveSkill, specOf } from '../skills';
+import { definitionOf, isSkillId, resolveSkill, specOf } from '../skills';
 import { JOB_LEVEL_CAP, JOB_XP_PER_LEVEL, jobStatMasteryScale } from '../config/growth';
 import { applyJobBonuses, heldJobOf, jobById, removeJobBonuses } from './rules';
 import type { Job, JobProgressState, JobSkillPlan } from './Job';
 import { JobsId } from '@core/types/jobs';
+import type { MissionType } from '../xp/xpConfig';
+import { missionJobXpFor } from '../xp/xpSystem';
+import {
+    affinityHasPassive,
+    affinityPassiveSkillIdsOf,
+    affinitySkillLevelOf,
+    affinityTeaches,
+} from '../affinities/progression';
 
 // ---------------------------------------------------------------------------
 // Job progression: every character owns a progress bucket PER JOB (xp,
@@ -82,6 +90,29 @@ export function grantJobXp(
     return { levelsGained: after - before, pendingPicks: state.pendingPicks };
 }
 
+/**
+ * Grants global crew Job XP to every owned character's held job based
+ * on the mission type dictionary (MISSION_JOB_XP).
+ * Returns the deduplicated names of characters that leveled up or
+ * unlocked an enhancement pick.
+ */
+export function grantCrewJobXp(
+    characters: Iterable<Character>,
+    missionType: MissionType,
+    sentCount = 1,
+): string[] {
+    const amount = missionJobXpFor(missionType, sentCount);
+    if (!(amount > 0)) return [];
+    const levelUps: string[] = [];
+    for (const character of characters) {
+        const result = grantJobXp(character, amount);
+        if ((result.levelsGained > 0 || result.pendingPicks > 0) && levelUps.indexOf(character.name) === -1) {
+            levelUps.push(character.name);
+        }
+    }
+    return levelUps;
+}
+
 /** The rank plan of a skill in the job's ladder (undefined when the
  *  job does not teach the skill). */
 function planOf(job: Job, skillId: string): JobSkillPlan | undefined {
@@ -132,9 +163,11 @@ export function jobTeaching(character: Character, skillId: string): Job | undefi
     return undefined;
 }
 
-/** The current level (1..3) of a job skill, stored per
- *  (character, job, skill) in the teaching job's bucket. */
+/** The current level (1..3) of a job or affinity skill. */
 export function skillRankOf(character: Character, skillId: string, jobId?: string): number {
+    if (!jobId && !jobTeaching(character, skillId) && isSkillId(skillId) && affinityTeaches(character, skillId)) {
+        return affinitySkillLevelOf(character, skillId);
+    }
     const state = jobProgressOf(
         character,
         jobId ?? jobTeaching(character, skillId)?.id ?? heldJobOf(character)?.id,
@@ -144,9 +177,8 @@ export function skillRankOf(character: Character, skillId: string, jobId?: strin
 
 /**
  * Whether the character has the passive skill equipped/known in any of the
- * four places a passive can live: the held job's ladder, the second job's
- * ladder, passive slot 1 or passive slot 2. Job-ladder passives require
- * the job level that teaches them; passive slots are explicit.
+ * five places a passive can live: the held job's ladder, the second job's
+ * ladder, the character's fixed affinity ladder, passive slot 1 or passive slot 2.
  */
 export function hasPassive(character: Character, skillId: string): boolean {
     for (const job of [heldJobOf(character), secondaryJobOf(character)]) {
@@ -156,10 +188,11 @@ export function hasPassive(character: Character, skillId: string): boolean {
         const passive = plan.passive || definitionOf(skillId)?.passive;
         if (passive && plan.atJobLevel <= jobLevelOf(character, job.id)) return true;
     }
+    if (isSkillId(skillId) && affinityHasPassive(character, skillId)) return true;
     return (character.passiveSlots ?? []).indexOf(skillId) !== -1;
 }
 
-/** Every passive skill the character currently has (the four places). */
+/** Every passive skill the character currently has. */
 export function passiveSkillIdsOf(character: Character): string[] {
     const ids: string[] = [];
     for (const job of [heldJobOf(character), secondaryJobOf(character)]) {
@@ -170,6 +203,9 @@ export function passiveSkillIdsOf(character: Character): string[] {
             if (plan.atJobLevel > jobLevelOf(character, job.id)) continue;
             if (ids.indexOf(plan.skillId) === -1) ids.push(plan.skillId);
         }
+    }
+    for (const id of affinityPassiveSkillIdsOf(character)) {
+        if (ids.indexOf(id) === -1) ids.push(id);
     }
     for (const id of character.passiveSlots ?? []) {
         if (id && ids.indexOf(id) === -1) ids.push(id);
@@ -200,8 +236,11 @@ export function specForSkill(character: Character, skillId: string): SkillSpec |
     const definition = definitionOf(skillId);
     if (!definition) return specOf(skillId);
     const job = jobTeaching(character, skillId);
-    if (!job) return resolveSkill(definition, 1);
-    return resolveSkill(definition, skillRankOf(character, skillId, job.id));
+    if (job) return resolveSkill(definition, skillRankOf(character, skillId, job.id));
+    if (isSkillId(skillId) && affinityTeaches(character, skillId)) {
+        return resolveSkill(definition, affinitySkillLevelOf(character, skillId));
+    }
+    return resolveSkill(definition, 1);
 }
 
 export type EnhancementChoice = {

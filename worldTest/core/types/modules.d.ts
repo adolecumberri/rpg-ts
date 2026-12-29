@@ -6,6 +6,8 @@ import type { EquipmentSlot, SlotDefinition } from './equipment';
 import { GrowthProfile } from '../config';
 import { JobProgressState } from '../jobs';
 import { JobsId } from './jobs';
+import type { AffinityProgressState } from '../affinities';
+import type { AffinityId } from './affinities';
 import type { CharacterAiProfile } from '../combat/combatAi';
 import type { MissionPartyOwner } from '../missions/transport/party';
 
@@ -55,6 +57,10 @@ declare module '@rpg' {
         // Job progression: one bucket per job id (xp, enhancement
         // picks, mastery). The jobs/progression helpers own it.
         jobProgress?: Record<string, JobProgressState>;
+        // Fixed per-character Affinity (Gate / natural power, separate from
+        // elemental damage `affinities`) and its story-driven progression bucket.
+        affinityId?: AffinityId;
+        affinityProgress?: AffinityProgressState;
         // worldTest extension: every job the character has held, in
         // learning order (the current one included). The second skill
         // slot only offers jobs from this list.

@@ -34,6 +34,7 @@ export function TransportEndScreen({
     const heading = gradeHeading(summary);
     const hasRewards = summary.goldGained > 0 ||
         summary.loot.length > 0 ||
+        summary.xpRows.length > 0 ||
         summary.jobLevelUps.length > 0;
     const integrityTone = summary.cargo.integrity >= 70 ?
         'hp' :
@@ -108,6 +109,14 @@ export function TransportEndScreen({
                     {hasRewards ? (
                         <div className="txend-card">
                             <Typography variant="caption" color="muted">REWARDS</Typography>
+                            {summary.xpRows.map((row, index) => (
+                                <div key={`${row.name}-${index}`} className="txend-row">
+                                    <Typography variant="label" color="text">{row.name}</Typography>
+                                    <Typography variant="value" color={row.levels > 0 ? 'gold' : 'xp'}>
+                                        +{row.gained} XP{row.levels > 0 ? ` (+${row.levels} LV)` : ''}
+                                    </Typography>
+                                </div>
+                            ))}
                             {summary.goldGained > 0 ? (
                                 <div className="txend-row">
                                     <Typography variant="label" color="text">Gold Earned</Typography>

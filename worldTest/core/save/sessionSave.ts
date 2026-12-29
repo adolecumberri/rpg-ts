@@ -27,6 +27,7 @@ import {
     syncCharacterPosition,
     wireCharacterGrowth,
 } from '../jobs';
+import { affinityById, applyAffinityBonuses } from '../affinities';
 import {
     defaultSlotForItem,
     equipInto,
@@ -185,6 +186,16 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
         } else if (defaultJob) {
             character.jobId = defaultJob.id;
             applyJobBonuses(character, defaultJob);
+        }
+        // Fixed Affinity: new saves carry it and their stats already include
+        // its bonuses. Old saves self-heal if the character has a default affinity.
+        const savedAffinity = saved.affinityId ? affinityById(saved.affinityId) : undefined;
+        const defaultAffinity = character.affinityId ? affinityById(character.affinityId) : undefined;
+        if (savedAffinity) {
+            character.affinityId = savedAffinity.id;
+        } else if (defaultAffinity) {
+            character.affinityId = defaultAffinity.id;
+            applyAffinityBonuses(character, defaultAffinity);
         }
         // The visual battle row belongs to the held job now (the old
         // manual formation is gone), so the save's row is ignored.

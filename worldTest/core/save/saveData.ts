@@ -5,6 +5,8 @@ import type { StorySnapshot } from '../story';
 import type { SavedTransportInstance } from '../missions/transport/types';
 import type { Reprisal } from '../missions/transport/reprisal';
 import { JobsId } from '@core/types/jobs';
+import type { AffinityId } from '@core/types/affinities';
+import type { SkillId } from '../skills';
 
 export const SAVE_VERSION = 2;
 
@@ -78,6 +80,15 @@ export type SavedCharacter = {
         mastered: boolean;
         pendingPicks: number;
     }>;
+    // Fixed per-character Affinity and its story-driven progress bucket
+    // (optional: saves made before affinities existed load cleanly).
+    affinityId?: AffinityId;
+    affinityProgress?: {
+        xp: number;
+        skillLevels: Partial<Record<SkillId, number>>;
+        mastered: boolean;
+        pendingPicks: number;
+    };
 };
 
 export type SavedSlot = {

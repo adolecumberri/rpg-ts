@@ -58,5 +58,12 @@ export function serializeCharacter(character: Character): SavedCharacter {
         jobProgress: character.jobProgress ? Object.entries(character.jobProgress).map(
             ([jobId, state]) => ({ jobId, ...state }),
         ) : undefined,
+        affinityId: character.affinityId,
+        affinityProgress: character.affinityProgress ? {
+            xp: character.affinityProgress.xp,
+            skillLevels: { ...character.affinityProgress.skillLevels },
+            mastered: character.affinityProgress.mastered,
+            pendingPicks: character.affinityProgress.pendingPicks,
+        } : undefined,
     };
 }
