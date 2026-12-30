@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Fergel &middot; Editable portraits</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--size:256px;--gold:#ffda99;--paper:#e2d0aa;--ink:#221822;--edge:#6b4c50;--text:#f4e3cd;--matte:#372738}
+body{margin:0 auto;padding:18px 16px 30px;max-width:1190px;background:var(--ink);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+body.light{--matte:#e5cea6}
+h1,h2{color:var(--gold);font:700 29px/1.25 Georgia,serif;margin:0}
+h1 span{display:inline-block;margin-left:10px;font:500 15px system-ui;color:#dcc3ad}
+h2{font-size:21px;margin:auto 0}
+header,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+header{justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:14px}
+footer{padding-top:18px;gap:22px;font-size:14px}
+a{color:var(--gold);text-underline-offset:4px}
+button,select{cursor:pointer;border:1px solid var(--edge);border-radius:4px;background:#39283a;color:inherit;padding:8px 11px;font:600 14px/1.2 system-ui}
+button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+button[aria-pressed=false]::before,button[aria-pressed=true]::before{content:"\25C7 ";font-size:14px}
+button[aria-pressed=true]::before{content:"\25C6 "}
+:focus-visible{outline:2px solid #78e2d7;outline-offset:3px}
+main{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin:16px 0 0}
+article{grid-column:span 2;display:flex;flex-direction:column;border:1px solid #58404a;border-radius:6px;overflow:hidden;background:#2d2030;text-align:center;padding-bottom:10px}
+.art{display:flex;align-items:flex-end;justify-content:center;background:var(--matte);border-bottom:1px solid var(--edge);margin:0 0 9px;padding-top:6px}
+img{image-rendering:pixelated;width:var(--size);display:block}
+article .row{margin-top:5px;min-height:32px}
+article button{padding:5px 10px}
+small{font:italic 16px Georgia,serif;color:#d9bdac}
+.stats{font-size:12px;color:#d9bdac}.swatches{display:flex;justify-content:center;align-items:center;margin:10px 6px 6px;gap:1px}.swatches i{width:12px;height:12px}.files{padding-top:6px;font-size:12px;display:flex;justify-content:center;gap:16px}
+.files a{color:#d8bfa9;text-decoration:none}
+.files a:hover{text-decoration:underline}
+@media(min-width:1150px){article:nth-child(9){grid-column:2/span 2}}
+@media(min-width:884px) and (max-width:1149px){main{grid-template-columns:repeat(6,minmax(0,1fr))}article:nth-child(10){grid-column:2/span 2}}
+@media(max-width:883px){article{grid-column:span 1}header{justify-content:center}main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{gap:7px}.files{gap:7px;font-size:11px}article button{font-size:13px;padding:5px 6px}h2{font-size:18px}body:not(.native) main{grid-template-columns:1fr}}
+@media(max-width:380px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>El Fergel <span>Editable portraits &middot; 128 &times; 128</span></h1>
+<div class="row"><label>Scale <select id="zoom"><option value="1">1&times; native</option><option value="2" selected>2&times;</option></select></label>
+<button id="light">Light background</button><button id="reset">Reset</button></div>
+</header>
+<main></main>
+<footer><a href="previews/portraits.png">All 14 portraits</a><a href="previews/comparison.png">Earlier art on the left, new pixels on the right</a><a href="aseprite/">Aseprite files</a><a href="README.md">Editing guide</a></footer>
+<script>
+const data=[["dorin","Dorin",[["dorin_two_eyes","Two eyes",1],["dorin_four_eyes","Four eyes",2]]],["ashlesh","Ashlesh",[["ashlesh","Demon of joy",3]]],["galahad","Galahad",[["galahad","Base",6],["galahad_fire","Ember",7]]],["guiscard","Guiscard",[["guiscard","Unscarred",8],["guiscard_scar","Scar",9]]],["sir_guillerm","Sir Guillerm",[["sir_guillerm","",4]]],["san_jorge","San Jorge",[["san_jorge","",5]]],["cyprian","Cyprian",[["cyprian","",10]]],["aldous","Aldous",[["aldous","",11]]],["iay","Iay",[["iay","",12]]],["stella","Stella",[["stella","",13]]],["razi","Razi",[["razi","",14]]]];
+const stats={"dorin_two_eyes":[7,["432634","935553","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc"]],"dorin_four_eyes":[9,["432634","935553","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc"]],"ashlesh":[36,["432634","935553","ffd6ab","ffe8c4","fff6dc","395359","65877b","263440","a9b694"]],"sir_guillerm":[18,["432634","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc","453039","6f4837","995e38","f0c682","c58b4c","603139","d8974e","905036","b7713b","f3bf71"]],"san_jorge":[17,["432634","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc","632f34","aa623b","a1abb0","4b4c62","696e80","d8dacb","efb964","d09057"]],"galahad":[5,["432634","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc"]],"galahad_fire":[7,["432634","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc","9e4034","d56239","f39643","ffcb61"]],"guiscard":[10,["432634","935553","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc","687043","979146","3b493d","c1af68","293333"]],"guiscard_scar":[11,["432634","935553","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc","632f34","687043","979146","3b493d","c1af68","293333"]],"cyprian":[16,["9f4d32","482533","753434","c87841","d69543","e7a960","534050","746071","948493","352637","cdc0b2","ffda83","261f2d"]],"aldous":[18,["432634","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc","7b5146","a27055","4d3540","ce9869","f2cb8d","708699","a8bcc5","48566a","e0e1ce","343448"]],"iay":[12,["432634","e9b48c","ffd6ab","ffe8c4","fff6dc","4d385f","332744","6c5380","a37b9b","e49739","733738","c26a2c","f7c45d","9d4c30"]],"stella":[11,["432634","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc","ffcb61","eb8a77","983d51","ca6063","722e47","ffb791"]],"razi":[13,["432634","c18472","e9b48c","ffd6ab","ffe8c4","fff6dc","633658","412841","90486a","b76876","9f4732","ea983e","ffce66","c36a36","743339"]]};
+const controls={dorin:['Four eyes'],galahad:['Ember'],guiscard:['Scar']};
+const names={ashlesh:'Demon of joy'};
+const defaults={dorin:1,galahad:1,guiscard:1};
+const $=q=>document.querySelector(q);
+const resets=[];
+for(const [id,title,states] of data){
+  let current=defaults[id]||0;
+  const card=document.createElement('article');
+  card.id=id;
+  card.innerHTML='<a class="art"><img alt=""></a><h2>'+title+'</h2><div class="row"></div><div class="swatches"></div><div class="stats"></div><div class="files"><a class="webp">WebP</a><a class="png">PNG</a><a class="ase" download>Aseprite</a></div>';
+  $('main').append(card);
+  const local=q=>card.querySelector(q);
+  if(!controls[id]&&!names[id]) local('.row').remove();
+  if(names[id]) local('.row').innerHTML='<small>'+names[id]+'</small>';
+  const buttons=(controls[id]||[]).map((text,i)=>{
+    const button=document.createElement('button');
+    button.setAttribute('aria-label',title+' '+text);
+    button.textContent=text;
+    button.onclick=()=>{current^=1<<i;render()};
+    local('.row').append(button);
+    return button;
+  });
+  function render(){
+    const [file,label]=states[current];
+    local('img').alt=title+(label?' - '+label:'');
+    local('img').src=local('.art').href=local('.webp').href='portraits/'+file+'.webp';
+    local('.png').href='png/'+file+'.png';
+    local('.ase').href='aseprite/'+file+'.aseprite';
+    const [layers,colors]=stats[file];
+    local('.stats').textContent=layers+' layers / '+colors.length+' colors';
+    local('.swatches').innerHTML=colors.map(c=>'<i style="background:#'+c+'" title="#'+c+'"></i>').join('');
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(current&(1<<i)))));
+  }
+  resets.push(()=>{current=defaults[id]||0;render()});
+  render();
+}
+function resize(){
+  const native=$('#zoom').value==='1';
+  document.body.classList.toggle('native',native);
+  document.documentElement.style.setProperty('--size',native?'128px':'256px');
+}
+$('#zoom').onchange=resize;
+if(innerWidth<600)$('#zoom').value='1';
+resize();
+$('#light').onclick=()=>{$('#light').textContent=document.body.classList.toggle('light')?'Dark background':'Light background'};
+$('#reset').onclick=()=>{
+  resets.forEach(fn=>fn());
+  $('#zoom').value=innerWidth<600?'1':'2';resize();
+  if(document.body.classList.contains('light'))$('#light').click()
+};
+</script>
+</body>
+</html>

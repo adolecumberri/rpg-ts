@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Fergel | Portraits and bases</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1070px;padding:24px 16px 40px;background:#241a22;color:#e6d1bc;font:15px/1.5 system-ui,sans-serif;--bg:#3b2a31;--w:128px}
+body.light{--bg:#e7d6ba}
+body.zoom{--w:256px}
+header,footer,.portraits,nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid #6b4850;padding-bottom:16px}
+h1,h2,h3{font-family:Georgia,serif;color:#ffcc93;margin:0;font-weight:normal}
+h1{font-size:30px}
+h2{font-size:23px;margin-top:22px}
+p{margin:3px 0 15px}
+.portraits{gap:16px 10px;justify-content:center}
+article{width:max(164px,calc(var(--w) + 10px));text-align:center}
+img{image-rendering:pixelated;width:var(--w);height:var(--w);display:block;margin:auto}
+.art{background:var(--bg);display:block;border-radius:4px;padding-top:6px;margin-bottom:6px}
+nav,footer{justify-content:center}
+nav{gap:10px;font-size:13px}
+a{color:#f3dec2;text-underline-offset:3px}
+a:hover{color:white}
+button{color:#ffdcbb;background:#3d2933;font:inherit;border:1px solid #916456;padding:6px 12px;border-radius:4px;cursor:pointer}
+footer{border-top:1px solid #6b4850;margin-top:24px;padding-top:16px}
+</style></head>
+<body>
+<header><h1>El Fergel &middot; 128 &times; 128</h1><nav>
+<button id="zoom">View at 2&times;</button><button id="light">Light background</button></nav></header>
+<h2>Selected portraits</h2><p>Original paintings from the story set.</p>
+<div class="portraits"><article><a class="art" href="png/iay.png"><img src="png/iay.png" alt="Iay"></a><h3>Iay</h3><nav><a href="aseprite/iay.aseprite" download>Aseprite</a><a href="png/iay.png">PNG</a><a href="portraits/iay.webp">WebP</a></nav></article>
+<article><a class="art" href="png/aldous.png"><img src="png/aldous.png" alt="Aldous"></a><h3>Aldous</h3><nav><a href="aseprite/aldous.aseprite" download>Aseprite</a><a href="png/aldous.png">PNG</a><a href="portraits/aldous.webp">WebP</a></nav></article>
+<article><a class="art" href="png/cyprian.png"><img src="png/cyprian.png" alt="Cyprian"></a><h3>Cyprian</h3><nav><a href="aseprite/cyprian.aseprite" download>Aseprite</a><a href="png/cyprian.png">PNG</a><a href="portraits/cyprian.webp">WebP</a></nav></article>
+<article><a class="art" href="png/razi.png"><img src="png/razi.png" alt="Razi"></a><h3>Razi</h3><nav><a href="aseprite/razi.aseprite" download>Aseprite</a><a href="png/razi.png">PNG</a><a href="portraits/razi.webp">WebP</a></nav></article>
+<article><a class="art" href="png/ashlesh.png"><img src="png/ashlesh.png" alt="Ashlesh"></a><h3>Ashlesh</h3><nav><a href="aseprite/ashlesh.aseprite" download>Aseprite</a><a href="png/ashlesh.png">PNG</a><a href="portraits/ashlesh.webp">WebP</a></nav></article>
+<article><a class="art" href="png/stella.png"><img src="png/stella.png" alt="Stella"></a><h3>Stella</h3><nav><a href="aseprite/stella.aseprite" download>Aseprite</a><a href="png/stella.png">PNG</a><a href="portraits/stella.webp">WebP</a></nav></article>
+</div>
+<h2>Blank bodies</h2><p>Paint over the shaded body in Aseprite. Each file has six empty layers for your own details.</p>
+<div class="portraits"><article><a class="art" href="png/dorin.png"><img src="png/dorin.png" alt="Dorin"></a><h3>Dorin</h3><nav><a href="aseprite/dorin.aseprite" download>Aseprite</a><a href="png/dorin.png">PNG</a><a href="portraits/dorin.webp">WebP</a></nav></article>
+<article><a class="art" href="png/sir_guillerm.png"><img src="png/sir_guillerm.png" alt="Sir Guillerm"></a><h3>Sir Guillerm</h3><nav><a href="aseprite/sir_guillerm.aseprite" download>Aseprite</a><a href="png/sir_guillerm.png">PNG</a><a href="portraits/sir_guillerm.webp">WebP</a></nav></article>
+<article><a class="art" href="png/san_jorge.png"><img src="png/san_jorge.png" alt="San Jorge"></a><h3>San Jorge</h3><nav><a href="aseprite/san_jorge.aseprite" download>Aseprite</a><a href="png/san_jorge.png">PNG</a><a href="portraits/san_jorge.webp">WebP</a></nav></article>
+<article><a class="art" href="png/galahad.png"><img src="png/galahad.png" alt="Galahad"></a><h3>Galahad</h3><nav><a href="aseprite/galahad.aseprite" download>Aseprite</a><a href="png/galahad.png">PNG</a><a href="portraits/galahad.webp">WebP</a></nav></article>
+<article><a class="art" href="png/guiscard.png"><img src="png/guiscard.png" alt="Guiscard"></a><h3>Guiscard</h3><nav><a href="aseprite/guiscard.aseprite" download>Aseprite</a><a href="png/guiscard.png">PNG</a><a href="portraits/guiscard.webp">WebP</a></nav></article>
+</div>
+<footer><a href="portrait-atlas.png">Transparent atlas</a><a href="previews/preview.png">Labeled preview</a><a href="aseprite/">Aseprite folder</a></footer>
+<script>
+document.querySelector('#zoom').onclick=function(){this.textContent=document.body.classList.toggle('zoom')?'View at 1\u00d7':'View at 2\u00d7'}
+document.querySelector('#light').onclick=function(){this.textContent=document.body.classList.toggle('light')?'Dark background':'Light background'}
+</script></body></html>
