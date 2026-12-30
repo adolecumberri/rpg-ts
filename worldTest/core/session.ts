@@ -45,6 +45,7 @@ import { addItemCapped, canAddItem } from './inventory';
 import { MissionManager } from './missions';
 import type { Mission, MissionRunner, MissionStep } from './missions';
 import { START_CONFIG } from './config/start_config';
+import { ACTS } from './config/acts';
 import { CHATS } from './config/chats';
 import { getFight } from './config/fights';
 import type { FightDefinition } from './config/fights';
@@ -193,10 +194,18 @@ export class WorldSession {
             return true;
         },
         day: () => this.calendar.totalDays(),
+        month: () => this.calendar.totalMonths(),
+        hasFlag: (flag) => this.isFlagUnlocked(flag),
         onAccepted: (_instance, definition) => {
             for (const event of definition.placeEvents ?? []) {
                 this.registerTravelEvent(event);
             }
+        },
+        onCompleted: (_instance, definition) => {
+            for (const flag of definition.completionFlags ?? []) {
+                this.flags.set(flag);
+            }
+            this.evaluateStory();
         },
         drawTravelEvent: (tier, placeId) => this.drawFromMarbleBag(tier, placeId),
         onFled: (instance, definition) => {
@@ -332,9 +341,11 @@ export class WorldSession {
             this.transportMissions.register(mission);
         }
 
+        this.story.register(options.acts ?? ACTS);
         for (const flag of START_CONFIG.startingFlags) {
             this.flags.set(flag);
         }
+        this.evaluateStory();
         this.syncKnownSkills();
     }
 
@@ -1235,6 +1246,10 @@ export class WorldSession {
 
     transportMissionsList() {
         return this.transportMissions.missions();
+    }
+
+    availableTransportMissions(placeId: PlaceId) {
+        return this.transportMissions.availableAt(placeId);
     }
 
     transportMissionInstance(missionId: string) {
@@ -2341,6 +2356,10 @@ export class WorldSession {
             transportSnapshot: () => this.transportMissions.snapshot(),
             restoreTransportMissions: (saved) => {
                 this.transportMissions.restore(saved);
+            },
+            completedTransportSnapshot: () => this.transportMissions.snapshotCompleted(),
+            restoreCompletedTransportMissions: (saved) => {
+                this.transportMissions.restoreCompleted(saved);
             },
             reprisalsSnapshot: () => this.reprisals.snapshot(),
             restoreReprisals: (saved) => {

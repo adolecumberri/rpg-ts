@@ -210,6 +210,7 @@ export class MissionManager {
             const met = requires.every((id) => this.completed.indexOf(id) !== -1);
             if (!met) continue;
             if (mission.requiredFlags && !mission.requiredFlags.every((flag) => this.hasFlag(flag))) continue;
+            if (mission.forbiddenFlags && mission.forbiddenFlags.some((flag) => this.hasFlag(flag))) continue;
             if (placeId && mission.availableAt && mission.availableAt.indexOf(placeId) === -1) continue;
             available.push(mission);
         }

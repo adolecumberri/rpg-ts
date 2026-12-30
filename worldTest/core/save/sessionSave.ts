@@ -15,7 +15,7 @@ import { PLACES, buildNpcsFromPlaces, createInitialWorld } from '../world';
 import { START_CONFIG } from '../config/start_config';
 import { SAVE_VERSION } from './saveData';
 import type { SaveData, SavedCharacter, SavedNpc } from './saveData';
-import type { SavedTransportInstance } from '../missions/transport/types';
+import type { SavedTransportCompletion, SavedTransportInstance } from '../missions/transport/types';
 import type { Reprisal } from '../missions/transport/reprisal';
 import { isSaveData } from './saveData';
 import { serializeCharacter } from './characterSave';
@@ -87,6 +87,8 @@ export type SessionSavePeer = {
     setEncounterVictories(placeId: string, victories: number): void;
     transportSnapshot(): SavedTransportInstance[];
     restoreTransportMissions(saved: SavedTransportInstance[]): void;
+    completedTransportSnapshot(): SavedTransportCompletion[];
+    restoreCompletedTransportMissions(saved: SavedTransportCompletion[]): void;
     reprisalsSnapshot(): Reprisal[];
     restoreReprisals(saved: Reprisal[]): void;
 };
@@ -156,6 +158,7 @@ export function exportSessionSave(peer: SessionSavePeer): SaveData {
         story: peer.story.snapshot(),
         shops: peer.shops.snapshot(),
         transportMissions: peer.transportSnapshot(),
+        completedTransportMissions: peer.completedTransportSnapshot(),
         reprisals: peer.reprisalsSnapshot(),
     };
 }
@@ -396,5 +399,6 @@ export function restoreSessionSave(peer: SessionSavePeer, raw: unknown): void {
     }
     peer.shops.restore(data.shops ?? []);
     peer.restoreTransportMissions(data.transportMissions ?? []);
+    peer.restoreCompletedTransportMissions(data.completedTransportMissions ?? []);
     peer.restoreReprisals(data.reprisals ?? []);
 }

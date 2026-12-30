@@ -34,6 +34,9 @@ export const START_CONFIG: {
         'fire_flask',
     ],
     startingFlags: [
+        FLAGS.NEW_GAME,
+        FLAGS.MAP_UNLOCKED,
+        FLAGS.MET_MERCHANT_MICE,
         FLAGS['job:unlocked:soldier'],
         FLAGS['job:unlocked:archer'],
         FLAGS['job:unlocked:mage'],

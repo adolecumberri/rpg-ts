@@ -3,6 +3,7 @@ import type { DialogueLine } from '../dialogue';
 import { Hunt } from '../events/hunt';
 import type { HuntResult } from '../events/hunt';
 import type { NPCStats } from '../types';
+import type { FlagId } from '../constants/storyFlags';
 import type { Level } from '../types/level';
 import type { MissionType } from '../xp/xpConfig';
 
@@ -111,7 +112,10 @@ export type Mission = {
     // Story flags that must exist in the session before this mission
     // is offered anywhere (a flag flipped by an earlier mission or a
     // dialogue choice unlocks the follow-up on the board).
-    requiredFlags?: string[];
+    requiredFlags?: FlagId[];
+    // Story flags that permanently retire this mission from the board
+    // (e.g. Harvest cancels when PHASE_2_UNLOCKED is set).
+    forbiddenFlags?: FlagId[];
     // The places whose board offers this mission. Undefined = offered
     // everywhere (a board in another city does not show farm missions).
     availableAt?: string[];

@@ -45,11 +45,7 @@ export function placeMissionsViewOf(session: WorldSession, rawPlaceId: string): 
 
     const newRegular = session.missions.newMissions(placeId).map((mission) =>
         missionToBoard(mission, session.missions.timesCompleted(mission.id) > 0));
-    const newTransport = session.transportMissionsList()
-        .filter((mission) => (
-            mission.originPlaceId === placeId &&
-            !session.transportMissionInstance(mission.id)
-        ))
+    const newTransport = session.availableTransportMissions(placeId)
         .map(transportToBoard);
 
     const otherRegular = session.missions.otherMissions(placeId).map((mission) => {

@@ -5,12 +5,14 @@ import archerPortrait from '../../../assets/portraits/archer.webp';
 import magePortrait from '../../../assets/portraits/mage.webp';
 import soldierPortrait from '../../../assets/portraits/soldier.webp';
 import captainPortrait from '../../../assets/portraits/captain_camp.webp';
+import merchantMicePortrait from '../../../assets/portraits/comerciante_raton.webp';
 
 export const PORTRAIT_URLS: Readonly<Record<PortraitId, string>> = {
     warrior: soldierPortrait,
     archer: archerPortrait,
     mage: magePortrait,
     captain: captainPortrait,
+    merchant_mice: merchantMicePortrait,
 };
 
 function isPortraitId(id: string): id is PortraitId {

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Fergel · Pixel art</title>
+<style>
+*{box-sizing:border-box}
+:root{--z:3;--gold:#ffda99;--paper:#ddcc9a;--ink:#392435;--border:#694e51;--cut:0}
+body{margin:0 auto;padding:24px 16px 42px;max-width:976px;background:#1f1623;color:#f8e6ce;font:15px/1.5 system-ui,sans-serif}
+header,nav,.tools,footer{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:14px}
+h1{margin:0;color:var(--gold);font:700 29px/1.3 Georgia,serif}
+nav{gap:4px}
+button,select{cursor:pointer;border:1px solid var(--border);border-radius:4px;background:#36263a;color:inherit;padding:8px 13px;font:600 14px/1.2 system-ui}
+button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:2px solid #79dcd3;outline-offset:3px}
+a{color:var(--gold);text-underline-offset:4px}
+.tools{margin:17px auto;min-height:36px}
+output{font:15px monospace;min-width:52px;text-align:center}
+p{margin:14px auto;text-align:center;color:#ddc8bd}
+footer{gap:22px;font-size:14px}
+img{image-rendering:pixelated;display:block}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fighter{display:grid;justify-items:center;align-content:center;gap:8px;background:#322336;border:1px solid #533a47;border-radius:6px;padding:14px 6px 12px;text-align:center;color:var(--gold);text-decoration:none}
+.fighter:hover{border-color:var(--gold)}
+.crop{display:block;width:calc(64px * var(--z));height:calc(64px * var(--z));overflow:hidden}
+.crop img{height:100%;margin-left:calc(-64px * var(--z) * var(--cut))}
+strong{display:block;font:600 16px/1.4 system-ui}
+small{display:block;font:14px/1.4 Georgia,serif;color:#ddc8bd}
+.viewport{overflow:auto}
+.coast{width:calc(288px * var(--z));height:calc(280px * var(--z));margin:0 auto;position:relative}
+.coast>img{width:100%;height:100%}
+.pin{position:absolute;left:calc(var(--x) * var(--z));top:calc(var(--y) * var(--z));border:0;background:transparent;padding:0}
+.pin img{width:calc(20px * var(--z))}
+.pin:hover{outline:1px dashed white;outline-offset:2px}
+.hide .pin{display:none}
+h2{font:600 17px/1.5 system-ui;margin:20px auto 8px;color:var(--gold)}
+h2 span{color:#ddc8bd;font-size:14px;font-weight:400;margin-left:10px}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);background:var(--paper);border-radius:4px;overflow:hidden}
+.tiles a{padding:10px 0;display:grid;justify-items:center;gap:8px;color:#4f3225;font:600 13px/1.3 system-ui;text-align:center;text-decoration:none}
+.tiles a:hover{background:#ebdbae}
+.tiles a:focus-visible{outline-color:#36263a;outline-offset:-3px}
+.tiles img{width:calc(var(--size) * var(--z))}
+@media(max-width:920px){header{justify-content:center}.tiles{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:520px){header{gap:12px}nav{width:100%}button,select{padding:8px}.tiles,.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header>
+<h1>El Fergel</h1>
+<nav aria-label="Artwork">
+<button data-show="attacks" aria-pressed="true">Attacks</button>
+<button data-show="map" aria-pressed="false">Map preview</button>
+<button data-show="items" aria-pressed="false">Objects &amp; pins</button>
+</nav>
+<label>Scale &nbsp;<select id="zoom"><option value="1">1× native</option><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select></label>
+</header>
+<section id="attacks">
+<div class="tools">
+<button id="play">Pause</button>
+<button id="prev" aria-label="Previous frame">‹</button><output id="frame" aria-label="Frame">1 / 8</output><button id="next" aria-label="Next frame">›</button>
+<label>Speed <select id="speed"><option value="1">1×</option><option value="2">½×</option><option value="4">¼×</option></select></label>
+</div>
+<div class="viewport"><div class="board"></div></div>
+<p>Eight 64 × 64 frames at 120 ms each. Select a character to open its WebP strip.</p>
+<footer><a href="previews/attacks.gif">Animated GIF</a><a href="previews/attack-frames.png">All 48 frames</a></footer>
+</section>
+<section id="map" hidden>
+<div class="tools">
+<button id="toggle">Hide pins</button><button id="reset">Reset pins</button>
+</div>
+<div class="viewport"><div class="coast"><img src="previews/coast.png" alt="Example placements on the eastern coast of El Fergel"></div></div>
+<p id="note" aria-live="polite">Select a pin to cycle through the eight mission symbols.</p>
+<footer><a href="previews/map-demo.png">Map image</a></footer>
+</section>
+<section id="items" hidden>
+<div id="catalog"></div>
+<p>Select any item to open its transparent WebP. The Aseprite files have one layer and slice per item.</p>
+<footer><a href="objects/FergelObjects16x16.png">Object sheet</a><a href="missions/MissionMarkers20x20.png">Mission sheet</a><a href="previews/map-assets.png">Labelled sheet</a></footer>
+</section>
+<script>
+const $=q=>document.querySelector(q);
+const roles=["warrior","archer","mage","pirate","thief","lancer"];
+const actions=['Sword slash','Bow shot','Crystal cast','Cutlass sweep','Knife throw','Spear thrust'];
+const objects=["inn","market","gatehouse","covered_wagon","mine","sailboat","bridge","windmill","pines","signpost","well","supplies","tent","haystack","shrine","campfire"];
+const markers=["mission","transport","mixed","complete","combat","dialogue","search","turn_in"];
+const title=id=>id.charAt(0).toUpperCase()+id.slice(1).replaceAll('_',' ');
+roles.forEach((role,i)=>{
+  const link=document.createElement('a');
+  link.href='characters/'+role+'_fergel_attack.webp';
+  link.className='fighter';
+  link.innerHTML='<span class="crop"><img alt="" src="'+link.href+'"></span><span><strong>'+title(role)+'</strong><small>'+actions[i]+'</small></span>';
+  $('.board').append(link);
+});
+function row(heading,list,folder,size){
+  const h=document.createElement('h2');
+  h.innerHTML=heading+'<span>'+size+' × '+size+'</span>';
+  const grid=document.createElement('div');
+  grid.className='tiles';
+  grid.style.setProperty('--size',size+'px');
+  list.forEach(id=>{
+    const a=document.createElement('a');
+    a.href=folder+'/individual/'+id+'.webp';
+    a.innerHTML='<img alt="" src="'+a.href+'">'+title(id);
+    grid.append(a);
+  });
+  const box=document.createElement('div');box.className='viewport';box.append(grid);
+  $('#catalog').append(h,box);
+}
+row('Landmarks',objects.slice(0,8),'objects',32);
+row('Props',objects.slice(8),'objects',16);
+row('Mission markers',markers,'missions',20);
+const placements=[['Inn',149,33,0],['Market',115,126,1],['Mine',216,140,4],['Shrine',60,217,6]];
+function resetPins(){
+  document.querySelectorAll('.pin').forEach(p=>p.remove());
+  $('#note').textContent='Select a pin to cycle through the eight mission symbols.';
+  $('.coast').classList.remove('hide');
+  $('#toggle').textContent='Hide pins';
+  for(let [place,x,y,i] of placements){
+    const pin=document.createElement('button');
+    pin.className='pin';
+    pin.style.setProperty('--x',(x-10)+'px');
+    pin.style.setProperty('--y',y+'px');
+    function show(){
+      pin.title=place+' · '+title(markers[i]);
+      pin.setAttribute('aria-label',pin.title+'. Select to change.');
+      pin.innerHTML='<img alt="" src="missions/individual/'+markers[i]+'.webp">';
+    }
+    pin.onclick=()=>{i=(i+1)%markers.length;show();$('#note').textContent=pin.title;};
+    show();$('.coast').append(pin);
+  }
+}
+resetPins();
+$('#toggle').onclick=()=>{
+  const hidden=$('.coast').classList.toggle('hide');
+  $('#toggle').textContent=hidden?'Show pins':'Hide pins';
+  $('#note').textContent=hidden?'Map objects only.':'Select a pin to cycle through the eight mission symbols.';
+};
+$('#reset').onclick=resetPins;
+function scale(){
+  const z=Number($('#zoom').value);
+  document.documentElement.style.setProperty('--z',z);
+  const cols=innerWidth<=520?2:3;
+  $('.board').style.minWidth=(cols*(64*z+16)+(cols-1)*10)+'px';
+  const n=innerWidth<=520?2:innerWidth<=920?4:8;
+  document.querySelectorAll('.tiles').forEach(grid=>{
+    grid.style.minWidth=n*Math.max(108,32*z+8)+'px';
+  });
+}
+$('#zoom').value=innerWidth<600?'1':innerWidth<910?'2':'3';
+$('#zoom').onchange=scale;
+addEventListener('resize',scale);scale();
+let frame=0,timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pose(n){
+  frame=(n+8)%8;
+  document.documentElement.style.setProperty('--cut',frame);
+  $('#frame').textContent=(frame+1)+' / 8';
+}
+function play(on){
+  clearInterval(timer);playing=on;
+  $('#play').textContent=on?'Pause':'Play';
+  if(on&&!$('#attacks').hidden)timer=setInterval(()=>pose(frame+1),120*Number($('#speed').value));
+}
+$('#play').onclick=()=>play(!playing);
+$('#prev').onclick=()=>{play(false);pose(frame-1);};
+$('#next').onclick=()=>{play(false);pose(frame+1);};
+$('#speed').onchange=()=>play(playing);
+document.querySelectorAll('[data-show]').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==btn.dataset.show);
+    document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    play(playing);
+  };
+});
+play(playing);
+</script>
+</html>

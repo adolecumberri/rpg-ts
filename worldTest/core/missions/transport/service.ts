@@ -1,5 +1,6 @@
 import type {
     AcceptTransportResult,
+    SavedTransportCompletion,
     SavedTransportInstance,
     TransportCancelOutcome,
     TransportCargoState,
@@ -14,6 +15,7 @@ import type {
     TransportServiceDeps,
 } from './types';
 import { isFightId } from '../../config/fights';
+import type { PlaceId } from '../../constants/placeIds';
 import type { TravelBagTier } from './encounterBag';
 import { applyCargoDelta, gradeCargo } from './delivery';
 import { grantGuildJobXp } from './settlement';
@@ -52,6 +54,7 @@ export class TransportMissionService {
     private definitions = new Map<string, TransportMissionDefinition>();
     private instances = new Map<string, TransportMissionInstance>();
     private activeByMission = new Map<string, string>();
+    private completed = new Map<string, number | undefined>();
     private acceptedSeq = 0;
 
     constructor(private readonly deps: TransportServiceDeps) {}
@@ -92,6 +95,36 @@ export class TransportMissionService {
         return Array.from(this.instances.values());
     }
 
+    isCompleted(missionId: string): boolean {
+        return this.completed.has(missionId);
+    }
+
+    /** Whether a transport mission may currently appear on a board and be accepted. */
+    canOffer(missionId: string, placeId?: PlaceId): boolean {
+        const definition = this.definitions.get(missionId);
+        if (!definition) return false;
+        if (this.activeByMission.has(missionId)) return false;
+        if (placeId) {
+            const boards = definition.availableAt ?? [definition.originPlaceId];
+            if (boards.indexOf(placeId) === -1) return false;
+        }
+        const hasFlag = this.deps.hasFlag;
+        if (hasFlag && definition.requiredFlags?.some((flag) => !hasFlag(flag))) return false;
+        if (hasFlag && definition.forbiddenFlags?.some((flag) => hasFlag(flag))) return false;
+        if (!this.completed.has(missionId)) return true;
+        if (!definition.repeatable) return false;
+        if (!definition.monthly) return true;
+        const lastMonth = this.completed.get(missionId);
+        const currentMonth = this.deps.month?.();
+        if (lastMonth === undefined || currentMonth === undefined) return true;
+        return currentMonth > lastMonth;
+    }
+
+    /** Transport missions currently offered at the given place's mission board. */
+    availableAt(placeId: PlaceId): TransportMissionDefinition[] {
+        return this.missions().filter((mission) => this.canOffer(mission.id, placeId));
+    }
+
     /** Accepted instances at one origin, oldest acceptance first. */
     pendingAt(placeId: string): TransportMissionInstance[] {
         return this.all()
@@ -112,6 +145,27 @@ export class TransportMissionService {
         }
         if (this.activeByMission.has(missionId)) {
             return { ok: false, message: 'That mission is already accepted.', reason: 'already_accepted' };
+        }
+        const hasFlag = this.deps.hasFlag;
+        if (hasFlag && definition.requiredFlags?.some((flag) => !hasFlag(flag))) {
+            return { ok: false, message: 'This mission is not available yet.', reason: 'locked' };
+        }
+        if (hasFlag && definition.forbiddenFlags?.some((flag) => hasFlag(flag))) {
+            return { ok: false, message: 'This mission is no longer available.', reason: 'locked' };
+        }
+        if (this.completed.has(missionId) && !definition.repeatable) {
+            return { ok: false, message: 'That mission is already completed.', reason: 'already_completed' };
+        }
+        if (definition.monthly && this.completed.has(missionId)) {
+            const lastMonth = this.completed.get(missionId);
+            const currentMonth = this.deps.month?.();
+            if (lastMonth !== undefined && currentMonth !== undefined && currentMonth <= lastMonth) {
+                return {
+                    ok: false,
+                    message: 'Already completed this month. Come back next month.',
+                    reason: 'monthly_cooldown',
+                };
+            }
         }
         if (this.deps.gold() < definition.commission) {
             return { ok: false, message: 'Not enough gold to accept this mission.', reason: 'insufficient_gold' };
@@ -337,6 +391,10 @@ export class TransportMissionService {
         instance.outcome = delivery.completed ? 'delivered' : 'failed';
         instance.status = 'finished';
         this.activeByMission.delete(instance.missionId);
+        if (delivery.completed) {
+            this.completed.set(instance.missionId, this.deps.month?.());
+            this.deps.onCompleted?.(instance, definition);
+        }
         const jobLevelUps = delivery.completed ?
             grantGuildJobXp(this.deps.guild?.() ?? [], MISSION_TYPE.TRANSPORT) :
             [];
@@ -354,6 +412,21 @@ export class TransportMissionService {
         this.activeByMission.delete(instance.missionId);
         if (outcome === 'fled' && definition) this.deps.onFled?.(instance, definition);
         return true;
+    }
+
+    snapshotCompleted(): SavedTransportCompletion[] {
+        return Array.from(this.completed.entries()).map(([missionId, lastMonth]) => ({
+            missionId,
+            lastMonth,
+        }));
+    }
+
+    restoreCompleted(saved: SavedTransportCompletion[]): void {
+        this.completed.clear();
+        for (const entry of saved) {
+            if (!this.definitions.has(entry.missionId)) continue;
+            this.completed.set(entry.missionId, entry.lastMonth);
+        }
     }
 
     /** Save the accepted instances only; a running gauntlet is never persisted. */

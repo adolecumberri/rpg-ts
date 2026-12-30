@@ -3,6 +3,7 @@ import { PLACE_IDS } from '../constants/placeIds';
 // with the character generator, plus outcome hooks that receive the
 // mission that triggered them (onLose handles the failed attempt).
 import { characterGenerator } from '../generators/characterGenerator';
+import { generatedFight } from '../generators/battleGenerator';
 import { CREATURES } from '../constants/creatures';
 import { ARCHER_JOB, MAGE_JOB, SOLDIER_JOB } from '../constants/jobs';
 import { BRUTE_AI, GUARDIAN_AI, HEALER_AI, HEXER_AI } from '../combat/combatAi';
@@ -68,6 +69,18 @@ export const FIGHTS = {
             characterGenerator({ job: ARCHER_JOB, level: 2, id: 'ambush_archer', name: 'Road Archer', position: 'back' }),
         ],
     },
+
+    // Scalable road ambush: enemies anchor to the launching mission's conceptual level.
+    road_bandits: generatedFight({
+        id: 'road_bandits',
+        mode: 'turn',
+        placeId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+        level: 5,
+        levelOffset: -1,
+        count: 2,
+        jobs: [SOLDIER_JOB, ARCHER_JOB],
+        namePrefix: 'Road Bandit',
+    }),
 
     // Long-haul transport encounter: a lone Lv.3 warrior blocking the road to Faro.
     road_warrior_lv3: {
