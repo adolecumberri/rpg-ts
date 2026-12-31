@@ -3,19 +3,27 @@ import type { Character } from '@rpg';
 import {
     ADVENTURER_JOB,
     JOBS_ID,
+    affinityActivationSkillId,
+    affinityLevelOf,
+    affinityOf,
+    affinitySkillLevelOf,
     definitionOf,
+    enhanceableAffinitySkillsOf,
     enhanceableSkillsOf,
     heldJobOf,
     heldJobsOf,
+    isSkillId,
     jobById,
     jobLevelOf,
+    ownedAffinitySkills,
     ownedJobSkills,
+    pendingAffinityPicks,
     pendingJobPicks,
     secondaryJobOf,
     skillRankOf,
     specForSkill,
 } from '@core';
-import type { Job, JobsId, SkillScalingRow, SkillSpec, WorldSession } from '@core';
+import type { Job, JobsId, SkillId, SkillScalingRow, SkillSpec, WorldSession } from '@core';
 import { PASSIVE_SLOT_COUNT } from '../../constants/team';
 import { useSessionRevision } from '../session';
 import { resolveCharacter } from './useCharacterView';
@@ -26,6 +34,7 @@ export type SkillEntryView = {
     level: number;
     maxLevel: number;
     canEnhance: boolean;
+    isActivation: boolean;
     scaling: readonly SkillScalingRow[];
 };
 
@@ -49,8 +58,12 @@ export type CharacterSkillsView = {
     heldJobTitle: string;
     heldJobLevel: number;
     secondaryJob: Job | undefined;
+    affinityTitle: string | null;
+    affinityLevel: number;
+    affinityPendingPicks: number;
     primarySkills: readonly SkillEntryView[];
     secondarySkills: readonly SkillEntryView[];
+    affinitySkills: readonly SkillEntryView[];
     pickableSecondaryJobs: readonly Job[];
     passiveSlots: readonly PassiveSlotView[];
     passiveCandidates: readonly PassiveCandidateView[];
@@ -66,13 +79,28 @@ export function characterSkillsViewOf(
 
     const heldJob = heldJobOf(character);
     const secondaryJob = secondaryJobOf(character);
+    const affinity = affinityOf(character);
     const enhanceableIds = new Set(enhanceableSkillsOf(character).map((choice) => choice.skillId));
+    const affinityEnhanceableIds = new Set(
+        enhanceableAffinitySkillsOf(character).map((choice) => choice.skillId),
+    );
 
     const secondaryIds = secondaryJob ? ownedJobSkills(character, secondaryJob.id) : [];
+    const activationId = affinityActivationSkillId(character);
+    const unlockedAffinityIds = ownedAffinitySkills(character);
+    const affinityIds: SkillId[] = [];
+    if (activationId) affinityIds.push(activationId);
+    for (const id of unlockedAffinityIds) {
+        if (affinityIds.indexOf(id) === -1) affinityIds.push(id);
+    }
     const primaryIds = session.availableSkillIds(character)
-        .filter((id) => !secondaryIds.includes(id));
+        .filter((id) => !secondaryIds.includes(id) && !(isSkillId(id) && affinityIds.includes(id)));
 
-    const toEntries = (ids: string[]): SkillEntryView[] => ids
+    const toEntries = (
+        ids: string[],
+        canEnhanceSet: ReadonlySet<string>,
+        levelLookup: (id: string) => number,
+    ): SkillEntryView[] => ids
         .map((baseId) => {
             const spec = specForSkill(character, baseId);
             if (!spec) return null;
@@ -80,9 +108,10 @@ export function characterSkillsViewOf(
             return {
                 baseId,
                 spec,
-                level: skillRankOf(character, baseId),
+                level: levelLookup(baseId),
                 maxLevel: def?.maxLevel ?? 1,
-                canEnhance: enhanceableIds.has(baseId),
+                canEnhance: canEnhanceSet.has(baseId),
+                isActivation: activationId !== undefined && baseId === activationId,
                 scaling: def?.scaling ?? [],
             };
         })
@@ -127,6 +156,20 @@ export function characterSkillsViewOf(
             });
         }
     }
+    if (affinity) {
+        for (const skillId of affinityIds) {
+            if (seenPassives.has(skillId)) continue;
+            const spec = specForSkill(character, skillId);
+            if (!spec || !spec.passive) continue;
+            seenPassives.add(skillId);
+            passiveCandidates.push({
+                skillId,
+                name: spec.name,
+                description: spec.description,
+                jobTitle: affinity.title,
+            });
+        }
+    }
 
     return {
         character,
@@ -134,8 +177,16 @@ export function characterSkillsViewOf(
         heldJobTitle: heldJob?.title ?? 'Freelancer',
         heldJobLevel: jobLevelOf(character),
         secondaryJob,
-        primarySkills: toEntries(primaryIds),
-        secondarySkills: toEntries(secondaryIds),
+        affinityTitle: affinity?.title ?? null,
+        affinityLevel: affinity ? affinityLevelOf(character) : 0,
+        affinityPendingPicks: pendingAffinityPicks(character),
+        primarySkills: toEntries(primaryIds, enhanceableIds, (id) => skillRankOf(character, id)),
+        secondarySkills: toEntries(secondaryIds, enhanceableIds, (id) => skillRankOf(character, id)),
+        affinitySkills: toEntries(
+            affinityIds,
+            affinityEnhanceableIds,
+            (id) => (isSkillId(id) ? affinitySkillLevelOf(character, id) : 1),
+        ),
         pickableSecondaryJobs,
         passiveSlots,
         passiveCandidates,

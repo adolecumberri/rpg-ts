@@ -25,6 +25,11 @@ export class GameCalendar {
         return this.dayIndex;
     }
 
+    /** Monotonic month counter across the whole story (starts at 0). */
+    totalMonths(): number {
+        return Math.floor(this.dayIndex / CALENDAR.daysPerMonth);
+    }
+
     /** Current month index (0-11). Content gates by this index. */
     monthIndex(): number {
         return Math.floor(this.dayIndex / CALENDAR.daysPerMonth) % CALENDAR.months.length;

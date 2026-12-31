@@ -5,8 +5,10 @@ import type { FightId } from '../../config/fights';
 import type { ItemId } from '../../constants/items';
 import type { PlaceId } from '../../constants/placeIds';
 import type { PortraitId } from '../../constants/portraits';
+import type { FlagId } from '../../constants/storyFlags';
 import type { WaypointId } from '../../constants/waypointIds';
 import type { JobsId } from '../../types/jobs';
+import type { Level } from '../../types/level';
 import type { TravelBagTier } from './encounterBag';
 import type { TravelEventDefinition } from './events';
 
@@ -84,12 +86,10 @@ export type TransportDialogueLine = {
     choices?: TransportDialogueChoice[];
 };
 
-export type TransportNpcDefinition = {
+type TransportNpcBase = {
     id: string;
     name: string;
-    hp: number;
-    level?: number;
-    jobId?: JobsId;
+    level?: Level;
     portrait?: PortraitId;
     /** Explicit formation row override (defaults to job's resolved row for NPCs, 'back' for escorts). */
     position?: TeamPosition;
@@ -99,12 +99,24 @@ export type TransportNpcDefinition = {
         armor?: ItemId;
         accessories?: ItemId[];
     };
+};
+
+export type TransportJobNpcDefinition = TransportNpcBase & {
+    jobId: JobsId;
+    hp?: number;
+};
+
+export type TransportCustomNpcDefinition = TransportNpcBase & {
+    jobId?: undefined;
+    hp: number;
     attack?: number;
     magic?: number;
     defence?: number;
     magicDefence?: number;
     speed?: number;
 };
+
+export type TransportNpcDefinition = TransportJobNpcDefinition | TransportCustomNpcDefinition;
 
 /** Authored escorted VIP unit that travels with the caravan (defaults to the back row). */
 export type TransportEscortDefinition = TransportNpcDefinition;
@@ -127,6 +139,21 @@ export type TransportWaypointEvent = {
 export type TransportMissionDefinition<DialogueId extends string = string> = {
     id: string;
     title: string;
+    // Conceptual mission level (1..100): anchors road encounters, reprisals,
+    // default crew levels, and dynamic completion XP. Defaults to 1.
+    level?: Level;
+    // Boards that offer this mission (defaults to `[originPlaceId]`).
+    availableAt?: PlaceId[];
+    // Story flags that must exist before this mission is offered.
+    requiredFlags?: FlagId[];
+    // Story flags that permanently hide/retire this mission (e.g. Phase 2 cancellation).
+    forbiddenFlags?: FlagId[];
+    // Story flags set on successful delivery (unlocks follow-ups, emitters, core progress).
+    completionFlags?: FlagId[];
+    // One-time by default; repeatable missions stay available after completion.
+    repeatable?: boolean;
+    // When true, a completed repeatable mission reopens on the next calendar month.
+    monthly?: boolean;
     originPlaceId: PlaceId;
     destinationPlaceId: PlaceId;
     // Ordered intermediate waypoint ids. The player starts at the origin,
@@ -207,6 +234,7 @@ export type TransportDelivery = {
     completed: boolean;
     rewardGold: number;
     jobLevelUps?: string[];
+    xpRows?: { name: string; gained: number; levels: number }[];
 };
 
 export type TransportEvent =
@@ -228,6 +256,9 @@ export type TransportStepOutcome = {
 export type AcceptTransportFailureReason =
     | 'unknown_mission'
     | 'already_accepted'
+    | 'already_completed'
+    | 'locked'
+    | 'monthly_cooldown'
     | 'insufficient_gold'
     | 'payment_failed';
 
@@ -243,13 +274,22 @@ export type TransportEventContext = {
 export type TransportServiceDeps = {
     gold: () => number;
     guild?: () => Character[];
+    hasFlag?: (flag: FlagId) => boolean;
     addGold?: (amount: number) => void;
     addItem?: (itemId: ItemId, quantity: number) => boolean;
     onAccepted?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
+    onCompleted?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
     onFled?: (instance: TransportMissionInstance, definition: TransportMissionDefinition) => void;
     drawTravelEvent?: (tier: TravelBagTier, placeId?: PlaceId) => TravelEventDefinition | undefined;
     spendGold: (amount: number) => boolean;
     day: () => number;
+    /** Monotonic month index (e.g. year * 12 + monthIndex) for monthly recurrence. */
+    month?: () => number;
+};
+
+export type SavedTransportCompletion = {
+    missionId: string;
+    lastMonth?: number;
 };
 
 export type SavedTransportInstance = {

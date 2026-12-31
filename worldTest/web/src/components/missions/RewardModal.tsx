@@ -12,6 +12,7 @@ export type RewardSummary = {
     message: string;
     goldGained: number;
     xpRows?: readonly { name: string; gained: number; levels: number }[];
+    affinityXpRows?: readonly { name: string; gained: number; levels: number }[];
     jobLevelUps: readonly string[];
     itemsGained: readonly { name: string; quantity: number }[];
 };
@@ -28,8 +29,10 @@ export function RewardModal({
 }) {
     const [showReport, setShowReport] = useState(false);
     const xpRows = summary.xpRows ?? [];
+    const affinityXpRows = summary.affinityXpRows ?? [];
     const hasDetails = summary.goldGained > 0 ||
         xpRows.length > 0 ||
+        affinityXpRows.length > 0 ||
         summary.itemsGained.length > 0 ||
         summary.jobLevelUps.length > 0;
     const hasReport = Boolean(reportData && reportData.report.length > 0);
@@ -73,6 +76,14 @@ export function RewardModal({
                                 <Typography variant="label" color="text">{row.name}</Typography>
                                 <Typography variant="value" color={row.levels > 0 ? 'gold' : 'xp'}>
                                     +{row.gained} XP{row.levels > 0 ? ` (+${row.levels} LV)` : ''}
+                                </Typography>
+                            </div>
+                        ))}
+                        {affinityXpRows.map((row, index) => (
+                            <div key={`aff-${row.name}-${index}`} className="reward-row">
+                                <Typography variant="label" color="lv">{row.name} · Affinity</Typography>
+                                <Typography variant="value" color={row.levels > 0 ? 'gold' : 'accent'}>
+                                    +{row.gained} AXP{row.levels > 0 ? ` (+${row.levels} ALV)` : ''}
                                 </Typography>
                             </div>
                         ))}

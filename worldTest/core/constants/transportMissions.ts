@@ -1,4 +1,6 @@
 import { PLACE_IDS } from './placeIds';
+import { PORTRAIT_IDS } from './portraits';
+import { FLAGS } from './storyFlags';
 import { defineTransportMission } from '../missions/transport/types';
 import type { TransportMissionDefinition } from '../missions/transport/types';
 import { JOBS_ID } from '@core/types/jobs';
@@ -7,6 +9,75 @@ import { JOBS_ID } from '@core/types/jobs';
 // slice: camp to the north settlement over the existing single-waypoint
 // route. More content belongs here as the feature grows.
 export const TRANSPORT_MISSIONS: TransportMissionDefinition[] = [
+    // Act 1 · Phase 1 Core (#1): Merchant Mice starter transport.
+    // Completing this mission introduces Alas Amarillas and advances Phase 1.
+    defineTransportMission({
+        id: 'mision_inicial',
+        title: 'Misión inicial',
+        level: 5,
+        originPlaceId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+        destinationPlaceId: PLACE_IDS.EAST_FIELD,
+        availableAt: [PLACE_IDS.FERGEL_NORTH_SETTLEMENT],
+        requiredFlags: [FLAGS.MET_MERCHANT_MICE],
+        completionFlags: [FLAGS.CORE_MISION_INICIAL, FLAGS.MET_ALAS_AMARILLAS],
+        waypoints: ['wp_1', 'wp_2', 'wp_3', 'wp_5', 'wp_12'],
+        sequence: [
+            'dialog_mice_intro',
+            'nada',
+            'batalla_road_bandits',
+            'dialog_alas_amarillas',
+            'nada',
+        ],
+        dialogues: {
+            mice_intro: [
+                {
+                    speaker: 'Merchant Mice',
+                    portrait: PORTRAIT_IDS.MERCHANT_MICE,
+                    side: 'left',
+                    text: 'First job out of North Settlement — keep the cart intact until East Field and I pay fairly.',
+                },
+            ],
+            alas_amarillas: [
+                {
+                    speaker: 'Alas Amarillas',
+                    portrait: PORTRAIT_IDS.ARCHER,
+                    side: 'right',
+                    text: 'Saw you handle those bandits. Look for Alas Amarillas back at the settlement if you want real work.',
+                },
+                {
+                    speaker: 'Merchant Mice',
+                    portrait: PORTRAIT_IDS.MERCHANT_MICE,
+                    side: 'left',
+                    text: 'Steady hands on the road. Almost at East Field now.',
+                },
+            ],
+        },
+        cargo: { maxQuantity: 6 },
+        party: { playerSlots: 1 },
+        rewards: { perfect: 80, good: 55, bad: 30 },
+        commission: 0,
+        escorts: [{
+            id: 'merchant_mice',
+            name: 'Merchant Mice',
+            hp: 55,
+            portrait: PORTRAIT_IDS.MERCHANT_MICE,
+            position: 'back',
+            attack: 6,
+            defence: 5,
+            magicDefence: 5,
+            speed: 9,
+        }],
+        reprisal: {
+            placeId: PLACE_IDS.FERGEL_NORTH_SETTLEMENT,
+            battle: {
+                id: 'mision_inicial_reprisal',
+                level: 5,
+                levelOffset: 0,
+                count: 2,
+                namePrefix: 'Hired Guard',
+            },
+        },
+    }),
     defineTransportMission({
         id: 'camp_north_supplies',
         title: 'Camp Supplies',

@@ -3,15 +3,18 @@ import type { FightDefinition } from '../combat/fightTypes';
 import { CREATURES } from '../constants/creatures';
 import { ARCHER_JOB, SOLDIER_JOB, MAGE_JOB } from '../constants/jobs';
 import type { Job } from '../jobs/Job';
+import { MIN_LEVEL, clampLevel } from '../types/level';
+import type { Level } from '../types/level';
 import { characterGenerator } from './characterGenerator';
 
 export type GeneratedBattleSpec = {
     id: string;
     placeId?: string;
     mode?: 'turn' | 'hybrid';
-    // The player's level when the battle is generated.
-    level: number;
-    // Negative values make the group weaker; clamped so level >= 1.
+    // Base conceptual level (1..100). Optional when the fight scales to the
+    // launching mission's level at runtime (falls back to 1).
+    level?: Level;
+    // Negative values make the group weaker; clamped to 1..100.
     levelOffset?: number;
     count: number;
     jobs?: Job[];
@@ -23,9 +26,17 @@ export type GeneratedBattleSpec = {
 
 const DEFAULT_JOBS = [SOLDIER_JOB, ARCHER_JOB, MAGE_JOB];
 
+/**
+ * Resolves a Level (1..100) anchored to a mission's conceptual level
+ * with an optional offset (e.g. -1 for grunts, +1 for elites).
+ */
+export function levelNear(missionLevel: Level, offset = 0): Level {
+    return clampLevel(missionLevel + offset);
+}
+
 /** Generate the enemy group for a battle specification. */
 export function generateBattleGroup(spec: GeneratedBattleSpec): Character[] {
-    const level = Math.max(1, Math.round(spec.level + (spec.levelOffset ?? 0)));
+    const level = levelNear(spec.level ?? MIN_LEVEL, spec.levelOffset ?? 0);
     const count = Math.max(1, Math.min(6, Math.round(spec.count)));
     const jobs = spec.jobs && spec.jobs.length > 0 ? spec.jobs : DEFAULT_JOBS;
     const prefix = spec.namePrefix ?? 'Enemy';
@@ -45,8 +56,12 @@ export function generatedFight(spec: GeneratedBattleSpec): FightDefinition {
     return {
         id: spec.id,
         mode: spec.mode ?? 'turn',
+        level: spec.level !== undefined ? levelNear(spec.level, spec.levelOffset ?? 0) : undefined,
         placeId: spec.placeId,
-        enemies: () => generateBattleGroup(spec),
+        enemies: (missionLevel) => generateBattleGroup({
+            ...spec,
+            level: missionLevel ?? spec.level ?? MIN_LEVEL,
+        }),
         onWin: spec.onWin,
         onLose: spec.onLose,
         onFlee: spec.onFlee,
@@ -56,13 +71,13 @@ export function generatedFight(spec: GeneratedBattleSpec): FightDefinition {
 // A small creature-group helper for non-human battles.
 export function generateCreatureGroup(
     idPrefix: string,
-    level: number,
+    level: Level,
     count: number,
 ): Character[] {
     return Array.from({ length: Math.max(1, Math.min(6, count)) }, (_, index) =>
         characterGenerator({
             creature: CREATURES.cow,
-            level: Math.max(1, level),
+            level,
             id: `${idPrefix}_${index + 1}`,
         }),
     );

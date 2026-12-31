@@ -2,28 +2,28 @@ import type { ActDefinition } from '../story';
 import { FLAGS } from '../constants/storyFlags';
 
 // ---------------------------------------------------------------------------
-// The act catalog: the story's spine, pure data. The session's story
-// engine evaluates these acts after every change that can move the
-// story (travel, mission steps, flag writes, battle ends, day passes).
-//
-// Act 1: the recruit's opening. The intro fires once the new game
-// boots (the web calls session.beginStory(), which sets NEW_GAME); the
-// training and the caza menor run as missions on the camp board, with
-// the map locked until the training's reward step opens it.
+// Act 1 · El Fergel Este: Phase 1 -> Phase 2 spine.
+// Completing all 6 Phase 1 Core missions (in any order) unlocks Phase 2
+// ("The Lord's Farm"), which also cancels Harvest via its forbiddenFlags.
 // ---------------------------------------------------------------------------
+export const PHASE_1_CORE_FLAGS = [
+    FLAGS.CORE_MISION_INICIAL,
+    FLAGS.CORE_TRANSPORTE_AL_NORTE,
+    FLAGS.CORE_LETTER_TO_MY_FAMILY,
+    FLAGS.CORE_SPARRING,
+    FLAGS.CORE_PUZZLE_XYZ,
+    FLAGS.CORE_SOSPECHA_ALQUIMISTAS,
+] as const;
+
 export const ACTS: ActDefinition[] = [
     {
-        id: 'act_1',
-        name: 'Act 1',
+        id: 'act_1_phase_1',
+        name: 'Act 1 · Phase 1 — The Beginning',
         startWhen: { flags: { any: [FLAGS.NEW_GAME] } },
-        completeWhen: { flags: { all: ['NEVER_COMPLETES'] } },
-        events: [
-            // {
-            //     id: 'act1_welcome',
-            //     when: { flags: { any: [FLAGS.NEW_GAME] } },
-            //     effects: [{ kind: 'pushChat', chatId: '' }],
-            // },
+        completeWhen: { flags: { all: [...PHASE_1_CORE_FLAGS] } },
+        events: [],
+        onComplete: [
+            { kind: 'setFlag', flag: FLAGS.PHASE_2_UNLOCKED },
         ],
-        onComplete: [],
     },
 ];

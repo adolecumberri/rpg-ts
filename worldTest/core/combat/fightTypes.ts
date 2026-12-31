@@ -1,4 +1,5 @@
 import type { Character } from '../../../src';
+import type { Level } from '../types/level';
 
 /** The mission operations the fight outcome hooks need. */
 export type FightMission = {
@@ -18,11 +19,14 @@ export type FightDefinition = {
     // tick engine while the player still picks their own actions
     // (defaults to 'turn').
     mode?: 'turn' | 'hybrid';
+    // Optional conceptual level of this fight (1..100).
+    level?: Level;
     // The place the battle happens in (used by dev replays and the
     // battle-end bookkeeping).
     placeId?: string;
-    // Enemies, generated when the battle starts.
-    enemies: () => Character[];
+    // Enemies, generated when the battle starts. May accept a mission Level
+    // so scalable fights anchor their foes to the launching mission's level.
+    enemies: (level?: Level) => Character[];
     // World npc ids that fight as the enemies instead (the camp's own
     // people in the sparring matches): resolved from the session's
     // places when the battle starts. Non-lethal: the session restores

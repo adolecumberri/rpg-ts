@@ -1,7 +1,9 @@
 export * from './types';
 export * from './types/equipment';
 export * from './types/jobs';
+export * from './types/affinities';
 export * from './types/items';
+export * from './types/level';
 export * from './items';
 export * from './statuses';
 export * from './skills';
@@ -39,6 +41,7 @@ export * from './calendar';
 export * from './flagRegistry';
 export * from './story';
 export * from './jobs';
+export * from './affinities';
 export * from './equipment/loadout';
 
 import './types/modules.d.ts';

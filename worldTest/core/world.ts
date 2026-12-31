@@ -14,6 +14,7 @@ import {
     jobProgressOf,
 } from './jobs';
 import { JOBS_ID } from './types/jobs';
+import { DEFAULT_AFFINITY_ID } from './types/affinities';
 import { START_CONFIG } from './config/start_config';
 import {
     DEFAULT_TEST_VARIANCE_PERCENT,
@@ -238,6 +239,7 @@ export function createInitialWorld(): InitialWorld {
         level: 5,
         id: 'player',
         name: 'Player',
+        affinityId: DEFAULT_AFFINITY_ID,
         variancePercent: DEFAULT_TEST_VARIANCE_PERCENT,
         handicapPercent: MAIN_CHARACTER_HANDICAP_PERCENT,
     });
@@ -251,6 +253,8 @@ export function createInitialWorld(): InitialWorld {
         id: 'test_hero',
         name: 'Test Hero',
         jobLevel: JOB_LEVEL_CAP,
+        affinityId: DEFAULT_AFFINITY_ID,
+        affinityLevel: 5,
         variancePercent: DEFAULT_TEST_VARIANCE_PERCENT,
     });
     const testJobIds = [JOBS_ID.SOLDIER_JOB, JOBS_ID.ARCHER_JOB, JOBS_ID.MAGE_JOB] as const;

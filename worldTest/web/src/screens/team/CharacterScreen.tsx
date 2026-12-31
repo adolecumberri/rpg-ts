@@ -212,6 +212,11 @@ export function CharacterScreen() {
                                             Sub: {view.secondaryJobTitle}
                                         </Typography>
                                     ) : null}
+                                    {view.affinityTitle ? (
+                                        <Typography variant="caption" color="lv">
+                                            {view.affinityTitle} · ALv.{view.affinityLevel}
+                                        </Typography>
+                                    ) : null}
                                     <Typography variant="caption" color="hp">
                                         HP {view.hp}/{view.totalHp}
                                     </Typography>

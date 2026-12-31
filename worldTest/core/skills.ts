@@ -202,6 +202,9 @@ export type SkillSpec = {
     // Passive skills are always applied in battle and never castable:
     // the battle kits filter them out of the action menus.
     passive?: boolean;
+    // Affinity XP accumulated by the caster each time this skill is used
+    // in combat; transferred at battle end only if the caster finishes alive.
+    affinityXp?: number;
     // Disarm (Weapon Disarm): detach the target's primary weapon for the
     // rest of the battle; the engine restores it at battle end.
     disarmWeapon?: boolean;
@@ -286,6 +289,7 @@ const RAW_SKILLS = {
             'Deals [physical]20 + 30% of your attack[/physical] as ' +
             '[fire]magical fire damage[/fire] to every enemy.',
         targeting: 'ALL_ENEMIES',
+        affinityXp: 15,
         damageFor: (actor) => [{
             kind: 'magical',
             element: 'fire',
@@ -305,6 +309,7 @@ const RAW_SKILLS = {
         name: 'Open Gate',
         description: 'Awakens the Gate affinity: unlocks Fire Breath for the rest of the fight.',
         targeting: 'SELF',
+        affinityXp: 20,
         statusOnSelf: gateOpenedStatus(),
         hideWhenStatus: 'Gate Opened',
     },
@@ -326,6 +331,7 @@ const RAW_SKILLS = {
         name: 'Fast Draw',
         description: '[speed]Speed +8[/speed] for 6 turns.',
         targeting: 'SELF',
+        affinityXp: 12,
         statusOnSelf: fastDrawStatus(),
         manaCost: 16,
     },
@@ -334,6 +340,7 @@ const RAW_SKILLS = {
         name: 'Perception',
         description: '[evasion]Evasion +20[/evasion] and [crit]crit chance +10%[/crit] for 5 turns.',
         targeting: 'SELF',
+        affinityXp: 12,
         statusOnSelf: perceptionStatus(),
         manaCost: 12,
     },
@@ -1206,6 +1213,10 @@ export const SKILL_SPECS = RAW_SKILLS;
 // of these, derived from the dictionary; legacy rank ids resolve through
 // LEGACY_SKILL_ALIASES but are not part of the typed content surface.
 export type SkillId = keyof typeof SKILL_SPECS;
+
+export function isSkillId(value: unknown): value is SkillId {
+    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(SKILL_SPECS, value);
+}
 
 // SKILL_SPECS every character knows by default (the fatigue management kit).
 export const DEFAULT_SKILLS: SkillId[] = ['rest'];

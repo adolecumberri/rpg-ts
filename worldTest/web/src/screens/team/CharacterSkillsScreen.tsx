@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useParams } from 'react-router-dom';
-import { JOBS_ID } from '@core';
+import { JOBS_ID, isSkillId } from '@core';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
 import type { ActionBarCell } from '../../components/actionBar/ActionBar';
@@ -17,13 +17,19 @@ import type { SkillEntryView } from '../../state/team';
 import { useNavigation } from '../../router/NavigationProvider';
 import '../../components/team/Team.css';
 
-type SkillTab = 'primary' | 'secondary' | 'passives';
+type SkillTab = 'primary' | 'secondary' | 'affinity' | 'passives';
 
-/** `/team/:characterId/skills`: primary kit, skill enhancements, secondary job, and passive slots. */
+function skillBadgeLabel(entry: SkillEntryView): string {
+    if (entry.isActivation) return 'ACTIVATE';
+    if (entry.level >= entry.maxLevel) return 'MAX';
+    return `Lv.${entry.level}`;
+}
+
+/** `/team/:characterId/skills`: primary kit, affinity kit, skill enhancements, secondary job, and passive slots. */
 export function CharacterSkillsScreen() {
     const { characterId = '' } = useParams();
     const session = useSession();
-    const { setSecondaryJob, setPassiveSlot, enhanceSkill } = useSessionActions();
+    const { setSecondaryJob, setPassiveSlot, enhanceSkill, enhanceAffinitySkill } = useSessionActions();
     const { showToast } = useToast();
     const view = useCharacterSkillsView(session, characterId);
     const { navigate } = useNavigation();
@@ -51,18 +57,37 @@ export function CharacterSkillsScreen() {
         );
     }
 
-    const activeList: readonly SkillEntryView[] = tab === 'secondary' ? view.secondarySkills : view.primarySkills;
+    const skillsByTab: Record<SkillTab, readonly SkillEntryView[]> = {
+        primary: view.primarySkills,
+        secondary: view.secondarySkills,
+        affinity: view.affinitySkills,
+        passives: [],
+    };
+    const activeList = skillsByTab[tab];
     const selectedSkill = activeList.find((entry) => entry.baseId === selectedSkillId) ?? activeList[0] ?? null;
+    const activePendingPicks = tab === 'affinity' ? view.affinityPendingPicks : view.pendingPicks;
+
+    const panelHeading = (() => {
+        if (tab !== 'affinity') return `${view.heldJobTitle} (JLv.${view.heldJobLevel})`;
+        if (!view.affinityTitle) return 'No Affinity';
+        return `${view.affinityTitle} (ALv.${view.affinityLevel})`;
+    })();
 
     const handleEnhance = () => {
-        if (!selectedSkill || !selectedSkill.canEnhance || view.pendingPicks <= 0) return;
+        if (!selectedSkill || !selectedSkill.canEnhance || activePendingPicks <= 0) return;
+        if (tab === 'affinity') {
+            if (isSkillId(selectedSkill.baseId)) {
+                enhanceAffinitySkill(characterId, selectedSkill.baseId);
+            }
+            return;
+        }
         enhanceSkill(characterId, selectedSkill.baseId);
     };
 
     const canUpgradeSelected = Boolean(
         selectedSkill &&
         selectedSkill.canEnhance &&
-        view.pendingPicks > 0,
+        activePendingPicks > 0,
     );
     const upgradeSub = !selectedSkill ?
         'Select skill' :
@@ -73,17 +98,17 @@ export function CharacterSkillsScreen() {
         'Select a skill first.' :
         selectedSkill.level >= selectedSkill.maxLevel ?
             'Skill is already at max level.' :
-            view.pendingPicks <= 0 ?
+            activePendingPicks <= 0 ?
                 'No skill points available.' :
                 'This skill cannot be upgraded.';
 
     const actionCells: ActionBarCell[] = [];
-    if (tab === 'primary') {
+    if (tab === 'primary' || tab === 'affinity') {
         actionCells.push({
             id: 'upgrade-skill',
             label: 'Upgrade Skill',
             sub: upgradeSub,
-            badge: view.pendingPicks > 0 ? `↑${view.pendingPicks}` : undefined,
+            badge: activePendingPicks > 0 ? `↑${activePendingPicks}` : undefined,
             icon: { symbol: 'upgrade', color: 'var(--gold)' },
             accent: 'gold',
             slot: 5,
@@ -145,6 +170,16 @@ export function CharacterSkillsScreen() {
                     />
                     <Button
                         height="sm"
+                        label="Affinity"
+                        value={view.affinitySkills.length}
+                        selected={tab === 'affinity'}
+                        onClick={() => {
+                            setTab('affinity');
+                            setActivePassiveSlot(null);
+                        }}
+                    />
+                    <Button
+                        height="sm"
                         label="Passives"
                         selected={tab === 'passives'}
                         onClick={() => {
@@ -153,28 +188,26 @@ export function CharacterSkillsScreen() {
                     />
                 </div>
 
-                {tab === 'primary' ? (
+                {tab === 'primary' || tab === 'affinity' ? (
                     <>
                         <div className="team-panel">
                             <div className="team-card-row">
                                 <Typography variant="caption" color="muted">
-                                    {view.heldJobTitle} (JLv.{view.heldJobLevel})
+                                    {panelHeading}
                                 </Typography>
-                                <Typography variant="value" color={view.pendingPicks > 0 ? 'gold' : 'muted'}>
-                                    {view.pendingPicks > 0 ? `↑ ${view.pendingPicks} pts` : '0 pts'}
+                                <Typography variant="value" color={activePendingPicks > 0 ? 'gold' : 'muted'}>
+                                    {activePendingPicks > 0 ? `↑ ${activePendingPicks} pts` : '0 pts'}
                                 </Typography>
                             </div>
-                            {view.primarySkills.length === 0 ? (
+                            {activeList.length === 0 ? (
                                 <Typography variant="caption" color="muted">No skills available.</Typography>
                             ) : (
                                 <div className="team-list">
-                                    {view.primarySkills.map((entry) => {
-                                        const rankLabel = entry.level >= entry.maxLevel ?
-                                            'MAX' :
-                                            `Lv.${entry.level}`;
-                                        const value = entry.canEnhance && view.pendingPicks > 0 ?
-                                            `${rankLabel} ↑` :
-                                            rankLabel;
+                                    {activeList.map((entry) => {
+                                        const levelLabel = skillBadgeLabel(entry);
+                                        const value = entry.canEnhance && activePendingPicks > 0 ?
+                                            `${levelLabel} ↑` :
+                                            levelLabel;
                                         return (
                                             <Button
                                                 key={entry.baseId}
@@ -197,6 +230,7 @@ export function CharacterSkillsScreen() {
                                     <Typography variant="caption" color="lv">
                                         Lv.{selectedSkill.level}/{selectedSkill.maxLevel}
                                         {selectedSkill.spec.manaCost ? ` · ${selectedSkill.spec.manaCost} MP` : ''}
+                                        {selectedSkill.spec.affinityXp ? ` · +${selectedSkill.spec.affinityXp} AXP` : ''}
                                     </Typography>
                                 </div>
                                 <RichText text={selectedSkill.spec.description} />

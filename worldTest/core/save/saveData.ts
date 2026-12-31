@@ -2,9 +2,11 @@ import type { MissionSnapshot } from '../missions/mission';
 import type { EquipmentSlot } from '../types/equipment';
 import type { TeamPosition } from '../../../src';
 import type { StorySnapshot } from '../story';
-import type { SavedTransportInstance } from '../missions/transport/types';
+import type { SavedTransportCompletion, SavedTransportInstance } from '../missions/transport/types';
 import type { Reprisal } from '../missions/transport/reprisal';
 import { JobsId } from '@core/types/jobs';
+import type { AffinityId } from '@core/types/affinities';
+import type { SkillId } from '../skills';
 
 export const SAVE_VERSION = 2;
 
@@ -78,6 +80,15 @@ export type SavedCharacter = {
         mastered: boolean;
         pendingPicks: number;
     }>;
+    // Fixed per-character Affinity and its story-driven progress bucket
+    // (optional: saves made before affinities existed load cleanly).
+    affinityId?: AffinityId;
+    affinityProgress?: {
+        xp: number;
+        skillLevels: Partial<Record<SkillId, number>>;
+        mastered: boolean;
+        pendingPicks: number;
+    };
 };
 
 export type SavedSlot = {
@@ -159,6 +170,7 @@ export type SaveData = {
     // Accepted transport missions (optional: saves made before travel
     // missions existed load with none). Running gauntlets are never saved.
     transportMissions?: SavedTransportInstance[];
+    completedTransportMissions?: SavedTransportCompletion[];
     reprisals?: Reprisal[];
 };
 

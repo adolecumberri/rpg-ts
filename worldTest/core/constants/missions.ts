@@ -40,7 +40,6 @@ export const MISSIONS = {
             requiredItems: [],
             rewards: [{ itemId: 'hay', quantity: 3 }],
             rewardGold: 30,
-            jobXp: 60,
             expedition: { members: 5 },
             cancelable: false,
             placeId: PLACE_IDS.EAST_FIELD,

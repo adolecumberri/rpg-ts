@@ -1,5 +1,7 @@
 import type { Character } from '../../../../src';
-import { grantJobXp } from '../../jobs/progression';
+import { grantCrewJobXp } from '../../jobs/progression';
+import { MISSION_TYPE } from '../../xp/xpConfig';
+import type { MissionType } from '../../xp/xpConfig';
 import type { MissionParty } from './party';
 
 // ---------------------------------------------------------------------------
@@ -47,12 +49,11 @@ export function settleMissionBattle(
     return { wiped: false, fled: false, escortLost: false, revivedPlayers };
 }
 
-/** 60 Job XP for every owned character, independent of the active party. */
-export function grantGuildJobXp(characters: Iterable<Character>, amount = 60): string[] {
-    const levelUps: string[] = [];
-    for (const character of characters) {
-        const result = grantJobXp(character, amount);
-        if (result.levelsGained > 0 || result.pendingPicks > 0) levelUps.push(character.name);
-    }
-    return levelUps;
+/** Global crew Job XP for every owned character, resolved from MISSION_JOB_XP. */
+export function grantGuildJobXp(
+    characters: Iterable<Character>,
+    missionType: MissionType = MISSION_TYPE.TRANSPORT,
+    sentCount = 1,
+): string[] {
+    return grantCrewJobXp(characters, missionType, sentCount);
 }

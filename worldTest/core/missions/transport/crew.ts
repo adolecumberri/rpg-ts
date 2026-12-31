@@ -4,8 +4,11 @@ import { AI_PROFILES } from '../../combat/combatAi';
 import { ITEMS } from '../../constants/items';
 import type { ItemId } from '../../constants/items';
 import { characterGenerator } from '../../generators/characterGenerator';
+import { levelNear } from '../../generators/battleGenerator';
 import { jobById } from '../../jobs/rules';
 import { JOBS_ID } from '../../types/jobs';
+import { MIN_LEVEL } from '../../types/level';
+import type { Level } from '../../types/level';
 import type { MissionPartyMember } from './party';
 import type {
     TransportEscortDefinition,
@@ -24,24 +27,35 @@ function defaultAiForJob(jobId?: string) {
     return AI_PROFILES.brute;
 }
 
+function defaultCrewLevel(missionLevel: Level | undefined, offset: number): Level {
+    if (missionLevel === undefined) return MIN_LEVEL;
+    return levelNear(missionLevel, offset);
+}
+
 function buildCrewCharacter(
     spec: TransportNpcDefinition | TransportEscortDefinition,
     id: string,
+    defaultLevel: Level,
     defaultPosition?: TeamPosition,
 ): Character {
-    const job = spec.jobId ? jobById(spec.jobId) : undefined;
     const position = spec.position ?? defaultPosition;
+    const level = spec.level ?? defaultLevel;
 
-    if (job) {
+    if (spec.jobId) {
+        const job = jobById(spec.jobId);
+        if (!job) {
+            throw new Error(`Unknown job '${spec.jobId}' for transport crew '${spec.id}'.`);
+        }
+        const stats = spec.hp !== undefined ? { hp: spec.hp, totalHp: spec.hp } : undefined;
         return characterGenerator({
             job,
-            level: spec.level ?? 1,
+            level,
             id,
             name: spec.name,
             portrait: spec.portrait,
             position,
             ai: defaultAiForJob(spec.jobId),
-            stats: { hp: spec.hp, totalHp: spec.hp },
+            stats,
             hand: itemRef(spec.equipment?.hand),
             secondHand: itemRef(spec.equipment?.secondHand),
             armor: itemRef(spec.equipment?.armor),
@@ -66,8 +80,8 @@ function buildCrewCharacter(
             speed: spec.speed ?? 8,
         }),
     });
-    if (spec.level && spec.level > 1) {
-        character.experience.level = spec.level;
+    if (level > 1) {
+        character.experience.level = level;
     }
     if (spec.portrait) {
         character.portraitId = spec.portrait;
@@ -87,9 +101,11 @@ export function buildTransportCrew(
     instancePrefix?: string,
 ): MissionPartyMember[] {
     const crew: MissionPartyMember[] = [];
+    const npcDefaultLevel = defaultCrewLevel(definition.level, 0);
+    const escortDefaultLevel = defaultCrewLevel(definition.level, -1);
     for (const npc of definition.npcs ?? []) {
         const id = instancePrefix ? `${instancePrefix}:npc:${npc.id}` : `npc:${npc.id}`;
-        const character = buildCrewCharacter(npc, id);
+        const character = buildCrewCharacter(npc, id, npcDefaultLevel);
         crew.push({
             character,
             owner: 'missionNpc',
@@ -98,7 +114,7 @@ export function buildTransportCrew(
     }
     for (const escort of definition.escorts ?? []) {
         const id = instancePrefix ? `${instancePrefix}:escort:${escort.id}` : `escort:${escort.id}`;
-        const character = buildCrewCharacter(escort, id, 'back');
+        const character = buildCrewCharacter(escort, id, escortDefaultLevel, 'back');
         crew.push({
             character,
             owner: 'escort',

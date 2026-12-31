@@ -3,6 +3,9 @@ import type { DialogueLine } from '../dialogue';
 import { Hunt } from '../events/hunt';
 import type { HuntResult } from '../events/hunt';
 import type { NPCStats } from '../types';
+import type { FlagId } from '../constants/storyFlags';
+import type { Level } from '../types/level';
+import type { MissionType } from '../xp/xpConfig';
 
 // How a battle can end. MISSIONS wait for these outcomes ('died' is
 // reserved for the future hardcore mode; 'lost' covers it for now).
@@ -85,9 +88,6 @@ export type MissionDetails = {
     // The reward granted on completion: items plus gold.
     rewards?: { itemId: string; quantity: number }[];
     rewardGold?: number;
-    // Job xp granted to every party member's HELD job on completion
-    // (the job progression: 100 xp per job level, cap 7).
-    jobXp?: number;
     // The expedition the mission sends: how many characters it takes
     // (0/undefined = the player goes personally, no expedition).
     expedition?: { members: number };
@@ -101,6 +101,8 @@ export type MissionDetails = {
 export type Mission = {
     id: string;
     title: string;
+    // Mission category driving global crew Job XP via MISSION_JOB_XP (default: STANDARD).
+    type?: MissionType;
     // Shown on the mission detail screen before the steps play.
     description?: string;
     steps: MissionStep[];
@@ -110,15 +112,18 @@ export type Mission = {
     // Story flags that must exist in the session before this mission
     // is offered anywhere (a flag flipped by an earlier mission or a
     // dialogue choice unlocks the follow-up on the board).
-    requiredFlags?: string[];
+    requiredFlags?: FlagId[];
+    // Story flags that permanently retire this mission from the board
+    // (e.g. Harvest cancels when PHASE_2_UNLOCKED is set).
+    forbiddenFlags?: FlagId[];
     // The places whose board offers this mission. Undefined = offered
     // everywhere (a board in another city does not show farm missions).
     availableAt?: string[];
     // Hidden missions are registered (playable via direct start) but
     // never offered on any board: parked story content.
     hidden?: boolean;
-    // The suggested party level, shown on the board.
-    level?: number;
+    // Conceptual mission level (1..100), shown on the board and used for scaling/XP.
+    level?: Level;
     // Days the player has to complete the mission once accepted: the
     // mission fails automatically when the deadline passes.
     daysAvailable?: number;

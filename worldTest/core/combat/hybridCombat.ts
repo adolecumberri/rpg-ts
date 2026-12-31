@@ -28,8 +28,10 @@ import { canAffordSkill, effectiveManaCostOf, hpCostOf } from './skillGating';
 import { OBJECTS_SKILL_ID, battleSkillSpecs } from '../skills';
 import type { SkillSpec } from '../skills';
 import { hasPassive, specForSkill } from '../jobs/progression';
+import { isAffinityAwakened, ownedAffinitySkills } from '../affinities/progression';
 import type { ComponentLine } from '../damage/composer';
 import type { FightDefinition } from './fightTypes';
+import type { Level } from '../types/level';
 import type { DamageKindTotals } from './battleTracker';
 import { kindTotalsOfBreakdown } from './battleTracker';
 
@@ -92,6 +94,8 @@ export type HybridAutoEvent = {
     effects?: HybridTargetEffect[];
     // Enemies that died from this action (kill attribution for XP).
     kills?: { targetId: string; killerId: string }[];
+    // Affinity XP accumulated by the actor from casting this skill.
+    affinityXpGained?: number;
     note?: string;
 };
 
@@ -134,6 +138,9 @@ export type HybridCombatOptions = {
     // Mission fights carry the party's mana between battles; world fights
     // keep the classic start-of-battle refill.
     preserveMana?: boolean;
+    // Conceptual level (1..100) of the mission launching this fight,
+    // passed to `fight.enemies(missionLevel)` so generated foes scale to it.
+    missionLevel?: Level;
     // Injectable random source for deterministic tests.
     random?: () => number;
     // Delegates the damage math of every basic hit (defaults to the
@@ -165,6 +172,8 @@ export class HybridCombat {
     private sharedCooldowns = new Map<HybridSide, AutoSkillCooldowns>();
     // Per fighter: skillId -> how many times cast in this battle (drives manaGrowth).
     private skillUses = new Map<string, Map<string, number>>();
+    // Per fighter: affinity XP accumulated during this fight (transferred at battle end if alive).
+    private accumulatedAffinityXp = new Map<string, number>();
     // Per fighter: tick of their last action (0 at battle start), so live
     // speed changes (Haste, Foot Shot) shift intervals dynamically.
     private lastActionTick = new Map<string, number>();
@@ -394,7 +403,27 @@ export class HybridCombat {
      * instead of disappearing).
      */
     private skillsOf(actor: HybridCombatant): SkillSpec[] {
-        return battleSkillSpecs(actor.character, actor.skills ?? []);
+        const base = actor.skills ?? [];
+        if (!isAffinityAwakened(actor.character)) {
+            return battleSkillSpecs(actor.character, base);
+        }
+        const awakenedSpecs = ownedAffinitySkills(actor.character)
+            .map((id) => specForSkill(actor.character, id))
+            .filter((spec): spec is SkillSpec => Boolean(spec));
+        return battleSkillSpecs(actor.character, [...base, ...awakenedSpecs]);
+    }
+
+    /** Snapshot of affinity XP accumulated per actor during this battle. */
+    affinityXpSnapshot(): Record<string, number> {
+        return Object.fromEntries(this.accumulatedAffinityXp.entries());
+    }
+
+    private recordAffinityXp(actorId: string, amount: number): void {
+        if (!(amount > 0)) return;
+        this.accumulatedAffinityXp.set(
+            actorId,
+            (this.accumulatedAffinityXp.get(actorId) ?? 0) + amount,
+        );
     }
 
     /** How many times a fighter has already cast a given skill in this battle. */
@@ -803,6 +832,10 @@ export class HybridCombat {
             actor.character.stats.mana = Math.max(0, (actor.character.stats.mana ?? 0) - cost);
         }
         this.recordSkillUse(actor.character.id, spec.id);
+        const affinityXpGained = spec.affinityXp && spec.affinityXp > 0 ? spec.affinityXp : 0;
+        if (affinityXpGained > 0) {
+            this.recordAffinityXp(actor.character.id, affinityXpGained);
+        }
         // The hp share: a percent of the user's TOTAL hp, paid from its
         // current hp (at least 1 hp survives — the gate refuses the
         // cast otherwise).
@@ -874,6 +907,7 @@ export class HybridCombat {
                 absorption: effect.absorption,
             })),
             kills: kills.length > 0 ? kills : undefined,
+            affinityXpGained: affinityXpGained > 0 ? affinityXpGained : undefined,
             note: spec.name,
         };
         this.onAction?.(event);
@@ -973,7 +1007,7 @@ export function buildHybridCombat(
     const namedEnemies = (fight.enemyIds ?? [])
         .map((id) => session.findNpc(id)?.character)
         .filter((character): character is Character => Boolean(character));
-    const enemyPool = namedEnemies.length > 0 ? namedEnemies : fight.enemies();
+    const enemyPool = namedEnemies.length > 0 ? namedEnemies : fight.enemies(options.missionLevel);
     const right: HybridCombatant[] = enemyPool.map((enemy) => ({
         character: enemy,
         interval: intervalFromSpeed(enemy.getStat('speed')),

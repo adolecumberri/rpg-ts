@@ -52,7 +52,7 @@ export function transportToBoard(mission: TransportMissionDefinition): BoardMiss
     return {
         id: mission.id,
         title: mission.title,
-        level: 1,
+        level: mission.level ?? 1,
         days: '—',
         commission: mission.commission,
         repeat: false,
