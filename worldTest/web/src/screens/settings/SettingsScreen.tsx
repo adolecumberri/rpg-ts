@@ -10,6 +10,7 @@ import type { SaveSlotId } from '../../constants/save';
 import { listSaveSlots } from '../../state/save';
 import { useSession, useSessionActions, useSessionRevision } from '../../state/session';
 import { useNavigation } from '../../router/NavigationProvider';
+import { SHOW_DEV_TOOLS } from '../../router/flags';
 import './SettingsScreen.css';
 
 function formatSavedTime(iso?: string): string {
@@ -190,7 +191,7 @@ export function SettingsScreen() {
                     ))}
                 </div>
 
-                {import.meta.env.DEV ? (
+                {SHOW_DEV_TOOLS ? (
                     <div className="settings-panel">
                         <Typography variant="caption" color="muted">DEV TOOLS</Typography>
                         <Button
@@ -199,6 +200,13 @@ export function SettingsScreen() {
                             sublabel="All dev tools & UI showcases"
                             iconNode={<Icon source={{ symbol: 'terminal', color: 'var(--gold)' }} size="s" />}
                             onClick={() => navigate({ name: 'dev' })}
+                        />
+                        <Button
+                            height="sm"
+                            label="Effort Missions Sandbox"
+                            sublabel="Pursuit · Heavy Lift · Arcane · 100 ticks"
+                            iconNode={<Icon source={{ symbol: 'sprint', color: 'var(--gold)' }} size="s" />}
+                            onClick={() => navigate({ name: 'devEffort' })}
                         />
                         <Button
                             height="sm"

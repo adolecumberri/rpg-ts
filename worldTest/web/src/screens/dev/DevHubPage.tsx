@@ -17,6 +17,14 @@ type DevToolEntry = {
 
 const DEV_TOOLS: readonly DevToolEntry[] = [
     {
+        route: 'devEffort',
+        path: '/dev/effort',
+        title: 'Effort Missions Sandbox',
+        description: 'Pick effort type, level & preset squad, then test the 100-tick clicker bar live.',
+        symbol: 'sprint',
+        color: 'var(--gold)',
+    },
+    {
         route: 'devDialog',
         path: '/dev/dialog',
         title: 'Dialog Showcase',

@@ -4,7 +4,6 @@ import { heldJobOf } from '@core';
 import { COMBAT_ANIMATION_TIMING } from '../constants/combat';
 import archerIdle2 from '../../../assets/characters/archer_idle_2.webp';
 import mageIdle from '../../../assets/characters/mage_idle.webp';
-import mageAttack from '../../../assets/characters/mage_attack.webp';
 import warriorIdle2 from '../../../assets/characters/warrior_idle_2.webp';
 import cowSheet from '../../../assets/characters/cow.webp';
 
@@ -46,13 +45,6 @@ export const SPRITES: Record<'archer' | 'mage' | 'warrior' | 'cow', SpriteSet> =
             frameWidth: 16,
             frameHeight: 16,
             frameMs: COMBAT_ANIMATION_TIMING.mageIdleFrameMs,
-        },
-        attack: {
-            sheet: mageAttack,
-            frames: 4,
-            frameWidth: 16,
-            frameHeight: 16,
-            frameMs: COMBAT_ANIMATION_TIMING.attackFrameMs,
         },
     },
     warrior: {

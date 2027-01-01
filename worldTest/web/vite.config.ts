@@ -8,6 +8,7 @@ const coreDir = fileURLToPath(new URL('../core', import.meta.url));
 const coreIndex = fileURLToPath(new URL('../core/index.ts', import.meta.url));
 
 export default defineConfig({
+    base: process.env.VITE_BASE_PATH ?? '/',
     plugins: [react()],
     resolve: {
         alias: [

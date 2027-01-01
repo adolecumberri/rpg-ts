@@ -1,0 +1,287 @@
+/* ---------------------------------------------------------------------------
+   DevEffortPage.css — /dev/effort sandbox for Effort missions.
+   Strictly adheres to fixed UI scale tokens (--s80 = 320px canvas).
+--------------------------------------------------------------------------- */
+
+.dev-effort-shell {
+    width: var(--s80);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s2);
+}
+
+.dev-effort-steps {
+    width: calc(var(--s80) - var(--s4));
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s1);
+}
+
+.dev-effort-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s1) var(--px-2);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border-light);
+    opacity: 0.65;
+}
+
+.dev-effort-step--active {
+    opacity: 1;
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-strong);
+}
+
+.dev-effort-step--done {
+    opacity: 0.9;
+    box-shadow: inset 0 0 0 var(--px-1) var(--heal);
+}
+
+.dev-effort-panel {
+    width: calc(var(--s80) - var(--s4));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s2);
+    background: var(--well);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
+}
+
+.dev-effort-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+}
+
+.dev-effort-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    width: calc(var(--s80) - var(--s4));
+}
+
+.dev-effort-card {
+    width: calc(var(--s80) - var(--s4));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s2);
+    border: none;
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
+    text-align: left;
+    cursor: pointer;
+}
+
+.dev-effort-card:hover {
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-strong);
+}
+
+.dev-effort-card--selected {
+    background: var(--well-alt);
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-bright);
+}
+
+.dev-effort-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.dev-effort-card-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--s8);
+    height: var(--s8);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border);
+}
+
+.dev-effort-card-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+}
+
+.dev-effort-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1);
+}
+
+.dev-effort-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--px-2);
+    padding: var(--px-1) var(--s1);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border-light);
+}
+
+.dev-effort-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s1);
+}
+
+.dev-effort-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s1);
+}
+
+.dev-effort-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s1);
+}
+
+.dev-effort-portraits {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+}
+
+.dev-effort-portrait {
+    width: var(--s8);
+    height: var(--s8);
+    object-fit: cover;
+    image-rendering: pixelated;
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border-light);
+}
+
+/* ── Live mission stage ─────────────────────────────────────────────────── */
+
+.dev-effort-stage {
+    position: relative;
+    width: calc(var(--s80) - var(--s4));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s2);
+    background: var(--modal-bg);
+    box-shadow:
+        inset 0 0 0 var(--px-2) var(--border-light),
+        inset 0 0 var(--s4) var(--bg-darker);
+    overflow: hidden;
+}
+
+.dev-effort-stage--won {
+    box-shadow: inset 0 0 0 var(--px-2) var(--heal);
+}
+
+.dev-effort-stage--lost {
+    box-shadow: inset 0 0 0 var(--px-2) var(--danger);
+}
+
+.dev-effort-stage-crew {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s3);
+    padding: var(--s2) var(--s1);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border);
+}
+
+.dev-effort-actor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--px-2);
+    transition: transform 90ms ease-out;
+}
+
+.dev-effort-actor--push {
+    transform: translateY(calc(var(--px-2) * -1)) scale(1.06);
+}
+
+.dev-effort-actor-img {
+    width: var(--s12);
+    height: var(--s12);
+    object-fit: cover;
+    image-rendering: pixelated;
+    background: var(--well);
+    box-shadow: inset 0 0 0 var(--px-1) var(--gold-strong);
+}
+
+.dev-effort-popups {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: var(--s1);
+}
+
+.dev-effort-popup {
+    padding: var(--px-1) var(--s1);
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-1) var(--gold-bright);
+    animation: dev-effort-float 520ms ease-out forwards;
+}
+
+@keyframes dev-effort-float {
+    0% {
+        opacity: 1;
+        transform: translateY(var(--s2));
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(calc(var(--s4) * -1));
+    }
+}
+
+.dev-effort-meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-2);
+}
+
+.dev-effort-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s1);
+}
+
+.dev-effort-stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px-1);
+    padding: var(--s1) var(--s2);
+    background: var(--well-alt);
+    box-shadow: inset 0 0 0 var(--px-1) var(--inset-warm);
+}
+
+.dev-effort-banner-result {
+    padding: var(--s2);
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-strong);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+}
+
+.dev-effort-banner-result--won {
+    box-shadow: inset 0 0 0 var(--px-2) var(--heal);
+}
+
+.dev-effort-banner-result--lost {
+    box-shadow: inset 0 0 0 var(--px-2) var(--danger);
+}

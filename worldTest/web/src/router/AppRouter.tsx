@@ -16,6 +16,7 @@ import { DevHubPage } from '../screens/dev/DevHubPage';
 import { DevDialogPage } from '../screens/dev/DevDialogPage';
 import { MarbleBagsPage } from '../screens/dev/MarbleBagsPage';
 import { BattlegroundPage } from '../screens/dev/BattlegroundPage';
+import { DevEffortPage } from '../screens/dev/DevEffortPage';
 import { WorldScreen } from '../screens/world/WorldScreen';
 import { MissionsScreen } from '../screens/missions/MissionsScreen';
 import { PlaceMissionsScreen } from '../screens/missions/PlaceMissionsScreen';
@@ -63,7 +64,9 @@ function ActiveDialogueLayer() {
     const { currentRoute, navigate } = useNavigation();
 
     if (!line) return null;
-    if (currentRoute?.name === 'ui' || currentRoute?.name === 'devDialog') return null;
+    if (currentRoute?.name === 'ui' || currentRoute?.name === 'devDialog' || currentRoute?.name === 'devEffort') {
+        return null;
+    }
     if (currentRoute && 'dialog' in currentRoute && currentRoute.dialog) return null;
 
     const handleBattle = (battle: PendingBattle) => {
@@ -120,9 +123,11 @@ function DialogOverlay() {
     );
 }
 
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/';
+
 export function AppRouter({ appState }: AppRouterProps) {
     return (
-        <BrowserRouter>
+        <BrowserRouter basename={ROUTER_BASENAME}>
             <AppStateProvider state={appState}>
                 <NavigationBridge>
                     <Routes>
@@ -176,6 +181,7 @@ export function AppRouter({ appState }: AppRouterProps) {
                             <Route path="dev/bags" element={<MarbleBagsPage />} />
                             <Route path="dev/battleground" element={<BattlegroundPage />} />
                             <Route path="dev/dialog" element={<DevDialogPage />} />
+                            <Route path="dev/effort" element={<DevEffortPage />} />
                             <Route path="*" element={<CanonicalRedirect />} />
                         </Route>
                     </Routes>

@@ -19,7 +19,13 @@ export function routeOf(state: AppState): AppRoute {
 /** Whether the state allows a route, ignoring its dialog overlay. */
 function canAccessBase(state: AppState, route: AppRoute): boolean {
     if (state.screen?.kind === 'travel') {
-        if (route.name === 'map' || route.name === 'dev' || route.name === 'devBags' || route.name === 'devDialog') {
+        if (
+            route.name === 'map' ||
+            route.name === 'dev' ||
+            route.name === 'devBags' ||
+            route.name === 'devDialog' ||
+            route.name === 'devEffort'
+        ) {
             return true;
         }
         if (route.name === 'combat') return state.has.combat(route.combatId);
@@ -37,6 +43,7 @@ function canAccessBase(state: AppState, route: AppRoute): boolean {
     case 'devBags':
     case 'devBattleground':
     case 'devDialog':
+    case 'devEffort':
         return true;
     case 'world':
         return state.has.place(route.placeId);
