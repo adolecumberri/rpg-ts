@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Character } from '@rpg';
 import {
     DEFAULT_TEST_VARIANCE_PERCENT,
@@ -17,24 +17,24 @@ import {
     ALL_EFFORT_PROFILES,
     EFFORT_STAT_KEYS,
     createEffortMission,
-    createEffortRun,
     evaluateEffortAttempt,
     expectedJobLevelFor,
 } from '@core/effort';
 import type {
     EffortDifficultyId,
     EffortMission,
-    EffortOutcome,
-    EffortRun,
-    EffortRunSnapshot,
+    EffortProfile,
     EffortTypeId,
 } from '@core/effort';
 import { Layout } from '../../components/layout/Layout';
 import { ActionBar } from '../../components/actionBar/ActionBar';
 import type { ActionBarCell } from '../../components/actionBar/ActionBar';
-import { Bar } from '../../ui/bars';
+import { EffortMissionView } from '../../components/effort';
+import { UnitTile } from '../../components/team/UnitTile';
+import '../../components/team/TeamRoster.css';
 import { Button } from '../../ui/buttons/Button';
 import { Icon } from '../../ui/icons/Icon';
+import { Panel } from '../../ui/panel';
 import { Typography } from '../../ui/typography/Typography';
 import { useNavigation } from '../../router/NavigationProvider';
 import { portraitUrlOfJob } from '../../constants/portraits';
@@ -48,7 +48,6 @@ import {
     EFFORT_DIFFICULTY_OPTIONS,
     EFFORT_LEVEL_PRESETS,
     EFFORT_MISSION_THEMES,
-    EFFORT_POPUP_TTL_MS,
     EFFORT_SLOT_PRESETS,
     EFFORT_STAT_META,
     EFFORT_TEAM_PRESETS,
@@ -63,11 +62,6 @@ const STEP_LABELS: ReadonlyArray<{ readonly id: EffortDevStep; readonly label: s
     { id: EFFORT_DEV_STEP.TEAM, label: '3.Equipo' },
     { id: EFFORT_DEV_STEP.MISSION, label: '4.Misión' },
 ];
-
-type ClickPopup = {
-    readonly id: number;
-    readonly deltaPoints: number;
-};
 
 function specialistGearFor(jobId: JobsId) {
     switch (jobId) {
@@ -133,7 +127,7 @@ function buildHybridMember(
 
 /**
  * Generates a deterministic pre-selected test squad for the chosen Effort type,
- * mission level, participant count, and preset archetype.
+ * mission level, participant count (1..4), and preset archetype.
  */
 function buildPresetSquad(
     presetId: EffortTeamPresetId,
@@ -169,7 +163,7 @@ function buildPresetSquad(
             const finalJob = jobById(jobs.primary);
             members.push(buildHybridMember(
                 id,
-                `Híbrido ${finalJob?.title ?? ''}${suffix}`.trim(),
+                `Mix ${finalJob?.title ?? ''}${suffix}`.trim(),
                 jobs.alternate,
                 jobs.primary,
                 missionLevel,
@@ -179,10 +173,11 @@ function buildPresetSquad(
         }
 
         if (presetId === EFFORT_TEAM_PRESET_ID.CLUTCH) {
-            // Slightly under-leveled alternate/primary specialist -> sits right in the +20% clicker band.
+            // Mixes slightly under-leveled alternate/off-role units so larger squads test the handicap.
             const clutchLevel = clampLevel(Math.max(1, Math.round(missionLevel * 0.72)));
             const clutchJobLv = Math.max(1, expectedJobLv - 2);
-            const job = jobById(jobs.alternate);
+            const jobId = index >= 2 ? jobs.mismatched : jobs.alternate;
+            const job = jobById(jobId);
             members.push(characterGenerator({
                 job,
                 level: clutchLevel,
@@ -219,10 +214,17 @@ function diagnosticOf(passesWithoutClicks: boolean, winnableWithClicks: boolean)
     return { label: 'No llega ni con clicks', color: 'danger' };
 }
 
+function topStatBadgeOf(profile: EffortProfile): string {
+    const sorted = [...EFFORT_STAT_KEYS].sort((a, b) => profile.statWeights[b] - profile.statWeights[a]);
+    const top = sorted[0];
+    return `${EFFORT_STAT_META[top].short} ${Math.round(profile.statWeights[top] * 100)}%`;
+}
+
 /**
- * `/dev/effort`: Interactive wizard & prototype screen for Effort missions.
- * Step 1: Select Effort Type -> Step 2: Select Level/Slots/Difficulty ->
- * Step 3: Pick Preselected Team -> Step 4: Live 100-tick Mission with click button in bottom ActionBar.
+ * `/dev/effort`: 4-step interactive sandbox for Effort missions.
+ * Reuses shared UI primitives (`Layout`, `ActionBar`, `Button`, `Panel`, `UnitTile`,
+ * `Icon`, `Typography`) and mounts the reusable `EffortMissionView` on step 4.
+ * Every step fits strictly inside the 80u x 100u (320x400px) Container with zero scroll.
  */
 export function DevEffortPage() {
     const { navigate } = useNavigation();
@@ -233,15 +235,7 @@ export function DevEffortPage() {
     const [slots, setSlots] = useState<number>(EFFORT_DEFAULT_SLOTS);
     const [difficulty, setDifficulty] = useState<EffortDifficultyId>(EFFORT_DEFAULT_DIFFICULTY);
     const [selectedPreset, setSelectedPreset] = useState<EffortTeamPresetId>(EFFORT_TEAM_PRESET_ID.CLUTCH);
-
-    const [outcome, setOutcome] = useState<EffortOutcome | null>(null);
-    const [snapshot, setSnapshot] = useState<EffortRunSnapshot | null>(null);
-    const [pushPulse, setPushPulse] = useState(false);
-    const [popup, setPopup] = useState<ClickPopup | null>(null);
-
-    const runRef = useRef<EffortRun | null>(null);
-    const timerRef = useRef<number | null>(null);
-    const popupIdRef = useRef(0);
+    const [previewUnitId, setPreviewUnitId] = useState<string | null>(null);
 
     const theme = EFFORT_MISSION_THEMES[effortType];
 
@@ -263,108 +257,45 @@ export function DevEffortPage() {
 
     const activePreset = presetOptions.find((entry) => entry.meta.id === selectedPreset) ?? presetOptions[0];
 
-    const clearTimer = useCallback(() => {
-        if (timerRef.current !== null) {
-            window.clearInterval(timerRef.current);
-            timerRef.current = null;
-        }
-    }, []);
-
-    const prepareRun = useCallback(() => {
-        clearTimer();
-        setOutcome(null);
-        setPopup(null);
-        const run = createEffortRun(mission, activePreset.squad, {
-            onWin: (result) => {
-                clearTimer();
-                setOutcome(result);
-            },
-            onFail: (result) => {
-                clearTimer();
-                setOutcome(result);
-            },
-        });
-        runRef.current = run;
-        setSnapshot(run.snapshot());
-    }, [clearTimer, mission, activePreset.squad]);
-
-    const launchMissionScreen = () => {
-        prepareRun();
-        setStep(EFFORT_DEV_STEP.MISSION);
-    };
-
-    const startRun = useCallback(() => {
-        const run = runRef.current;
-        if (!run) return;
-        clearTimer();
-        setOutcome(null);
-        const started = run.start();
-        setSnapshot(started);
-        timerRef.current = window.setInterval(() => {
-            const current = runRef.current;
-            if (!current) {
-                clearTimer();
-                return;
-            }
-            const next = current.advanceTick();
-            setSnapshot(next);
-            if (next.status !== 'running') {
-                clearTimer();
-            }
-        }, mission.tickIntervalMs);
-    }, [clearTimer, mission.tickIntervalMs]);
-
-    const handleEffortClick = useCallback(() => {
-        const run = runRef.current;
-        if (!run) return;
-        const result = run.registerClick();
-        setSnapshot(result.snapshot);
-        if (!result.applied) return;
-
-        setPushPulse(true);
-        window.setTimeout(() => setPushPulse(false), 100);
-
-        if (result.deltaPoints > 0) {
-            const nextId = popupIdRef.current + 1;
-            popupIdRef.current = nextId;
-            setPopup({ id: nextId, deltaPoints: result.deltaPoints });
-        }
-        if (result.snapshot.status !== 'running') {
-            clearTimer();
-        }
-    }, [clearTimer]);
-
-    // Auto-clear floating click popup after animation finishes.
-    useEffect(() => {
-        if (!popup) return;
-        const id = window.setTimeout(() => setPopup(null), EFFORT_POPUP_TTL_MS);
-        return () => window.clearTimeout(id);
-    }, [popup]);
-
-    // Cleanup timer on unmount or leaving mission step.
-    useEffect(() => () => clearTimer(), [clearTimer]);
-
-    // Keyboard convenience (Space/Enter) while the effort run is active.
-    useEffect(() => {
-        if (step !== EFFORT_DEV_STEP.MISSION || snapshot?.status !== 'running') return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.repeat) return;
-            if (event.code === 'Space' || event.code === 'Enter') {
-                event.preventDefault();
-                handleEffortClick();
-            }
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [step, snapshot?.status, handleEffortClick]);
+    const activeMemberScoreById = useMemo(
+        () => new Map(activePreset.evaluation.party.members.map((m) => [m.characterId, m.totalScore])),
+        [activePreset.evaluation.party.members],
+    );
 
     const adjustLevel = (delta: number) => {
         setLevel((prev) => clampLevel(prev + delta));
     };
 
-    const stepIndex = STEP_LABELS.findIndex((entry) => entry.id === step);
+    // ── Step 4 mounts the standalone, reusable EffortMissionView component ──
+    if (step === EFFORT_DEV_STEP.MISSION) {
+        return (
+            <EffortMissionView
+                mission={mission}
+                participants={activePreset.squad}
+                topTitle="Effort Sandbox"
+                allowRetry
+                backLabel="Equipo"
+                secondaryEndAction={{
+                    id: 'change-team',
+                    label: 'Equipo',
+                    sub: 'Cambiar preset',
+                    icon: { symbol: 'groups', color: 'var(--accent)' },
+                    onClick: () => setStep(EFFORT_DEV_STEP.TEAM),
+                }}
+                onExit={() => setStep(EFFORT_DEV_STEP.TEAM)}
+            />
+        );
+    }
 
-    // ── Bottom ActionBar configuration per step ─────────────────────────────
+    const stepIndex = STEP_LABELS.findIndex((entry) => entry.id === step);
+    const activeWeights = EFFORT_STAT_KEYS
+        .filter((stat) => mission.profile.statWeights[stat] > 0)
+        .sort((a, b) => mission.profile.statWeights[b] - mission.profile.statWeights[a]);
+
+    const slotRatiosText = mission.slotDifficultyRatios
+        .map((ratio) => `${Math.round(ratio * 100)}%`)
+        .join(' + ');
+
     let banner = '';
     let cells: ActionBarCell[] = [];
     let backConfig: { label: string; onClick: () => void } = {
@@ -378,16 +309,16 @@ export function DevEffortPage() {
             {
                 id: 'next-level',
                 label: 'Elegir Nivel',
-                sub: `Actual: Lv.${level}`,
+                sub: `Actual: Lv.${level} · ${slots} PJ`,
                 icon: { symbol: 'arrow_forward', color: 'var(--gold)' },
                 accent: 'gold',
                 wide: true,
                 onClick: () => setStep(EFFORT_DEV_STEP.LEVEL),
             },
         ];
-        backConfig = { label: 'Dev', onClick: () => navigate({ name: 'dev' }) };
     } else if (step === EFFORT_DEV_STEP.LEVEL) {
-        banner = `Lv.${level} · ${slots} slot${slots > 1 ? 's' : ''} · Target ${mission.targetEffort}`;
+        const avgPct = Math.round(mission.effectiveDifficultyRatio * 100);
+        banner = `Lv.${level} · ${slots} PJ (${avgPct}% media) · Obj ${mission.targetEffort}`;
         cells = [
             {
                 id: 'next-team',
@@ -400,8 +331,8 @@ export function DevEffortPage() {
             },
         ];
         backConfig = { label: 'Tipo', onClick: () => setStep(EFFORT_DEV_STEP.TYPE) };
-    } else if (step === EFFORT_DEV_STEP.TEAM) {
-        banner = `${activePreset.meta.title} · Poder ${activePreset.evaluation.party.totalScore} / ${mission.targetEffort}`;
+    } else {
+        banner = `${activePreset.meta.title} · ${activePreset.evaluation.party.totalScore} / ${mission.targetEffort}`;
         cells = [
             {
                 id: 'launch-mission',
@@ -410,101 +341,16 @@ export function DevEffortPage() {
                 icon: { symbol: theme.actionIcon, color: 'var(--gold)' },
                 accent: 'gold',
                 wide: true,
-                onClick: launchMissionScreen,
+                onClick: () => setStep(EFFORT_DEV_STEP.MISSION),
             },
         ];
         backConfig = { label: 'Nivel', onClick: () => setStep(EFFORT_DEV_STEP.LEVEL) };
-    } else {
-        const snap = snapshot;
-        const status = snap?.status ?? 'idle';
-
-        if (status === 'idle') {
-            banner = `100 ticks (${mission.clicker.durationSec}s) · Objetivo ${mission.targetEffort}`;
-            cells = [
-                {
-                    id: 'start-effort',
-                    label: 'Empezar Esfuerzo',
-                    sub: `${theme.actionLabel} en la botonera`,
-                    icon: { symbol: 'play_arrow', color: 'var(--gold)' },
-                    accent: 'gold',
-                    wide: true,
-                    onClick: startRun,
-                },
-            ];
-            backConfig = {
-                label: 'Equipo',
-                onClick: () => {
-                    clearTimer();
-                    setStep(EFFORT_DEV_STEP.TEAM);
-                },
-            };
-        } else if (status === 'running' && snap) {
-            const pctBonus = Math.round(snap.clickBonusRatio * 1000) / 10;
-            const capped = snap.clicks >= mission.clicker.maxClicks;
-            banner = `Tick ${snap.currentTick}/${snap.totalTicks} · Clicks ${snap.clicks}/${mission.clicker.maxClicks} (+${pctBonus}%)`;
-            cells = [
-                {
-                    id: 'effort-push-btn',
-                    label: theme.actionLabel,
-                    sub: capped ?
-                        'Tope +20% alcanzado' :
-                        `+${snap.clickBonusPoints} pts (+${pctBonus}%)`,
-                    icon: { symbol: theme.actionIcon, color: theme.accentColorVar },
-                    accent: theme.accent,
-                    wide: true,
-                    onClick: handleEffortClick,
-                },
-            ];
-            backConfig = {
-                label: 'Abortar',
-                onClick: () => {
-                    clearTimer();
-                    prepareRun();
-                },
-            };
-        } else {
-            const won = status === 'won';
-            banner = won ?
-                `¡Victoria en tick ${snap?.currentTick ?? 0}!` :
-                `Derrota · ${snap?.totalPoints ?? 0} / ${mission.targetEffort} pts`;
-            cells = [
-                {
-                    id: 'retry-effort',
-                    label: 'Reintentar',
-                    sub: 'Mismo equipo',
-                    icon: { symbol: 'replay', color: 'var(--gold)' },
-                    accent: 'gold',
-                    onClick: () => {
-                        prepareRun();
-                    },
-                },
-                {
-                    id: 'change-team',
-                    label: 'Equipo',
-                    sub: 'Cambiar preset',
-                    icon: { symbol: 'groups', color: 'var(--accent)' },
-                    onClick: () => {
-                        clearTimer();
-                        setStep(EFFORT_DEV_STEP.TEAM);
-                    },
-                },
-            ];
-            backConfig = {
-                label: 'Tipo',
-                onClick: () => {
-                    clearTimer();
-                    setStep(EFFORT_DEV_STEP.TYPE);
-                },
-            };
-        }
     }
 
-    const basePct = snapshot && mission.targetEffort > 0 ?
-        Math.min(100, (snapshot.basePoints / mission.targetEffort) * 100) :
-        0;
-    const clickPct = snapshot && mission.targetEffort > 0 ?
-        Math.min(Math.max(0, 100 - basePct), (snapshot.clickBonusPoints / mission.targetEffort) * 100) :
-        0;
+    const activeDiag = diagnosticOf(
+        activePreset.evaluation.passesWithoutClicks,
+        activePreset.evaluation.winnableWithClicks,
+    );
 
     return (
         <Layout
@@ -545,363 +391,267 @@ export function DevEffortPage() {
                     })}
                 </div>
 
-                {/* ── STEP 1: Select Effort Type ─────────────────────────── */}
-                {step === EFFORT_DEV_STEP.TYPE ? (
-                    <div className="dev-effort-list">
-                        {ALL_EFFORT_PROFILES.map((profile) => {
-                            const cardTheme = EFFORT_MISSION_THEMES[profile.id];
-                            const selected = profile.id === effortType;
-                            const activeWeights = EFFORT_STAT_KEYS
-                                .filter((stat) => profile.statWeights[stat] > 0)
-                                .sort((a, b) => profile.statWeights[b] - profile.statWeights[a]);
-
-                            return (
-                                <button
-                                    key={profile.id}
-                                    type="button"
-                                    className={`dev-effort-card${selected ? ' dev-effort-card--selected' : ''}`}
-                                    onClick={() => setEffortType(profile.id)}
-                                >
-                                    <div className="dev-effort-card-head">
-                                        <span className="dev-effort-card-icon" aria-hidden="true">
-                                            <Icon
-                                                source={{ symbol: cardTheme.headerIcon, color: cardTheme.accentColorVar }}
-                                                size="m"
-                                            />
-                                        </span>
-                                        <span className="dev-effort-card-title">
-                                            <Typography variant="subtitle" color="accent" truncate>
-                                                {cardTheme.scenarioTitle}
-                                            </Typography>
-                                            <Typography variant="caption" color="muted" truncate>
-                                                {profile.title}
-                                            </Typography>
-                                        </span>
-                                        {selected ? (
-                                            <Icon source={{ symbol: 'check_circle', color: 'var(--gold)' }} size="s" />
-                                        ) : null}
-                                    </div>
-                                    <Typography variant="caption" color="text">
-                                        {cardTheme.scenarioPrompt}
-                                    </Typography>
-                                    <div className="dev-effort-chips">
-                                        {activeWeights.map((stat) => (
-                                            <span key={stat} className="dev-effort-chip">
-                                                <Typography variant="caption" size="xs" color="muted">
-                                                    {EFFORT_STAT_META[stat].short}
-                                                </Typography>
-                                                <Typography variant="caption" size="xs" color="gold">
-                                                    {Math.round(profile.statWeights[stat] * 100)}%
-                                                </Typography>
-                                            </span>
-                                        ))}
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
-                ) : null}
-
-                {/* ── STEP 2: Select Level, Slots & Difficulty ───────────── */}
-                {step === EFFORT_DEV_STEP.LEVEL ? (
-                    <>
-                        <div className="dev-effort-panel">
-                            <div className="dev-effort-row">
-                                <Typography variant="caption" color="muted">NIVEL DE MISIÓN</Typography>
-                                <Typography variant="subtitle" color="gold">Lv.{level}</Typography>
-                            </div>
-                            <div className="dev-effort-grid-4">
-                                <Button height="sm" label="-5" onClick={() => adjustLevel(-5)} />
-                                <Button height="sm" label="-1" onClick={() => adjustLevel(-1)} />
-                                <Button height="sm" label="+1" onClick={() => adjustLevel(1)} />
-                                <Button height="sm" label="+5" onClick={() => adjustLevel(5)} />
-                            </div>
-                            <div className="dev-effort-grid-4">
-                                {EFFORT_LEVEL_PRESETS.map((presetLv) => (
-                                    <Button
-                                        key={presetLv}
-                                        height="sm"
-                                        label={`Lv.${presetLv}`}
-                                        selected={level === presetLv}
-                                        onClick={() => setLevel(presetLv)}
-                                    />
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="dev-effort-panel">
-                            <Typography variant="caption" color="muted">EQUIPO Y DIFICULTAD</Typography>
-                            <div className="dev-effort-grid-3">
-                                {EFFORT_SLOT_PRESETS.map((slotCount) => (
-                                    <Button
-                                        key={slotCount}
-                                        height="sm"
-                                        label={`${slotCount} PJ`}
-                                        selected={slots === slotCount}
-                                        onClick={() => setSlots(slotCount)}
-                                    />
-                                ))}
-                            </div>
-                            <div className="dev-effort-grid-3">
-                                {EFFORT_DIFFICULTY_OPTIONS.map((opt) => (
-                                    <Button
-                                        key={opt.id}
-                                        height="sm"
-                                        label={opt.label}
-                                        value={opt.pctLabel}
-                                        selected={difficulty === opt.id}
-                                        onClick={() => setDifficulty(opt.id)}
-                                    />
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="dev-effort-panel">
-                            <div className="dev-effort-row">
-                                <Typography variant="caption" color="muted">BENCHMARK PURO (X)</Typography>
-                                <Typography variant="value" color="gold">
-                                    {mission.benchmark.pureCharacterPower} pts / PJ
-                                </Typography>
-                            </div>
-                            <div className="dev-effort-chips">
-                                <span className="dev-effort-chip">
-                                    <Typography variant="caption" size="xs" color="muted">Base</Typography>
-                                    <Typography variant="caption" size="xs" color="text">
-                                        {mission.benchmark.components.baseScore}
-                                    </Typography>
-                                </span>
-                                <span className="dev-effort-chip">
-                                    <Typography variant="caption" size="xs" color="muted">Growth</Typography>
-                                    <Typography variant="caption" size="xs" color="text">
-                                        {mission.benchmark.components.growthScore}
-                                    </Typography>
-                                </span>
-                                <span className="dev-effort-chip">
-                                    <Typography variant="caption" size="xs" color="muted">
-                                        Job Lv.{mission.benchmark.expectedJobLevel}
-                                    </Typography>
-                                    <Typography variant="caption" size="xs" color="text">
-                                        {mission.benchmark.components.jobScore}
-                                    </Typography>
-                                </span>
-                                <span className="dev-effort-chip">
-                                    <Typography variant="caption" size="xs" color="muted">
-                                        Items 5×{mission.benchmark.itemWeightPerSlot}
-                                    </Typography>
-                                    <Typography variant="caption" size="xs" color="text">
-                                        {mission.benchmark.components.itemScore}
-                                    </Typography>
-                                </span>
-                            </div>
-                            <div className="dev-effort-row">
-                                <Typography variant="caption" color="muted">
-                                    Objetivo ({Math.round(mission.difficultyRatio * 100)}% × {slots} PJ)
-                                </Typography>
-                                <Typography variant="subtitle" color="accent">
-                                    {mission.targetEffort} pts
-                                </Typography>
-                            </div>
-                        </div>
-                    </>
-                ) : null}
-
-                {/* ── STEP 3: Select Pre-Built Team ──────────────────────── */}
-                {step === EFFORT_DEV_STEP.TEAM ? (
-                    <div className="dev-effort-list">
-                        {presetOptions.map(({ meta, squad, evaluation }) => {
-                            const selected = meta.id === selectedPreset;
-                            const diag = diagnosticOf(
-                                evaluation.passesWithoutClicks,
-                                evaluation.winnableWithClicks,
-                            );
-                            const ratioPct = Math.round(evaluation.powerRatio * 100);
-                            return (
-                                <button
-                                    key={meta.id}
-                                    type="button"
-                                    className={`dev-effort-card${selected ? ' dev-effort-card--selected' : ''}`}
-                                    onClick={() => setSelectedPreset(meta.id)}
-                                >
-                                    <div className="dev-effort-row">
-                                        <Typography variant="subtitle" color="accent" truncate>
-                                            {meta.title}
-                                        </Typography>
-                                        <Typography variant="caption" color={diag.color}>
-                                            {diag.label}
-                                        </Typography>
-                                    </div>
-                                    <Typography variant="caption" color="muted">
-                                        {meta.summary}
-                                    </Typography>
-                                    <div className="dev-effort-row">
-                                        <div className="dev-effort-portraits">
-                                            {squad.map((member) => {
-                                                const job = heldJobOf(member);
-                                                return (
-                                                    <img
-                                                        key={member.id}
-                                                        className="dev-effort-portrait"
-                                                        src={portraitUrlOfJob(job?.id)}
-                                                        alt={member.name}
-                                                        title={`${member.name} · Lv.${member.experience.level}`}
-                                                    />
-                                                );
-                                            })}
-                                            <Typography variant="caption" color="text">
-                                                {squad.map((m) => `Lv.${m.experience.level}`).join(' · ')}
-                                            </Typography>
-                                        </div>
-                                        <Typography variant="value" color="gold">
-                                            {evaluation.party.totalScore} ({ratioPct}%)
-                                        </Typography>
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
-                ) : null}
-
-                {/* ── STEP 4: Live Effort Mission Prototype ──────────────── */}
-                {step === EFFORT_DEV_STEP.MISSION && snapshot ? (
-                    <>
-                        <div
-                            className={[
-                                'dev-effort-stage',
-                                snapshot.status === 'won' ? 'dev-effort-stage--won' : '',
-                                snapshot.status === 'lost' ? 'dev-effort-stage--lost' : '',
-                            ].filter(Boolean).join(' ')}
-                        >
-                            <div className="dev-effort-row">
-                                <Typography variant="subtitle" color="accent" truncate>
-                                    {theme.scenarioTitle}
-                                </Typography>
-                                <Typography variant="caption" color="gold">
-                                    Lv.{mission.level}
-                                </Typography>
-                            </div>
-                            <Typography variant="caption" color="muted">
-                                {theme.scenarioPrompt}
-                            </Typography>
-
-                            <div className="dev-effort-stage-crew">
-                                {activePreset.squad.map((member) => {
-                                    const job = heldJobOf(member);
+                <div className="dev-effort-body">
+                    {/* ── STEP 1: Select Effort Type ─────────────────────── */}
+                    {step === EFFORT_DEV_STEP.TYPE ? (
+                        <>
+                            <div className="dev-effort-button-stack">
+                                {ALL_EFFORT_PROFILES.map((profile) => {
+                                    const cardTheme = EFFORT_MISSION_THEMES[profile.id];
+                                    const selected = profile.id === effortType;
                                     return (
-                                        <div
-                                            key={member.id}
-                                            className={`dev-effort-actor${pushPulse ? ' dev-effort-actor--push' : ''}`}
-                                        >
-                                            <img
-                                                className="dev-effort-actor-img"
-                                                src={portraitUrlOfJob(job?.id)}
-                                                alt={member.name}
-                                            />
-                                            <Typography variant="caption" size="xs" color="text" truncate>
-                                                {member.name}
-                                            </Typography>
-                                        </div>
+                                        <Button
+                                            key={profile.id}
+                                            height="lg"
+                                            label={cardTheme.scenarioTitle}
+                                            sublabel={profile.title}
+                                            value={topStatBadgeOf(profile)}
+                                            accent={cardTheme.accent}
+                                            selected={selected}
+                                            iconNode={
+                                                <Icon
+                                                    source={{
+                                                        symbol: cardTheme.headerIcon,
+                                                        color: selected ? 'var(--hairline)' : cardTheme.accentColorVar,
+                                                    }}
+                                                    size="m"
+                                                />
+                                            }
+                                            onClick={() => setEffortType(profile.id)}
+                                        />
                                     );
                                 })}
+                            </div>
 
-                                {popup ? (
-                                    <div className="dev-effort-popups" aria-live="polite">
-                                        <span key={popup.id} className="dev-effort-popup">
-                                            <Typography variant="value" color="gold">
-                                                +{popup.deltaPoints.toFixed(2)}
+                            <Panel
+                                variant="modal"
+                                tone="gold"
+                                padding="sm"
+                                gap="xs"
+                                className="dev-effort-preview"
+                            >
+                                <div className="dev-effort-row">
+                                    <Typography variant="subtitle" color="accent" truncate>
+                                        {theme.scenarioTitle}
+                                    </Typography>
+                                    <Typography variant="caption" size="xs" color="gold">
+                                        {`Ref: ${jobById(mission.profile.referenceJobId)?.title ?? 'Hero'}`}
+                                    </Typography>
+                                </div>
+
+                                <Typography variant="caption" size="sm" color="text">
+                                    {theme.scenarioPrompt}
+                                </Typography>
+
+                                <div className="dev-effort-chips">
+                                    {activeWeights.map((stat) => (
+                                        <span key={stat} className="dev-effort-chip">
+                                            <Typography variant="caption" size="xs" color="muted">
+                                                {EFFORT_STAT_META[stat].short}
+                                            </Typography>
+                                            <Typography variant="caption" size="xs" color="gold">
+                                                {Math.round(mission.profile.statWeights[stat] * 100)}%
                                             </Typography>
                                         </span>
-                                    </div>
-                                ) : null}
-                            </div>
+                                    ))}
+                                </div>
 
-                            <div className="dev-effort-meter">
-                                <div className="dev-effort-row">
-                                    <Typography variant="caption" color="muted">PROGRESO DE ESFUERZO</Typography>
-                                    <Typography variant="value" color="gold">
-                                        {snapshot.totalPoints.toFixed(1)} / {snapshot.targetEffort.toFixed(1)}
-                                    </Typography>
-                                </div>
-                                <Bar
-                                    size="lg"
-                                    segments={[
-                                        {
-                                            tone: theme.barTone === 'exp' ? 'physical' : theme.barTone,
-                                            pct: basePct,
-                                        },
-                                        {
-                                            tone: 'exp',
-                                            pct: clickPct,
-                                        },
-                                    ]}
-                                    label={`${Math.round(snapshot.progress * 100)}%`}
-                                />
-                            </div>
-
-                            <div className="dev-effort-meter">
-                                <div className="dev-effort-row">
-                                    <Typography variant="caption" color="muted">
-                                        TICKS ({snapshot.currentTick}/{snapshot.totalTicks})
-                                    </Typography>
-                                    <Typography variant="caption" color="text">
-                                        {snapshot.remainingSec.toFixed(1)}s
-                                    </Typography>
-                                </div>
-                                <Bar
-                                    size="sm"
-                                    value={snapshot.currentTick}
-                                    max={snapshot.totalTicks}
-                                    tone="mana"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="dev-effort-panel">
-                            <div className="dev-effort-stats-grid">
-                                <div className="dev-effort-stat-box">
-                                    <Typography variant="caption" size="xs" color="muted">BASE EQUIPO</Typography>
-                                    <Typography variant="value" color="text">
-                                        {snapshot.basePoints.toFixed(1)} / {snapshot.partyPower.toFixed(1)}
-                                    </Typography>
-                                </div>
-                                <div className="dev-effort-stat-box">
-                                    <Typography variant="caption" size="xs" color="muted">BONUS CLICKS</Typography>
-                                    <Typography variant="value" color="gold">
-                                        +{snapshot.clickBonusPoints.toFixed(1)} ({Math.round(snapshot.clickBonusRatio * 1000) / 10}%)
-                                    </Typography>
-                                </div>
-                            </div>
-
-                            {outcome ? (
-                                <div
-                                    className={`dev-effort-banner-result dev-effort-banner-result--${outcome.status}`}
-                                    role="status"
-                                >
-                                    <Typography
-                                        variant="subtitle"
-                                        color={outcome.status === 'won' ? 'heal' : 'danger'}
-                                    >
-                                        {outcome.status === 'won' ? '¡ESFUERZO COMPLETADO!' : 'ESFUERZO FALLIDO'}
-                                    </Typography>
-                                    <Typography variant="caption" color="text">
-                                        {outcome.status === 'won' ? theme.winText : theme.failText}
-                                    </Typography>
-                                    <Typography variant="caption" size="xs" color="muted">
-                                        {`Ticks: ${outcome.ticksElapsed}/${outcome.totalTicks} · ` +
-                                            `Clicks: ${outcome.clicks} · ` +
-                                            `Total: ${outcome.totalPoints.toFixed(1)}/${outcome.targetEffort.toFixed(1)}`}
-                                    </Typography>
-                                </div>
-                            ) : (
-                                <Typography variant="caption" color="muted">
-                                    {snapshot.status === 'idle' ?
-                                        'Pulsa "Empezar Esfuerzo" abajo y clicka el botón (o Espacio) para empujar.' :
-                                        `Pulsa "${theme.actionLabel}" en la botonera ` +
-                                        `(${snapshot.clicks}/${mission.clicker.maxClicks} clicks).`}
+                                <Typography variant="caption" size="xs" color="muted">
+                                    Pesos sobre weight points · 100 ticks ({mission.clicker.durationSec}s) · Clicker +20%
                                 </Typography>
-                            )}
-                        </div>
-                    </>
-                ) : null}
+                            </Panel>
+                        </>
+                    ) : null}
+
+                    {/* ── STEP 2: Select Level, Slots (1-4) & Difficulty ─── */}
+                    {step === EFFORT_DEV_STEP.LEVEL ? (
+                        <>
+                            <Panel variant="well" padding="sm" gap="xs">
+                                <div className="dev-effort-row">
+                                    <Typography variant="caption" size="sm" color="muted">NIVEL DE MISIÓN</Typography>
+                                    <Typography variant="subtitle" color="gold">Lv.{level}</Typography>
+                                </div>
+                                <div className="dev-effort-grid-4">
+                                    <Button height="sm" label="-5" onClick={() => adjustLevel(-5)} />
+                                    <Button height="sm" label="-1" onClick={() => adjustLevel(-1)} />
+                                    <Button height="sm" label="+1" onClick={() => adjustLevel(1)} />
+                                    <Button height="sm" label="+5" onClick={() => adjustLevel(5)} />
+                                </div>
+                                <div className="dev-effort-grid-4">
+                                    {EFFORT_LEVEL_PRESETS.map((presetLv) => (
+                                        <Button
+                                            key={presetLv}
+                                            height="sm"
+                                            label={`Lv.${presetLv}`}
+                                            selected={level === presetLv}
+                                            onClick={() => setLevel(presetLv)}
+                                        />
+                                    ))}
+                                </div>
+                            </Panel>
+
+                            <Panel variant="well" padding="sm" gap="xs">
+                                <Typography variant="caption" size="sm" color="muted">EQUIPO Y DIFICULTAD</Typography>
+                                <div className="dev-effort-grid-4">
+                                    {EFFORT_SLOT_PRESETS.map((slotCount) => (
+                                        <Button
+                                            key={slotCount}
+                                            height="sm"
+                                            label={`${slotCount} PJ`}
+                                            selected={slots === slotCount}
+                                            onClick={() => setSlots(slotCount)}
+                                        />
+                                    ))}
+                                </div>
+                                <div className="dev-effort-grid-3">
+                                    {EFFORT_DIFFICULTY_OPTIONS.map((opt) => (
+                                        <Button
+                                            key={opt.id}
+                                            height="sm"
+                                            label={opt.label}
+                                            value={opt.pctLabel}
+                                            selected={difficulty === opt.id}
+                                            onClick={() => setDifficulty(opt.id)}
+                                        />
+                                    ))}
+                                </div>
+                            </Panel>
+
+                            <Panel variant="modal" padding="sm" gap="xs" className="dev-effort-preview">
+                                <div className="dev-effort-row">
+                                    <Typography variant="caption" size="sm" color="muted">BENCHMARK PURO (X)</Typography>
+                                    <Typography variant="value" size="sm" color="gold">
+                                        {mission.benchmark.pureCharacterPower} wt / PJ
+                                    </Typography>
+                                </div>
+
+                                <div className="dev-effort-chips">
+                                    <span className="dev-effort-chip">
+                                        <Typography variant="caption" size="xs" color="muted">Base</Typography>
+                                        <Typography variant="caption" size="xs" color="text">
+                                            {mission.benchmark.components.baseScore}
+                                        </Typography>
+                                    </span>
+                                    <span className="dev-effort-chip">
+                                        <Typography variant="caption" size="xs" color="muted">Growth</Typography>
+                                        <Typography variant="caption" size="xs" color="text">
+                                            {mission.benchmark.components.growthScore}
+                                        </Typography>
+                                    </span>
+                                    <span className="dev-effort-chip">
+                                        <Typography variant="caption" size="xs" color="muted">
+                                            JLv.{mission.benchmark.expectedJobLevel}
+                                        </Typography>
+                                        <Typography variant="caption" size="xs" color="text">
+                                            {mission.benchmark.components.jobScore}
+                                        </Typography>
+                                    </span>
+                                    <span className="dev-effort-chip">
+                                        <Typography variant="caption" size="xs" color="muted">
+                                            Items 5×{mission.benchmark.itemWeightPerSlot}
+                                        </Typography>
+                                        <Typography variant="caption" size="xs" color="text">
+                                            {mission.benchmark.components.itemScore}
+                                        </Typography>
+                                    </span>
+                                </div>
+
+                                <div className="dev-effort-row">
+                                    <Typography variant="caption" size="xs" color="muted">
+                                        {slots > 1 ? 'Hándicap por PJ' : 'Escala 1 PJ'}
+                                    </Typography>
+                                    <Typography variant="caption" size="xs" color="text" truncate>
+                                        {slotRatiosText}
+                                    </Typography>
+                                </div>
+
+                                <div className="dev-effort-row">
+                                    <Typography variant="caption" size="sm" color="muted">
+                                        {`Objetivo (${Math.round(mission.effectiveDifficultyRatio * 100)}% media)`}
+                                    </Typography>
+                                    <Typography variant="subtitle" color="accent">
+                                        {mission.targetEffort} pts
+                                    </Typography>
+                                </div>
+                            </Panel>
+                        </>
+                    ) : null}
+
+                    {/* ── STEP 3: Select Pre-Built Team ──────────────────── */}
+                    {step === EFFORT_DEV_STEP.TEAM ? (
+                        <>
+                            <div className="dev-effort-button-stack">
+                                {presetOptions.map(({ meta, evaluation }) => {
+                                    const selected = meta.id === selectedPreset;
+                                    const diag = diagnosticOf(
+                                        evaluation.passesWithoutClicks,
+                                        evaluation.winnableWithClicks,
+                                    );
+                                    const ratioPct = Math.round(evaluation.powerRatio * 100);
+                                    return (
+                                        <Button
+                                            key={meta.id}
+                                            height="md"
+                                            label={meta.title}
+                                            sublabel={diag.label}
+                                            value={`${evaluation.party.totalScore} (${ratioPct}%)`}
+                                            accent={meta.accent}
+                                            selected={selected}
+                                            onClick={() => {
+                                                setSelectedPreset(meta.id);
+                                                setPreviewUnitId(null);
+                                            }}
+                                        />
+                                    );
+                                })}
+                            </div>
+
+                            <Panel
+                                variant="modal"
+                                tone={selectedPreset === EFFORT_TEAM_PRESET_ID.MISMATCHED ? 'danger' : 'gold'}
+                                padding="xs"
+                                gap="xs"
+                                className="dev-effort-preview"
+                            >
+                                <div className="dev-effort-row">
+                                    <Typography variant="caption" size="sm" color={activeDiag.color} truncate>
+                                        {activeDiag.label}
+                                    </Typography>
+                                    <Typography variant="value" size="sm" color="gold">
+                                        {`${activePreset.evaluation.party.totalScore} / ${mission.targetEffort}`}
+                                    </Typography>
+                                </div>
+
+                                <div className="dev-effort-crew-row">
+                                    {activePreset.squad.map((member) => {
+                                        const job = heldJobOf(member);
+                                        const score = activeMemberScoreById.get(member.id) ?? 0;
+                                        return (
+                                            <UnitTile
+                                                key={member.id}
+                                                member={{
+                                                    id: member.id,
+                                                    name: member.name,
+                                                    portraitUrl: portraitUrlOfJob(job?.id),
+                                                    level: member.experience.level,
+                                                    fainted: member.stats.hp <= 0,
+                                                }}
+                                                selected={previewUnitId === member.id}
+                                                badge={`${Math.round(score)}`}
+                                                badgeTone="picked"
+                                                onSelect={() => setPreviewUnitId(member.id)}
+                                            />
+                                        );
+                                    })}
+                                </div>
+
+                                <Typography variant="caption" size="xs" color="muted" truncate>
+                                    {activePreset.meta.summary}
+                                </Typography>
+                            </Panel>
+                        </>
+                    ) : null}
+                </div>
             </div>
         </Layout>
     );

@@ -34,6 +34,7 @@
 
 .ui-bar--lg {
     height: var(--s4);
+    min-height: var(--s4);
 }
 
 .ui-bar-segments {

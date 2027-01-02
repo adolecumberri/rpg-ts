@@ -4,6 +4,7 @@ import {
     EFFORT_DIFFICULTY_ID,
     EFFORT_DIFFICULTY_RATIOS,
     EFFORT_EQUIPMENT_SLOT_COUNT,
+    EFFORT_MULTI_SLOT_HANDICAP,
     EFFORT_PROFILES,
     EFFORT_STAT_KEYS,
     EFFORT_TOTAL_TICKS,
@@ -11,6 +12,7 @@ import {
     calculateClickBonusPoints,
     calculateClickBonusRatio,
     calculateClickDeltaPoints,
+    calculateSlotDifficultyRatios,
     computePureArchetypeBenchmark,
     createEffortMission,
     createEffortRun,
@@ -278,7 +280,41 @@ describe('Effort missions — archetype balance (Lv.20 scenarios)', () => {
             .toBeGreaterThan(scoreCharacterEffort(pirate, EFFORT_TYPE_ID.ARCANE_RESEARCH).totalScore * 1.5);
     });
 
-    test('multi-participant mission scales target linearly and rejects oversized parties', () => {
+    test('multi-participant handicap reduces added difficulty per extra slot with a (difficulty - 25%) floor', () => {
+        expect(EFFORT_MULTI_SLOT_HANDICAP.step).toBe(0.08);
+        expect(EFFORT_MULTI_SLOT_HANDICAP.maxReduction).toBe(0.25);
+
+        // Example: base 60% -> [60%, 52%, 44%, 36%, 35%, 35%] (floor = 60% - 25% = 35%).
+        const ratios60 = calculateSlotDifficultyRatios(0.60, 6);
+        expect(ratios60).toEqual([0.60, 0.52, 0.44, 0.36, 0.35, 0.35]);
+
+        // Standard 70% across 4 slots -> [70%, 62%, 54%, 46%] (sum 2.32, avg 58% vs 70% linear).
+        const mission1 = createEffortMission({
+            id: 'arcane_1',
+            title: 'Arcane 1 PJ',
+            type: EFFORT_TYPE_ID.ARCANE_RESEARCH,
+            level: 20,
+            maxParticipants: 1,
+            difficulty: EFFORT_DIFFICULTY_ID.STANDARD,
+        });
+        const mission4 = createEffortMission({
+            id: 'arcane_4',
+            title: 'Arcane 4 PJ',
+            type: EFFORT_TYPE_ID.ARCANE_RESEARCH,
+            level: 20,
+            maxParticipants: 4,
+            difficulty: EFFORT_DIFFICULTY_ID.STANDARD,
+        });
+
+        expect(mission4.slotDifficultyRatios).toEqual([0.70, 0.62, 0.54, 0.46]);
+        expect(mission4.totalDifficultyMultiplier).toBeCloseTo(2.32, 4);
+        expect(mission4.effectiveDifficultyRatio).toBeCloseTo(0.58, 4);
+        expect(mission4.targetEffort).toBeGreaterThan(mission1.targetEffort);
+        expect(mission4.targetEffort).toBeLessThan(mission1.targetEffort * 4);
+        expect(mission4.targetEffort).toBeCloseTo(mission4.benchmark.pureCharacterPower * 2.32, 1);
+    });
+
+    test('multi-participant mission applies handicap cleanly and rejects oversized parties', () => {
         const twoSlotMission = createEffortMission({
             id: 'boulder_push',
             title: 'Move the Fallen Pillar',
@@ -289,6 +325,11 @@ describe('Effort missions — archetype balance (Lv.20 scenarios)', () => {
 
         expect(twoSlotMission.purePartyPower).toBeCloseTo(
             twoSlotMission.benchmark.pureCharacterPower * 2,
+            1,
+        );
+        expect(twoSlotMission.slotDifficultyRatios).toEqual([0.70, 0.62]);
+        expect(twoSlotMission.targetEffort).toBeCloseTo(
+            twoSlotMission.benchmark.pureCharacterPower * 1.32,
             1,
         );
 

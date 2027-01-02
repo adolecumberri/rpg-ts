@@ -16,6 +16,7 @@ import {
     EFFORT_EQUIPMENT_SLOT_COUNT,
     EFFORT_EXPECTED_JOB_LEVEL_TIERS,
     EFFORT_ITEM_WEIGHT_PER_SLOT_TIERS,
+    EFFORT_MULTI_SLOT_HANDICAP,
     EFFORT_PROFILES,
     EFFORT_STAT_KEYS,
 } from './constants';
@@ -25,6 +26,7 @@ import type {
     EffortMission,
     EffortMissionConfig,
     EffortProfile,
+    EffortSlotHandicapConfig,
     EffortStatBlock,
     EffortStatContribution,
     EffortStatKey,
@@ -36,6 +38,10 @@ import type {
 
 function round2(value: number): number {
     return Math.round(value * 100) / 100;
+}
+
+function round4(value: number): number {
+    return Math.round(value * 10000) / 10000;
 }
 
 /** Converts a raw stat value into unified weight points using JOB_STAT_WEIGHTS. */
@@ -279,9 +285,37 @@ export function calculateClickDeltaPoints(
 }
 
 /**
+ * Computes the marginal difficulty ratio contributed by each participant slot (1..maxParticipants).
+ * Slot 1 adds `baseRatio`; each additional slot steps down by `handicap.step`,
+ * floored at `max(handicap.minSlotRatio, baseRatio - handicap.maxReduction)`.
+ *
+ * Example (`baseRatio = 0.60`, step = 0.08, maxReduction = 0.25):
+ *   4 PJ -> [0.60, 0.52, 0.44, 0.36] (sum 1.92)
+ *   5 PJ -> [0.60, 0.52, 0.44, 0.36, 0.35] (slot 5 hits floor 0.60 - 0.25 = 0.35)
+ */
+export function calculateSlotDifficultyRatios(
+    baseRatio: number,
+    maxParticipants: number,
+    handicap: EffortSlotHandicapConfig = EFFORT_MULTI_SLOT_HANDICAP,
+): number[] {
+    const count = Math.max(1, Math.floor(maxParticipants));
+    const safeStep = Math.max(0, handicap.step);
+    const safeMaxReduction = Math.max(0, handicap.maxReduction);
+    const rawFloor = Math.max(handicap.minSlotRatio, baseRatio - safeMaxReduction);
+    const effectiveFloor = Math.min(baseRatio, rawFloor);
+
+    const ratios: number[] = [];
+    for (let index = 0; index < count; index += 1) {
+        const value = Math.max(effectiveFloor, baseRatio - index * safeStep);
+        ratios.push(round4(value));
+    }
+    return ratios;
+}
+
+/**
  * Pure factory that builds a calibrated, immutable EffortMission from its level,
- * effort archetype, allowed participant slots, difficulty ratio, 100-tick clicker config,
- * and optional onWin/onFail hooks.
+ * effort archetype, allowed participant slots, base difficulty ratio (with multi-slot
+ * diminishing handicap), 100-tick clicker config, and optional onWin/onFail hooks.
  */
 export function createEffortMission(config: EffortMissionConfig): EffortMission {
     if (!config.id || config.id.trim().length === 0) {
@@ -297,6 +331,11 @@ export function createEffortMission(config: EffortMissionConfig): EffortMission 
     if (!Number.isFinite(difficultyRatio) || difficultyRatio <= 0) {
         throw new Error('EffortMission difficultyRatio must be a positive number.');
     }
+
+    const handicap: EffortSlotHandicapConfig = {
+        ...EFFORT_MULTI_SLOT_HANDICAP,
+        ...(config.slotHandicap ?? {}),
+    };
 
     const clicker: EffortClickerConfig = {
         ...DEFAULT_EFFORT_CLICKER,
@@ -318,8 +357,18 @@ export function createEffortMission(config: EffortMissionConfig): EffortMission 
         itemWeightPerSlot: config.itemWeightPerSlot,
     });
 
+    const slotDifficultyRatios = calculateSlotDifficultyRatios(
+        difficultyRatio,
+        config.maxParticipants,
+        handicap,
+    );
+    const totalDifficultyMultiplier = round4(
+        slotDifficultyRatios.reduce((sum, ratio) => sum + ratio, 0),
+    );
+    const effectiveDifficultyRatio = round4(totalDifficultyMultiplier / config.maxParticipants);
+
     const purePartyPower = round2(benchmark.pureCharacterPower * config.maxParticipants);
-    const targetEffort = round2(purePartyPower * difficultyRatio);
+    const targetEffort = round2(benchmark.pureCharacterPower * totalDifficultyMultiplier);
     const tickIntervalMs = round2((clicker.durationSec * 1000) / clicker.totalTicks);
 
     return {
@@ -331,6 +380,9 @@ export function createEffortMission(config: EffortMissionConfig): EffortMission 
         level: benchmark.level,
         maxParticipants: config.maxParticipants,
         difficultyRatio,
+        slotDifficultyRatios,
+        totalDifficultyMultiplier,
+        effectiveDifficultyRatio,
         benchmark,
         purePartyPower,
         targetEffort,

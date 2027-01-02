@@ -143,6 +143,16 @@ export type EffortCallbacks = {
     readonly onFail?: (outcome: EffortOutcome) => void;
 };
 
+/** Diminishing difficulty handicap applied to each additional participant slot. */
+export type EffortSlotHandicapConfig = {
+    /** Marginal difficulty reduction per extra slot (e.g. 0.08 -> 60%, 52%, 44%...). */
+    readonly step: number;
+    /** Maximum total reduction relative to base difficulty (e.g. 0.25 -> floor = d - 25%). */
+    readonly maxReduction: number;
+    /** Hard lower safety bound for very small custom base ratios. */
+    readonly minSlotRatio: number;
+};
+
 /** Input parameters accepted by createEffortMission. */
 export type EffortMissionConfig = EffortCallbacks & {
     readonly id: string;
@@ -152,10 +162,12 @@ export type EffortMissionConfig = EffortCallbacks & {
     readonly level: Level;
     /** Maximum number of party members expected/allowed in this effort. */
     readonly maxParticipants: number;
-    /** Preset difficulty id (defaults to 'standard' = 70% of pure party power). */
+    /** Preset difficulty id (defaults to 'standard' = 70% of pure single-character power). */
     readonly difficulty?: EffortDifficultyId;
-    /** Optional explicit ratio override (0..2], takes precedence over `difficulty`. */
+    /** Optional explicit base ratio override for slot 1, takes precedence over `difficulty`. */
     readonly difficultyRatio?: number;
+    /** Optional partial override for multi-participant diminishing difficulty handicap. */
+    readonly slotHandicap?: Partial<EffortSlotHandicapConfig>;
     /** Optional override for the benchmark reference job. */
     readonly referenceJobId?: JobsId;
     /** Optional override for expected job level (1..10) on the pure benchmark. */
@@ -177,11 +189,18 @@ export type EffortMission = EffortCallbacks & {
     readonly profile: EffortProfile;
     readonly level: Level;
     readonly maxParticipants: number;
+    /** Base difficulty ratio for slot 1 (e.g. 0.70). */
     readonly difficultyRatio: number;
+    /** Marginal difficulty ratio contributed by each participant slot (1..maxParticipants). */
+    readonly slotDifficultyRatios: readonly number[];
+    /** Sum of `slotDifficultyRatios` (targetEffort = pureCharacterPower * totalDifficultyMultiplier). */
+    readonly totalDifficultyMultiplier: number;
+    /** Average difficulty ratio per slot (`totalDifficultyMultiplier / maxParticipants`). */
+    readonly effectiveDifficultyRatio: number;
     readonly benchmark: PureArchetypeBenchmark;
     /** Pure-built full-party power (maxParticipants * X). */
     readonly purePartyPower: number;
-    /** Required effort threshold to succeed (purePartyPower * difficultyRatio). */
+    /** Required effort threshold to succeed (pureCharacterPower * totalDifficultyMultiplier). */
     readonly targetEffort: number;
     readonly clicker: EffortClickerConfig;
     /** Milliseconds per tick for a UI timer (`durationSec * 1000 / totalTicks`). */

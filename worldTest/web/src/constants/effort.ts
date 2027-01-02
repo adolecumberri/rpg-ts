@@ -92,11 +92,11 @@ export const EFFORT_STAT_META: Readonly<Record<EffortStatKey, {
     totalHp: { short: 'HP', colorVar: 'var(--stat-hp)' },
 };
 
-/** Preset mission levels available in step 2. */
-export const EFFORT_LEVEL_PRESETS: readonly Level[] = [1, 5, 10, 20, 40, 65, 100] as const;
+/** Preset mission levels available in step 2 (fits one 4-column row). */
+export const EFFORT_LEVEL_PRESETS: readonly Level[] = [1, 20, 50, 100] as const;
 
-/** Preset slot counts selectable in setup. */
-export const EFFORT_SLOT_PRESETS: readonly number[] = [1, 2, 3] as const;
+/** Preset slot counts selectable in setup (1..4 PJ to test multi-slot handicap). */
+export const EFFORT_SLOT_PRESETS: readonly number[] = [1, 2, 3, 4] as const;
 
 /** Preset difficulty options displayed in step 1/2. */
 export const EFFORT_DIFFICULTY_OPTIONS: ReadonlyArray<{

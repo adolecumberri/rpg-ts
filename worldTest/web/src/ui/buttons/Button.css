@@ -129,11 +129,6 @@
     --lo-soft: transparent;
 }
 
-.button--selected .button-value,
-.button--selected .button-sublabel {
-    color: var(--bg-dark);
-}
-
 /* Accent stripe: its own element, so it doesn't depend on the bevel or the
    selected state. */
 .button--accent::before {
@@ -288,4 +283,14 @@
     color: var(--text-dim);
     font-size: var(--text-sm);
     line-height: 1.05;
+}
+
+/* Declared after .button-content rules with higher specificity so selected
+   values and sublabels stay high-contrast (black) on the gold selected face. */
+.button--selected .button-content .button-value {
+    color: var(--hairline);
+}
+
+.button--selected .button-content .button-sublabel {
+    color: var(--modal-bg);
 }

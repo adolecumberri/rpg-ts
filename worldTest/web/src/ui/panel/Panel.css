@@ -1,0 +1,65 @@
+/* ---------------------------------------------------------------------------
+   Panel.css — shared beveled surface container primitive.
+   Uses fixed --u / --s* scale tokens and :root palette tokens only.
+--------------------------------------------------------------------------- */
+
+.ui-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+}
+
+.ui-panel--pad-xs {
+    padding: var(--s1);
+}
+
+.ui-panel--pad-sm {
+    padding: var(--s1) var(--s2);
+}
+
+.ui-panel--pad-md {
+    padding: var(--s2);
+}
+
+.ui-panel--gap-xs {
+    gap: var(--px-2);
+}
+
+.ui-panel--gap-sm {
+    gap: var(--s1);
+}
+
+.ui-panel--gap-md {
+    gap: var(--s2);
+}
+
+.ui-panel--well {
+    background: var(--well);
+    box-shadow:
+        inset var(--px-1) var(--px-1) 0 var(--inset-warm),
+        inset calc(var(--px-1) * -1) calc(var(--px-1) * -1) 0 var(--bg-darker);
+}
+
+.ui-panel--modal {
+    background: var(--modal-bg);
+    box-shadow: inset 0 0 0 var(--px-2) var(--border-light);
+}
+
+.ui-panel--dark {
+    background: var(--bg-darker);
+    box-shadow: inset 0 0 0 var(--px-1) var(--border-light);
+}
+
+.ui-panel--tone-gold {
+    box-shadow: inset 0 0 0 var(--px-2) var(--gold-strong);
+}
+
+.ui-panel--tone-heal {
+    box-shadow: inset 0 0 0 var(--px-2) var(--heal);
+}
+
+.ui-panel--tone-danger {
+    box-shadow: inset 0 0 0 var(--px-2) var(--danger);
+}

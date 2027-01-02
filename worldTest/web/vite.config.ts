@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 
+const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 const srcDir = fileURLToPath(new URL('../../src', import.meta.url));
 const srcIndex = fileURLToPath(new URL('../../src/index.ts', import.meta.url));
 const coreDir = fileURLToPath(new URL('../core', import.meta.url));
@@ -21,7 +22,7 @@ export default defineConfig({
     server: {
         host: true,
         port: 5173,
-        fs: { allow: ['../..'] },
+        fs: { allow: [repoRoot] },
         allowedHosts: ['.tailafbbc4.ts.net'],
     },
 });

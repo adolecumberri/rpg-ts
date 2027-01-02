@@ -4,6 +4,7 @@ import type {
     EffortClickerConfig,
     EffortDifficultyId,
     EffortProfile,
+    EffortSlotHandicapConfig,
     EffortStatKey,
     EffortTypeId,
 } from './types';
@@ -56,7 +57,7 @@ export const EFFORT_EXPECTED_JOB_LEVEL_TIERS: ReadonlyArray<{
     { minLevel: 1, jobLevel: 1 },
 ];
 
-/** Target effort as a share of pure-archetype party power (N * X). */
+/** Base target effort for slot 1 as a share of pure-archetype power X. */
 export const EFFORT_DIFFICULTY_RATIOS: Readonly<Record<EffortDifficultyId, number>> = {
     [EFFORT_DIFFICULTY_ID.EASY]: 0.55,
     [EFFORT_DIFFICULTY_ID.STANDARD]: 0.70,
@@ -65,6 +66,18 @@ export const EFFORT_DIFFICULTY_RATIOS: Readonly<Record<EffortDifficultyId, numbe
 };
 
 export const DEFAULT_EFFORT_DIFFICULTY: EffortDifficultyId = EFFORT_DIFFICULTY_ID.STANDARD;
+
+/**
+ * Multi-participant difficulty handicap:
+ * Additional character slots add progressively less difficulty (-8% per extra slot)
+ * because a larger squad is unlikely to consist solely of pure specialists,
+ * floored at `baseDifficulty - 25%` (never below `minSlotRatio`).
+ */
+export const EFFORT_MULTI_SLOT_HANDICAP: EffortSlotHandicapConfig = {
+    step: 0.08,
+    maxReduction: 0.25,
+    minSlotRatio: 0.10,
+};
 
 /**
  * Default timed 100-tick + clicker window configuration:
